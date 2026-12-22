@@ -59,13 +59,13 @@ export function parseOpSpec(md: string, where: string): OpenAPIDoc {
 
 /**
  * llms-full.txt blocks: "### Title", "METHOD /path", "URL: …", "Docs: …", then an optional "DEPRECATED." line and the
- * prose. The replacement is the first "use METHOD /path" in that prose, else null.
+ * prose. The replacement is the first "use METHOD /path" in that prose, plain, in backticks or as a Markdown link, else null.
  */
 export function deprecatedOps(full: string): Map<string, string | null> {
   const out = new Map<string, string | null>();
   const blocks = full.split(/\n(?=### )/);
   const opLine = new RegExp(`^(${METHODS}) (\\S+)\\s*$`, "m");
-  const use = new RegExp(`\\buse (${METHODS}) (\\S+?)[\\s.,;)]`, "i");
+  const use = new RegExp(`\\buse [\\[\`]?(${METHODS}) (\\S+?)[\\s.,;)\\]\`]`, "i");
   for (const b of blocks) {
     if (!/^DEPRECATED\./m.test(b)) continue;
     const op = opLine.exec(b);

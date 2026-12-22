@@ -196,5 +196,29 @@
     "opKey": "POST /conversations/messages/upload/complete",
     "since": "2026-10-29",
     "note": "not in either live docs tree"
+  },
+  {
+    "id": "objects-v3__restore-note",
+    "opKey": "POST /notes/{}/restore",
+    "since": "2026-12-22",
+    "note": "not in either live docs tree"
+  },
+  {
+    "id": "objects-v3__update-note-attachments",
+    "opKey": "PATCH /notes/{}/attachments",
+    "since": "2026-12-22",
+    "note": "not in either live docs tree"
+  },
+  {
+    "id": "objects__restore-note",
+    "opKey": "POST /notes/{}/restore",
+    "since": "2026-12-22",
+    "note": "not in either live docs tree"
+  },
+  {
+    "id": "objects__update-note-attachments",
+    "opKey": "PATCH /notes/{}/attachments",
+    "since": "2026-12-22",
+    "note": "not in either live docs tree"
   }
 ]

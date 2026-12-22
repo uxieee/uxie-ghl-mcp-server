@@ -1,26 +1,268 @@
 {
   "counts": {
-    "v3 ops": 822,
-    "2021-07-28 ops": 741,
-    "actions": 1614,
-    "opKeys": 908,
-    "new": 11,
-    "carried": 51
+    "v3 ops": 1002,
+    "2021-07-28 ops": 758,
+    "actions": 1822,
+    "unclassed": 0,
+    "opKeys": 1097,
+    "new": 208,
+    "carried": 62
   },
   "newIds": [
-    "contacts-v3__count-contacts",
-    "wallet-v3__add-complimentary-credits",
-    "wallet-v3__get-billing-summary",
-    "wallet-v3__get-company-usage-summary",
-    "wallet-v3__get-top-usage-products",
-    "wallet-v3__get-usage-records",
-    "wallet-v3__get-wallet-balance",
-    "wallet-v3__get-wallet-transaction",
-    "wallet-v3__list-company-location-usage-records",
-    "wallet-v3__list-wallet-transactions",
-    "contacts__count-contacts"
+    "agent-studio-v3__get-managed-agent-build",
+    "agent-studio-v3__publish-managed-agent",
+    "agent-studio-v3__start-managed-agent-build",
+    "agent-studio-v3__unpublish-managed-agent",
+    "emails-v3__archive-email-campaign",
+    "emails-v3__cancel-campaign",
+    "emails-v3__duplicate-email-campaign",
+    "emails-v3__duplicate-email-template",
+    "emails-v3__estimate-recipients",
+    "emails-v3__list-audience-options",
+    "emails-v3__list-sending-domains",
+    "emails-v3__pause-campaign",
+    "emails-v3__preview-email-campaign",
+    "emails-v3__preview-email-template",
+    "emails-v3__resume-campaign",
+    "emails-v3__test-email-campaign",
+    "emails-v3__test-email-template",
+    "emails-v3__unarchive-email-campaign",
+    "emails-v3__upsert-campaign-variation",
+    "emails-v3__validate-email-campaign",
+    "events-management-v3__cancel-attendee",
+    "events-management-v3__create-check-in",
+    "events-management-v3__create-event",
+    "events-management-v3__create-exhibitor",
+    "events-management-v3__create-exhibitor-member",
+    "events-management-v3__create-schedule-session",
+    "events-management-v3__create-speaker",
+    "events-management-v3__create-sponsor-tier",
+    "events-management-v3__create-ticket",
+    "events-management-v3__delete-event",
+    "events-management-v3__delete-exhibitor",
+    "events-management-v3__delete-exhibitor-member",
+    "events-management-v3__delete-schedule-session",
+    "events-management-v3__delete-speaker",
+    "events-management-v3__delete-sponsor-tier",
+    "events-management-v3__delete-ticket",
+    "events-management-v3__get-attendee",
+    "events-management-v3__get-event",
+    "events-management-v3__get-event-registration-stats",
+    "events-management-v3__get-event-revenue",
+    "events-management-v3__get-event-unpublish-eligibility",
+    "events-management-v3__get-exhibitor",
+    "events-management-v3__get-schedule-session",
+    "events-management-v3__get-speaker",
+    "events-management-v3__get-sponsor-tier",
+    "events-management-v3__get-ticket",
+    "events-management-v3__list-contact-attendees",
+    "events-management-v3__list-event-attendees",
+    "events-management-v3__list-events",
+    "events-management-v3__list-exhibitor-members",
+    "events-management-v3__list-exhibitor-tiers",
+    "events-management-v3__list-exhibitors",
+    "events-management-v3__list-schedule-sessions",
+    "events-management-v3__list-speakers",
+    "events-management-v3__list-sponsor-tiers",
+    "events-management-v3__list-tickets",
+    "events-management-v3__publish-event",
+    "events-management-v3__unpublish-event",
+    "events-management-v3__update-event",
+    "events-management-v3__update-exhibitor",
+    "events-management-v3__update-exhibitor-member",
+    "events-management-v3__update-schedule-session",
+    "events-management-v3__update-speaker",
+    "events-management-v3__update-sponsor-tier",
+    "events-management-v3__update-ticket",
+    "links-v3__bulk-delete-trigger-link-folders",
+    "links-v3__bulk-delete-trigger-links",
+    "links-v3__create-trigger-link-folder",
+    "links-v3__delete-trigger-link-folder",
+    "links-v3__list-trigger-link-folders",
+    "links-v3__move-trigger-links-to-folder",
+    "links-v3__rename-trigger-link-folder",
+    "locations-v3__create-custom-value-v-3",
+    "locations-v3__delete-custom-value-v-3",
+    "locations-v3__get-custom-value-v-3",
+    "locations-v3__get-custom-values-v-3",
+    "locations-v3__get-location-features",
+    "locations-v3__patch-location-features",
+    "locations-v3__update-custom-value-v-3",
+    "locations-v3__update-location-features",
+    "marketplace-v3__get-verification-key",
+    "opportunities-v3__clone-pipeline",
+    "opportunities-v3__create-lost-reason",
+    "opportunities-v3__create-pipeline-permissions",
+    "opportunities-v3__create-smart-filter",
+    "opportunities-v3__delete-lost-reason",
+    "opportunities-v3__delete-pipeline-permissions",
+    "opportunities-v3__delete-smart-filter",
+    "opportunities-v3__duplicate-pipeline",
+    "opportunities-v3__get-forecast-slippage",
+    "opportunities-v3__get-forecast-summary",
+    "opportunities-v3__get-lost-reason-by-id",
+    "opportunities-v3__get-pipeline-by-stage-or-id",
+    "opportunities-v3__get-pipeline-permissions",
+    "opportunities-v3__get-smart-filter",
+    "opportunities-v3__get-smart-filters",
+    "opportunities-v3__list-pipeline-permissions",
+    "opportunities-v3__restore-opportunity",
+    "opportunities-v3__restore-pipeline",
+    "opportunities-v3__restore-smart-filter",
+    "opportunities-v3__update-lost-reason",
+    "opportunities-v3__update-pipeline-permissions",
+    "opportunities-v3__update-pipeline-position",
+    "opportunities-v3__update-smart-filter",
+    "performance-ai-v3__prompt-optimizer-cancel-optimization",
+    "performance-ai-v3__prompt-optimizer-cancel-run",
+    "performance-ai-v3__prompt-optimizer-generate-scenarios",
+    "performance-ai-v3__prompt-optimizer-get-agent",
+    "performance-ai-v3__prompt-optimizer-get-optimization",
+    "performance-ai-v3__prompt-optimizer-get-run",
+    "performance-ai-v3__prompt-optimizer-get-run-results",
+    "performance-ai-v3__prompt-optimizer-get-scenarios",
+    "performance-ai-v3__prompt-optimizer-list-languages",
+    "performance-ai-v3__prompt-optimizer-list-runs",
+    "performance-ai-v3__prompt-optimizer-register-agent",
+    "performance-ai-v3__prompt-optimizer-replace-scenarios",
+    "performance-ai-v3__prompt-optimizer-start-optimization",
+    "performance-ai-v3__prompt-optimizer-start-run",
+    "reputation-v3__get-review",
+    "reputation-v3__list-integrations",
+    "reputation-v3__list-reviews",
+    "self-healing-v3__self-healing-apply-agent-recommendation",
+    "self-healing-v3__self-healing-generate-agent-expectations",
+    "self-healing-v3__self-healing-get-agent-expectation-generation",
+    "self-healing-v3__self-healing-get-agent-expectations",
+    "self-healing-v3__self-healing-get-agent-health",
+    "self-healing-v3__self-healing-get-agent-health-settings",
+    "self-healing-v3__self-healing-get-agent-recommendation",
+    "self-healing-v3__self-healing-get-agent-run",
+    "self-healing-v3__self-healing-get-agent-run-results",
+    "self-healing-v3__self-healing-list-agent-health",
+    "self-healing-v3__self-healing-list-agent-runs",
+    "self-healing-v3__self-healing-save-agent-expectations",
+    "self-healing-v3__self-healing-set-agent-automation",
+    "self-healing-v3__self-healing-start-agent-run",
+    "self-healing-v3__self-healing-update-agent-health-settings",
+    "social-listening-v3__activate-topic",
+    "social-listening-v3__create-topic",
+    "social-listening-v3__create-topic-alert",
+    "social-listening-v3__delete-topic",
+    "social-listening-v3__delete-topic-alert",
+    "social-listening-v3__get-notification-settings",
+    "social-listening-v3__get-topic",
+    "social-listening-v3__get-topic-demographics",
+    "social-listening-v3__get-topic-engagement-timeline",
+    "social-listening-v3__get-topic-overview",
+    "social-listening-v3__get-topic-status",
+    "social-listening-v3__get-topic-timeline",
+    "social-listening-v3__get-topic-trending",
+    "social-listening-v3__list-topic-alerts",
+    "social-listening-v3__list-topic-posts",
+    "social-listening-v3__list-topics",
+    "social-listening-v3__pause-topic",
+    "social-listening-v3__update-topic",
+    "social-listening-v3__update-topic-alert",
+    "social-planner-v3__get-latest-trends",
+    "ticketing-v3__create-ticket",
+    "ticketing-v3__create-ticket-category",
+    "ticketing-v3__create-ticket-priority",
+    "ticketing-v3__create-ticket-status",
+    "ticketing-v3__delete-ticket",
+    "ticketing-v3__delete-ticket-category",
+    "ticketing-v3__delete-ticket-priority",
+    "ticketing-v3__delete-ticket-status",
+    "ticketing-v3__get-ticket",
+    "ticketing-v3__list-ticket-categories",
+    "ticketing-v3__list-ticket-priorities",
+    "ticketing-v3__list-ticket-statuses",
+    "ticketing-v3__reorder-ticket-categories",
+    "ticketing-v3__reorder-ticket-priorities",
+    "ticketing-v3__reorder-ticket-statuses",
+    "ticketing-v3__update-ticket",
+    "ticketing-v3__update-ticket-category",
+    "ticketing-v3__update-ticket-priority",
+    "ticketing-v3__update-ticket-status",
+    "voice-ai-v3__create-agent-version-draft",
+    "voice-ai-v3__delete-agent-version",
+    "voice-ai-v3__discard-agent-version-draft",
+    "voice-ai-v3__duplicate-agent",
+    "voice-ai-v3__get-agent-version",
+    "voice-ai-v3__get-agent-version-draft",
+    "voice-ai-v3__get-voices",
+    "voice-ai-v3__list-actions",
+    "voice-ai-v3__list-agent-versions",
+    "voice-ai-v3__make-agent-version-live",
+    "voice-ai-v3__patch-action",
+    "voice-ai-v3__publish-agent-version-draft",
+    "voice-ai-v3__update-agent-version",
+    "voice-ai-v3__update-agent-version-draft",
+    "links__bulk-delete-trigger-link-folders",
+    "links__bulk-delete-trigger-links",
+    "links__create-trigger-link-folder",
+    "links__delete-trigger-link-folder",
+    "links__list-trigger-link-folders",
+    "links__move-trigger-links-to-folder",
+    "links__rename-trigger-link-folder",
+    "marketplace__get-verification-key",
+    "opportunities__create-lost-reason",
+    "opportunities__create-smart-filter",
+    "opportunities__delete-lost-reason",
+    "opportunities__delete-smart-filter",
+    "opportunities__get-lost-reason-by-id",
+    "opportunities__get-smart-filter",
+    "opportunities__get-smart-filters",
+    "opportunities__restore-smart-filter",
+    "opportunities__update-lost-reason",
+    "opportunities__update-smart-filter",
+    "social-media-posting__get-latest-trends"
   ],
   "carried": [
+    {
+      "id": "locations-v3__create-custom-value",
+      "why": "documented only under 2021-07-28"
+    },
+    {
+      "id": "locations-v3__delete-custom-value",
+      "why": "documented only under 2021-07-28"
+    },
+    {
+      "id": "locations-v3__get-custom-value",
+      "why": "documented only under 2021-07-28"
+    },
+    {
+      "id": "locations-v3__get-custom-values",
+      "why": "documented only under 2021-07-28"
+    },
+    {
+      "id": "locations-v3__get-location-permissions",
+      "why": "documented only under 2021-07-28"
+    },
+    {
+      "id": "locations-v3__update-custom-value",
+      "why": "documented only under 2021-07-28"
+    },
+    {
+      "id": "locations-v3__update-location-permissions",
+      "why": "documented only under 2021-07-28"
+    },
+    {
+      "id": "objects-v3__restore-note",
+      "why": "undocumented since 2026-12-22"
+    },
+    {
+      "id": "objects-v3__update-note-attachments",
+      "why": "undocumented since 2026-12-22"
+    },
+    {
+      "id": "objects__restore-note",
+      "why": "undocumented since 2026-12-22"
+    },
+    {
+      "id": "objects__update-note-attachments",
+      "why": "undocumented since 2026-12-22"
+    },
     {
       "id": "ad-manager__fb-upsert-ad",
       "why": "undocumented since 2026-10-29"
@@ -266,7 +508,7 @@
     {
       "id": "conversations-v3__update-email-message-status",
       "aliases": {
-        "id": "emailMessageId"
+        "emailMessageId": "id"
       }
     },
     {
@@ -327,6 +569,12 @@
       "id": "ad-manager__fb-update-custom-audience",
       "aliases": {
         "audienceId": "customAudienceId"
+      }
+    },
+    {
+      "id": "conversations__update-email-message-status",
+      "aliases": {
+        "emailMessageId": "id"
       }
     }
   ],
@@ -495,14 +743,260 @@
       ]
     },
     {
-      "id": "conversations-v3__search-conversation",
+      "id": "opportunities-v3__update-pipeline",
       "params": [
-        "startDate",
-        "endDate"
+        "locationId"
       ]
     },
     {
-      "id": "opportunities-v3__update-pipeline",
+      "id": "projects-v3__add-projects-list-task",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__batch-projects-tasks",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__create-projects-folder-list",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__create-projects-list-task",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__create-projects-recurring-task",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__create-projects-space",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__create-projects-space-folder",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__create-projects-space-list",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__create-projects-task-comment",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__delete-projects-folder",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__delete-projects-folder-user",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__delete-projects-list",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__delete-projects-list-user",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__delete-projects-recurring-task",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__delete-projects-space",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__delete-projects-space-user",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__delete-projects-task",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__delete-projects-task-comment",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__get-projects-folder",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__get-projects-folder-users",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__get-projects-list",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__get-projects-list-statuses",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__get-projects-list-users",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__get-projects-recurring-task",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__get-projects-space",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__get-projects-space-statuses",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__get-projects-space-users",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__get-projects-spaces",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__get-projects-task",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__get-projects-task-lists",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__list-projects-list-tasks",
+      "params": [
+        "searchAfter",
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__list-projects-task-comments",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__remove-projects-list-task",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__search-projects-tasks",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__set-projects-task-home-list",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__update-projects-folder",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__update-projects-list",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__update-projects-recurring-task",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__update-projects-space",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__update-projects-task",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__update-projects-task-comment",
+      "params": [
+        "locationId"
+      ]
+    },
+    {
+      "id": "projects-v3__upsert-projects-space-statuses",
       "params": [
         "locationId"
       ]
@@ -520,10 +1014,9 @@
       ]
     },
     {
-      "id": "conversations__search-conversation",
+      "id": "social-planner-v3__start-oauth",
       "params": [
-        "startDate",
-        "endDate"
+        "returnUrl"
       ]
     },
     {
@@ -543,6 +1036,12 @@
       "id": "social-media-posting__delete-account",
       "params": [
         "companyId"
+      ]
+    },
+    {
+      "id": "social-media-posting__start-oauth",
+      "params": [
+        "returnUrl"
       ]
     }
   ]

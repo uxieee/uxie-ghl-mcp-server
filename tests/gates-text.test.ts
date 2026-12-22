@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { applyCatalogOverrides } from "../src/catalog-overrides.js";
 import { inferActionRisk } from "../src/risk.js";
+import { ACTION_TIPS } from "../src/action-tips.js";
 import { serverInstructions } from "../src/instructions.js";
 import { gateDiff } from "../scripts/gate-diff.js";
 import type { Catalog, CatalogAction } from "../src/types.js";
@@ -32,7 +33,16 @@ test("the instructions count operations and missing v3 headers from the catalogu
   const lacking = c.actions.filter((a) => a.category.endsWith("-v3") && a.versionHeader !== "v3").length;
   if (lacking) assert.match(text, new RegExp(`\\b${lacking} lack it\\b`));
   else assert.doesNotMatch(text, /lack it/, "no '0 lack it' claim (W3 review)");
-  assert.match(text, /private beta/);
+});
+
+test("every text about the Workflows API says that access depends on the sub-account and names the Labs switch behind the 403", () => {
+  for (const f of ["src/instructions.ts", "src/action-tips.ts", "src/tools.ts", "src/types.ts", "scripts/build-live.ts", "README.md", "docs/api-v3/05-v3-adoption.md"])
+    assert.doesNotMatch(read(f), /private beta|allow-list/i, f);
+  const texts = [serverInstructions(shipped()), ACTION_TIPS["workflows__get-workflow"].note!, read("README.md").replace(/\s+/g, " ")];
+  for (const t of texts) { assert.match(t, /WORKFLOW_API_NOT_ENABLED_FOR_LOCATION/); assert.match(t, /"Workflows API & MCP"[^.]*Labs/); }
+  const wf = shipped().actions.filter((a) => a.category === "workflows-v3");
+  assert.ok(wf.length);
+  for (const a of wf) assert.equal(Boolean(a.notes?.some((n) => /"Workflows API & MCP"/.test(n))), /WORKFLOW_API_NOT_ENABLED_FOR_LOCATION/.test(a.description), `${a.id}: the note is on the ops whose page names the 403, and only there`);
 });
 
 test("on the rebuilt catalogue, the new writes that touch money, run something live, change permissions or act in public need confirmation", () => {

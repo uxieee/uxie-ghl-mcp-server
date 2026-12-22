@@ -1,3 +1,6 @@
 {
-  "2021-07-28 PUT /ad-publishing/facebook/ads": "ad-manager__fb-upsert-ad-2021-07-28"
+  "2021-07-28 PUT /ad-publishing/facebook/ads": "ad-manager__fb-upsert-ad-2021-07-28",
+  "v3 GET /locations/{}/features": "locations-v3__get-location-features",
+  "v3 PUT /locations/{}/features": "locations-v3__update-location-features",
+  "v3 PATCH /locations/{}/features": "locations-v3__patch-location-features"
 }

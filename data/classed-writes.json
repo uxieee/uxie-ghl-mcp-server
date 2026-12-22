@@ -1,0 +1,898 @@
+{
+  "agent-studio-v3__publish-managed-agent": {
+    "class": "send",
+    "confirm": true,
+    "why": "Puts the agent live: its triggers and reply channels start to act on contacts.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "agent-studio-v3__start-managed-agent-build": {
+    "class": "write",
+    "confirm": true,
+    "why": "An AI builder edits or creates an agent; the result is a saved draft, not published. The page names a fair usage limit, no price.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "agent-studio-v3__unpublish-managed-agent": {
+    "class": "send",
+    "confirm": true,
+    "why": "Takes a live agent down: its triggers stop and scheduled runs are cancelled.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "emails-v3__archive-email-campaign": {
+    "class": "write",
+    "confirm": true,
+    "why": "Hides the campaign from the list; it does not cancel sending.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "emails-v3__cancel-campaign": {
+    "class": "send",
+    "confirm": true,
+    "why": "Stops all pending sends of a campaign, its follow-up included.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "emails-v3__duplicate-email-campaign": {
+    "class": "write",
+    "confirm": true,
+    "why": "Makes a draft copy that is not scheduled.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "emails-v3__duplicate-email-template": {
+    "class": "write",
+    "confirm": true,
+    "why": "Makes a copy of a template.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "emails-v3__estimate-recipients": {
+    "class": "read",
+    "confirm": false,
+    "why": "Counts the contacts an audience matches; returns the count only and saves nothing.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "emails-v3__pause-campaign": {
+    "class": "send",
+    "confirm": true,
+    "why": "Stops a campaign that is being sent or is scheduled.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "emails-v3__preview-email-campaign": {
+    "class": "read",
+    "confirm": false,
+    "why": "Returns the saved HTML and subject; the page says it sends no email.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "emails-v3__preview-email-template": {
+    "class": "read",
+    "confirm": false,
+    "why": "Returns the saved HTML and subject; the page says it sends no email.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "emails-v3__resume-campaign": {
+    "class": "send",
+    "confirm": true,
+    "why": "Sending to real contacts starts again.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "emails-v3__test-email-campaign": {
+    "class": "send",
+    "confirm": true,
+    "why": "Sends a real email to one to five addresses.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "emails-v3__test-email-template": {
+    "class": "send",
+    "confirm": true,
+    "why": "Sends a real email to one to five addresses.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "emails-v3__unarchive-email-campaign": {
+    "class": "write",
+    "confirm": true,
+    "why": "Shows the campaign in the list again.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "emails-v3__upsert-campaign-variation": {
+    "class": "write",
+    "confirm": true,
+    "why": "Creates or overwrites one A/B version of a campaign that is not being sent.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "emails-v3__validate-email-campaign": {
+    "class": "read",
+    "confirm": false,
+    "why": "Checks the content for errors; overrides are checked without saving.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__cancel-attendee": {
+    "class": "send",
+    "confirm": true,
+    "why": "Cancels every seat of the registration, stops its QR passes and notifies the buyer.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__create-check-in": {
+    "class": "write",
+    "confirm": true,
+    "why": "Marks one attendee as checked in. The page does not say whether automations start on it.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__create-event": {
+    "class": "write",
+    "confirm": true,
+    "why": "Creates a draft event; publishing is a separate call.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__create-exhibitor": {
+    "class": "write",
+    "confirm": true,
+    "why": "Adds a booth, listed on the event page unless hidden.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__create-exhibitor-member": {
+    "class": "access",
+    "confirm": true,
+    "why": "Gives a contact booth access in the attendee app, and overwrites the contact's business name.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__create-schedule-session": {
+    "class": "write",
+    "confirm": true,
+    "why": "Adds a session to the agenda.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__create-speaker": {
+    "class": "write",
+    "confirm": true,
+    "why": "Adds a speaker, visible unless hidden.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__create-sponsor-tier": {
+    "class": "write",
+    "confirm": true,
+    "why": "Adds a sponsor tier with its sponsors.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__create-ticket": {
+    "class": "money",
+    "confirm": true,
+    "why": "Puts a ticket on sale at a price, visible unless set otherwise.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__delete-event": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes the event.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__delete-exhibitor": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes the booth; its members lose access.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__delete-exhibitor-member": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Removes the member; their booth access ends at once.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__delete-schedule-session": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes a session from the agenda.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__delete-speaker": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes the speaker and removes them from every session.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__delete-sponsor-tier": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes the tier and its sponsors for good.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__delete-ticket": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes a ticket type nobody has bought, with its price.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__publish-event": {
+    "class": "send",
+    "confirm": true,
+    "why": "Opens the event page and registration to the public.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__unpublish-event": {
+    "class": "send",
+    "confirm": true,
+    "why": "Takes a public event back to draft.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__update-event": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes the event, date and place included. On a published event visitors see it at once; the page does not say whether attendees are told.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__update-exhibitor": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes a booth; a new name also renames the company of its members.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__update-exhibitor-member": {
+    "class": "access",
+    "confirm": true,
+    "why": "Can make a booth member an admin of the booth.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__update-schedule-session": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes a session of the agenda.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__update-speaker": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes a speaker.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__update-sponsor-tier": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes a tier; a sent sponsor list replaces the old one, and sponsors left out are removed.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "events-management-v3__update-ticket": {
+    "class": "money",
+    "confirm": true,
+    "why": "Changes the price buyers pay, or pauses and resumes sales.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "links-v3__bulk-delete-trigger-link-folders": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes up to 100 folders; the links inside are kept.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "links-v3__bulk-delete-trigger-links": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes up to 100 trigger links in one call.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "links-v3__create-trigger-link-folder": {
+    "class": "write",
+    "confirm": true,
+    "why": "Creates an empty folder.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "links-v3__delete-trigger-link-folder": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes a folder; the links inside are kept.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "links-v3__move-trigger-links-to-folder": {
+    "class": "write",
+    "confirm": true,
+    "why": "Moves links between folders; the links do not change.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "links-v3__rename-trigger-link-folder": {
+    "class": "write",
+    "confirm": true,
+    "why": "Renames a folder.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "links__bulk-delete-trigger-link-folders": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes up to 100 folders; the links inside are kept.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "links__bulk-delete-trigger-links": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes up to 100 trigger links in one call.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "links__create-trigger-link-folder": {
+    "class": "write",
+    "confirm": true,
+    "why": "Creates an empty folder.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "links__delete-trigger-link-folder": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes a folder; the links inside are kept.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "links__move-trigger-links-to-folder": {
+    "class": "write",
+    "confirm": true,
+    "why": "Moves links between folders; the links do not change.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "links__rename-trigger-link-folder": {
+    "class": "write",
+    "confirm": true,
+    "why": "Renames a folder.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "locations-v3__create-custom-value-v-3": {
+    "class": "write",
+    "confirm": true,
+    "why": "Creates a custom value.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "locations-v3__delete-custom-value-v-3": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes a custom value that pages and messages may use.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "locations-v3__patch-location-features": {
+    "class": "access",
+    "confirm": true,
+    "why": "Switches features of the sub-account on or off.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "locations-v3__update-custom-value-v-3": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes text that live pages and messages may show; an update without `value` clears it.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "locations-v3__update-location-features": {
+    "class": "access",
+    "confirm": true,
+    "why": "Replaces the full set of features of the sub-account; a feature left out is switched off.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "opportunities-v3__clone-pipeline": {
+    "class": "write",
+    "confirm": true,
+    "why": "Creates a copy of a pipeline in the same sub-account, with its access rules.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "opportunities-v3__create-lost-reason": {
+    "class": "write",
+    "confirm": true,
+    "why": "Adds a lost reason to the list.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "opportunities-v3__create-pipeline-permissions": {
+    "class": "access",
+    "confirm": true,
+    "why": "Sets which users can see and edit a pipeline.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "opportunities-v3__create-smart-filter": {
+    "class": "write",
+    "confirm": true,
+    "why": "Creates a saved filter on a pipeline.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "opportunities-v3__delete-lost-reason": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes a lost reason.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "opportunities-v3__delete-pipeline-permissions": {
+    "class": "access",
+    "confirm": true,
+    "why": "Removes the rule, so every user can see the pipeline again.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "opportunities-v3__delete-smart-filter": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes a smart filter; it can be restored.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "opportunities-v3__duplicate-pipeline": {
+    "class": "write",
+    "confirm": true,
+    "why": "Writes a pipeline into up to 25 OTHER sub-accounts in one call, with an agency token. Must keep asking.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "opportunities-v3__get-forecast-slippage": {
+    "class": "read",
+    "confirm": false,
+    "why": "A report over open opportunities; the filters go in the body and nothing is saved.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "opportunities-v3__get-forecast-summary": {
+    "class": "read",
+    "confirm": false,
+    "why": "A revenue report; the filters go in the body and nothing is saved.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "opportunities-v3__restore-opportunity": {
+    "class": "write",
+    "confirm": true,
+    "why": "Brings a deleted opportunity back.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "opportunities-v3__restore-pipeline": {
+    "class": "write",
+    "confirm": true,
+    "why": "Brings a deleted pipeline and its opportunities back.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "opportunities-v3__restore-smart-filter": {
+    "class": "write",
+    "confirm": true,
+    "why": "Brings a deleted filter back.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "opportunities-v3__update-lost-reason": {
+    "class": "write",
+    "confirm": true,
+    "why": "Renames a lost reason.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "opportunities-v3__update-pipeline-permissions": {
+    "class": "access",
+    "confirm": true,
+    "why": "Changes which users can see and edit a pipeline.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "opportunities-v3__update-pipeline-position": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes the order of the pipeline list.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "opportunities-v3__update-smart-filter": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes a saved filter.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "opportunities__create-lost-reason": {
+    "class": "write",
+    "confirm": true,
+    "why": "Adds a lost reason to the list.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "opportunities__create-smart-filter": {
+    "class": "write",
+    "confirm": true,
+    "why": "Creates a saved filter on a pipeline.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "opportunities__delete-lost-reason": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes a lost reason.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "opportunities__delete-smart-filter": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes a smart filter; it can be restored.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "opportunities__restore-smart-filter": {
+    "class": "write",
+    "confirm": true,
+    "why": "Brings a deleted filter back.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "opportunities__update-lost-reason": {
+    "class": "write",
+    "confirm": true,
+    "why": "Renames a lost reason.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "opportunities__update-smart-filter": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes a saved filter.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "performance-ai-v3__prompt-optimizer-cancel-optimization": {
+    "class": "write",
+    "confirm": true,
+    "why": "Stops an optimization.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "performance-ai-v3__prompt-optimizer-cancel-run": {
+    "class": "write",
+    "confirm": true,
+    "why": "Stops a test run.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "performance-ai-v3__prompt-optimizer-generate-scenarios": {
+    "class": "write",
+    "confirm": true,
+    "why": "Runs AI for up to two minutes. The page says the drafts are not saved and not billed; kept asking until a live call confirms it.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "performance-ai-v3__prompt-optimizer-register-agent": {
+    "class": "write",
+    "confirm": true,
+    "why": "Makes a test copy of an agent; the live agent does not change.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "performance-ai-v3__prompt-optimizer-replace-scenarios": {
+    "class": "write",
+    "confirm": true,
+    "why": "Replaces the whole test suite: a scenario left out is deleted.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "performance-ai-v3__prompt-optimizer-start-optimization": {
+    "class": "money",
+    "confirm": true,
+    "why": "Up to the set number of paid AI test rounds; the record carries the amount charged.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "performance-ai-v3__prompt-optimizer-start-run": {
+    "class": "money",
+    "confirm": true,
+    "why": "A paid AI test run: the run's record carries the amount charged. The call's own text does not say so.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "self-healing-v3__self-healing-apply-agent-recommendation": {
+    "class": "send",
+    "confirm": true,
+    "why": "Replaces the live prompt of an agent that talks to customers.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "self-healing-v3__self-healing-generate-agent-expectations": {
+    "class": "money",
+    "confirm": true,
+    "why": "The page asks for an acknowledgement that AI usage may be charged.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "self-healing-v3__self-healing-save-agent-expectations": {
+    "class": "write",
+    "confirm": true,
+    "why": "Replaces the whole list of checks; it starts no run.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "self-healing-v3__self-healing-set-agent-automation": {
+    "class": "money",
+    "confirm": true,
+    "why": "Schedules repeated AI runs that may be charged.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "self-healing-v3__self-healing-start-agent-run": {
+    "class": "money",
+    "confirm": true,
+    "why": "The page asks for an acknowledgement that AI usage may be charged.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "self-healing-v3__self-healing-update-agent-health-settings": {
+    "class": "money",
+    "confirm": true,
+    "why": "Sets the monthly AI budget and schedule for every agent of the sub-account.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "social-listening-v3__activate-topic": {
+    "class": "write",
+    "confirm": true,
+    "why": "Starts collecting posts again at once. The page names no price.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "social-listening-v3__create-topic": {
+    "class": "write",
+    "confirm": true,
+    "why": "Starts collecting posts at once; keywords cannot be changed later. The page names no price, so a plan limit or cost is not ruled out.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "social-listening-v3__create-topic-alert": {
+    "class": "send",
+    "confirm": true,
+    "why": "Emails a digest to the listed addresses every day or week.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "social-listening-v3__delete-topic": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Stops the topic and removes it.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "social-listening-v3__delete-topic-alert": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes the email alert.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "social-listening-v3__pause-topic": {
+    "class": "write",
+    "confirm": true,
+    "why": "Stops collecting; the data is kept.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "social-listening-v3__update-topic": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes the name, platforms or noise filters.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "social-listening-v3__update-topic-alert": {
+    "class": "send",
+    "confirm": true,
+    "why": "Changes who gets the emails, or starts them again.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "ticketing-v3__create-ticket": {
+    "class": "write",
+    "confirm": true,
+    "why": "Opens a ticket for a contact. The page does not say whether the contact or the assignee is told.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "ticketing-v3__create-ticket-category": {
+    "class": "write",
+    "confirm": true,
+    "why": "Adds a category to the help desk settings.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "ticketing-v3__create-ticket-priority": {
+    "class": "write",
+    "confirm": true,
+    "why": "Adds a priority to the help desk settings.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "ticketing-v3__create-ticket-status": {
+    "class": "write",
+    "confirm": true,
+    "why": "Adds a status to the help desk settings.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "ticketing-v3__delete-ticket": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Moves the ticket to the deleted view; only an admin in the app can restore it.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "ticketing-v3__delete-ticket-category": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes the category for good.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "ticketing-v3__delete-ticket-priority": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes the priority for good.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "ticketing-v3__delete-ticket-status": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes the status for good.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "ticketing-v3__reorder-ticket-categories": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes the display order only.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "ticketing-v3__reorder-ticket-priorities": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes the display order only.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "ticketing-v3__reorder-ticket-statuses": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes the display order only.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "ticketing-v3__update-ticket": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes, closes, reopens or assigns a ticket. The page does not say whether the contact or the assignee is told.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "ticketing-v3__update-ticket-category": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes a category of the help desk settings; `archived: true` hides it.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "ticketing-v3__update-ticket-priority": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes a priority of the help desk settings; `archived: true` hides it.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "ticketing-v3__update-ticket-status": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes a status of the help desk settings; `archived: true` hides it.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "voice-ai-v3__create-agent-version-draft": {
+    "class": "write",
+    "confirm": true,
+    "why": "Creates a hidden working copy; `replace: true` discards the draft that exists.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "voice-ai-v3__delete-agent-version": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes a saved version for good.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "voice-ai-v3__discard-agent-version-draft": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes the draft and its unpublished changes for good.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "voice-ai-v3__duplicate-agent": {
+    "class": "write",
+    "confirm": true,
+    "why": "Creates a copy without phone numbers.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "voice-ai-v3__make-agent-version-live": {
+    "class": "send",
+    "confirm": true,
+    "why": "Every new call runs the chosen version from then on.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "voice-ai-v3__patch-action": {
+    "class": "send",
+    "confirm": true,
+    "why": "Changes what a live phone agent does, for example the number it transfers to.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "voice-ai-v3__publish-agent-version-draft": {
+    "class": "send",
+    "confirm": true,
+    "why": "Every new call runs the draft from then on.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "voice-ai-v3__update-agent-version": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes the label of a saved version.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "voice-ai-v3__update-agent-version-draft": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes the title of the draft.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  }
+}

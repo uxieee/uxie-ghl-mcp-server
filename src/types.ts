@@ -12,8 +12,12 @@ export interface CatalogAction {
   versionHeader: string | null;
   /** GHL marks the op DEPRECATED in its live docs (llms-full.txt); `replacement` is the op its prose names, if any. A field, never description text: risk.ts gates on description words. */
   deprecated?: { replacement: string | null };
-  /** Facts an agent should see with the op: private beta, documented only under one tree, undocumented since … */
+  /** Facts an agent should see with the op: what a 403 means, documented only under one tree, undocumented since … */
   notes?: string[];
+  /** A write a rebuild added that nobody has read yet: it asks for confirmation until data/classed-writes.json names it. */
+  unclassed?: true;
+  /** What a person read the op to do, copied in from data/classed-writes.json by the build. */
+  classed?: Pick<ClassedWrite, "class" | "confirm">;
   /** Old path-placeholder name → the name GHL's live docs use now; the executor accepts either. */
   paramAliases?: Record<string, string>;
 }
@@ -45,6 +49,16 @@ export interface Catalog {
   categories: string[];
   actions: CatalogAction[];
 }
+
+/**
+ * What an operation does, as read from its doc page: `read` changes nothing (a search sent as POST), `write` changes
+ * records and its page names no more than that, `send` reaches people or starts or stops something live, `money` spends or
+ * moves money or credit or sets a price or budget, `delete` destroys, `access` changes who can do what.
+ */
+export type WriteClass = "read" | "write" | "send" | "money" | "delete" | "access";
+
+/** One entry of data/classed-writes.json, keyed by action id. */
+export interface ClassedWrite { class: WriteClass; confirm: boolean; why: string; by: string; date: string }
 
 /** What a call TOUCHES — the basis for confirmation gating. See risk.ts. */
 export type ActionRiskKind = "read" | "write" | "external_send" | "billing" | "delete";

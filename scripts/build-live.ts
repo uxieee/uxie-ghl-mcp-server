@@ -11,11 +11,14 @@
  *   and would rename everything).
  * - A previous action its family's tree no longer lists is carried over unchanged: "documented only under <tree>" when
  *   the other tree has it, else it must be on data/undocumented.json — or the build fails (acceptUndocumented appends it).
+ * - A new op that is not a GET is marked `unclassed` and asks for confirmation (risk.ts) until data/classed-writes.json
+ *   names it (classWrites).
  * - Nothing is ever dropped. Any failure returns catalog: null, so a partial read can never ship as a smaller catalogue.
  */
 import { extractActions } from "./build-catalog.js";
 import { opKey, type ListedOp, type OpenAPIDoc, type Tree, DOCS } from "./live-docs.js";
-import type { Catalog, CatalogAction } from "../src/types.js";
+import { WORKFLOWS_ACCESS } from "../src/instructions.js";
+import type { Catalog, CatalogAction, ClassedWrite } from "../src/types.js";
 
 export interface UndocumentedEntry { id: string; opKey: string; since: string; note: string }
 export interface TreeInput { ops: ListedOp[]; specs: Map<string, OpenAPIDoc>; sha256: string }
@@ -32,6 +35,8 @@ export interface BuildInput {
   headerHolds?: string[];
   /** "<tree> <opKey>" → id, for a NEW op whose slug id is already taken (data/id-overrides.json; a collision fails the build until named here). */
   idOverrides?: Record<string, string>;
+  /** Action id → what a person read a new write to do (data/classed-writes.json). */
+  classed?: Record<string, ClassedWrite>;
 }
 export interface BuildReport {
   counts: Record<string, number>;
@@ -46,7 +51,25 @@ export interface BuildReport {
 const TREES: Tree[] = ["v3", "2021-07-28"];
 const familyOf = (category: string): Tree => (category.endsWith("-v3") ? "v3" : "2021-07-28");
 const placeholders = (path: string) => [...path.replace(/\\([{}])/g, "$1").matchAll(/\{([^}]+)\}/g)].map((m) => m[1]);
-const WORKFLOWS_NOTE = "private beta: GHL allow-lists locations; others get 403 WORKFLOW_API_NOT_ENABLED_FOR_LOCATION (ours, 2026-10-29)";
+const WORKFLOWS_NOTE = `${WORKFLOWS_ACCESS} (ours, 2026-12-22)`;
+
+/**
+ * Marks the writes. A `fresh` id (new in this build) that is not a GET gets `unclassed`; so does one whose entry was
+ * taken out of data/classed-writes.json. A named id gets its class instead. Throws on an entry that would do nothing
+ * (an id the catalogue lacks) or lie (a consequence with confirm:false).
+ */
+export function classWrites(actions: CatalogAction[], classed: Record<string, ClassedWrite>, fresh: Set<string>): CatalogAction[] {
+  const ids = new Set(actions.map((a) => a.id));
+  for (const [id, c] of Object.entries(classed)) {
+    if (!ids.has(id)) throw new Error(`data/classed-writes.json names ${id}, which is not in the catalogue`);
+    if (!c.confirm && c.class !== "read" && c.class !== "write") throw new Error(`data/classed-writes.json: ${id} is classed ${c.class} with confirm:false`);
+  }
+  return actions.map(({ unclassed, classed: was, ...a }) => {
+    const c = classed[a.id];
+    if (c) return { ...a, classed: { class: c.class, confirm: c.confirm } };
+    return a.method !== "GET" && (unclassed || was || fresh.has(a.id)) ? { ...a, unclassed: true as const } : a;
+  });
+}
 
 export function buildFromLive(input: BuildInput): { catalog: Catalog | null; report: BuildReport; failures: string[]; undocumented: UndocumentedEntry[] } {
   const failures: string[] = [];
@@ -90,12 +113,14 @@ export function buildFromLive(input: BuildInput): { catalog: Catalog | null; rep
         }
       }
       const dep = input.deprecated[t].get(key);
-      const notes = t === "v3" && /^\/workflows(\/|$)/.test(fresh.path) ? [WORKFLOWS_NOTE] : [];
-      const shape = (id: string, category: string, versionHeader: string | null, aliases?: Record<string, string>): CatalogAction => ({
+      // On the pages that name this 403; the plain workflow list has no such limit.
+      const notes = t === "v3" && fresh.description.includes("WORKFLOW_API_NOT_ENABLED_FOR_LOCATION") ? [WORKFLOWS_NOTE] : [];
+      const shape = (id: string, category: string, versionHeader: string | null, aliases?: Record<string, string>, marks: Pick<CatalogAction, "unclassed" | "classed"> = {}): CatalogAction => ({
         ...fresh, id, category, versionHeader,
         ...(dep !== undefined ? { deprecated: { replacement: dep } } : {}),
         ...(notes.length ? { notes } : {}),
         ...(aliases && Object.keys(aliases).length ? { paramAliases: aliases } : {}),
+        ...marks,
       });
       const matches = byKey.get(`${t} ${key}`) ?? [];
       if (matches.length) {
@@ -113,7 +138,7 @@ export function buildFromLive(input: BuildInput): { catalog: Catalog | null; rep
           }
           oldNames.forEach((n, i) => { if (newNames[i] && newNames[i] !== n) aliases[n] = newNames[i]; });
           if (Object.keys(aliases).length) report.aliases.push({ id: p.id, aliases });
-          const action = shape(p.id, p.category, header, aliases);
+          const action = shape(p.id, p.category, header, aliases, { ...(p.unclassed && { unclassed: p.unclassed }), ...(p.classed && { classed: p.classed }) });
           // Params GHL stopped documenting are kept, optional, so a caller's filter is not silently dropped ("Nothing removed").
           const dropped = p.parameters.filter((q) => q.in !== "path" && !action.parameters.some((x) => x.name === q.name && x.in === q.in));
           if (dropped.length) {
@@ -140,7 +165,10 @@ export function buildFromLive(input: BuildInput): { catalog: Catalog | null; rep
     if (listed[fam].has(key)) continue;
     const other: Tree = fam === "v3" ? "2021-07-28" : "v3";
     if (listed[other].has(key)) {
-      out.push({ ...p, notes: [...(p.notes ?? []).filter((n) => !/^documented only under/.test(n)), `documented only under ${other}`] });
+      // The other tree's page is now the only one, so its DEPRECATED mark counts for this id too.
+      const dep = input.deprecated[other].get(key);
+      out.push({ ...p, ...(dep !== undefined ? { deprecated: { replacement: dep } } : {}),
+        notes: [...(p.notes ?? []).filter((n) => !/^documented only under/.test(n)), `documented only under ${other}`] });
       report.carried.push({ id: p.id, why: `documented only under ${other}` });
       continue;
     }
@@ -155,7 +183,11 @@ export function buildFromLive(input: BuildInput): { catalog: Catalog | null; rep
   for (const a of out) seen.set(a.id, (seen.get(a.id) ?? 0) + 1);
   for (const [id, n] of seen) if (n > 1) failures.push(`id collision: ${id} (${n} actions)`);
 
+  let marked = out;
+  try { marked = classWrites(out, input.classed ?? {}, new Set(report.newIds)); } catch (e) { failures.push((e as Error).message); }
+
   report.counts.actions = out.length;
+  report.counts.unclassed = marked.filter((a) => a.unclassed).length;
   report.counts.opKeys = new Set(out.map((a) => opKey(a.method, a.path))).size;
   report.counts.new = report.newIds.length;
   report.counts.carried = report.carried.length;
@@ -166,7 +198,7 @@ export function buildFromLive(input: BuildInput): { catalog: Catalog | null; rep
     baseUrl: input.previous.baseUrl || "https://services.leadconnectorhq.com",
     totalActions: out.length,
     categories: [...new Set(out.map((a) => a.category))].sort(),
-    actions: out,
+    actions: marked,
   };
   return { catalog, report, failures, undocumented };
 }

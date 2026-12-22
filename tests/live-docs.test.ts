@@ -72,3 +72,11 @@ test("opKey treats :id, {id} and escaped \\{id\\} the same and drops the trailin
   assert.equal(opKey("get", "/courses/:id/"), opKey("GET", "/courses/{courseId}"));
   assert.equal(opKey("DELETE", "/workflows/\\{workflowId\\}"), "DELETE /workflows/{}");
 });
+
+test("deprecatedOps reads the replacement GHL writes as a Markdown link or in backticks", () => {
+  const block = (path: string, prose: string) => `### T\n\nGET ${path}\nURL: x\n\nDEPRECATED.\n${prose}\n`;
+  const d = deprecatedOps(["", block("/locations/{locationId}/customValues", "Use [GET /locations/{locationId}/custom-values](/docs/ghl/locations/x) with the header `Version: v3` instead."),
+    block("/locations/{locationId}/permissions", "Use `GET /locations/{locationId}/features` (feature-permissions framework).")].join("\n"));
+  assert.equal(d.get("GET /locations/{}/customValues"), "GET /locations/{locationId}/custom-values");
+  assert.equal(d.get("GET /locations/{}/permissions"), "GET /locations/{locationId}/features");
+});

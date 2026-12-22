@@ -8,6 +8,14 @@
 import type { Catalog } from "./types.js";
 
 /**
+ * What a 403 from the public Workflows API means. One text for the instructions, the tips, the search note and the
+ * catalogue's notes. GHL opened the API to chosen sub-accounts in October 2026 and put it behind a Labs switch on
+ * 2026-12-18, so it can answer in one client's account and refuse in the next.
+ */
+export const WORKFLOWS_ACCESS =
+  "Access depends on each sub-account: a 403 WORKFLOW_API_NOT_ENABLED_FOR_LOCATION means the switch \"Workflows API & MCP\" (Settings, Labs) is off for it or its agency, not that the token or scope is wrong.";
+
+/**
  * Counts are computed from the catalogue the server ships with, never typed: the typed operation and missing-header
  * counts went stale the day the catalogue was rebuilt from GHL's live docs (W3, 2026-10-29).
  */
@@ -19,14 +27,15 @@ export function serverInstructions(catalog: Catalog): string {
     "Flow: search_actions (find it) -> describe_action (its schema) -> execute_action (call it).",
     "search_actions returns compact stubs. Call describe_action on the ONE id you chose; do not set compact=false, which inlines a full schema per hit.",
     `GHL publishes most endpoints twice (a v2 spec and a v3 twin at the same method+path). Search returns one row per operation and names the other as alsoAvailableAs; either id works.${lacking ? ` A -v3 CATEGORY does not guarantee the v3 header \u2014 ${lacking} lack it \u2014 so prefer the id search gives you.` : ""}`,
-    "describe_action shows GHL's own marks: deprecated (with the replacement GHL names) and notes such as private beta or undocumented since a date. Prefer an op that is not deprecated.",
+    "describe_action shows GHL's own marks: deprecated (with the replacement GHL names) and notes such as what a 403 means or undocumented since a date. Prefer an op that is not deprecated.",
     "execute_action extras are TOP-LEVEL, not inside params: result_filter, result_fields, result_offset, result_limit (0 = count only), dry_run, confirm, locationId.",
-    "Sends, publishes, deletes, cancels, billing, payout, advertising and permission mutations, and calls that run or ship something live, need confirm=true after a dry_run preview.",
+    "Sends, publishes, deletes, cancels, billing, payout, advertising and permission mutations, and calls that run or ship something live, need confirm=true after a dry_run preview. So does a write GHL added that nobody has classed yet.",
     "Conversation AI agent create/update with mode other than \"off\" (auto-pilot or suggestive) also needs confirm=true: an agent with enabled outbound triggers will start texting contacts on CRM events, with no workflow.",
     "A spec-required field you omit returns a WARNING, not an error: GHL marks fields required that the API accepts without. The call is sent and GHL decides. Only a missing PATH param is fatal.",
     "Undocumented body keys pass through, so spec gaps do not block valid requests.",
     "Rate limits are GHL's: 100 requests per 10 seconds and 200,000 per day per sub-account. A rate-limited call waits once and retries once when GHL says it may; a spent daily quota is reported with its reset time.",
-    "Pipelines are writable (opportunities-v3__create-pipeline / update / delete). Workflows have a public API in private beta: GHL allow-lists locations, others get 403 WORKFLOW_API_NOT_ENABLED_FOR_LOCATION.",
+    "Pipelines are writable (opportunities-v3__create-pipeline / update / delete).",
+    `Workflows have a public API (workflows-v3__*). ${WORKFLOWS_ACCESS}`,
     "Commerce: products__* and payments__* are the source of truth; direct Stripe access is rarely needed.",
   ].join("\n");
 }

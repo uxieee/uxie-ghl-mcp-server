@@ -6,6 +6,7 @@
  *   npm run build-catalog                         fetch fresh (about 1,600 pages, 1–2 minutes)
  *   npm run build-catalog -- --offline            rebuild from .cache/live-docs/ only
  *   npm run build-catalog -- --accept-undocumented  add newly undocumented previous ops to data/undocumented.json
+ *   npm run build-catalog -- --reclass            no fetch: apply a changed data/classed-writes.json to the catalogue
  *
  * Until 2026-10-29 the source was GitHub's GoHighLevel/highlevel-api-docs, which stopped moving in June while the live
  * docs gained the Workflows and Courses APIs (203 operations behind).
@@ -15,11 +16,14 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { applyCatalogOverrides } from "../src/catalog-overrides.js";
 import { TREES, cachedFetch, listOps, fetchOpSpec, deprecatedOps, llmsFullUrl, type Tree, type OpenAPIDoc } from "./live-docs.js";
-import { buildFromLive, type UndocumentedEntry } from "./build-live.js";
+import { buildFromLive, classWrites, type UndocumentedEntry } from "./build-live.js";
+import type { ClassedWrite } from "../src/types.js";
 
-const MIN_ACTIONS = 1100;
-const MIN_CATEGORIES = 75;
-const FLOORS: Record<Tree, number> = { v3: 800, "2021-07-28": 700 };
+// 95% of the 2026-12-22 build (1,822 actions, 97 categories; 1,002 and 758 operations listed), so a partial read cannot
+// pass. Raise them with every rebuild that grows.
+const MIN_ACTIONS = 1730;
+const MIN_CATEGORIES = 92;
+export const FLOORS: Record<Tree, number> = { v3: 951, "2021-07-28": 720 };
 const data = (f: string) => fileURLToPath(new URL(`../data/${f}`, import.meta.url));
 const readJSON = <T>(f: string, fallback: T): T => (existsSync(data(f)) ? JSON.parse(readFileSync(data(f), "utf8")) : fallback);
 
@@ -178,6 +182,13 @@ export function extractActions(spec: any, category: string): CatalogAction[] {
 }
 
 async function main() {
+  if (process.argv.includes("--reclass")) {
+    const catalog = readJSON("catalog.json", null as any);
+    const actions = classWrites(catalog.actions, readJSON<Record<string, ClassedWrite>>("classed-writes.json", {}), new Set());
+    writeFileSync(data("catalog.json"), JSON.stringify({ ...catalog, actions }, null, 2));
+    console.log(`Classes applied; ${actions.filter((a) => a.unclassed).length} writes are unclassed and ask first`);
+    return;
+  }
   const offline = process.argv.includes("--offline");
   const acceptUndocumented = process.argv.includes("--accept-undocumented");
   const get = cachedFetch({ dir: fileURLToPath(new URL("../.cache/live-docs/", import.meta.url)), offline });
@@ -203,6 +214,7 @@ async function main() {
     undocumented: readJSON<UndocumentedEntry[]>("undocumented.json", []),
     headerHolds: readJSON<string[]>("header-holds.json", []),
     idOverrides: readJSON<Record<string, string>>("id-overrides.json", {}),
+    classed: readJSON<Record<string, ClassedWrite>>("classed-writes.json", {}),
   });
   const failures = [...fetchFailures, ...result.failures];
   const r = result.report;

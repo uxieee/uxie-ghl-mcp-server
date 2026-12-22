@@ -2,14 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { buildFromLive } from "../scripts/build-live.js";
 import type { ListedOp, OpenAPIDoc, Tree } from "../scripts/live-docs.js";
-import type { CatalogAction } from "../src/types.js";
+import type { CatalogAction, ClassedWrite } from "../src/types.js";
 
 // A one-operation OpenAPI doc, the shape every live op page embeds.
-function doc(method: string, path: string, { params = [] as any[], version = "v3", body }: { params?: any[]; version?: string; body?: any } = {}): OpenAPIDoc {
+function doc(method: string, path: string, { params = [] as any[], version = "v3", body, description = "d" }: { params?: any[]; version?: string; body?: any; description?: string } = {}): OpenAPIDoc {
   return {
     openapi: "3.0.0", info: { title: "t", version: "1" },
     paths: { [path]: { [method.toLowerCase()]: {
-      operationId: "camelCaseId", summary: `${method} ${path}`, description: "d",
+      operationId: "camelCaseId", summary: `${method} ${path}`, description,
       parameters: [{ name: "Version", in: "header", required: true, schema: { type: "string", enum: [version] } }, ...params],
       ...(body ? { requestBody: { required: true, content: { "application/json": { schema: body } } } } : {}),
     } } },
@@ -24,13 +24,14 @@ const prev = (id: string, method: string, path: string, extra: Partial<CatalogAc
   requestBody: null, versionHeader: id.split("__")[0].endsWith("-v3") ? "2021-07-28" : "2021-04-15", ...extra,
 });
 
-function world(over: { v3?: [ListedOp, OpenAPIDoc][]; dated?: [ListedOp, OpenAPIDoc][]; previous?: CatalogAction[]; undocumented?: any[]; acceptUndocumented?: boolean; deprecated?: any; idOverrides?: Record<string, string> } = {}) {
+function world(over: { v3?: [ListedOp, OpenAPIDoc][]; dated?: [ListedOp, OpenAPIDoc][]; previous?: CatalogAction[]; undocumented?: any[]; acceptUndocumented?: boolean; deprecated?: any; idOverrides?: Record<string, string>; classed?: Record<string, ClassedWrite> } = {}) {
   const v3 = over.v3 ?? [
     [op("v3", "contacts", "update-contact", "PUT", "/contacts/{contactId}"), doc("PUT", "/contacts/{contactId}", { params: [{ name: "contactId", in: "path", required: true, schema: { type: "string" } }] })],
     [op("v3", "ad-publishing", "fb-get-pages", "GET", "/ad-publishing/facebook/pages"), doc("GET", "/ad-publishing/facebook/pages")],
     [op("v3", "ad-publishing", "fb-new-thing", "POST", "/ad-publishing/facebook/new"), doc("POST", "/ad-publishing/facebook/new")],
     [op("v3", "users", "update-user", "PUT", "/users/{userId}"), doc("PUT", "/users/{userId}")],
-    [op("v3", "workflows", "update-workflow", "PUT", "/workflows/{workflowId}"), doc("PUT", "/workflows/{workflowId}", { params: [{ name: "workflowId", in: "path", required: true, schema: { type: "string" } }] })],
+    [op("v3", "workflows", "update-workflow", "PUT", "/workflows/{workflowId}"), doc("PUT", "/workflows/{workflowId}", { description: "Receives 403 `WORKFLOW_API_NOT_ENABLED_FOR_LOCATION`.", params: [{ name: "workflowId", in: "path", required: true, schema: { type: "string" } }] })],
+    [op("v3", "workflows", "get-workflow", "GET", "/workflows/"), doc("GET", "/workflows/")],
   ];
   const dated = over.dated ?? [
     [op("2021-07-28", "contacts", "update-contact", "PUT", "/contacts/{contactId}"), doc("PUT", "/contacts/{contactId}", { version: "2021-07-28" })],
@@ -50,6 +51,7 @@ function world(over: { v3?: [ListedOp, OpenAPIDoc][]; dated?: [ListedOp, OpenAPI
     previous: { generatedAt: "", baseUrl: "https://services.leadconnectorhq.com", totalActions: previous.length, categories: [], actions: previous },
     undocumented: over.undocumented ?? [], acceptUndocumented: over.acceptUndocumented ?? false,
     today: "2026-10-29", fetchedAt: "2026-10-29T00:00:00Z", floors: { v3: 1, "2021-07-28": 1 }, idOverrides: over.idOverrides,
+    classed: over.classed,
   });
 }
 const get = (r: ReturnType<typeof world>, id: string) => r.catalog!.actions.find((a) => a.id === id)!;
@@ -109,8 +111,51 @@ test("a DEPRECATED op gets the deprecated field; its description is unchanged", 
   assert.equal(a.description, "d");
 });
 
-test("v3 workflows ops carry the private-beta note", () => {
-  assert.match(get(world(), "workflows-v3__update-workflow").notes!.join(" "), /private beta/);
+test("v3 workflows ops say that access depends on the sub-account and name the Labs switch behind the 403", () => {
+  const notes = get(world(), "workflows-v3__update-workflow").notes!.join(" ");
+  assert.match(notes, /depends on each sub-account/);
+  assert.match(notes, /WORKFLOW_API_NOT_ENABLED_FOR_LOCATION/);
+  assert.match(notes, /"Workflows API & MCP"[^.]*Labs/);
+  assert.doesNotMatch(notes, /private beta|allow-list/);
+  assert.equal(get(world(), "workflows-v3__get-workflow").notes, undefined, "the plain list is open to every sub-account");
+});
+
+test("the unclassed mark goes on new writes only, survives a second rebuild, and a classed id loses it", () => {
+  const read = { confirm: false, class: "read", why: "x", by: "t", date: "2026-10-29" } as const;
+  const gen1 = world();
+  assert.equal(get(gen1, "ad-publishing-v3__fb-new-thing").unclassed, true, "a new POST");
+  assert.equal(get(gen1, "users-v3__update-user").unclassed, true, "a new PUT");
+  assert.equal(get(gen1, "contacts-v3__update-contact").unclassed, undefined, "a write the previous catalogue had");
+  assert.equal(get(gen1, "ad-publishing-v3__fb-get-pages").unclassed, undefined, "a GET");
+  const gen2 = world({ previous: gen1.catalog!.actions });
+  assert.deepEqual(gen2.report.newIds, []);
+  assert.equal(get(gen2, "ad-publishing-v3__fb-new-thing").unclassed, true, "still nobody has read it");
+  const gen3 = world({ previous: gen2.catalog!.actions, classed: { "ad-publishing-v3__fb-new-thing": read, "users-v3__update-user": { ...read, confirm: true, class: "access" } } });
+  assert.equal(get(gen3, "ad-publishing-v3__fb-new-thing").unclassed, undefined);
+  assert.equal(get(gen3, "users-v3__update-user").unclassed, undefined);
+  assert.deepEqual(get(gen3, "users-v3__update-user").classed, { class: "access", confirm: true });
+  const gen4 = world({ previous: gen3.catalog!.actions, classed: {} });
+  for (const id of ["users-v3__update-user", "ad-publishing-v3__fb-new-thing"]) {
+    assert.equal(get(gen4, id).unclassed, true, `${id}: a class taken back asks again`);
+    assert.equal(get(gen4, id).classed, undefined, id);
+  }
+});
+
+test("the unclassed mark survives on a write that leaves the docs", () => {
+  const gen1 = world();
+  const gen2 = world({ previous: gen1.catalog!.actions, acceptUndocumented: true, v3: [
+    [op("v3", "contacts", "update-contact", "PUT", "/contacts/{contactId}"), doc("PUT", "/contacts/{contactId}")]] });
+  assert.equal(get(gen2, "users-v3__update-user").unclassed, true);
+});
+
+test("a class for an id that is not in the catalogue fails the build", () => {
+  const r = world({ classed: { "users-v3__typo": { confirm: false, class: "read", why: "x", by: "t", date: "2026-10-29" } } });
+  assert.equal(r.catalog, null); assert.match(r.failures.join("\n"), /users-v3__typo/);
+});
+
+test("an action carried over from the other tree takes that tree's DEPRECATED mark", () => {
+  const r = world({ deprecated: { v3: new Map(), "2021-07-28": new Map([["POST /brand-boards", "POST /brand-boards/v2"]]) } });
+  assert.deepEqual(get(r, "brand-boards-v3__createBrandBoard").deprecated, { replacement: "POST /brand-boards/v2" });
 });
 
 test("an id collision fails the build", () => {

@@ -241,7 +241,7 @@ Top-level arguments on `execute_action`, **not** inside `params`:
 | `result_fields` | comma-separated fields to keep — works on lists *and* single records |
 | `result_offset` / `result_limit` | paginate array responses; `result_limit=0` returns just a count |
 | `dry_run` | preview the routed request without calling GHL |
-| `confirm` | required for sends, publishes, deletes, cancels, billing and advertising mutations |
+| `confirm` | required for sends, publishes, deletes, cancels, billing, access and advertising mutations, and for writes GHL added lately |
 | `locationId` | which sub-account to operate on |
 
 ### What the server does for you
@@ -269,9 +269,10 @@ Top-level arguments on `execute_action`, **not** inside `params`:
 Limitations of GHL's public API, not of this server. Search results say so explicitly, so an
 agent stops instead of hunting for endpoints that do not exist.
 
-- **Workflows** — GHL's public Workflows API (`workflows-v3__*`: definition, publish, search,
-  logs) is in private beta: GHL allow-lists locations and answers 403 elsewhere. Without it,
-  only the workflow list (`workflows__get-workflow`) is public.
+- **Workflows** — GHL has a public Workflows API (`workflows-v3__*`: create, definition, publish, search,
+  logs), but access depends on each sub-account. A 403 `WORKFLOW_API_NOT_ENABLED_FOR_LOCATION` means the switch
+  "Workflows API & MCP" (Settings, Labs) is off for it or its agency; the token and scopes are fine. Without it, only
+  the workflow list (`workflows__get-workflow`) is public.
 - **SMS template creation** — no public endpoint; `/locations/{locationId}/templates` supports
   list and delete. Email templates *can* be created (`emails-v3__create-email-template`; GHL marks
   the older `emails__create-template` builder deprecated).

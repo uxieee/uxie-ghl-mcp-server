@@ -6,7 +6,17 @@
  * heuristic both over-fires on harmless reads and misses a destructive endpoint with a mild
  * summary.
  */
-import type { CatalogAction, ActionRisk, ActionRiskKind } from "./types.js";
+import type { CatalogAction, ActionRisk, ActionRiskKind, WriteClass } from "./types.js";
+
+/** What each class of data/classed-writes.json adds: the kind it gates under and the sentence the agent reads. */
+const CLASS_RISK: Record<WriteClass, { kind?: ActionRiskKind; note: string }> = {
+  read: { note: "Classed as a read: it changes nothing." },
+  write: { note: "Classed as a plain write: it changes records, and its doc page names no send, charge or delete." },
+  send: { kind: "external_send", note: "Classed as a send: it reaches people, or starts or stops something live." },
+  money: { kind: "billing", note: "Classed as money: it spends or moves money or credit, or sets a price or budget." },
+  delete: { kind: "delete", note: "Classed as destructive: it deletes, cancels or overwrites." },
+  access: { note: "Classed as access: it changes who can do what in the account." },
+};
 
 /**
  * `all` is the catalogue the action came from. GHL publishes most endpoints twice (a v2 and a v3
@@ -112,7 +122,21 @@ function baseRisk(action: CatalogAction): ActionRisk {
     if (/\/comments\/\{[^}]+\}\/\{[^}]+\}\/like$/.test(p)) { kinds.add("external_send"); notes.push("Acts in public on a connected social account."); }
   }
 
+  // A write the rebuild added and nobody has read yet asks, whatever its words say: the words let a billing write through
+  // once. After that the class a person gave it (data/classed-writes.json) gates it. A class only ever ADDS a gate:
+  // confirm:false lifts the unclassed rule and nothing above. See scripts/build-live.ts, classWrites.
+  if (action.unclassed) {
+    forced = true;
+    notes.push("New in GHL's docs and nobody has classed it yet, so it asks first.");
+  }
+  if (action.classed) {
+    const c = CLASS_RISK[action.classed.class];
+    if (c.kind) kinds.add(c.kind);
+    notes.push(c.note);
+  }
+
   const requiresConfirmation =
+    action.classed?.confirm === true ||
     method !== "GET" && (
       forced ||
       kinds.has("delete") ||

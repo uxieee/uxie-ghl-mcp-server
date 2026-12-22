@@ -2,6 +2,7 @@
  * Manual corrections and search boosts for catalog actions.
  * Applied at startup — survives catalog regeneration from OpenAPI specs.
  */
+import { WORKFLOWS_ACCESS } from "./instructions.js";
 
 export interface ActionTip {
   /** Note shown alongside this action in search results */
@@ -120,7 +121,7 @@ export const ACTION_TIPS: Record<string, ActionTip> = {
   "workflows__get-workflow": {
     note: [
       "Read-only workflow list.",
-      "GHL's public Workflows API (workflows-v3__*: definition, publish, search, logs) is in private beta: GHL allow-lists locations, others get 403.",
+      `GHL's public Workflows API is workflows-v3__* (definition, publish, search, logs). ${WORKFLOWS_ACCESS}`,
     ].join(" "),
     searchBoost: [
       "list workflows",

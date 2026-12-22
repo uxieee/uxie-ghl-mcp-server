@@ -6,7 +6,7 @@ import { executeAction, previewActionRequest } from "../src/executor.js";
 import { applyCatalogOverrides } from "../src/catalog-overrides.js";
 import { ACTION_TIPS } from "../src/action-tips.js";
 import { AccountsRegistry, probeLocation, validateAccountsFile } from "../src/accounts.js";
-import { assertCatalogCompleteness, extractActions } from "../scripts/build-catalog.js";
+import { FLOORS, assertCatalogCompleteness, extractActions } from "../scripts/build-catalog.js";
 import type { Catalog, CatalogAction } from "../src/types.js";
 import { inferActionRisk, requiresActionConfirmation } from "../src/risk.js";
 import { readFileSync as readCatalogFile } from "node:fs";
@@ -647,7 +647,13 @@ test("catalog completeness assertion fails closed for tiny catalogs", () => {
     () => assertCatalogCompleteness(2, 1),
     /unexpectedly small catalog/
   );
-  assert.doesNotThrow(() => assertCatalogCompleteness(1207, 83));
+  assert.throws(() => assertCatalogCompleteness(1614, 77), /unexpectedly small catalog/, "the size of the 2026-11-06 catalogue is a partial read now");
+  assert.doesNotThrow(() => assertCatalogCompleteness(1822, 97));
+});
+
+test("each docs tree has a floor of 95% of what the 2026-12-22 build read", () => {
+  assert.ok(FLOORS.v3 >= 951, String(FLOORS.v3));
+  assert.ok(FLOORS["2021-07-28"] >= 720, String(FLOORS["2021-07-28"]));
 });
 
 test("build-catalog detects a case-insensitive Version header and keeps it out of params", () => {

@@ -4,6 +4,23 @@
 
 **The catalogue is built from GHL's live API docs**, not the GitHub docs repo, which stopped moving in June.
 
+- **Rebuild 2026-12-22 (no version bump, nothing published).** 1,822 actions (was 1,614). GHL's v3 docs list 1,002
+  operations (was 822), the dated docs 758 (was 741).
+  - **Added, 208: 80 reads and 128 writes.** Events (45), opportunities (33: pipeline permissions, copy and restore, smart
+    filters, lost reasons, forecast), help desk tickets (19), social listening (19), email campaigns and templates (16),
+    Self Healing (15), Performance AI prompt tests (14), Voice AI versions and actions (14), trigger-link folders (14),
+    custom values at their new path and sub-account features (8), Managed Agent builds and publishing (4), reviews (3),
+    webhook keys (2), trends (2). Links, opportunities, webhook keys and trends count both trees.
+  - **A new write asks first until somebody has read it.** The build marks it `unclassed`; `data/classed-writes.json` then
+    says what it does (read, write, send, money, delete or access), and that class gates it, whatever its description says.
+    All 128 are classed. Example: starting a Performance AI test run is charged, and its description does not say so.
+  - **Moved by GHL, 7.** In the v3 docs custom values went from `/customValues` to `/custom-values` and sub-account
+    permissions from `/permissions` to `/features`. The old ids stay, marked deprecated with the replacement.
+  - **Left the docs, 4:** restore a note and update note attachments, in both trees. They stay, marked undocumented.
+  - **Deprecated marks** now show the replacement when GHL writes it as a link or in backticks, and reach ids that only the
+    other tree still documents.
+  - **Workflows API:** access depends on each sub-account. The texts name the Labs switch behind the 403.
+  - `npm run build-catalog -- --reclass` applies a changed class without fetching.
 - **Rebuild 2026-11-06 (delta on the 2026-10-29 build; no version bump, nothing published).** 1,614 actions (was 1,603).
   - **Added, 11:** Wallet v3 (9: balance, transactions, billing and usage summaries, usage records, complimentary
     credits) and Count Contacts in both trees (`contacts-v3__count-contacts`, `contacts__count-contacts`).
@@ -29,7 +46,7 @@
 - **Version headers fixed.** 30 operations (store, marketplace, funnels, conversations, phone-system) sent no `Version`
   header and failed with 401 on every call. They now send `v3`, checked live.
 - **GHL's own marks reach the agent.** `describe_action` shows `deprecated` (with the replacement GHL names) and notes
-  such as "private beta" (the Workflows API is allow-listed by GHL). Search prefers a twin that isn't deprecated.
+  such as what a 403 from the Workflows API means. Search prefers a twin that isn't deprecated.
 - **Fixes.**
   - 11 operations whose path placeholders GHL never declared can be called now.
   - Path parameters GHL renamed still accept their old names.

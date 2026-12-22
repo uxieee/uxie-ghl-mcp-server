@@ -6,6 +6,7 @@ import type { AccountsRegistry } from "./accounts.js";
 import { RateLimiter } from "./rate-limiter.js";
 import type { RateBudget } from "./rate-budget.js";
 import type { ActionTip } from "./action-tips.js";
+import { WORKFLOWS_ACCESS } from "./instructions.js";
 import type { Catalog, CatalogAction, ActionRisk } from "./types.js";
 import { filterResponseData, projectResponseFields, countArrayItems, paginateResponseData, smartStringify, truncateString } from "./response-shaping.js";
 import { locationShapeOf, twinIdOf, categoryFamily, collapseTwins, preferTwin } from "./twins.js";
@@ -139,7 +140,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           ? { required: action.requestBody.required, schema: action.requestBody.schema }
           : null,
         ...(tip?.note && { note: tip.note }),
-        // GHL's own marks (W3): DEPRECATED in its live docs, private beta, documented only under one tree, …
+        // GHL's own marks (W3): DEPRECATED in its live docs, what a 403 means, documented only under one tree, …
         ...(action.deprecated && { deprecated: action.deprecated }),
         ...(action.notes?.length && { notes: action.notes }),
         // Search collapses twins, but an agent can reach describe_action with either id
@@ -849,7 +850,7 @@ function buildIntentGuidance(
     /(step|steps|trigger|triggers|condition|conditions|detail|details|ai agent|ai agents)/.test(normalized);
   if (asksForWorkflowInternals || category === "workflows") {
     pushNote(
-      "GHL's public Workflows API (workflows-v3__*: get and update the definition, publish, search, logs) is in private beta: GHL allow-lists locations and answers 403 WORKFLOW_API_NOT_ENABLED_FOR_LOCATION elsewhere. On other locations only the workflow list (workflows__get-workflow) is public."
+      `GHL's public Workflows API is workflows-v3__* (create, get and update the definition, publish, search, logs). ${WORKFLOWS_ACCESS} Without it only the workflow list (workflows__get-workflow) is public.`
     );
   }
 
