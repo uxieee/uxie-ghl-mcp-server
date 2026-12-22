@@ -2,7 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { searchActions, SearchIndex } from "./search.js";
 import { executeAction, previewActionRequest } from "./executor.js";
-import type { AccountsRegistry } from "./accounts.js";
+import { locationIdsIn, type AccountsRegistry } from "./accounts.js";
 import { RateLimiter } from "./rate-limiter.js";
 import type { RateBudget } from "./rate-budget.js";
 import type { ActionTip } from "./action-tips.js";
@@ -20,6 +20,8 @@ export interface ToolDeps {
   getToken: () => string;
   /** Present only when the server was started with an accounts file (multi sub-account). */
   accounts?: AccountsRegistry;
+  /** GHL_ALLOWED_LOCATIONS, for a server started with one token; an accounts registry carries its own. */
+  allowedLocations?: string[];
   /** The retired Worker's flat limiter. The npm server uses rateBudget instead. */
   rateLimiter?: RateLimiter;
   /** GHL's documented limits per account (rate-budget.ts, W3). */
@@ -28,7 +30,8 @@ export interface ToolDeps {
 }
 
 export function registerTools(server: McpServer, deps: ToolDeps) {
-  const { catalog, searchIndex, actionById, categorySummary, getToken, rateLimiter, rateBudget, actionTips, accounts } = deps;
+  const { catalog, searchIndex, actionById, categorySummary, getToken, rateLimiter, rateBudget, actionTips, accounts, allowedLocations } = deps;
+  const scope = accounts?.allowedIds ?? (allowedLocations?.length ? new Set(allowedLocations) : null);
 
   // Tool 1: List all categories
   server.registerTool(
@@ -84,7 +87,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
     "describe_action",
     {
       description:
-        "Get the full schema for ONE action id returned by search_actions: every path/query/body parameter with types, enums and required flags, the request-body schema, required scopes, risk metadata, and any known gotcha for this endpoint. Call this after search_actions and before execute_action whenever the action takes parameters you are unsure of.",
+        "Get the full schema for ONE action id returned by search_actions: every path/query/header/body parameter with types, enums and required flags, the request-body schema, required scopes, risk metadata, and any known gotcha for this endpoint. Call this after search_actions and before execute_action whenever the action takes parameters you are unsure of.",
       inputSchema: {
         action_id: z
           .string()
@@ -121,8 +124,8 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         description: action.description,
         // MCP-standard-shaped safety hints, so a caller can reason about consequence
         // without re-deriving it from the method string.
-        kind: action.method === "GET" ? "read" : "write",
-        readOnly: action.method === "GET",
+        kind: risk.kinds.includes("write") ? "write" : "read",
+        readOnly: !risk.kinds.includes("write"),
         destructive: action.method === "DELETE",
         requiresConfirmation: risk.requiresConfirmation,
         risk,
@@ -151,7 +154,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
             "The same method+path is published twice by GHL (a v2 spec and a v3 twin). Either id works; they usually differ only in the Version header.",
         }),
         nextStep:
-          action.method === "GET"
+          !risk.kinds.includes("write")
             ? "Call execute_action with these params."
             : "Call execute_action with dry_run=true first to preview the routed request.",
       };
@@ -333,7 +336,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           // GHL account data." on every hit — restating the method printed two fields above,
           // for ~120 B x every result. `kind` and the confirmation flag are the signal;
           // describe_action still returns the full risk object with its notes.
-          kind: a.method === "GET" ? "read" : "write",
+          kind: risk.kinds.includes("write") ? "write" : "read",
           ...(risk.requiresConfirmation && { requiresConfirmation: true }),
           ...(a.deprecated && { deprecated: true }),
           ...(tip?.note && { note: tip.note }),
@@ -403,7 +406,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           .record(z.string(), z.unknown())
           .default({})
           .describe(
-            "GHL parameters as a flat object; routed to path/query/body automatically. The result_* options are TOP-LEVEL, not part of this."
+            "GHL parameters as a flat object; routed to path/query/header/body automatically. The result_* options are TOP-LEVEL, not part of this."
           ),
         confirm: z
           .boolean()
@@ -497,6 +500,23 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           if (n >= 0) result_limit = n;
         }
         delete params.result_limit;
+      }
+
+      // The setting scopes a folder to some sub-accounts. The token alone does not: the body can name others.
+      const outside = scope ? locationIdsIn({ ...params, ...(locationId && { locationId }) }).filter((id) => !scope.has(id)) : [];
+      if (outside.length) {
+        const structuredContent = {
+          action: { id: action.id },
+          status: "error",
+          ok: false,
+          error: `GHL_ALLOWED_LOCATIONS limits this server to ${scope!.size} sub-account(s), and the call names other(s): ${outside.join(", ")}. Nothing was sent.`,
+          nextStep: "Take them out of the call, or ask the person who set up this folder to widen its scope.",
+        };
+        return {
+          isError: true,
+          structuredContent,
+          content: [{ type: "text" as const, text: JSON.stringify(structuredContent) }],
+        };
       }
 
       // ── multi sub-account resolution ────────────────────────────────────────────────

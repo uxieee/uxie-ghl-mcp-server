@@ -13,13 +13,32 @@
     webhook keys (2), trends (2). Links, opportunities, webhook keys and trends count both trees.
   - **A new write asks first until somebody has read it.** The build marks it `unclassed`; `data/classed-writes.json` then
     says what it does (read, write, send, money, delete or access), and that class gates it, whatever its description says.
-    All 128 are classed. Example: starting a Performance AI test run is charged, and its description does not say so.
+    All 128 are classed, and so are the old operations below. Example: starting a Performance AI test run is charged, and
+    its description does not say so.
   - **Moved by GHL, 7.** In the v3 docs custom values went from `/customValues` to `/custom-values` and sub-account
-    permissions from `/permissions` to `/features`. The old ids stay, marked deprecated with the replacement.
+    permissions from `/permissions` to `/features`. The old ids stay, marked deprecated with the replacement. GHL also marks
+    the new `/custom-values` paths as deprecated ("scheduled for removal") and names nothing after them, so both custom-value
+    paths carry the mark; the note on the old ones says to use the new ones.
   - **Left the docs, 4:** restore a note and update note attachments, in both trees. They stay, marked undocumented.
   - **Deprecated marks** now show the replacement when GHL writes it as a link or in backticks, and reach ids that only the
     other tree still documents.
   - **Workflows API:** access depends on each sub-account. The texts name the Labs switch behind the 403.
+  - **Asks for confirmation now, and did not before (32 ids):**
+    - access: create and update a user, both access-token calls, the external-auth migration, connecting a social account
+      (8 ids), the snapshot share link;
+    - other sub-accounts: create and update a custom menu link, create a sub-account;
+    - live phone agents: create and update a Voice AI action, change a Voice AI agent.
+    - Also: updating a sub-account when the call carries `mailgun`, `twilio` or `snapshot`.
+  - **Does not ask, although GHL's longer descriptions would have made it (14 ids):** opportunity search, and the ordinary
+    writes update-contact, edit-appointment, update-calendar, create and update a custom value (old path), create a Voice AI
+    agent. Six new POST calls that only read (campaign preview, validation and estimate, forecast reports) do not ask either.
+  - **GETs that do more than read.** Reading the Social Listening notification settings can turn the weekly digest off, so it
+    asks. Five others start a small refresh or create the help desk's default lists; their descriptions say so.
+  - **Header parameters are sent as headers.** They went into the body, so an `Idempotency-Key` never arrived; 12 operations
+    require one, paid AI runs among them. A retry sends the same key. No parameter can replace `Authorization`, `Version` or
+    `Host`.
+  - **`GHL_ALLOWED_LOCATIONS` also checks the sub-accounts named inside a call** (`locationIds` of a pipeline copy or a user, at
+    any depth), and works with a single token too.
   - `npm run build-catalog -- --reclass` applies a changed class without fetching.
 - **Rebuild 2026-11-06 (delta on the 2026-10-29 build; no version bump, nothing published).** 1,614 actions (was 1,603).
   - **Added, 11:** Wallet v3 (9: balance, transactions, billing and usage summaries, usage records, complimentary

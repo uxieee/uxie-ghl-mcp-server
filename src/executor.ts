@@ -16,6 +16,8 @@ export interface RequestPreview {
   url: string;
   path: string;
   query: Record<string, string>;
+  /** The header parameters of the call (an Idempotency-Key, for example). Never the token. */
+  headers?: Record<string, string>;
   body: Record<string, unknown>;
   contentType: string | null;
   /** Spec-said-required-but-absent fields. The request is sent regardless; GHL adjudicates. */
@@ -28,6 +30,15 @@ export interface ExecuteOptions {
   key?: string;
   fetchImpl?: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
+}
+
+/** Set by this server or by fetch. A parameter with one of these names is never sent, whatever its spelling. */
+const RESERVED_HEADERS = new Set(["authorization", "version", "host", "accept", "content-type", "content-length", "cookie", "connection", "transfer-encoding"]);
+
+function headerValue(name: string, value: unknown): string {
+  const text = ["string", "number", "boolean"].includes(typeof value) ? String(value).trim() : "";
+  if (!/^[\x20-\x7e]+$/.test(text)) throw new Error(`Header parameter "${name}" must be one non-empty line of plain text.`);
+  return text;
 }
 
 const realSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -164,6 +175,7 @@ export function previewActionRequest(
     url: `${url.origin}${url.pathname}${url.search}`,
     path: url.pathname,
     query: Object.fromEntries(url.searchParams.entries()),
+    ...(Object.keys(request.headerParams).length > 0 && { headers: request.headerParams }),
     body: request.bodyParams,
     contentType: request.contentType,
     ...(request.warnings.length > 0 && { warnings: request.warnings }),
@@ -179,6 +191,7 @@ function buildGhlRequest(
   method: string;
   url: string;
   headers: Record<string, string>;
+  headerParams: Record<string, string>;
   body: BodyInit | undefined;
   bodyParams: Record<string, unknown>;
   /** Spec-said-required-but-absent fields. Advisory: the request is sent regardless. */
@@ -268,9 +281,10 @@ function buildGhlRequest(
     );
   }
 
-  // Classify params into path, query, and body buckets
+  // Classify params into path, query, header, and body buckets
   let url = `${baseUrl}${action.path}`;
   const queryParams: Record<string, string> = {};
+  const headerParams: Record<string, string> = {};
   const usedParams = new Set<string>();
 
   // Substitute path parameters
@@ -284,6 +298,10 @@ function buildGhlRequest(
     } else if (param.in === "query") {
       queryParams[param.name] = String(value);
       usedParams.add(param.name);
+    } else if (param.in === "header") {
+      usedParams.add(param.name);
+      if (RESERVED_HEADERS.has(param.name.toLowerCase())) warnings.push(`Not sent: ${param.name}. This server sets that header itself.`);
+      else headerParams[param.name] = headerValue(param.name, value);
     }
   }
 
@@ -301,6 +319,7 @@ function buildGhlRequest(
 
   // Build headers
   const headers: Record<string, string> = {
+    ...headerParams,
     Authorization: `Bearer ${apiToken}`,
     Accept: "application/json",
   };
@@ -334,7 +353,7 @@ function buildGhlRequest(
     );
   }
 
-  return { method, url, headers, body, bodyParams, contentType, warnings };
+  return { method, url, headers, headerParams, body, bodyParams, contentType, warnings };
 }
 
 /**

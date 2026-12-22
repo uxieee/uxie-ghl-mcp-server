@@ -41,7 +41,14 @@ export function inferActionRisk(action: CatalogAction, all: CatalogAction[] = []
 
 function baseRisk(action: CatalogAction): ActionRisk {
   const method = action.method.toUpperCase();
-  const text = `${action.id} ${action.summary} ${action.description}`.toLowerCase();
+  // A ruling with confirm:false (data/classed-writes.json; the ids are pinned in tests/unclassed-writes.test.ts).
+  const cleared = action.classed?.confirm === false && !action.unclassed ? action.classed.class : null;
+  if (cleared === "read" && method === "POST") {
+    return { level: "low", kinds: ["read"], notes: [CLASS_RISK.read.note], requiresConfirmation: false };
+  }
+  // An ordinary write a person has read is not judged by its words again: GHL's longer descriptions say "send only the
+  // fields to change" or "send null to remove", which gated update-contact. Its method and path are still judged below.
+  const text = cleared === "write" ? "" : `${action.id} ${action.summary} ${action.description}`.toLowerCase();
   const kinds = new Set<ActionRiskKind>();
   const notes: string[] = [];
 
@@ -105,8 +112,8 @@ function baseRisk(action: CatalogAction): ActionRisk {
   }
 
   // Same reasoning for anything that puts something live or takes it down, where the verb
-  // lives in the action id rather than the description.
-  if (method !== "GET" && /\b(resume|activate|launch|enable|go-live)\b/.test(action.id.toLowerCase())) {
+  // lives in the action id rather than the description. `_` counts as a break: the verb often comes right after `__`.
+  if (method !== "GET" && /(?:\b|_)(resume|activate|launch|enable|go-live)\b/.test(action.id.toLowerCase())) {
     kinds.add("external_send");
     notes.push("Makes something live or resumes a paused system.");
   }
@@ -118,13 +125,14 @@ function baseRisk(action: CatalogAction): ActionRisk {
   if (method !== "GET") {
     const p = action.path.toLowerCase();
     if (/\/(execute|apk-builds|publish)$|\/changes\/apply$|\/promote[^/]*$/.test(p)) { kinds.add("external_send"); notes.push("Runs, publishes or ships something live."); }
-    if (/\/permissions$/.test(p)) { forced = true; notes.push("Changes who can do what in the account."); }
+    // Users carry a role, permissions, a password and the sub-accounts they may enter; `/features` is what GHL's v3 docs
+    // call `/permissions` since December 2026.
+    if (/\/permissions$|^\/locations\/[^/]+\/features$|^\/users(\/\{[^}]+\})?\/?$/.test(p)) { forced = true; notes.push("Changes who can do what in the account."); }
     if (/\/comments\/\{[^}]+\}\/\{[^}]+\}\/like$/.test(p)) { kinds.add("external_send"); notes.push("Acts in public on a connected social account."); }
   }
 
   // A write the rebuild added and nobody has read yet asks, whatever its words say: the words let a billing write through
-  // once. After that the class a person gave it (data/classed-writes.json) gates it. A class only ever ADDS a gate:
-  // confirm:false lifts the unclassed rule and nothing above. See scripts/build-live.ts, classWrites.
+  // once. After that the class a person gave it (data/classed-writes.json) gates it. See scripts/build-live.ts, classWrites.
   if (action.unclassed) {
     forced = true;
     notes.push("New in GHL's docs and nobody has classed it yet, so it asks first.");
@@ -132,6 +140,7 @@ function baseRisk(action: CatalogAction): ActionRisk {
   if (action.classed) {
     const c = CLASS_RISK[action.classed.class];
     if (c.kind) kinds.add(c.kind);
+    if (action.classed.class !== "read") kinds.add("write"); // a GET can change something too
     notes.push(c.note);
   }
 
@@ -172,6 +181,13 @@ function baseRisk(action: CatalogAction): ActionRisk {
 export function inferCallRisk(action: CatalogAction, params: Record<string, unknown>, all: CatalogAction[] = []): ActionRisk {
   const risk = inferActionRisk(action, all);
   const method = action.method.toUpperCase();
+  // A sub-account update is an ordinary write, until it carries the keys of its mail or phone provider, or a snapshot
+  // that loads over what is there.
+  const heavy = method === "PUT" && /^\/locations\/\{[^}/]+\}\/?$/.test(action.path)
+    ? ["mailgun", "twilio", "snapshot"].filter((k) => params[k] !== undefined) : [];
+  if (heavy.length) {
+    return { ...risk, level: "high", requiresConfirmation: true, notes: [...risk.notes, `Sets ${heavy.join(" and ")} of the sub-account: provider keys or a snapshot, not a plain field.`] };
+  }
   const agentWrite = ["POST", "PUT", "PATCH"].includes(method) && /^\/conversation-ai\/agents(\/\{[^}/]+\})?\/?$/.test(action.path);
   if (!agentWrite || params.mode === undefined || params.mode === "off") return risk;
   return {

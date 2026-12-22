@@ -66,6 +66,9 @@ export function classWrites(actions: CatalogAction[], classed: Record<string, Cl
   }
   return actions.map(({ unclassed, classed: was, ...a }) => {
     const c = classed[a.id];
+    // Taken off first, so that applying the classes twice does not write it twice.
+    a.description = a.description.replace(/\s*\[Side effect: [^\]]*\]$/, "");
+    if (c?.sideEffect) a.description = `${a.description} [Side effect: ${c.sideEffect}]`.trim();
     if (c) return { ...a, classed: { class: c.class, confirm: c.confirm } };
     return a.method !== "GET" && (unclassed || was || fresh.has(a.id)) ? { ...a, unclassed: true as const } : a;
   });

@@ -98,6 +98,7 @@ registerTools(server, {
   categorySummary,
   getToken: () => apiToken,
   accounts,
+  allowedLocations,
   rateBudget,
   actionTips: ACTION_TIPS,
 });

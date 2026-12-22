@@ -205,7 +205,8 @@ claude mcp add ghl \
 
 Scoped-out accounts are dropped at load — they never enter the process, so they cannot appear in
 `list_locations` or be selected. An id in `GHL_ALLOWED_LOCATIONS` that is **not** in the accounts
-file is a startup error, so a typo cannot silently narrow your access instead.
+file is a startup error, so a typo cannot silently narrow your access instead. A call that names another sub-account
+inside its parameters (`locationIds` of a pipeline copy or of a user, at any depth) is refused before it is sent.
 
 Putting this in a `.mcp.json` at a parent folder applies it to every folder beneath, which is
 usually what you want for an agency directory holding several clients.

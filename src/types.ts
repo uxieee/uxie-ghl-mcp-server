@@ -58,7 +58,11 @@ export interface Catalog {
 export type WriteClass = "read" | "write" | "send" | "money" | "delete" | "access";
 
 /** One entry of data/classed-writes.json, keyed by action id. */
-export interface ClassedWrite { class: WriteClass; confirm: boolean; why: string; by: string; date: string }
+export interface ClassedWrite {
+  class: WriteClass; confirm: boolean; why: string; by: string; date: string;
+  /** For a read that also starts or creates something small: what. The build adds it to the description. */
+  sideEffect?: string;
+}
 
 /** What a call TOUCHES — the basis for confirmation gating. See risk.ts. */
 export type ActionRiskKind = "read" | "write" | "external_send" | "billing" | "delete";

@@ -20,6 +20,76 @@
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
   },
+  "calendars-v3__edit-appointment": {
+    "class": "write",
+    "confirm": false,
+    "why": "Changes one appointment, as create-appointment does, which never asked. `toNotify` defaults to true, so the sub-account's own automations run as they do for a change on the screen.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "calendars-v3__update-calendar": {
+    "class": "write",
+    "confirm": false,
+    "why": "Changes the settings of one calendar.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "calendars__edit-appointment": {
+    "class": "write",
+    "confirm": false,
+    "why": "Changes one appointment, as create-appointment does, which never asked. `toNotify` defaults to true, so the sub-account's own automations run as they do for a change on the screen.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "calendars__update-calendar": {
+    "class": "write",
+    "confirm": false,
+    "why": "Changes the settings of one calendar.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "contacts-v3__update-contact": {
+    "class": "write",
+    "confirm": false,
+    "why": "Changes the fields of one contact.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "contacts__update-contact": {
+    "class": "write",
+    "confirm": false,
+    "why": "Changes the fields of one contact.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "custom-menus-v3__create-custom-menu": {
+    "class": "write",
+    "confirm": true,
+    "why": "Shows a menu link in other sub-accounts, all of them with `showToAllLocations`.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "custom-menus-v3__update-custom-menu": {
+    "class": "write",
+    "confirm": true,
+    "why": "Shows a menu link in other sub-accounts, all of them with `showToAllLocations`.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "custom-menus__create-custom-menu": {
+    "class": "write",
+    "confirm": true,
+    "why": "Shows a menu link in other sub-accounts, all of them with `showToAllLocations`.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "custom-menus__update-custom-menu": {
+    "class": "write",
+    "confirm": true,
+    "why": "Shows a menu link in other sub-accounts, all of them with `showToAllLocations`.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
   "emails-v3__archive-email-campaign": {
     "class": "write",
     "confirm": true,
@@ -280,9 +350,9 @@
     "date": "2026-12-22"
   },
   "events-management-v3__update-sponsor-tier": {
-    "class": "write",
+    "class": "delete",
     "confirm": true,
-    "why": "Changes a tier; a sent sponsor list replaces the old one, and sponsors left out are removed.",
+    "why": "A sent sponsor list replaces the old one: sponsors left out are removed.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
   },
@@ -377,10 +447,24 @@
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
   },
+  "locations-v3__create-custom-value": {
+    "class": "write",
+    "confirm": false,
+    "why": "Creates a custom value.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
   "locations-v3__create-custom-value-v-3": {
     "class": "write",
     "confirm": true,
     "why": "Creates a custom value.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "locations-v3__create-location": {
+    "class": "write",
+    "confirm": true,
+    "why": "Creates another sub-account in the agency.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
   },
@@ -398,6 +482,13 @@
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
   },
+  "locations-v3__update-custom-value": {
+    "class": "write",
+    "confirm": false,
+    "why": "Changes one custom value.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
   "locations-v3__update-custom-value-v-3": {
     "class": "write",
     "confirm": true,
@@ -409,6 +500,69 @@
     "class": "access",
     "confirm": true,
     "why": "Replaces the full set of features of the sub-account; a feature left out is switched off.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "locations__create-custom-value": {
+    "class": "write",
+    "confirm": false,
+    "why": "Creates a custom value.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "locations__create-location": {
+    "class": "write",
+    "confirm": true,
+    "why": "Creates another sub-account in the agency.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "locations__update-custom-value": {
+    "class": "write",
+    "confirm": false,
+    "why": "Changes one custom value.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "marketplace-v3__migrateConnection": {
+    "class": "access",
+    "confirm": true,
+    "why": "Stores the keys of an outside service for the sub-account.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "marketplace__migrateConnection": {
+    "class": "access",
+    "confirm": true,
+    "why": "Stores the keys of an outside service for the sub-account.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "oauth-v3__get-access-token": {
+    "class": "access",
+    "confirm": true,
+    "why": "Hands out an access token; using a refresh token also ends the old one.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "oauth-v3__get-location-access-token": {
+    "class": "access",
+    "confirm": true,
+    "why": "Hands out a token for any sub-account of the agency.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "oauth__get-access-token": {
+    "class": "access",
+    "confirm": true,
+    "why": "Hands out an access token; using a refresh token also ends the old one.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "oauth__get-location-access-token": {
+    "class": "access",
+    "confirm": true,
+    "why": "Hands out a token for any sub-account of the agency.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
   },
@@ -503,6 +657,13 @@
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
   },
+  "opportunities-v3__search-opportunities-advanced": {
+    "class": "read",
+    "confirm": false,
+    "why": "A search; its filters go in the body and nothing is saved.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
   "opportunities-v3__update-lost-reason": {
     "class": "write",
     "confirm": true,
@@ -566,6 +727,13 @@
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
   },
+  "opportunities__search-opportunities-advanced": {
+    "class": "read",
+    "confirm": false,
+    "why": "A search; its filters go in the body and nothing is saved.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
   "opportunities__update-lost-reason": {
     "class": "write",
     "confirm": true,
@@ -609,7 +777,7 @@
     "date": "2026-12-22"
   },
   "performance-ai-v3__prompt-optimizer-replace-scenarios": {
-    "class": "write",
+    "class": "delete",
     "confirm": true,
     "why": "Replaces the whole test suite: a scenario left out is deleted.",
     "by": "read from GHL's doc page",
@@ -671,6 +839,20 @@
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
   },
+  "snapshots-v3__create-snapshot-share-link": {
+    "class": "access",
+    "confirm": true,
+    "why": "Makes a link with which another agency or sub-account can load the snapshot.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "snapshots__create-snapshot-share-link": {
+    "class": "access",
+    "confirm": true,
+    "why": "Makes a link with which another agency or sub-account can load the snapshot.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
   "social-listening-v3__activate-topic": {
     "class": "write",
     "confirm": true,
@@ -706,6 +888,29 @@
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
   },
+  "social-listening-v3__get-notification-settings": {
+    "class": "write",
+    "confirm": true,
+    "why": "Reading it saves the settings again: a recipient who left is removed, and the weekly digest is turned off when none remain.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "social-listening-v3__get-topic": {
+    "class": "read",
+    "confirm": false,
+    "why": "Starts the refresh an active topic gets every day anyway.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22",
+    "sideEffect": "reading an active topic that was not refreshed today starts that refresh, at most once a day."
+  },
+  "social-listening-v3__list-topic-posts": {
+    "class": "read",
+    "confirm": false,
+    "why": "Collects at most 50 older posts per topic per day; no setting changes and the page names no price.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22",
+    "sideEffect": "a short page can start collecting older posts, up to 50 per topic per day. Send allowBackfill=false to only read."
+  },
   "social-listening-v3__pause-topic": {
     "class": "write",
     "confirm": true,
@@ -724,6 +929,62 @@
     "class": "send",
     "confirm": true,
     "why": "Changes who gets the emails, or starts them again.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "social-media-posting__attach-facebook-page-group": {
+    "class": "access",
+    "confirm": true,
+    "why": "Connects a social account, so the sub-account can read it and post in its name.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "social-media-posting__attach-instagram-page-group": {
+    "class": "access",
+    "confirm": true,
+    "why": "Connects a social account, so the sub-account can read it and post in its name.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "social-media-posting__attach-linkedin-page-profile": {
+    "class": "access",
+    "confirm": true,
+    "why": "Connects a social account, so the sub-account can read it and post in its name.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "social-media-posting__attach-oauth-accounts": {
+    "class": "access",
+    "confirm": true,
+    "why": "Connects a social account, so the sub-account can read it and post in its name.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "social-media-posting__attach-tiktok-profile": {
+    "class": "access",
+    "confirm": true,
+    "why": "Connects a social account, so the sub-account can read it and post in its name.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "social-media-posting__attach-twitter-profile": {
+    "class": "access",
+    "confirm": true,
+    "why": "Connects a social account, so the sub-account can read it and post in its name.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "social-media-posting__set-google-locations": {
+    "class": "access",
+    "confirm": true,
+    "why": "Connects a social account, so the sub-account can read it and post in its name.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "social-planner-v3__attach-oauth-accounts": {
+    "class": "access",
+    "confirm": true,
+    "why": "Connects a social account, so the sub-account can read it and post in its name.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
   },
@@ -783,6 +1044,30 @@
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
   },
+  "ticketing-v3__list-ticket-categories": {
+    "class": "read",
+    "confirm": false,
+    "why": "Creates the app's own default list once, in a sub-account that never used the help desk; it spends nothing.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22",
+    "sideEffect": "the first read in a sub-account that never used the help desk creates the default categories: Billing, Technical Support and General Inquiry."
+  },
+  "ticketing-v3__list-ticket-priorities": {
+    "class": "read",
+    "confirm": false,
+    "why": "Creates the app's own default list once, in a sub-account that never used the help desk; it spends nothing.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22",
+    "sideEffect": "the first read in a sub-account that never used the help desk creates the default priorities: Low, Medium, High and Urgent."
+  },
+  "ticketing-v3__list-ticket-statuses": {
+    "class": "read",
+    "confirm": false,
+    "why": "Creates the app's own default list once, in a sub-account that never used the help desk; it spends nothing.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22",
+    "sideEffect": "the first read in a sub-account that never used the help desk creates the default statuses: New, Open, Waiting on Customer, Resolved and Blocked."
+  },
   "ticketing-v3__reorder-ticket-categories": {
     "class": "write",
     "confirm": true,
@@ -832,6 +1117,48 @@
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
   },
+  "users-v3__create-user": {
+    "class": "access",
+    "confirm": true,
+    "why": "Gives a person a sign-in with a role, permissions and the sub-accounts they may enter.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "users-v3__update-user": {
+    "class": "access",
+    "confirm": true,
+    "why": "Can change a person's role, permissions, password and the sub-accounts they may enter.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "users__create-user": {
+    "class": "access",
+    "confirm": true,
+    "why": "Gives a person a sign-in with a role, permissions and the sub-accounts they may enter.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "users__update-user": {
+    "class": "access",
+    "confirm": true,
+    "why": "Can change a person's role, permissions, password and the sub-accounts they may enter.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "voice-ai-v3__create-action": {
+    "class": "send",
+    "confirm": true,
+    "why": "Adds what a phone agent may do on a call: transfer it, send an SMS, start a workflow.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "voice-ai-v3__create-agent": {
+    "class": "write",
+    "confirm": false,
+    "why": "Creates a voice agent; it takes no calls until it is given a number.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
   "voice-ai-v3__create-agent-version-draft": {
     "class": "write",
     "confirm": true,
@@ -874,10 +1201,24 @@
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
   },
+  "voice-ai-v3__patch-agent": {
+    "class": "send",
+    "confirm": true,
+    "why": "The page says the change is live at once: the next caller gets it. A draft version is the way to prepare it first.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
   "voice-ai-v3__publish-agent-version-draft": {
     "class": "send",
     "confirm": true,
     "why": "Every new call runs the draft from then on.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "voice-ai-v3__update-action": {
+    "class": "send",
+    "confirm": true,
+    "why": "Changes what a live phone agent does, for example the number it transfers to. The same change as patch-action.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
   },
@@ -892,6 +1233,34 @@
     "class": "write",
     "confirm": true,
     "why": "Changes the title of the draft.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "voice-ai__create-action": {
+    "class": "send",
+    "confirm": true,
+    "why": "Adds what a phone agent may do on a call: transfer it, send an SMS, start a workflow.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "voice-ai__create-agent": {
+    "class": "write",
+    "confirm": false,
+    "why": "Creates a voice agent; it takes no calls until it is given a number.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "voice-ai__patch-agent": {
+    "class": "send",
+    "confirm": true,
+    "why": "The page says the change is live at once: the next caller gets it. A draft version is the way to prepare it first.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-22"
+  },
+  "voice-ai__update-action": {
+    "class": "send",
+    "confirm": true,
+    "why": "Changes what a live phone agent does, for example the number it transfers to. The same change as patch-action.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
   }

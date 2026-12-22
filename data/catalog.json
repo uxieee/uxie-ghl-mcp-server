@@ -12406,7 +12406,11 @@
           }
         }
       },
-      "versionHeader": "v3"
+      "versionHeader": "v3",
+      "classed": {
+        "class": "write",
+        "confirm": false
+      }
     },
     {
       "id": "calendars-v3__edit-block-slot",
@@ -13782,7 +13786,11 @@
           }
         }
       },
-      "versionHeader": "v3"
+      "versionHeader": "v3",
+      "classed": {
+        "class": "write",
+        "confirm": false
+      }
     },
     {
       "id": "calendars-v3__update-calendar-resource",
@@ -17774,7 +17782,11 @@
           }
         }
       },
-      "versionHeader": "v3"
+      "versionHeader": "v3",
+      "classed": {
+        "class": "write",
+        "confirm": false
+      }
     },
     {
       "id": "contacts-v3__update-note",
@@ -23782,7 +23794,11 @@
           ]
         }
       },
-      "versionHeader": "v3"
+      "versionHeader": "v3",
+      "classed": {
+        "class": "write",
+        "confirm": true
+      }
     },
     {
       "id": "custom-menus-v3__delete-custom-menu",
@@ -23975,7 +23991,11 @@
           }
         }
       },
-      "versionHeader": "v3"
+      "versionHeader": "v3",
+      "classed": {
+        "class": "write",
+        "confirm": true
+      }
     },
     {
       "id": "email-isv-v3__verify-email",
@@ -28717,7 +28737,7 @@
       },
       "versionHeader": "v3",
       "classed": {
-        "class": "write",
+        "class": "delete",
         "confirm": true
       }
     },
@@ -34319,7 +34339,11 @@
           ]
         }
       },
-      "versionHeader": "v3"
+      "versionHeader": "v3",
+      "classed": {
+        "class": "write",
+        "confirm": true
+      }
     },
     {
       "id": "locations-v3__create-recurring-task",
@@ -36354,7 +36378,11 @@
           ]
         }
       },
-      "versionHeader": "v3"
+      "versionHeader": "v3",
+      "classed": {
+        "class": "access",
+        "confirm": true
+      }
     },
     {
       "id": "marketplace-v3__uninstall-application",
@@ -37217,7 +37245,11 @@
           ]
         }
       },
-      "versionHeader": "v3"
+      "versionHeader": "v3",
+      "classed": {
+        "class": "access",
+        "confirm": true
+      }
     },
     {
       "id": "oauth-v3__get-installed-location",
@@ -37347,7 +37379,11 @@
           ]
         }
       },
-      "versionHeader": "v3"
+      "versionHeader": "v3",
+      "classed": {
+        "class": "access",
+        "confirm": true
+      }
     },
     {
       "id": "objects-v3__create-custom-object-schema",
@@ -39273,7 +39309,11 @@
           ]
         }
       },
-      "versionHeader": "v3"
+      "versionHeader": "v3",
+      "classed": {
+        "class": "read",
+        "confirm": false
+      }
     },
     {
       "id": "opportunities-v3__search-opportunity",
@@ -41984,7 +42024,7 @@
       },
       "versionHeader": "v3",
       "classed": {
-        "class": "write",
+        "class": "delete",
         "confirm": true
       }
     },
@@ -48918,7 +48958,11 @@
           ]
         }
       },
-      "versionHeader": "v3"
+      "versionHeader": "v3",
+      "classed": {
+        "class": "access",
+        "confirm": true
+      }
     },
     {
       "id": "snapshots-v3__get-custom-snapshots",
@@ -49364,7 +49408,11 @@
         }
       ],
       "requestBody": null,
-      "versionHeader": "v3"
+      "versionHeader": "v3",
+      "classed": {
+        "class": "write",
+        "confirm": true
+      }
     },
     {
       "id": "social-listening-v3__get-topic",
@@ -49372,7 +49420,7 @@
       "method": "GET",
       "path": "/social-listening/topics/{topicId}",
       "summary": "Get a listening topic",
-      "description": "Returns one topic: its keywords, platforms, noise filters and status. Use it to check how a topic is set up before changing it or reading its analytics. Get `topicId` from List listening topics (`list-topics`). Reading an active topic that has not refreshed today starts that refresh, at most once a day; Get topic collection status (`get-topic-status`) shows its progress. `week` is only returned by List listening topics (`list-topics`).",
+      "description": "Returns one topic: its keywords, platforms, noise filters and status. Use it to check how a topic is set up before changing it or reading its analytics. Get `topicId` from List listening topics (`list-topics`). Reading an active topic that has not refreshed today starts that refresh, at most once a day; Get topic collection status (`get-topic-status`) shows its progress. `week` is only returned by List listening topics (`list-topics`). [Side effect: reading an active topic that was not refreshed today starts that refresh, at most once a day.]",
       "tags": [],
       "scopes": [
         "sociallistening/topic.readonly"
@@ -49394,7 +49442,11 @@
         }
       ],
       "requestBody": null,
-      "versionHeader": "v3"
+      "versionHeader": "v3",
+      "classed": {
+        "class": "read",
+        "confirm": false
+      }
     },
     {
       "id": "social-listening-v3__get-topic-demographics",
@@ -49960,7 +50012,7 @@
       "method": "GET",
       "path": "/social-listening/topics/{topicId}/posts",
       "summary": "List topic posts and mentions",
-      "description": "Returns the social media posts that mention a topic, with author, text, link, sentiment and engagement, filtered and sorted as requested. Use `allowBackfill=false` for stored examples only. Otherwise a short newest-first page can trigger additional collection, including on the first request. Counts refer to stored posts. Send filters, sorting and pagination in the URL query string and leave the GET body empty. For example, `?locationId={locationId}&platforms=twitter.com&sentiment=p&limit=20` returns up to 20 positive X posts. Repeat `platforms` for multiple platforms. Use `sortBy=totalEngagements` for the most engaging posts. For the next page, pass `meta.nextPageToken` as `pageToken` with the same filters. The last page omits `nextPageToken`. Paging past the stored posts can collect up to 50 older posts per topic per day and requires Social Listening for the sub-account. Get `topicId` from List listening topics (`list-topics`). Set the range with `dateFrom` and `dateTo`, for example `dateFrom=-P7D` for the last 7 days. Omit both for everything collected so far.",
+      "description": "Returns the social media posts that mention a topic, with author, text, link, sentiment and engagement, filtered and sorted as requested. Use `allowBackfill=false` for stored examples only. Otherwise a short newest-first page can trigger additional collection, including on the first request. Counts refer to stored posts. Send filters, sorting and pagination in the URL query string and leave the GET body empty. For example, `?locationId={locationId}&platforms=twitter.com&sentiment=p&limit=20` returns up to 20 positive X posts. Repeat `platforms` for multiple platforms. Use `sortBy=totalEngagements` for the most engaging posts. For the next page, pass `meta.nextPageToken` as `pageToken` with the same filters. The last page omits `nextPageToken`. Paging past the stored posts can collect up to 50 older posts per topic per day and requires Social Listening for the sub-account. Get `topicId` from List listening topics (`list-topics`). Set the range with `dateFrom` and `dateTo`, for example `dateFrom=-P7D` for the last 7 days. Omit both for everything collected so far. [Side effect: a short page can start collecting older posts, up to 50 per topic per day. Send allowBackfill=false to only read.]",
       "tags": [],
       "scopes": [
         "sociallistening/analytics.readonly"
@@ -50095,7 +50147,11 @@
         }
       ],
       "requestBody": null,
-      "versionHeader": "v3"
+      "versionHeader": "v3",
+      "classed": {
+        "class": "read",
+        "confirm": false
+      }
     },
     {
       "id": "social-listening-v3__list-topics",
@@ -50912,7 +50968,11 @@
           ]
         }
       },
-      "versionHeader": "v3"
+      "versionHeader": "v3",
+      "classed": {
+        "class": "access",
+        "confirm": true
+      }
     },
     {
       "id": "social-planner-v3__bulk-delete-social-planner-posts",
@@ -56102,7 +56162,7 @@
       "method": "GET",
       "path": "/ticketing/categories",
       "summary": "List ticket categories",
-      "description": ":::info\nTicketing is in Labs and is only available to agencies on the Founder's Plan ($497).\n:::\n\nReturns every ticket category of the location, archived ones included (check `archived`). A location that has never used Ticketing is seeded with Billing, Technical Support and General Inquiry on first read. The list is not paginated.",
+      "description": ":::info\nTicketing is in Labs and is only available to agencies on the Founder's Plan ($497).\n:::\n\nReturns every ticket category of the location, archived ones included (check `archived`). A location that has never used Ticketing is seeded with Billing, Technical Support and General Inquiry on first read. The list is not paginated. [Side effect: the first read in a sub-account that never used the help desk creates the default categories: Billing, Technical Support and General Inquiry.]",
       "tags": [],
       "scopes": [
         "ticketing/settings.readonly"
@@ -56124,7 +56184,11 @@
         }
       ],
       "requestBody": null,
-      "versionHeader": "v3"
+      "versionHeader": "v3",
+      "classed": {
+        "class": "read",
+        "confirm": false
+      }
     },
     {
       "id": "ticketing-v3__list-ticket-priorities",
@@ -56132,7 +56196,7 @@
       "method": "GET",
       "path": "/ticketing/priorities",
       "summary": "List ticket priorities",
-      "description": ":::info\nTicketing is in Labs and is only available to agencies on the Founder's Plan ($497).\n:::\n\nReturns the location's ticket priorities. A location that has never used Ticketing is seeded with Low, Medium (default), High and Urgent on first read. The list is not paginated.\n\nWithout `q` or `includeArchived` the full list is returned, archived priorities included. Sending either parameter switches on filtering, and archived priorities are then left out unless `includeArchived=true`.",
+      "description": ":::info\nTicketing is in Labs and is only available to agencies on the Founder's Plan ($497).\n:::\n\nReturns the location's ticket priorities. A location that has never used Ticketing is seeded with Low, Medium (default), High and Urgent on first read. The list is not paginated.\n\nWithout `q` or `includeArchived` the full list is returned, archived priorities included. Sending either parameter switches on filtering, and archived priorities are then left out unless `includeArchived=true`. [Side effect: the first read in a sub-account that never used the help desk creates the default priorities: Low, Medium, High and Urgent.]",
       "tags": [],
       "scopes": [
         "ticketing/settings.readonly"
@@ -56161,7 +56225,11 @@
         }
       ],
       "requestBody": null,
-      "versionHeader": "v3"
+      "versionHeader": "v3",
+      "classed": {
+        "class": "read",
+        "confirm": false
+      }
     },
     {
       "id": "ticketing-v3__list-ticket-statuses",
@@ -56169,7 +56237,7 @@
       "method": "GET",
       "path": "/ticketing/statuses",
       "summary": "List ticket statuses",
-      "description": ":::info\nTicketing is in Labs and is only available to agencies on the Founder's Plan ($497).\n:::\n\nReturns every ticket status of the location, archived ones included (check `archived`). A location that has never used Ticketing is seeded with New (default), Open, Waiting on Customer, Resolved (`completed`) and Blocked on first read. The list is not paginated.",
+      "description": ":::info\nTicketing is in Labs and is only available to agencies on the Founder's Plan ($497).\n:::\n\nReturns every ticket status of the location, archived ones included (check `archived`). A location that has never used Ticketing is seeded with New (default), Open, Waiting on Customer, Resolved (`completed`) and Blocked on first read. The list is not paginated. [Side effect: the first read in a sub-account that never used the help desk creates the default statuses: New, Open, Waiting on Customer, Resolved and Blocked.]",
       "tags": [],
       "scopes": [
         "ticketing/settings.readonly"
@@ -56184,7 +56252,11 @@
         }
       ],
       "requestBody": null,
-      "versionHeader": "v3"
+      "versionHeader": "v3",
+      "classed": {
+        "class": "read",
+        "confirm": false
+      }
     },
     {
       "id": "ticketing-v3__reorder-ticket-categories",
@@ -56821,7 +56893,11 @@
           ]
         }
       },
-      "versionHeader": "v3"
+      "versionHeader": "v3",
+      "classed": {
+        "class": "access",
+        "confirm": true
+      }
     },
     {
       "id": "users-v3__delete-user",
@@ -57158,7 +57234,11 @@
           }
         }
       },
-      "versionHeader": "v3"
+      "versionHeader": "v3",
+      "classed": {
+        "class": "access",
+        "confirm": true
+      }
     },
     {
       "id": "voice-ai-v3__create-action",
@@ -57232,7 +57312,11 @@
           ]
         }
       },
-      "versionHeader": "v3"
+      "versionHeader": "v3",
+      "classed": {
+        "class": "send",
+        "confirm": true
+      }
     },
     {
       "id": "voice-ai-v3__create-agent",
@@ -57775,7 +57859,11 @@
           ]
         }
       },
-      "versionHeader": "v3"
+      "versionHeader": "v3",
+      "classed": {
+        "class": "write",
+        "confirm": false
+      }
     },
     {
       "id": "voice-ai-v3__create-agent-version-draft",
@@ -59239,7 +59327,11 @@
           }
         }
       },
-      "versionHeader": "v3"
+      "versionHeader": "v3",
+      "classed": {
+        "class": "send",
+        "confirm": true
+      }
     },
     {
       "id": "voice-ai-v3__publish-agent-version-draft",
@@ -59355,7 +59447,11 @@
           ]
         }
       },
-      "versionHeader": "v3"
+      "versionHeader": "v3",
+      "classed": {
+        "class": "send",
+        "confirm": true
+      }
     },
     {
       "id": "voice-ai-v3__update-agent-version",
@@ -72458,7 +72554,11 @@
           }
         }
       },
-      "versionHeader": "2021-04-15"
+      "versionHeader": "2021-04-15",
+      "classed": {
+        "class": "write",
+        "confirm": false
+      }
     },
     {
       "id": "calendars__edit-block-slot",
@@ -73804,7 +73904,11 @@
           }
         }
       },
-      "versionHeader": "2021-04-15"
+      "versionHeader": "2021-04-15",
+      "classed": {
+        "class": "write",
+        "confirm": false
+      }
     },
     {
       "id": "calendars__update-calendar-resource",
@@ -76516,7 +76620,11 @@
           }
         }
       },
-      "versionHeader": "2021-07-28"
+      "versionHeader": "2021-07-28",
+      "classed": {
+        "class": "write",
+        "confirm": false
+      }
     },
     {
       "id": "contacts__update-note",
@@ -79826,7 +79934,11 @@
           ]
         }
       },
-      "versionHeader": "2021-07-28"
+      "versionHeader": "2021-07-28",
+      "classed": {
+        "class": "write",
+        "confirm": true
+      }
     },
     {
       "id": "custom-menus__delete-custom-menu",
@@ -80019,7 +80131,11 @@
           }
         }
       },
-      "versionHeader": "2021-07-28"
+      "versionHeader": "2021-07-28",
+      "classed": {
+        "class": "write",
+        "confirm": true
+      }
     },
     {
       "id": "email-isv__verify-email",
@@ -87334,6 +87450,10 @@
       "versionHeader": "2021-07-28",
       "deprecated": {
         "replacement": "POST /locations/{locationId}/custom-values"
+      },
+      "classed": {
+        "class": "write",
+        "confirm": false
       }
     },
     {
@@ -87689,7 +87809,11 @@
           ]
         }
       },
-      "versionHeader": "2021-07-28"
+      "versionHeader": "2021-07-28",
+      "classed": {
+        "class": "write",
+        "confirm": true
+      }
     },
     {
       "id": "locations__create-recurring-task",
@@ -89035,6 +89159,10 @@
       "versionHeader": "2021-07-28",
       "deprecated": {
         "replacement": "PUT /locations/{locationId}/custom-values/{id}"
+      },
+      "classed": {
+        "class": "write",
+        "confirm": false
       }
     },
     {
@@ -89668,7 +89796,11 @@
           ]
         }
       },
-      "versionHeader": "2021-07-28"
+      "versionHeader": "2021-07-28",
+      "classed": {
+        "class": "access",
+        "confirm": true
+      }
     },
     {
       "id": "marketplace__uninstall-application",
@@ -90526,7 +90658,11 @@
           ]
         }
       },
-      "versionHeader": null
+      "versionHeader": null,
+      "classed": {
+        "class": "access",
+        "confirm": true
+      }
     },
     {
       "id": "oauth__get-installed-location",
@@ -90681,7 +90817,11 @@
           ]
         }
       },
-      "versionHeader": "2021-07-28"
+      "versionHeader": "2021-07-28",
+      "classed": {
+        "class": "access",
+        "confirm": true
+      }
     },
     {
       "id": "objects__create-custom-object-schema",
@@ -92007,7 +92147,11 @@
           ]
         }
       },
-      "versionHeader": "2021-07-28"
+      "versionHeader": "2021-07-28",
+      "classed": {
+        "class": "read",
+        "confirm": false
+      }
     },
     {
       "id": "opportunities__search-opportunity",
@@ -100066,7 +100210,11 @@
           ]
         }
       },
-      "versionHeader": "2021-07-28"
+      "versionHeader": "2021-07-28",
+      "classed": {
+        "class": "access",
+        "confirm": true
+      }
     },
     {
       "id": "snapshots__get-custom-snapshots",
@@ -100762,7 +100910,11 @@
           ]
         }
       },
-      "versionHeader": "2021-07-28"
+      "versionHeader": "2021-07-28",
+      "classed": {
+        "class": "access",
+        "confirm": true
+      }
     },
     {
       "id": "social-media-posting__bulk-delete-social-planner-posts",
@@ -105597,7 +105749,11 @@
           ]
         }
       },
-      "versionHeader": "2021-07-28"
+      "versionHeader": "2021-07-28",
+      "classed": {
+        "class": "access",
+        "confirm": true
+      }
     },
     {
       "id": "users__delete-user",
@@ -105960,7 +106116,11 @@
           }
         }
       },
-      "versionHeader": "2021-07-28"
+      "versionHeader": "2021-07-28",
+      "classed": {
+        "class": "access",
+        "confirm": true
+      }
     },
     {
       "id": "voice-ai__create-action",
@@ -106024,7 +106184,11 @@
           ]
         }
       },
-      "versionHeader": "2021-04-15"
+      "versionHeader": "2021-04-15",
+      "classed": {
+        "class": "send",
+        "confirm": true
+      }
     },
     {
       "id": "voice-ai__create-agent",
@@ -106160,7 +106324,11 @@
           ]
         }
       },
-      "versionHeader": "2021-04-15"
+      "versionHeader": "2021-04-15",
+      "classed": {
+        "class": "write",
+        "confirm": false
+      }
     },
     {
       "id": "voice-ai__delete-action",
@@ -106619,7 +106787,11 @@
           }
         }
       },
-      "versionHeader": "2021-04-15"
+      "versionHeader": "2021-04-15",
+      "classed": {
+        "class": "send",
+        "confirm": true
+      }
     },
     {
       "id": "voice-ai__update-action",
@@ -106691,7 +106863,11 @@
           ]
         }
       },
-      "versionHeader": "2021-04-15"
+      "versionHeader": "2021-04-15",
+      "classed": {
+        "class": "send",
+        "confirm": true
+      }
     },
     {
       "id": "workflows__get-workflow",
@@ -106763,7 +106939,11 @@
       },
       "notes": [
         "documented only under 2021-07-28"
-      ]
+      ],
+      "classed": {
+        "class": "write",
+        "confirm": false
+      }
     },
     {
       "id": "locations-v3__delete-custom-value",
@@ -106943,7 +107123,11 @@
       },
       "notes": [
         "documented only under 2021-07-28"
-      ]
+      ],
+      "classed": {
+        "class": "write",
+        "confirm": false
+      }
     },
     {
       "id": "locations-v3__update-location-permissions",
@@ -107899,7 +108083,11 @@
       "versionHeader": "2021-07-28",
       "notes": [
         "undocumented since 2026-10-29"
-      ]
+      ],
+      "classed": {
+        "class": "access",
+        "confirm": true
+      }
     },
     {
       "id": "social-media-posting__start-facebook-oauth",
@@ -108041,7 +108229,11 @@
       "versionHeader": "2021-07-28",
       "notes": [
         "undocumented since 2026-10-29"
-      ]
+      ],
+      "classed": {
+        "class": "access",
+        "confirm": true
+      }
     },
     {
       "id": "social-media-posting__start-instagram-oauth",
@@ -108187,7 +108379,11 @@
       "versionHeader": "2021-07-28",
       "notes": [
         "undocumented since 2026-10-29"
-      ]
+      ],
+      "classed": {
+        "class": "access",
+        "confirm": true
+      }
     },
     {
       "id": "social-media-posting__start-linkedin-oauth",
@@ -108337,7 +108533,11 @@
       "versionHeader": "2021-07-28",
       "notes": [
         "undocumented since 2026-10-29"
-      ]
+      ],
+      "classed": {
+        "class": "access",
+        "confirm": true
+      }
     },
     {
       "id": "social-media-posting__start-twitter-oauth",
@@ -108488,7 +108688,11 @@
       "versionHeader": "2021-07-28",
       "notes": [
         "undocumented since 2026-10-29"
-      ]
+      ],
+      "classed": {
+        "class": "access",
+        "confirm": true
+      }
     },
     {
       "id": "social-media-posting__start-tiktok-oauth",
@@ -108645,7 +108849,11 @@
       "versionHeader": "2021-07-28",
       "notes": [
         "undocumented since 2026-10-29"
-      ]
+      ],
+      "classed": {
+        "class": "access",
+        "confirm": true
+      }
     },
     {
       "id": "social-media-posting__start-tiktok-business-oauth",
