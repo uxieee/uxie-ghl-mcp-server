@@ -549,7 +549,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       const allowed = accounts?.allowedIds ?? tokenLimit;
       const sent = sentParts(action, params, catalog.baseUrl);
       const problem = accountLimitProblem({ action, params, sent,
-        selectedId, requestedId: accounts ? null : locationId, allowed, outside: accounts?.outsideIds ?? new Set() });
+        selectedId, pinned: shape === "locationId", requestedId: accounts ? null : locationId, allowed, outside: accounts?.outsideIds ?? new Set() });
       if (problem) {
         const structuredContent = { action: { id: action.id }, status: "error", ok: false, error: `${problem} Nothing was sent.`,
           nextStep: "Correct the sub-account ids in the call, or ask the person who set up this folder to widen its limit." };

@@ -6,9 +6,10 @@
  * here: the parameters after every default is filled in, and the path, query, headers and body built from them. It runs
  * before anything is sent, the check of the token included.
  *
- * Always: a selector (`altId`, `locationId`) must be the chosen account.
+ * Always: an operation's own `locationId` must be the chosen account. Nothing more is asked of a server without a limit.
  * Under GHL_ALLOWED_LOCATIONS:
- *  - a selector must be exactly an allowed id, or a list of them; what cannot be read is refused, not passed;
+ *  - a selector, in the path, the query or the body, must be exactly an allowed id, or a list of them, whatever its length, and
+ *    a single one must be the chosen account; what cannot be read is refused, not passed;
  *  - a call that works on the whole agency must have such a selector. An allowed id anywhere else (a name, a note, a URL, a
  *    nested object) says nothing about what the call does, so it does not count;
  *  - outside the selectors lies the client's own data, where `location_id` may be a shop. There only a value with the shape of
@@ -29,6 +30,8 @@ export interface LimitInput {
   sent: SentParts | null;
   /** The account the call runs in; null for a single token when it is not known. */
   selectedId: string | null;
+  /** The operation has a `locationId` of its own, which the chosen account is filled into (twins.ts, locationShapeOf). */
+  pinned: boolean;
   /** execute_action's own locationId, when a server with a single token was asked for an account it cannot choose. */
   requestedId?: string | null;
   /** GHL_ALLOWED_LOCATIONS; null when the server is not limited. */
@@ -64,9 +67,9 @@ export const isAbsent = (v: unknown): boolean => v === undefined || v === null |
 type SelectorKind = "one" | "alt" | "list" | "comma list";
 export interface Selector { name: string; kind: SelectorKind }
 
-/** The top-level fields GHL documents for this operation that choose the sub-account(s) it works on. */
+/** The fields GHL documents for this operation, in the path, the query or the body, that choose the sub-account(s) it works on. */
 export function selectorsOf(action: CatalogAction): Selector[] {
-  const names = [...action.parameters.filter((p) => p.in === "query").map((p) => p.name), ...Object.keys((action.requestBody?.schema?.properties ?? {}) as object)];
+  const names = [...[...action.path.matchAll(/\{([^}]+)\}/g)].map((m) => m[1]), ...action.parameters.filter((p) => p.in === "query").map((p) => p.name), ...Object.keys((action.requestBody?.schema?.properties ?? {}) as object)];
   const kindOf = (k: string): SelectorKind | null =>
     k === "locationid" || k === "subaccountid" ? "one"
       : k === "altid" ? (altIdIsMessageId(action) ? null : "alt")
@@ -81,12 +84,6 @@ function idsOf(kind: SelectorKind, v: unknown): string[] | null {
   if (kind === "list") return Array.isArray(v) && v.length > 0 && v.every((x) => typeof x === "string") ? (v as string[]) : null;
   if (typeof v !== "string") return null;
   return kind === "comma list" ? v.split(",") : [v];
-}
-
-/** Whether the path has an allowed id where its template says {locationId}. */
-function pathNames(action: CatalogAction, sent: SentParts, allowed: ReadonlySet<string>): boolean {
-  const template = action.path.split("/"); const actual = sent.path.split("/");
-  return template.length === actual.length && template.some((t, i) => t === "{locationId}" && allowed.has(actual[i]));
 }
 
 // ── everything else in a call ──────────────────────────────────────────────────────────────────────────────────
@@ -107,8 +104,27 @@ function allText(value: unknown, out: string[] = [], depth = 0): string[] {
   else if (value !== undefined && value !== null) out.push(String(value));
   return out;
 }
-/** What has the shape of a sub-account id: 20 letters and digits. */
-const accountShaped = (value: unknown) => allText(value).flatMap((t) => t.split(/[^A-Za-z0-9]+/)).filter((t) => t.length === 20);
+/** The shape of a sub-account id: 20 letters and digits, not digits alone (a Google place has 20 of those). */
+const isAccountShaped = (t: string) => /^(?=\d*[A-Za-z])[A-Za-z0-9]{20}$/.test(t);
+const LINK = /(?:(?:https?:)?\/\/|www\.)[\w-]+(?:\.[\w-]+)+[^\s"'<>\\,(){}[\]|]*/gi;
+/** A text without its links. A last parameter name cut off by a space or a bracket stays: its value stands behind it. */
+const withoutLinks = (text: string) => text.replace(LINK, (link) => ` ${/[?&#]([^?&#=]*)$/.exec(link)?.[1] ?? ""}`);
+/** What looks like an account id in a value. Links are left out: they are full of other ids, and linkedAccounts reads them. */
+const accountShaped = (value: unknown) => allText(value).flatMap((t) => withoutLinks(t).split(/[^A-Za-z0-9]+/)).filter(isAccountShaped);
+
+const HIGHLEVEL_HOST = /(^|\.)(gohighlevel\.com|highlevel\.com|leadconnectorhq\.com|msgsndr\.com)$/i;
+/** The accounts a link speaks of: its account parameters on any site, and the account part of the path in HighLevel's own links. */
+function linkedAccounts(link: string): string[] {
+  const [address, ...params] = link.split(/[?&#;]/);
+  const found = params.flatMap((p) => {
+    const at = p.indexOf("="); const k = plainKey(p.slice(0, Math.max(at, 0)).replace(/^\/+/, ""));
+    return at > 0 && (isAccountKey(k) || isAltId(k) || /^(locations?|subaccounts?)$/.test(k)) ? p.slice(at + 1).split(/[^A-Za-z0-9]+/) : [];
+  });
+  const host = /^(?:https?:)?\/*([^/:]+)/i.exec(address)?.[1] ?? "";
+  // An agency may run the app on its own domain; there the route gives it away.
+  const inPath = HIGHLEVEL_HOST.test(host) ? /\/(?:locations?|hooks)\/([^/]+)/gi : /\/v2\/location\/([^/]+)/gi;
+  return [...found, ...[...address.matchAll(inPath)].map((m) => m[1])].filter(isAccountShaped);
+}
 
 /** Every key with its value, at any depth, the JSON written inside strings included. */
 function* everyKey(value: unknown, depth = 0): Generator<{ key: string; k: string; value: unknown }> {
@@ -149,14 +165,16 @@ class DataReading {
   private text(s: string, depth: number): void {
     const inner = parseText(s);
     if (inner !== undefined && typeof inner !== "number") this.walk(inner, depth + 1);
+    const plain = unescapeText(s);
+    for (const link of plain.match(LINK) ?? []) linkedAccounts(link).forEach((id) => this.ids.add(id));
     // locationIds":["<id>","<id>"], locationId=<id>, locations: <id> or location_id in ("<id>"), inside text that is not JSON as a whole
-    for (const m of unescapeText(s).matchAll(/(?:(?:location|sub[\W_]{0,3}account)s?(?:[\W_]{0,3}ids?)?|alt[\W_]{0,3}ids?)(?:\W{1,12}(?:eq|is|in|equals?|contains|any))?[^A-Za-z0-9]{1,12}([A-Za-z0-9]{20}(?:[\s"'\\,[\]]{1,12}[A-Za-z0-9]{20})*)(?![A-Za-z0-9])/gi)) this.add(m[1]);
+    for (const m of withoutLinks(plain).matchAll(/(?:(?:location|sub[\W_]{0,3}account)s?(?:[\W_]{0,3}ids?)?|alt[\W_]{0,3}ids?)(?:\W{1,12}(?:eq|is|in|equals?|contains|any))?[^A-Za-z0-9]{1,12}([A-Za-z0-9]{20}(?:[\s"'\\,[\]]{1,12}[A-Za-z0-9]{20})*)(?![A-Za-z0-9])/gi)) this.add(m[1]);
   }
 }
 
 // ── the rules ──────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** The field that names another account than the chosen one, if any. */
+/** Under a limit: the field that names another account than the chosen one, if any. */
 function otherThanSelected(action: CatalogAction, params: Record<string, unknown>, selectors: Selector[], selectedId: string): string | null {
   for (const s of selectors) if ((s.kind === "one" || s.kind === "alt") && !isAbsent(params[s.name]) && params[s.name] !== selectedId) return s.name;
   const documentsAlt = selectors.some((s) => s.kind === "alt") || /^\/invoices/.test(action.path);
@@ -196,11 +214,14 @@ function ownerUnknown(action: CatalogAction): string {
   return `nothing in this call shows whose ${what} entry it is. ${how}`;
 }
 
+/** A path value that would address another route than the operation's: nothing, a list, an object, or a step up. */
+const changesTheRoute = (v: unknown) => !["string", "number", "boolean"].includes(typeof v) || /^\s*\.{0,2}\s*$/.test(String(v));
+
 /** Why this call may not be sent, or null. */
-export function accountLimitProblem({ action, params, sent, selectedId, requestedId, allowed, outside }: LimitInput): string | null {
+export function accountLimitProblem({ action, params, sent, selectedId, pinned, requestedId, allowed, outside }: LimitInput): string | null {
   const selectors = selectorsOf(action);
   if (selectedId) {
-    const key = otherThanSelected(action, params, selectors, selectedId);
+    const key = allowed ? otherThanSelected(action, params, selectors, selectedId) : pinned && params.locationId !== selectedId ? "locationId" : null;
     if (key) return `Conflicting locations: "${selectedId}" selects the token, but ${key} names something else. Refusing rather than letting one pick the credential and the other pick the target.`;
   }
   if (!allowed) return null;
@@ -209,6 +230,7 @@ export function accountLimitProblem({ action, params, sent, selectedId, requeste
   const others = new Set<string>(); const unreadable = new Set<string>(); let named = false;
   if (requestedId && !allowed.has(requestedId)) others.add(requestedId);
 
+  for (const p of action.parameters) if (p.in === "path" && params[p.name] !== undefined && changesTheRoute(params[p.name])) unreadable.add(p.name);
   for (const s of selectors) {
     const value = params[s.name];
     if (isAbsent(value)) continue;
@@ -242,7 +264,7 @@ export function accountLimitProblem({ action, params, sent, selectedId, requeste
 
   if (others.size) return `${limit}, and the call names other(s): ${[...others].join(", ")}.`;
   if (data.tooDeep) unreadable.add("a value nested too deep");
-  if (unreadable.size) return `${limit}, and ${[...unreadable].join(", ")} does not say plainly which it means. Send plain sub-account ids.`;
+  if (unreadable.size) return `${limit}, and ${[...unreadable].join(", ")} does not say plainly which it means. Send plain ids.`;
   if (OWNER_UNKNOWN.test(action.path)) return `${limit}, and ${ownerUnknown(action)}`;
 
   const company = Object.entries(params).some(([key, value]) => /(compan(y|ies)|agenc(y|ies))ids?$/.test(plainKey(key)) && !isAbsent(value));
@@ -252,7 +274,7 @@ export function accountLimitProblem({ action, params, sent, selectedId, requeste
     }
     const beyond = beyondTheList(action, params);
     if (beyond) return `${limit}, so here ${beyond}.`;
-    if (sent && !named && !pathNames(action, sent, allowed)) {
+    if (sent && !named) {
       if (needsOwnerCheck(action)) { if (!selectedId) return `${limit}, and this call does not say which. Pass locationId.`; }
       else {
         const fields = selectors.map((s) => s.name);

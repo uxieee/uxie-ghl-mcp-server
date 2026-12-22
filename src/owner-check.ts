@@ -29,6 +29,7 @@ export async function ownerProblem(action: CatalogAction, params: Record<string,
   const read = reads.find((a) => a.category === action.category) ?? reads[0];
   if (!read) return `The read that shows whose ${r.what} it is is not in the catalogue.`;
 
+  // The list was asked for with the allowed altId, so a row that names no account belongs to it; one that names another does not.
   const mine = (o: unknown, listed: boolean) => {
     const x = (o ?? {}) as Record<string, unknown>;
     return x._id === id && (x.altId === accountId || (listed && x.altId === undefined)) && (x.altType === undefined || x.altType === "location");

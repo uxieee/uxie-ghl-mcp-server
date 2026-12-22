@@ -17,10 +17,10 @@
     cannot show whose they are. A new menu link may show in allowed accounts only, and a snapshot link may go to them only.
   - Three invoice calls take no account at all: update and schedule, and the last visit of an invoice or an estimate. Under a
     limit the server reads the object in the chosen account first, and goes on only when it is there.
-  - A blank or empty account field counts as missing, and an empty id in the path is refused.
+  - A blank or empty account field counts as missing. Under a limit an empty id in the path is refused.
   - `GHL_ALLOWED_LOCATIONS` set to nothing stops the start. It used to mean no limit.
   - The client's own data stays free: a field called `location_id` may hold the name of a shop.
-  - Also without a limit: an `altId`, or a single location id, that is not the chosen account is refused.
+  - Without a limit no call is refused that was not refused before.
   - The limit works with a single `GHL_API_TOKEN` too; it was ignored there. With one allowed account, that account is filled
     in.
   - Fixed on the way: on inbound and outbound messages `altId` is a message id, and the server no longer fills it with the

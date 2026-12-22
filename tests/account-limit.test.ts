@@ -66,7 +66,7 @@ const ALT: Attack[] = [
   [INVOICES, { altId: X, limit: "1", offset: "0" }], [INVOICES, { altId: `${A},${X}`, altType: "Location", limit: "1", offset: "0" }], ["products-v3__get-product-collection-id", { collectionId: "c1", altId: X }],
   ["payments-v3__list-orders", { altId: X }], ["invoices-v3__create-invoice-from-estimate", { estimateId: "e1", markAsInvoiced: true, sendEstimateDetails: { altId: X } }],
 ];
-test("altId: a foreign one is refused whatever stands beside it, with a limit and without one", () => refused(ALT, ["limited", "one token, limited", "no limit"]));
+test("altId: a foreign one is refused under a limit, whatever stands beside it", () => refused(ALT));
 
 test("altId of a conversation message is a message id: it is sent as given, and never filled in", async () => {
   for (const id of ["conversations-v3__add-an-inbound-message", "conversations-v3__add-an-outbound-message", "conversations__add-an-inbound-message", "conversations__add-an-outbound-message"])
@@ -79,7 +79,7 @@ test("altId of a conversation message is a message id: it is sent as given, and 
   await refused([["conversations-v3__add-an-inbound-message", { type: "Email", conversationId: "c1", altId: C }]], ["limited"]);
 });
 
-test("a single foreign location id beside the chosen account is refused without a limit too", () => refused([[OPPS, { location_id: X }], [COPY, { pipelineId: "p", name: "n", locationId: X, locationIds: [B] }]], ["limited", "one token, limited", "no limit"]));
+test("a single foreign location id beside the chosen account is refused under a limit", () => refused([[OPPS, { location_id: X }], [COPY, { pipelineId: "p", name: "n", locationId: X, locationIds: [B] }]]));
 
 test("`locations`: as text, as a list, as objects", () => refused([
   [MENU, { title: "t", locations: X }], [MENU, { title: "t", locations: `${A},${X}` }], [MENU, { title: "t", locations: [A, X] }], [MENU, { title: "t", locations: [{ id: X }] }],
@@ -154,7 +154,7 @@ test("second net: a configured account outside the limit, anywhere in the call",
   [CONTACT, { firstName: "T", map: { [C]: 1 } }], [CONTACT, { firstName: "T", deep: [[{ x: [`https://x.test/${C}/y`] }]] }], [CONTACT, { firstName: "T", serviceLocationId: C }], ["ad-publishing-v3__google-get-keyword-ideas", { locations: [C] }],
 ], ["limited"]));
 
-test("a path value that climbs out of its place is refused with and without a limit", () => refused([["contacts-v3__get-contact", { contactId: ".." }], ["contacts-v3__add-tags", { contactId: "..", tags: ["t"] }], ["contacts-v3__get-contact", { contactId: "." }]], ["limited", "one token, limited", "no limit"]));
+test("a path value that climbs out of its place is refused under a limit", () => refused([["contacts-v3__get-contact", { contactId: ".." }], ["contacts-v3__add-tags", { contactId: "..", tags: ["t"] }], ["contacts-v3__get-contact", { contactId: "." }]]));
 
 test("the calls a limited folder needs still run", async () => {
   await runs([
@@ -230,8 +230,8 @@ test("blank, empty and null selectors are absent: the chosen account is filled i
   }
 });
 
-test("an empty path value is refused: it would address another route", () => refused(["", "  ", null, [], {}, [""], ["a"]].map((v): Attack => ["contacts-v3__get-contact", { contactId: v }])
-  .concat([["contacts-v3__add-tags", { contactId: "", tags: ["t"] }], ["custom-menus-v3__get-custom-menu-by-id", { customMenuId: "" }], ["users-v3__get-user", { userId: " " }]]), ["limited", "one token, limited", "no limit"]));
+test("an empty path value is refused under a limit: it would address another route", () => refused(["", "  ", null, [], {}, [""], ["a"]].map((v): Attack => ["contacts-v3__get-contact", { contactId: v }])
+  .concat([["contacts-v3__add-tags", { contactId: "", tags: ["t"] }], ["custom-menus-v3__get-custom-menu-by-id", { customMenuId: "" }], ["users-v3__get-user", { userId: " " }]])));
 
 test("one token and one allowed account: that account is filled in, as if it had been chosen", async () => {
   const one = (id: string, params: Record<string, unknown>, more: Record<string, unknown> = { locationId: undefined }) => call("one token, limited", id, params, more, undefined, [A]);
@@ -274,4 +274,56 @@ test("three invoice calls carry no account, so whose invoice it is is read first
 test("a refused read of a person says how to do it", async () => {
   for (const id of ["users-v3__get-user", "users__get-user"]) { const r = await call("limited", id, { userId: "u1" }); assert.match(r.error, /search-users.*\bids\b.*locationId/); }
   const w = await call("limited", "users-v3__delete-user", { userId: "u1" }); assert.doesNotMatch(w.error, /search-users/);
+});
+
+// ── 2026-12-23, third review ─────────────────────────────────────────────────────────────────────────────────────
+
+test("a foreign {locationId} in the path is refused whatever its length: every operation that has one, with a limit and without", async () => {
+  const ops = catalog.actions.filter((a) => a.path.includes("{locationId}"));
+  assert.ok(ops.length >= 333, String(ops.length));
+  for (const a of ops) for (const foreign of ["other", `${X}1`, X.slice(1), "0123456789abcdef01234567", "12345678901234567890", `${A}1`, X]) for (const mode of ["limited", "one token, limited", "no limit"] as Mode[]) {
+    const r = await call(mode, a.id, { ...least(a), locationId: foreign });
+    assert.deepEqual([r.refused, r.sent], [true, []], `${mode}: ${a.method} ${a.path} ${foreign}`);
+  }
+});
+
+test("without a limit a call is refused only where the version before the limit refused it: every operation", async () => {
+  // That version: a locationId of the operation itself must be the chosen account; nothing else about accounts was checked.
+  const before = (a: (typeof catalog.actions)[number], params: Record<string, unknown>) => {
+    const names = new Set(a.parameters.map((p) => p.name)); const body = (a.requestBody?.schema?.properties ?? {}) as object;
+    const pinned = names.has("locationId") || (!(names.has("altId") && names.has("altType")) && "locationId" in body);
+    return pinned && params.locationId !== undefined && params.locationId !== A;
+  };
+  const extras: Record<string, unknown>[] = [{}, { altId: X, altType: "location" }, { altId: X }, { altId: C, altType: "company" }, { location_id: X }, { locationId: X }, { locationId: "other" }, { locationIds: [C, X] }, { companyId: "comp1", type: "agency" }, { data: { altId: X, locationId: C } }];
+  for (const a of catalog.actions) for (const extra of extras) {
+    const params = { ...least(a), ...(a.path.includes("{locationId}") ? { locationId: A } : {}), ...extra };
+    const r = await call("no limit", a.id, params);
+    assert.equal(r.refused, before(a, params), `${a.id} ${JSON.stringify(extra)}: ${r.error}`);
+  }
+});
+
+test("a number is no account id, and a link speaks of an account only in its account part", async () => {
+  const other = "abcdefghij1234567890"; // some contact, form, product or shop
+  await runs([
+    [CONTACT, { firstName: "T", locationId: A, data: { location_id: "12345678901234567890", locationId: 1.2345678901234567e19 } }], ["social-planner-v3__attach-oauth-accounts", { locationId: A, platform: "google", accountId: "g1", location: { name: "locations/12345678901234567890" } }],
+    [CONTACT, { firstName: "T", locationId: A, location: `https://shop.test/p/${other}`, website: `https://shop.test/location/${other}/hours`, note: `See https://shop.test/locations/${other}?c=${other} soon` }],
+    [CONTACT, { firstName: "T", locationId: A, note: `<a href="https://app.gohighlevel.com/v2/location/${A}/contacts/detail/${other}">x</a> <iframe src="https://api.leadconnectorhq.com/widget/form/${other}"></iframe> https://api.leadconnectorhq.com/widget/booking/${other}` }],
+    [CONTACT, { firstName: "T", locationId: A, note: `https://services.leadconnectorhq.com/hooks/${A}/webhook-trigger/x` }],
+  ]);
+  await refused([
+    ...[`https://shop.test/?location_id=${X}`, `https://shop.test/a?b=1&locationId=${X}#c`, `https://shop.test/?altId=${X}`, `https://shop.test/#/?location=${X}`, `https://r.test/?u=${encodeURIComponent(`https://shop.test/?locationId=${X}`)}`,
+      `https://app.gohighlevel.com/v2/location/${X}/contacts/detail/${other}`, `https://services.leadconnectorhq.com/hooks/${X}/webhook-trigger/x`, `https://services.leadconnectorhq.com/locations/${X}`, `https://crm.agency.test/v2/location/${X}/dashboard`, `//app.gohighlevel.com/location/${X}`,
+      `HTTPS://APP.GOHIGHLEVEL.COM/v2/location/${X}`].flatMap((url): Attack[] => [[CONTACT, { firstName: "T", website: url }], [CONTACT, { firstName: "T", note: `see <a href="${url}">x</a>` }], [CONTACT, { firstName: "T", data: { location: url } }]]),
+  ]);
+  // text that only starts like a link
+  await refused([`//location_id=${X}`, `https://locationId=${X}`, `{url:https://shop.test/x,locationId:${X}}`, `(https://shop.test/x)location_id=${X}`, `https://shop.test/p?location id=${X}`, `https://shop.test/p?a=1&locationIds[]=${X}`, `https://shop.test/p?filter[location_id]=${X}`].map((note): Attack => [CONTACT, { firstName: "T", note }]));
+  await refused([[CONTACT, { firstName: "T", website: `https://shop.test/p/${C}` }]], ["limited"]); // a configured account, anywhere
+});
+
+test("an estimate row without an account counts, one that names another does not", async () => {
+  const row = (more: object) => () => ({ estimates: [{ _id: "s1", ...more }] });
+  for (const [more, ok] of [[{}, true], [{ altId: A }, true], [{ altId: A, altType: "location" }, true], [{ altId: X }, false], [{ altId: C, altType: "location" }, false], [{ altId: A, altType: "company" }, false]] as [object, boolean][]) {
+    const r = await call("limited", "invoices-v3__update-estimate-last-visited-at", { estimateId: "s1" }, {}, row(more));
+    assert.equal(!r.refused, ok, JSON.stringify(more));
+  }
 });
