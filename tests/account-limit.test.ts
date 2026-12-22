@@ -281,7 +281,7 @@ test("a refused read of a person says how to do it", async () => {
 test("a foreign {locationId} in the path is refused whatever its length: every operation that has one, with a limit and without", async () => {
   const ops = catalog.actions.filter((a) => a.path.includes("{locationId}"));
   assert.ok(ops.length >= 333, String(ops.length));
-  for (const a of ops) for (const foreign of ["other", `${X}1`, X.slice(1), "0123456789abcdef01234567", "12345678901234567890", `${A}1`, X]) for (const mode of ["limited", "one token, limited", "no limit"] as Mode[]) {
+  for (const a of ops) for (const foreign of ["other", `${X}1`, X.slice(1), "f".repeat(24), "1".repeat(20), `${A}1`, X]) for (const mode of ["limited", "one token, limited", "no limit"] as Mode[]) {
     const r = await call(mode, a.id, { ...least(a), locationId: foreign });
     assert.deepEqual([r.refused, r.sent], [true, []], `${mode}: ${a.method} ${a.path} ${foreign}`);
   }
