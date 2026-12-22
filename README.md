@@ -207,7 +207,7 @@ The tokens and names of scoped-out accounts are dropped at load, so they cannot 
 or be selected. Only their ids are kept, to refuse a call that contains one. An id in `GHL_ALLOWED_LOCATIONS` that is **not** in the accounts
 file is a startup error, so a typo cannot silently narrow your access instead. The finished call is
 checked before it is sent: one that names a sub-account outside the limit, that cannot be read plainly, or that works on
-the whole agency is refused. The limit cannot see whose object an id belongs to, so give a client's folder the token of
+the whole agency without naming an allowed one in its own field is refused. Set to nothing, the setting stops the start. The limit cannot see whose object an id belongs to, so give a client's folder the token of
 that one sub-account, not an agency token.
 
 Putting this in a `.mcp.json` at a parent folder applies it to every folder beneath, which is

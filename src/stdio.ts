@@ -55,8 +55,9 @@ const allowedLocations = (process.env.GHL_ALLOWED_LOCATIONS || "")
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean);
-if (process.env.GHL_ALLOWED_LOCATIONS && allowedLocations.length === 0) {
-  console.error("Error: GHL_ALLOWED_LOCATIONS is set but holds no sub-account id. Remove it for no limit, or put the ids in.");
+// Set but empty is a limit somebody meant to give, not the wish for none.
+if (process.env.GHL_ALLOWED_LOCATIONS !== undefined && allowedLocations.length === 0) {
+  console.error("Error: GHL_ALLOWED_LOCATIONS is set but holds no sub-account id, so it is not clear which accounts this server may reach. Put the ids in, separated by commas, or remove the setting for no limit.");
   process.exit(1);
 }
 let accounts: AccountsRegistry | undefined;

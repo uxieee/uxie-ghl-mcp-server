@@ -6,12 +6,18 @@
  * here: the parameters after every default is filled in, and the path, query, headers and body built from them. It runs
  * before anything is sent, the check of the token included.
  *
- * Two rules hold always: an `altId`, and a single location id at the top, must be the chosen account.
- * Under GHL_ALLOWED_LOCATIONS more holds: every account the call names must be allowed; what cannot be read is refused, not
- * passed; a call on the whole agency must name an allowed account; and no other configured account may appear anywhere.
+ * Always: a selector (`altId`, `locationId`) must be the chosen account.
+ * Under GHL_ALLOWED_LOCATIONS:
+ *  - a selector must be exactly an allowed id, or a list of them; what cannot be read is refused, not passed;
+ *  - a call that works on the whole agency must have such a selector. An allowed id anywhere else (a name, a note, a URL, a
+ *    nested object) says nothing about what the call does, so it does not count;
+ *  - outside the selectors lies the client's own data, where `location_id` may be a shop. There only a value with the shape of
+ *    an account id counts, and it must be an allowed one;
+ *  - no other configured account may appear anywhere.
  *
- * What this cannot see: whose object an id belongs to. A contact or an invoice id says nothing about its account.
+ * What this cannot see: whose object an id belongs to. For three invoice calls that name no account, owner-check.ts reads it.
  */
+import { needsOwnerCheck } from "./owner-check.js";
 import type { CatalogAction } from "./types.js";
 
 export interface SentParts { path: string; query: Record<string, unknown>; headers?: Record<string, unknown>; body: Record<string, unknown> }
@@ -21,7 +27,7 @@ export interface LimitInput {
   params: Record<string, unknown>;
   /** The request built from them, or null when it cannot be built (then nothing can be sent either). */
   sent: SentParts | null;
-  /** The account whose token is used; null for a server with a single token. */
+  /** The account the call runs in; null for a single token when it is not known. */
   selectedId: string | null;
   /** execute_action's own locationId, when a server with a single token was asked for an account it cannot choose. */
   requestedId?: string | null;
@@ -34,32 +40,63 @@ export interface LimitInput {
 /** On these two, `altId` is the message id of an outside mail provider, not an account. */
 export const altIdIsMessageId = (action: Pick<CatalogAction, "path">) => /^\/conversations\/messages\/(inbound|outbound)$/.test(action.path);
 
-const MAX_DEPTH = 24;
+const MAX_DEPTH = 100; // the design JSON of a page or an e-mail goes deep
 /** `locationIds[]`, `location_ids`, `LocationIDs` and `locationIds.0` are one key. */
 const plainKey = (key: string) => key.toLowerCase().replace(/[^a-z0-9]/g, "").replace(/\d+$/, "");
 const NOT_AN_ACCOUNT = /(service|meeting|thread)locationids?$/; // a calendar service's place, a meeting place, a Threads tag
 const isAccountKey = (k: string) => /locations?ids?|subaccounts?ids?/.test(k) && !NOT_AN_ACCOUNT.test(k);
 const isAltId = (k: string) => /altids?$/.test(k);
+const isAccountField = (name: string) => { const k = plainKey(name); return /((locations?|subaccounts?)(ids?)?|altids?)$/.test(k) && !NOT_AN_ACCOUNT.test(k); };
 const NAMES_A_FIELD = new Set(["field", "fieldname", "property", "column", "attribute", "key", "k", "name", "id", "path"]);
 const OPERATOR = new Set(["operator", "op", "condition", "comparator", "type", "group"]);
-const TYPE_KEYS = new Set(["type", "usertype", "accounttype", "alttype", "tokentype", "level"]);
+const TYPE_KEYS = new Set(["type", "usertype", "accounttype", "tokentype", "level"]);
 /** Objects of the agency whose own accounts a call cannot show. */
 const OWNER_UNKNOWN = /^\/(users|custom-menus)\/\{[^}]+\}\/?$/;
 /** Agency families, for operations the docs build has no token mark for (hand-written or no longer documented). */
 const AGENCY_PATH = /^\/(companies|custom-menus|saas|saas-api|snapshots|users)(\/|$)|^\/locations\/(search)?$|^\/oauth\/|^\/wallet\/usage/;
 const forTheAgency = (action: CatalogAction) => action.agencyToken === true || AGENCY_PATH.test(action.path);
-/** The part of a query or body HighLevel documents for this operation: an account named elsewhere limits nothing. */
-function documented(action: CatalogAction, part: Record<string, unknown>): Record<string, unknown> {
-  const known = new Set([...action.parameters.map((p) => p.name), ...Object.keys((action.requestBody?.schema?.properties ?? {}) as object)].map(plainKey));
-  return Object.fromEntries(Object.entries(part).filter(([k]) => known.has(plainKey(k))));
+
+/** Nothing said: missing, null, blank text, or a list of such. */
+export const isAbsent = (v: unknown): boolean => v === undefined || v === null || (typeof v === "string" && v.trim() === "") || (Array.isArray(v) && v.every(isAbsent));
+
+// ── selectors ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+type SelectorKind = "one" | "alt" | "list" | "comma list";
+export interface Selector { name: string; kind: SelectorKind }
+
+/** The top-level fields GHL documents for this operation that choose the sub-account(s) it works on. */
+export function selectorsOf(action: CatalogAction): Selector[] {
+  const names = [...action.parameters.filter((p) => p.in === "query").map((p) => p.name), ...Object.keys((action.requestBody?.schema?.properties ?? {}) as object)];
+  const kindOf = (k: string): SelectorKind | null =>
+    k === "locationid" || k === "subaccountid" ? "one"
+      : k === "altid" ? (altIdIsMessageId(action) ? null : "alt")
+      : k === "locationids" || k === "subaccountids" ? "list"
+      : k === "sharelocationid" ? "comma list"
+      : k === "locations" && /^\/custom-menus/.test(action.path) ? "list" : null;
+  return [...new Set(names)].flatMap((name) => { const kind = kindOf(plainKey(name)); return kind ? [{ name, kind }] : []; });
 }
-const isNothing = (v: unknown) => v === undefined || v === null || v === "" || (Array.isArray(v) && v.length === 0);
+
+/** The ids of a selector exactly as they will be sent, or null when it is not plain text or a plain list. */
+function idsOf(kind: SelectorKind, v: unknown): string[] | null {
+  if (kind === "list") return Array.isArray(v) && v.length > 0 && v.every((x) => typeof x === "string") ? (v as string[]) : null;
+  if (typeof v !== "string") return null;
+  return kind === "comma list" ? v.split(",") : [v];
+}
+
+/** Whether the path has an allowed id where its template says {locationId}. */
+function pathNames(action: CatalogAction, sent: SentParts, allowed: ReadonlySet<string>): boolean {
+  const template = action.path.split("/"); const actual = sent.path.split("/");
+  return template.length === actual.length && template.some((t, i) => t === "{locationId}" && allowed.has(actual[i]));
+}
+
+// ── everything else in a call ──────────────────────────────────────────────────────────────────────────────────
 
 function parseText(text: string): unknown {
   if (!/^\s*[[{"]/.test(text)) return undefined;
   try { return JSON.parse(text); } catch { return undefined; }
 }
-const unescapeText = (s: string) => s.replace(/\\u([0-9a-f]{4})/gi, (_m, hex) => String.fromCharCode(parseInt(hex, 16)));
+const unescapeText = (s: string) => s.replace(/\\u([0-9a-f]{4})/gi, (_m, hex) => String.fromCharCode(parseInt(hex, 16)))
+  .replace(/%([0-7][0-9a-f])/gi, (_m, hex) => String.fromCharCode(parseInt(hex, 16)));
 
 /** Every key and string of a value, the JSON written inside strings included. */
 function allText(value: unknown, out: string[] = [], depth = 0): string[] {
@@ -70,121 +107,158 @@ function allText(value: unknown, out: string[] = [], depth = 0): string[] {
   else if (value !== undefined && value !== null) out.push(String(value));
   return out;
 }
+/** What has the shape of a sub-account id: 20 letters and digits. */
+const accountShaped = (value: unknown) => allText(value).flatMap((t) => t.split(/[^A-Za-z0-9]+/)).filter((t) => t.length === 20);
 
-/** What a call says about accounts: the ids it names, and whatever about them cannot be read. */
-class Reading {
+/** Every key with its value, at any depth, the JSON written inside strings included. */
+function* everyKey(value: unknown, depth = 0): Generator<{ key: string; k: string; value: unknown }> {
+  if (depth > MAX_DEPTH) return;
+  const v = typeof value === "string" ? parseText(value) : value;
+  if (Array.isArray(v)) { for (const x of v) yield* everyKey(x, depth + 1); return; }
+  if (!v || typeof v !== "object") { if (typeof value === "string" && typeof v === "string") yield* everyKey(v, depth + 1); return; }
+  for (const [key, x] of Object.entries(v)) { yield { key, k: plainKey(key), value: x }; yield* everyKey(x, depth + 1); }
+}
+
+/** Reads data that is not a selector: collects what is shaped like an account id in a place that speaks of accounts. */
+class DataReading {
   readonly ids = new Set<string>();
-  readonly unreadable: string[] = [];
-  company = false;
-  agency = false;
+  tooDeep = false;
   constructor(private readonly action: CatalogAction) {}
-
-  /** The value of a key that names accounts: ids as text or a list of text, and nothing else. */
-  private add(key: string, v: unknown, depth: number): void {
-    if (isNothing(v)) return;
-    if (depth > MAX_DEPTH) { this.unreadable.push(key); return; }
-    if (Array.isArray(v)) { v.forEach((x) => this.add(key, x, depth + 1)); return; }
-    if (typeof v !== "string") { this.unreadable.push(key); return; }
-    const inner = parseText(v);
-    if (inner !== undefined) { this.add(key, inner, depth + 1); return; }
-    const parts = v.split(/[\s,;|]+/).filter(Boolean);
-    for (const id of parts) (/^[A-Za-z0-9_-]+$/.test(id) ? this.ids.add(id) : this.unreadable.push(key));
-  }
+  private add(value: unknown) { for (const id of accountShaped(value)) this.ids.add(id); }
 
   walk(v: unknown, depth = 0): void {
-    if (depth > MAX_DEPTH) { this.unreadable.push("a value nested too deep"); return; }
+    if (depth > MAX_DEPTH) { this.tooDeep = true; return; }
     if (typeof v === "string") { this.text(v, depth); return; }
     if (Array.isArray(v)) {
-      // ["location_id", "eq", "<id>"]
-      const at = v.findIndex((x) => typeof x === "string" && this.isAccountField(x));
-      if (at >= 0) for (const id of allText(v).filter((x) => /^[A-Za-z0-9]{20}$/.test(x))) this.ids.add(id);
+      if (v.some((x) => typeof x === "string" && isAccountField(x))) this.add(v); // ["location_id", "eq", "<id>"]
       v.forEach((x) => this.walk(x, depth + 1));
       return;
     }
     if (!v || typeof v !== "object") return;
-    const entries = Object.entries(v as Record<string, unknown>).map(([key, value]) => ({ key, k: plainKey(key), value }));
+    const entries = Object.entries(v as Record<string, unknown>).map(([key, value]) => ({ k: plainKey(key), last: plainKey(key.split(/[^A-Za-z0-9]+/).filter(Boolean).at(-1) ?? ""), value }));
     // { field: "location_id", operator: "eq", value: "<id>" }
-    const named = entries.find((e) => NAMES_A_FIELD.has(e.k) && typeof e.value === "string" && this.isAccountField(e.value));
-    if (named && entries.some((e) => OPERATOR.has(e.k) || /^v(al(ue)?)?s?$/.test(e.k))) {
-      for (const e of entries) if (e !== named && !OPERATOR.has(e.k)) this.add(`${String(named.value)} filter`, e.value, depth + 1);
+    const named = entries.find((e) => NAMES_A_FIELD.has(e.k) && typeof e.value === "string" && isAccountField(e.value));
+    if (named && entries.some((e) => OPERATOR.has(e.k) || /^v(al(ue)?)?s?$/.test(e.k))) for (const e of entries) if (e !== named) this.add(e.value);
+    for (const { k, last, value } of entries) {
+      if (isAccountKey(k) || (isAltId(k) && !altIdIsMessageId(this.action)) || /^(locations?|subaccounts?)$/.test(last)) this.add(value); // "filters[locations]" too
+      if (k === "twiliophone") this.add(value); // numbers keyed by location id
+      this.walk(value, depth + 1);
     }
-    for (const { key, k, value } of entries) this.key(key, k, value, depth);
   }
-
-  private key(key: string, k: string, value: unknown, depth: number): void {
-    if (/all(locations?|subaccounts?)$/.test(k)) { if (!isNothing(value) && ![false, 0, "false", "0"].includes(value as never)) this.unreadable.push(key); return; }
-    if (isAccountKey(k) || (isAltId(k) && !altIdIsMessageId(this.action))) { this.add(key, value, depth); return; }
-    if (k === "twiliophone" && !isNothing(value)) { // numbers keyed by location id
-      const map = typeof value === "string" ? parseText(value) : value;
-      if (!map || typeof map !== "object" || Array.isArray(map)) this.unreadable.push(key); else Object.keys(map).forEach((id) => this.ids.add(id));
-      return;
-    }
-    if (/^(locations?|subaccounts?)$/.test(k)) {
-      if (/^\/custom-menus/.test(this.action.path)) { this.add(key, value, depth); return; }
-      // Elsewhere these are places (an event's address, the cities of an ad): only what looks like an account id counts.
-      for (const t of allText(value)) for (const id of t.split(/[^A-Za-z0-9]+/)) if (/^[A-Za-z0-9]{20}$/.test(id)) this.ids.add(id);
-    }
-    if (/(compan(y|ies)|agenc(y|ies))ids?$/.test(k) && !isNothing(value)) this.company = true;
-    if (TYPE_KEYS.has(k)) {
-      const said = allText(value).map(plainKey);
-      // A plain `type` is somebody's data, except where a user or a menu of the agency is made.
-      if ((k !== "type" || forTheAgency(this.action)) && (said.includes("agency") || (k !== "type" && said.includes("company")))) this.agency = true;
-    }
-    this.walk(value, depth + 1);
-  }
-
-  private isAccountField(name: string) { const k = plainKey(name); return /(locations?ids?|subaccounts?ids?|altids?)$/.test(k) && !NOT_AN_ACCOUNT.test(k); }
 
   private text(s: string, depth: number): void {
     const inner = parseText(s);
     if (inner !== undefined && typeof inner !== "number") this.walk(inner, depth + 1);
-    // locationIds":["<id>","<id>"], locationId=<id> or location_id in ("<id>"), inside text that is not JSON as a whole
-    for (const m of unescapeText(s).matchAll(/(?:location|sub[\W_]{0,3}account|alt)s?[\W_]{0,3}ids?(?:\W+(?:eq|is|in|equals?|contains|any))?((?:[^A-Za-z0-9]{1,12}[A-Za-z0-9]{20}(?![A-Za-z0-9]))+)/gi)) {
-      for (const id of m[1].match(/[A-Za-z0-9]{20}/g) ?? []) this.ids.add(id);
-    }
+    // locationIds":["<id>","<id>"], locationId=<id>, locations: <id> or location_id in ("<id>"), inside text that is not JSON as a whole
+    for (const m of unescapeText(s).matchAll(/(?:(?:location|sub[\W_]{0,3}account)s?(?:[\W_]{0,3}ids?)?|alt[\W_]{0,3}ids?)(?:\W{1,12}(?:eq|is|in|equals?|contains|any))?[^A-Za-z0-9]{1,12}([A-Za-z0-9]{20}(?:[\s"'\\,[\]]{1,12}[A-Za-z0-9]{20})*)(?![A-Za-z0-9])/gi)) this.add(m[1]);
   }
 }
 
-/** An `altId` anywhere, or a single location id at the top, that is not the chosen account. */
-function otherThanSelected(action: CatalogAction, params: Record<string, unknown>, selectedId: string): string | null {
-  const alt = (v: unknown, depth: number): string | null => {
-    if (!v || typeof v !== "object" || depth > MAX_DEPTH) return null;
-    for (const [key, x] of Object.entries(v)) {
-      if (!Array.isArray(v) && isAltId(plainKey(key)) && !isNothing(x) && x !== selectedId) return key;
-      const deeper = alt(x, depth + 1);
-      if (deeper) return deeper;
-    }
-    return null;
-  };
-  if (!altIdIsMessageId(action)) { const key = alt(params, 0); if (key) return key; }
-  for (const [key, x] of Object.entries(params)) if (/^(location|subaccount)id$/.test(plainKey(key)) && !isNothing(x) && x !== selectedId) return key;
+// ── the rules ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** The field that names another account than the chosen one, if any. */
+function otherThanSelected(action: CatalogAction, params: Record<string, unknown>, selectors: Selector[], selectedId: string): string | null {
+  for (const s of selectors) if ((s.kind === "one" || s.kind === "alt") && !isAbsent(params[s.name]) && params[s.name] !== selectedId) return s.name;
+  const documentsAlt = selectors.some((s) => s.kind === "alt") || /^\/invoices/.test(action.path);
+  if (altIdIsMessageId(action)) return null;
+  const known = new Set(selectors.map((s) => s.name));
+  for (const [key, value] of Object.entries(params)) {
+    const k = plainKey(key);
+    if (known.has(key) || !(isAltId(k) || /^(location|subaccount)id$/.test(k))) continue;
+    if (accountShaped(value).some((id) => id !== selectedId)) return key;
+  }
+  // An invoice's nested parts repeat its account; elsewhere a nested `altId` is the client's own data.
+  if (documentsAlt) for (const { key, k, value } of everyKey(params)) if (isAltId(k) && !isAbsent(value) && value !== selectedId) return key;
   return null;
+}
+
+/** What two agency operations may do under a limit: they can show or hand out something beyond the accounts they list. */
+function beyondTheList(action: CatalogAction, params: Record<string, unknown>): string | null {
+  if (action.method === "POST" && /^\/custom-menus\/?$/.test(action.path)) {
+    for (const name of ["showOnCompany", "showToAllLocations"]) if (params[name] !== false) return `${name} must be false`;
+    for (const { key, k, value } of everyKey(params)) if ((k === "showoncompany" || /all(locations?|subaccounts?)$/.test(k)) && value !== false) return `${key} must be false`;
+  }
+  if (/^\/snapshots\/share\/link$/.test(action.path)) {
+    if (params.share_type !== "location_link") return `share_type must be "location_link"`;
+    for (const { key, k, value } of everyKey(params)) {
+      if (k === "sharetype" && value !== "location_link") return `${key} must be "location_link"`;
+      if (k.includes("relationship") && !isAbsent(value)) return `${key} would share it with another agency`;
+    }
+  }
+  return null;
+}
+
+function ownerUnknown(action: CatalogAction): string {
+  const what = action.path.split("/")[1];
+  const how = action.method !== "GET" ? "Do it from a server without the limit."
+    : what === "users" ? "To read a person, call users-v3__search-users with the user id in ids, and locationId."
+    : "To read a menu link, call custom-menus-v3__get-custom-menus with locationId.";
+  return `nothing in this call shows whose ${what} entry it is. ${how}`;
 }
 
 /** Why this call may not be sent, or null. */
 export function accountLimitProblem({ action, params, sent, selectedId, requestedId, allowed, outside }: LimitInput): string | null {
+  const selectors = selectorsOf(action);
   if (selectedId) {
-    const key = otherThanSelected(action, params, selectedId);
+    const key = otherThanSelected(action, params, selectors, selectedId);
     if (key) return `Conflicting locations: "${selectedId}" selects the token, but ${key} names something else. Refusing rather than letting one pick the credential and the other pick the target.`;
   }
   if (!allowed) return null;
 
   const limit = `GHL_ALLOWED_LOCATIONS limits this server to ${allowed.size} sub-account(s)`;
-  const said = new Reading(action);
-  if (requestedId) said.ids.add(requestedId);
-  said.walk(params);
-  if (sent) { said.walk(sent.query); said.walk(sent.headers ?? {}); said.walk(sent.body); }
-  const others = [...said.ids].filter((id) => !allowed.has(id));
-  if (others.length) return `${limit}, and the call names other(s): ${others.join(", ")}.`;
-  if (said.unreadable.length) return `${limit}, and ${[...new Set(said.unreadable)].join(", ")} does not say plainly which it means. Send plain sub-account ids.`;
-  if (said.agency) return `${limit}, and the call is for the whole agency.`;
-  if (OWNER_UNKNOWN.test(action.path)) return `${limit}, and nothing in this call shows whose ${action.path.split("/")[1]} entry it is. Do it from a server without the limit.`;
+  const others = new Set<string>(); const unreadable = new Set<string>(); let named = false;
+  if (requestedId && !allowed.has(requestedId)) others.add(requestedId);
 
-  if (sent && (said.company || forTheAgency(action))) {
-    const inSent = new Reading(action);
-    inSent.walk(documented(action, sent.query)); inSent.walk(documented(action, sent.body));
-    const inPath = sent.path.split("/").some((part) => allowed.has(part));
-    if (!inPath && !inSent.ids.size) return `${limit}, and this call works on the whole agency unless it names a sub-account in a field documented for that. Name an allowed one.`;
+  for (const s of selectors) {
+    const value = params[s.name];
+    if (isAbsent(value)) continue;
+    const ids = idsOf(s.kind, value);
+    if (!ids) { unreadable.add(s.name); continue; }
+    const foreign = ids.filter((id) => !allowed.has(id));
+    foreign.forEach((id) => others.add(id));
+    // An altId is a sub-account only beside altType "location".
+    if (!foreign.length && (s.kind !== "alt" || params.altType === "location")) named = true;
+  }
+
+  // The rest. On an agency operation a top-level key that speaks of accounts is held to the same standard as a selector.
+  const known = new Set(selectors.map((s) => s.name));
+  const agency = forTheAgency(action);
+  const rest = Object.fromEntries(Object.entries(params).filter(([key]) => !known.has(key)));
+  if (agency) for (const [key, value] of Object.entries(rest)) {
+    const k = plainKey(key);
+    if (isAbsent(value) || !(isAccountKey(k) || isAltId(k))) continue;
+    const ids = idsOf(Array.isArray(value) ? "list" : "one", value);
+    if (!ids) unreadable.add(key); else ids.filter((id) => !allowed.has(id)).forEach((id) => others.add(id));
+  }
+  const data = new DataReading(action);
+  data.walk(rest);
+  if (sent) data.walk(sent.headers ?? {});
+  for (const id of data.ids) if (!allowed.has(id)) others.add(id);
+  // Values that are neither text nor keyed by a readable id: a user's numbers are keyed by location id.
+  if (/^\/users/.test(action.path)) for (const { key, k, value } of everyKey(params)) if (k === "twiliophone" && !isAbsent(value)) {
+    const map = typeof value === "string" ? parseText(value) : value;
+    if (!map || typeof map !== "object" || Array.isArray(map)) unreadable.add(key); else Object.keys(map).filter((id) => !allowed.has(id)).forEach((id) => others.add(id));
+  }
+
+  if (others.size) return `${limit}, and the call names other(s): ${[...others].join(", ")}.`;
+  if (data.tooDeep) unreadable.add("a value nested too deep");
+  if (unreadable.size) return `${limit}, and ${[...unreadable].join(", ")} does not say plainly which it means. Send plain sub-account ids.`;
+  if (OWNER_UNKNOWN.test(action.path)) return `${limit}, and ${ownerUnknown(action)}`;
+
+  const company = Object.entries(params).some(([key, value]) => /(compan(y|ies)|agenc(y|ies))ids?$/.test(plainKey(key)) && !isAbsent(value));
+  if (agency || company) {
+    if (AGENCY_PATH.test(action.path) && Object.entries(params).some(([key, value]) => TYPE_KEYS.has(plainKey(key)) && allText(value).map(plainKey).some((t) => t === "agency" || (t === "company" && plainKey(key) !== "type")))) {
+      return `${limit}, and the call is for the whole agency.`;
+    }
+    const beyond = beyondTheList(action, params);
+    if (beyond) return `${limit}, so here ${beyond}.`;
+    if (sent && !named && !pathNames(action, sent, allowed)) {
+      if (needsOwnerCheck(action)) { if (!selectedId) return `${limit}, and this call does not say which. Pass locationId.`; }
+      else {
+        const fields = selectors.map((s) => s.name);
+        return `${limit}, and this call works on the whole agency unless it names a sub-account. ${fields.length ? `Put an allowed id in ${fields.join(" or ")}, exactly as it is, or pass locationId.` : "It has no field for one, so do it from a server without the limit."}`;
+      }
+    }
   }
 
   // The second net: whatever the first one did not think of, no other configured account may appear in the call.

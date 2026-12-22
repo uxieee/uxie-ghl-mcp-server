@@ -3,7 +3,8 @@ import { z } from "zod";
 import { searchActions, SearchIndex } from "./search.js";
 import { executeAction, previewActionRequest } from "./executor.js";
 import type { AccountsRegistry } from "./accounts.js";
-import { accountLimitProblem, type SentParts } from "./account-limit.js";
+import { accountLimitProblem, isAbsent, selectorsOf, type SentParts } from "./account-limit.js";
+import { needsOwnerCheck, ownerProblem } from "./owner-check.js";
 import { RateLimiter } from "./rate-limiter.js";
 import type { RateBudget } from "./rate-budget.js";
 import type { ActionTip } from "./action-tips.js";
@@ -512,7 +513,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       // Pick the token, inject the location the way THIS action expresses it, and refuse
       // outright when the action carries no location at all and the binding is unproven.
       let selectedAccount: { id: string; name: string; token: string } | null = null;
-      let shape: ReturnType<typeof locationShapeOf> | null = null;
+      if (isAbsent(locationId)) locationId = undefined;
       if (accounts) {
         try {
           selectedAccount = accounts.resolve(locationId);
@@ -531,17 +532,24 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           };
         }
 
-        // The executor routes by the catalog's `in`, and anything undeclared falls through to the body, so one
-        // assignment covers a query, a path and a body-only location.
-        shape = locationShapeOf(action);
-        if (shape === "locationId") params.locationId ??= selectedAccount.id;
-        else if (shape === "altId") { params.altId ??= selectedAccount.id; params.altType ??= "location"; }
       }
+      // A server with one token cannot choose, but under a limit it knows: the account asked for, or the only allowed one.
+      const selectedId = selectedAccount?.id
+        ?? (tokenLimit ? (locationId ? (tokenLimit.has(locationId) ? locationId : null) : tokenLimit.size === 1 ? [...tokenLimit][0] : null) : null);
+
+      // A blank selector says nothing; sent as it is it could mean "all".
+      const shape = locationShapeOf(action);
+      for (const name of [...selectorsOf(action).map((s) => s.name), "locationId", ...(shape === "altId" ? ["altType"] : [])]) if (name in params && isAbsent(params[name])) delete params[name];
+      // The executor routes by the catalog's `in`, and anything undeclared falls through to the body, so one
+      // assignment covers a query, a path and a body-only location.
+      if (selectedId && shape === "locationId") params.locationId ??= selectedId;
+      if (selectedId && shape === "altId") { params.altId ??= selectedId; params.altType ??= "location"; }
 
       // Judged on the final call, after every default and before anything leaves (account-limit.ts).
+      const allowed = accounts?.allowedIds ?? tokenLimit;
       const sent = sentParts(action, params, catalog.baseUrl);
       const problem = accountLimitProblem({ action, params, sent,
-        selectedId: selectedAccount?.id ?? null, requestedId: accounts ? null : locationId, allowed: accounts?.allowedIds ?? tokenLimit, outside: accounts?.outsideIds ?? new Set() });
+        selectedId, requestedId: accounts ? null : locationId, allowed, outside: accounts?.outsideIds ?? new Set() });
       if (problem) {
         const structuredContent = { action: { id: action.id }, status: "error", ok: false, error: `${problem} Nothing was sent.`,
           nextStep: "Correct the sub-account ids in the call, or ask the person who set up this folder to widen its limit." };
@@ -640,8 +648,15 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       }
 
       try {
-        const result = await executeAction(action, params, apiToken, catalog.baseUrl,
-          rateBudget ? { budget: rateBudget, key: selectedAccount?.id ?? "single" } : {});
+        const opts = rateBudget ? { budget: rateBudget, key: selectedAccount?.id ?? "single" } : {};
+        // Under a limit, a call that takes only an object's id goes on when a read shows the object in the chosen account.
+        const notOurs = allowed && selectedId && needsOwnerCheck(action) ? await ownerProblem(action, params, selectedId, apiToken, catalog, opts) : null;
+        if (notOurs) {
+          const structuredContent = buildExecuteStructured({ action: summarizeAction(action, risk), status: "error", ok: false,
+            error: `GHL_ALLOWED_LOCATIONS limits this server, and this call does not show whose object it changes. ${notOurs} The change was not sent.` });
+          return { isError: true, structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent, null, 2) }] };
+        }
+        const result = await executeAction(action, params, apiToken, catalog.baseUrl, opts);
         const rateLimit = result.rateLimit;
 
         let data = result.data;

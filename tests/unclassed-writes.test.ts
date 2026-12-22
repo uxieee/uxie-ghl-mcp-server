@@ -240,9 +240,9 @@ test("an appointment asks unless toNotify is exactly false, and its description 
   }
 });
 
-test("a calendar update asks when it carries the payment mode", () => {
+test("a calendar that is made or updated with a payment mode asks", () => {
   const c = shipped();
-  for (const id of ["calendars__update-calendar", "calendars-v3__update-calendar"]) {
+  for (const id of ["calendars__update-calendar", "calendars-v3__update-calendar", "calendars__create-calendar", "calendars-v3__create-calendar"]) {
     const a = c.actions.find((x) => x.id === id)!;
     assert.equal(inferCallRisk(a, { name: "n" }, c.actions).requiresConfirmation, false, id);
     for (const v of [true, false]) { const r = inferCallRisk(a, { isLivePaymentMode: v }, c.actions); assert.equal(r.requiresConfirmation, true, id); assert.ok(r.kinds.includes("billing"), id); }

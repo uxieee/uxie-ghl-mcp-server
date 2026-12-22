@@ -236,7 +236,11 @@ async function doctor(asJson: boolean): Promise<void> {
                                     : `scoped to ${allowed.length} of ${f.accounts.length}` });
   }
 
+  const emptyLimit = process.env.GHL_ALLOWED_LOCATIONS !== undefined && allowed.length === 0;
+  if (emptyLimit) checks.push({ name: "scope", ok: false, detail: "GHL_ALLOWED_LOCATIONS is set but holds no sub-account id" });
+
   const nextSteps: string[] = [];
+  if (emptyLimit) nextSteps.push("Put sub-account ids in GHL_ALLOWED_LOCATIONS, or remove it for no limit. The server refuses to start until then.");
   if (mode === "unconfigured") {
     nextSteps.push("Ask the person for a Private Integration Token: in GoHighLevel, open the sub-account, Settings > Private Integrations > Create, tick the scopes needed, copy the pit-… value.");
     nextSteps.push("Ask for that sub-account's location id: it is the long id in the browser URL while they are in it — app.gohighlevel.com/v2/location/<THIS>/dashboard");

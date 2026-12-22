@@ -12,10 +12,17 @@
     an account outside the limit is refused, and so is one that cannot be read plainly.
   - No other configured account's id may appear anywhere in a call. Only the ids of those accounts are kept for this, not
     their names or tokens.
-  - Calls on the whole agency are refused under a limit, unless they name an allowed account in a field documented for it.
-    So are changes to a user or a custom menu link by its id, because the call cannot show whose it is.
+  - Calls on the whole agency are refused under a limit, unless a field documented for it holds exactly an allowed account.
+    An allowed id in a name, a note or a link does not count. Users and custom menu links by id are refused, because the call
+    cannot show whose they are. A new menu link may show in allowed accounts only, and a snapshot link may go to them only.
+  - Three invoice calls take no account at all: update and schedule, and the last visit of an invoice or an estimate. Under a
+    limit the server reads the object in the chosen account first, and goes on only when it is there.
+  - A blank or empty account field counts as missing, and an empty id in the path is refused.
+  - `GHL_ALLOWED_LOCATIONS` set to nothing stops the start. It used to mean no limit.
+  - The client's own data stays free: a field called `location_id` may hold the name of a shop.
   - Also without a limit: an `altId`, or a single location id, that is not the chosen account is refused.
-  - The limit works with a single `GHL_API_TOKEN` too; it was ignored there.
+  - The limit works with a single `GHL_API_TOKEN` too; it was ignored there. With one allowed account, that account is filled
+    in.
   - Fixed on the way: on inbound and outbound messages `altId` is a message id, and the server no longer fills it with the
     account id.
   - What it still cannot see: whose object an id belongs to. With an agency token, HighLevel alone checks that. A token of one
@@ -48,8 +55,8 @@
     - messages: create and update an appointment, unless `toNotify` is `false`; add a contact to a workflow or a campaign;
       finish a social CSV import, which schedules its posts;
     - live phone agents: create and update a Voice AI agent or one of its actions.
-    - Also: updating a sub-account when the call carries `mailgun`, `twilio` or `snapshot`, and updating a calendar when it
-      carries `isLivePaymentMode`.
+    - Also: updating a sub-account when the call carries `mailgun`, `twilio` or `snapshot`, and creating or updating a calendar
+      when it carries `isLivePaymentMode`.
   - **Does not ask, although GHL's longer descriptions would have made it (10 ids):** opportunity search, and the ordinary
     writes update-contact, update-calendar, and create and update a custom value (old path). Six new POST calls that only read (campaign preview, validation and estimate, forecast reports) do not ask either.
   - **GETs that do more than read.** Reading the Social Listening notification settings can turn the weekly digest off, so it

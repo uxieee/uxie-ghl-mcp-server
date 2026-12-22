@@ -193,7 +193,7 @@ export function inferCallRisk(action: CatalogAction, params: Record<string, unkn
   const risk = inferActionRisk(action, all, params);
   const method = action.method.toUpperCase();
   // The payment mode of a calendar decides whether the next booking takes real money.
-  if (method === "PUT" && /^\/calendars\/\{[^}/]+\}\/?$/.test(action.path) && params.isLivePaymentMode !== undefined) {
+  if (["POST", "PUT"].includes(method) && /^\/calendars(\/\{[^}/]+\})?\/?$/.test(action.path) && params.isLivePaymentMode !== undefined) {
     return { ...risk, level: "high", requiresConfirmation: true, kinds: [...new Set<ActionRiskKind>([...risk.kinds, "billing"])],
       notes: [...risk.notes, "Sets whether the calendar takes real payments or test payments."] };
   }

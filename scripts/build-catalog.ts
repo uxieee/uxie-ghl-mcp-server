@@ -183,7 +183,7 @@ export function extractActions(spec: any, category: string): CatalogAction[] {
 }
 
 /** The files that decide what asks and what is refused. Their hash ties a build to its catalogue. */
-const RULE_FILES = ["src/risk.ts", "src/account-limit.ts"];
+const RULE_FILES = ["src/risk.ts", "src/account-limit.ts", "src/owner-check.ts"];
 export function rulesIdOf(): string {
   const h = createHash("sha256");
   for (const f of RULE_FILES) h.update(f).update(readFileSync(fileURLToPath(new URL(`../${f}`, import.meta.url)), "utf8").replace(/\r\n/g, "\n"));
@@ -193,7 +193,7 @@ function writeCatalog(catalog: object) {
   const rulesId = rulesIdOf();
   writeFileSync(data("catalog.json"), JSON.stringify({ ...catalog, rulesId }, null, 2));
   writeFileSync(fileURLToPath(new URL("../src/rules-id.ts", import.meta.url)),
-    `// Written by npm run build-catalog (also with -- --reclass). Do not edit.\n// The hash of ${RULE_FILES.join(" and ")}; data/catalog.json carries the same one, and stdio.ts refuses to start when they differ.\nexport const RULES_ID = "${rulesId}";\n`);
+    `// Written by npm run build-catalog (also with -- --reclass). Do not edit.\n// The hash of ${RULE_FILES.join(", ")}; data/catalog.json carries the same one, and stdio.ts refuses to start when they differ.\nexport const RULES_ID = "${rulesId}";\n`);
 }
 
 async function main() {

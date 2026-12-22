@@ -56,7 +56,7 @@ test("a build from before December asks for every write that asks today", () => 
 });
 
 test("a limit that is set but holds no id stops the start, instead of meaning no limit", () => {
-  for (const GHL_ALLOWED_LOCATIONS of [",", " ", " , "]) {
+  for (const GHL_ALLOWED_LOCATIONS of ["", ",", " ", " , "]) {
     const r = spawnSync(process.execPath, ["--import", "tsx", join(root, "src", "stdio.ts")], { cwd: root, input: "", encoding: "utf8", timeout: 20000, env: { PATH: process.env.PATH, GHL_API_TOKEN: "pit-test", GHL_ALLOWED_LOCATIONS } });
     assert.equal(r.status, 1, JSON.stringify(GHL_ALLOWED_LOCATIONS)); assert.match(r.stderr, /GHL_ALLOWED_LOCATIONS/);
   }

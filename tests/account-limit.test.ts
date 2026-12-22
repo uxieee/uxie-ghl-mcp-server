@@ -17,22 +17,23 @@ const file = { accounts: [A, B, C].map((id) => ({ id, name: `Client ${id[0]}`, t
 const searchIndex = buildSearchIndex(catalog.actions, {}); const actionById = new Map(catalog.actions.map((a) => [a.id, a]));
 
 type Mode = "limited" | "one token, limited" | "no limit";
-type Sent = { url: string; body: any; headers: Record<string, string> };
-async function call(mode: Mode, id: string, params: Record<string, unknown>, more: Record<string, unknown> = {}) {
+type Sent = { method: string; url: string; body: any; headers: Record<string, string> };
+async function call(mode: Mode, id: string, params: Record<string, unknown>, more: Record<string, unknown> = {}, answer: (url: URL) => unknown = () => ({}), allowed = [A, B]) {
   assert.ok(actionById.has(id), `${id} is in the catalogue`);
   const tools = new Map<string, any>(); const sent: Sent[] = [];
   registerTools({ registerTool: (n: string, _m: unknown, h: any) => tools.set(n, h) } as never, {
     catalog, searchIndex, actionById, categorySummary: "", getToken: () => "pit-test", rateLimiter: { check: () => true } as never, actionTips: {},
-    ...(mode === "one token, limited" ? { allowedLocations: [A, B] } : { accounts: new AccountsRegistry(file, mode === "limited" ? [A, B] : undefined) }),
+    ...(mode === "one token, limited" ? { allowedLocations: allowed } : { accounts: new AccountsRegistry(file, mode === "limited" ? allowed : undefined) }),
   });
   const real = globalThis.fetch;
   globalThis.fetch = (async (url: string, init: RequestInit = {}) => {
-    sent.push({ url: String(url), headers: (init.headers ?? {}) as Record<string, string>, body: typeof init.body === "string" ? JSON.parse(init.body) : init.body });
-    return new Response("{}", { status: 200, headers: { "content-type": "application/json" } });
+    sent.push({ method: init.method ?? "GET", url: String(url), headers: (init.headers ?? {}) as Record<string, string>, body: typeof init.body === "string" ? JSON.parse(init.body) : init.body });
+    const body = answer(new URL(String(url)));
+    return new Response(JSON.stringify(body ?? { message: "no" }), { status: body == null ? 404 : 200, headers: { "content-type": "application/json" } });
   }) as typeof fetch;
   try {
     const r = await tools.get("execute_action")({ action_id: id, params: structuredClone(params), confirm: true, locationId: A, result_offset: 0, ...more });
-    return { refused: r.isError === true, error: String(r.structuredContent.error ?? ""), sent };
+    return { refused: r.isError === true, error: String(r.structuredContent.error ?? ""), status: r.structuredContent.status, sent };
   } finally { globalThis.fetch = real; }
 }
 type Attack = [id: string, params: Record<string, unknown>, more?: Record<string, unknown>];
@@ -55,6 +56,8 @@ async function runs(calls: Attack[], modes: Mode[] = ["limited", "one token, lim
 
 const INVOICE = "invoices-v3__create-invoice", INVOICES = "invoices-v3__list-invoices", COPY = "opportunities-v3__duplicate-pipeline", MENU = "custom-menus-v3__create-custom-menu",
   CONTACT = "contacts-v3__create-contact", CONTACTS = "contacts-v3__search-contacts-advanced", USER = "users-v3__create-user", OPPS = "opportunities__search-opportunity";
+const menu = { title: "t", url: "https://x.test", icon: { name: "x" }, showOnCompany: false, showOnLocation: true, showToAllLocations: false, openMode: "iframe", userRole: "all" };
+const SHARE = "snapshots-v3__create-snapshot-share-link", share = { snapshot_id: "s", companyId: "comp1", share_type: "location_link" };
 const user = { companyId: "comp1", firstName: "T", lastName: "T", email: "t@example.com", role: "user", type: "account" };
 
 const ALT: Attack[] = [
@@ -107,6 +110,7 @@ test("a filter that names another account in its value", () => refused([
   [CONTACTS, { filters: JSON.stringify([{ field: "location_id", operator: "eq", value: X }]) }], [CONTACTS, { filters: [{ key: "location.id", operator: "eq", value: X }] }],
   [CONTACTS, { filters: [{ field: "contact.locationId", operator: "eq", value: X }] }], [CONTACTS, { filters: [{ k: "locationId", v: X }] }], [CONTACTS, { filters: { $or: [{ locationId: { $in: [X] } }] } }],
   [CONTACTS, { query: `locationId eq '${X}'` }], [CONTACTS, { query: `location_id in ("${A}", "${X}")` }],
+  [CONTACTS, { filters: [{ field: "locations", operator: "eq", value: X }] }], [CONTACTS, { filters: [["location", "eq", X]] }], [CONTACTS, { "filters[locations]": X }], [CONTACT, { firstName: "T", note: `Use locations: ${X} please` }], [CONTACT, { firstName: "T", url: `https://x.test/%3Flocation%3D${X}` }],
 ]));
 
 test("a user of the whole agency, or of no named account", () => refused([
@@ -124,10 +128,16 @@ test("a call on the whole company that names no allowed account", () => refused(
   ["locations-v3__search-locations", { companyId: "comp1", locationId: A }], ["saas-v3__list-agency-wallet-transactions", { companyId: "comp1", locationId: A }], ["companies-v3__get-company", { companyId: "comp1", locationIds: [A] }],
 ]));
 
-test("a value nested deeper than anything real is refused, not skipped", () => {
-  let deep: unknown = { locationIds: [X] };
-  for (let i = 0; i < 40; i++) deep = { a: deep };
-  return refused([[CONTACT, { firstName: "T", deep }]]);
+test("a deep value is read, and one nested deeper than anything real is refused, not skipped", async () => {
+  const nest = (n: number, v: unknown) => { for (let i = 0; i < n; i++) v = i % 2 ? [v] : { a: v }; return v; };
+  await refused([[CONTACT, { firstName: "T", deep: nest(60, { locationIds: [X] }) }], [CONTACT, { firstName: "T", deep: nest(150, "x") }]]);
+  await runs([["emails-v3__create-email-template", { locationId: A, name: "n", editorContent: nest(60, { text: "x" }) }]]);
+});
+
+test("a large text is read in good time", async () => {
+  const t0 = Date.now();
+  await runs([[CONTACT, { firstName: "T", locationId: A, note: `location${" ".repeat(200)}`.repeat(3000) }]], ["limited"]);
+  assert.ok(Date.now() - t0 < 3000, `${Date.now() - t0} ms`);
 });
 
 test("a server with one token and a limit refuses a chosen account outside it", async () => {
@@ -150,13 +160,118 @@ test("the calls a limited folder needs still run", async () => {
   await runs([
     [CONTACT, { firstName: "T", locationId: A }], [CONTACTS, { locationId: A, page: 1, pageLimit: 1, filters: [{ field: "location_id", operator: "eq", value: A }, { field: "tags", operator: "contains", value: "x" }] }],
     ["contacts-v3__get-contact", { contactId: "abcdefghij1234567890" }], ["contacts-v3__update-contact", { contactId: "abcdefghij1234567890", customFields: [{ id: "abcdefghij1234567891", field_value: "locations" }] }],
-    [INVOICE, { altId: A, altType: "location", name: "n" }], [COPY, { pipelineId: "p", name: "n", locationIds: [B] }], [COPY, { pipelineId: "p", name: "n", locationIds: `${A}, ${B}` }], [COPY, { pipelineId: "p", name: "n", "locationIds[]": [B] }],
-    [USER, { ...user, locationIds: [A] }], [MENU, { title: "t", showOnLocation: true, showToAllLocations: false, locations: [A] }], [OPPS, { location_id: A }],
+    [INVOICE, { altId: A, altType: "location", name: "n" }], [COPY, { pipelineId: "p", name: "n", locationIds: [B] }], 
+    [USER, { ...user, locationIds: [A] }], [MENU, { ...menu, locations: [A] }], [MENU, { ...menu, locations: [A, B] }], [SHARE, { ...share, share_location_id: A }], [SHARE, { ...share, share_location_id: `${A},${B}`, relationship_number: "" }], [OPPS, { location_id: A }],
     ["calendars-v3__create-service-booking", { locationId: A, serviceLocationId: "abcdefghij1234567892" }], ["calendars-v3__create-appointment", { locationId: A, calendarId: "c", contactId: "k", startTime: "t", meetingLocationId: "custom_0", toNotify: false }],
     ["ad-publishing-v3__google-get-keyword-ideas", { locationId: A, locations: ["1014044"] }], ["social-planner-v3__create-comment", { platform: "threads", locationId: A, postId: "p", content: "c", threadLocationId: "123456" }],
     ["events-management-v3__create-event", { locationId: A, name: "n", location: { type: "VENUE", address: "1 Street" } }], ["saas-v3__bulk-disable-saas", { companyId: "comp1", locationIds: [B] }], ["users-v3__search-users", { companyId: "comp1", locationId: A }],
     ["custom-menus-v3__get-custom-menus", { locationId: A }], ["objects-v3__create-object-record", { schemaKey: "custom_objects.firms", locationId: A, properties: { type: "Agency", locations: ["north", "south"] } }],
   ]);
   await runs([[INVOICE, { name: "n" }], [INVOICES, { limit: "1", offset: "0" }]], ["limited", "no limit"]);
+  // the client's own data may use these words for something else
+  await runs([
+    ["objects-v3__create-object-record", { schemaKey: "custom_objects.shops", locationId: A, properties: { location_id: "Downtown", locationId: 12, "location-ids": ["north", "south"], altId: "x-1", show_to_all_locations: true, sub_account_id: "" } }],
+    ["objects-v3__create-object-record", { schemaKey: "custom_objects.shops", locationId: A, properties: { location_id: { city: "Oslo" } } }],
+    ["locations-v3__create-custom-value", { locationId: A, name: "location_id", value: "Shop 7" }],
+    [CONTACT, { firstName: "T", locationId: A, customFields: [{ key: "location_id", field_value: "Downtown" }, { name: "location id", value: ["a", "b"] }] }],
+    ["workflows-v3__create-workflow", { locationId: A, name: "n", definition: { conditions: [{ field: "contact.location_id", operator: "eq", value: "Downtown" }, ["location_id", "is", "Downtown"], { field: "location_id", operator: "in", value: { any: ["x"] } }] } }],
+    ["emails-v3__create-email-template", { locationId: A, name: "n", html: `<a href="https://x.test/?location_id=downtown&c=abcdefghij1234567890">x</a> <a href="https://x.test/?location_id={{location.id}}">y</a> <a href="https://x.test/?location_id=${A}&c=abcdefghij1234567890">z</a>` }],
+  ]);
   await runs([[COPY, { pipelineId: "p", name: "n", locationIds: [C, X] }], [USER, { ...user, type: "agency" }], ["users-v3__delete-user", { userId: "u1" }], ["locations-v3__search-locations", { companyId: "comp1" }]], ["no limit"]);
+});
+
+// ── 2026-12-23, second review ────────────────────────────────────────────────────────────────────────────────────
+
+/** Every operation of the shipped catalogue that works on the whole agency and that the limit must hold. */
+const agencyWide = catalog.actions.filter((a) => a.agencyToken || /^\/(companies|custom-menus|saas|saas-api|snapshots|users)(\/|$)|^\/locations\/(search)?$|^\/oauth\/|^\/wallet\/usage/.test(a.path))
+  .filter((a) => !/updateAndSchedule|last-visited-at/.test(a.path)) // read first; see below
+  .filter((a) => !a.path.includes("{locationId}") && !a.parameters.some((p) => ["locationId", "altId"].includes(p.name)) && !["locationId", "altId"].some((k) => k in ((a.requestBody?.schema?.properties ?? {}) as object)));
+const least = (a: (typeof agencyWide)[number]) => Object.fromEntries(a.parameters.filter((p) => p.in === "path" || (p.required && p.in === "query")).map((p) => [p.name, "v1"]));
+
+test("an allowed id outside a documented selector names no account: tried on every agency-wide operation", async () => {
+  assert.ok(agencyWide.length >= 60, String(agencyWide.length));
+  const smuggled: Record<string, unknown>[] = [
+    { name: `locationId=${A}` }, { name: `location_id: "${A}"` }, { note: `for ${A}` }, { note: A }, { url: `https://x.test/?locationId=${A}` }, { url: `https://x.test/location/${A}/x` },
+    { data: { locationId: A } }, { data: [{ locationIds: [A] }] }, { data: JSON.stringify({ locationIds: [A] }) }, { filters: [{ field: "location_id", operator: "eq", value: A }] }, { filters: [["locationId", "eq", A]] },
+    { locationId: A }, { LOCATION_ID: A }, { "location id": A }, { "locationIds[]": [A] }, { "locationIds[0]": A }, { subAccountId: A }, { query: `locationId=${A}` }, { companyId: A }, { companyId: `x&locationId=${A}` }, { providerLocationId: A },
+  ];
+  for (const mode of ["limited", "one token, limited"] as Mode[]) for (const a of agencyWide) for (const extra of smuggled) {
+    const r = await call(mode, a.id, { ...least(a), ...extra });
+    assert.deepEqual([r.refused, r.sent], [true, []], `${mode}: ${a.method} ${a.path} ${JSON.stringify(extra)}`);
+  }
+});
+
+test("a documented selector counts only when its whole value is an allowed id", async () => {
+  const bad = [` ${A}`, `${A} `, `${A}\n`, `"${A}"`, `x${A}`, `${A}x`, A.toUpperCase(), `${A}/`, `${A}?x=1`, `${A}#`, [[A]], [A, ""], [A, null], [A, ` ${B}`], `${A},${B}`, { 0: A }, { id: A }, JSON.stringify([A]), true, 1];
+  await refused(bad.map((v): Attack => [COPY, { pipelineId: "p", name: "n", locationIds: v }]).concat(bad.map((v): Attack => [USER, { ...user, locationIds: v }]), bad.map((v): Attack => [MENU, { ...menu, locations: v }]),
+    [["saas-v3__pause-location", { locationId: ` ${A}`, paused: true, companyId: "c" }], ["saas-v3__pause-location", { locationId: `${A}/../${X}`, paused: true, companyId: "c" }], [SHARE, { ...share, share_location_id: `${A}, ${B}` }], [SHARE, { ...share, share_location_id: [A] }],
+      ["users-v3__search-users", { companyId: "comp1", locationId: `${A} ` }], [INVOICE, { altId: `${A} ` }], [INVOICE, { altId: A, altType: "company" }], [INVOICE, { altId: A, altType: "Location" }]]));
+});
+
+test("a menu link reaches only the allowed accounts, and never the agency", () => refused([
+  { ...menu }, { ...menu, locations: [] }, { ...menu, locations: [A, X] }, { ...menu, locations: [A], showOnCompany: true }, { ...menu, locations: [A], showOnCompany: "false" }, { ...menu, locations: [A], showOnCompany: undefined }, { ...menu, locations: [A], showOnCompany: null },
+  { ...menu, locations: [A], showToAllLocations: true }, { ...menu, locations: [A], showToAllLocations: "false" }, { ...menu, locations: [A], showToAllLocations: 0 }, { ...menu, locations: [A], showToAllLocations: undefined },
+  { ...menu, locations: [A], show_on_company: true }, { ...menu, locations: [A], "showOnCompany[]": true }, { ...menu, locations: [A], data: { showOnCompany: true } }, { ...menu, locations: [A], data: JSON.stringify({ showToAllLocations: true }) },
+].map((p): Attack => [MENU, p])));
+
+test("a snapshot link goes to allowed accounts only: not public, not to another agency", () => refused([
+  { ...share }, { ...share, share_location_id: "" }, { ...share, share_location_id: X }, { ...share, share_location_id: `${A},${X}` }, ...["link", "permanent_link", "agency_link", "LOCATION_LINK", " location_link", undefined, null, ["location_link", "link"]].map((share_type) => ({ ...share, share_location_id: A, share_type })),
+  { ...share, share_location_id: A, relationship_number: "0-123-456" }, { ...share, share_location_id: A, relationshipNumber: "0-123-456" }, { ...share, share_location_id: A, relationship_number: ["0-1"] }, { ...share, share_location_id: A, data: { relationship_number: "0-1" } }, { ...share, share_location_id: A, shareType: "link" },
+].map((p): Attack => [SHARE, p])));
+
+test("blank, empty and null selectors are absent: the chosen account is filled in", async () => {
+  for (const mode of ["limited", "no limit"] as Mode[]) for (const v of ["", "  ", "\t\n", [], null, [""], [null]]) {
+    const i = await call(mode, INVOICE, { name: "n", altId: v, altType: v });
+    assert.equal(i.refused, false, i.error); assert.deepEqual([i.sent.at(-1)!.body.altId, i.sent.at(-1)!.body.altType], [A, "location"], JSON.stringify(v));
+    const c = await call(mode, CONTACT, { firstName: "T", locationId: v });
+    assert.equal(c.refused, false, c.error); assert.equal(c.sent.at(-1)!.body.locationId, A);
+    const l = await call(mode, "locations-v3__get-location", { locationId: v });
+    assert.equal(l.refused, false, l.error); assert.match(l.sent.at(-1)!.url, new RegExp(`/locations/${A}$`));
+  }
+});
+
+test("an empty path value is refused: it would address another route", () => refused(["", "  ", null, [], {}, [""], ["a"]].map((v): Attack => ["contacts-v3__get-contact", { contactId: v }])
+  .concat([["contacts-v3__add-tags", { contactId: "", tags: ["t"] }], ["custom-menus-v3__get-custom-menu-by-id", { customMenuId: "" }], ["users-v3__get-user", { userId: " " }]]), ["limited", "one token, limited", "no limit"]));
+
+test("one token and one allowed account: that account is filled in, as if it had been chosen", async () => {
+  const one = (id: string, params: Record<string, unknown>, more: Record<string, unknown> = { locationId: undefined }) => call("one token, limited", id, params, more, undefined, [A]);
+  const i = await one(INVOICE, { name: "n" }); assert.equal(i.refused, false, i.error); assert.deepEqual([i.sent[0].body.altId, i.sent[0].body.altType], [A, "location"]);
+  const l = await one(INVOICES, { limit: "1", offset: "0" }); assert.equal(l.refused, false, l.error); assert.match(l.sent[0].url, new RegExp(`altId=${A}`));
+  const p = await one("products-v3__get-product-by-id", { productId: "p1" }); assert.equal(p.refused, false, p.error); assert.match(p.sent[0].url, new RegExp(`locationId=${A}`));
+  const u = await one("users-v3__search-users", { companyId: "comp1" }); assert.equal(u.refused, false, u.error); assert.match(u.sent[0].url, new RegExp(`locationId=${A}`));
+  for (const bad of [{ altId: X }, { altId: [A] }]) assert.equal((await one(INVOICE, { name: "n", ...bad })).refused, true);
+  // with two allowed ids nothing is guessed, but a choice is honoured
+  const none = await call("one token, limited", INVOICE, { name: "n" }, { locationId: undefined }); assert.equal(none.refused, true); assert.match(none.error, /locationId/);
+  const chosen = await call("one token, limited", INVOICE, { name: "n" }, { locationId: B }); assert.equal(chosen.refused, false, chosen.error); assert.equal(chosen.sent[0].body.altId, B);
+});
+
+test("three invoice calls carry no account, so whose invoice it is is read first", async () => {
+  const cases: [string, string, Record<string, unknown>][] = [["schedule", "update-and-schedule-invoice-schedule", { scheduleId: "s1" }], ["invoice", "update-invoice-last-visited-at", { invoiceId: "s1" }], ["estimate", "update-estimate-last-visited-at", { estimateId: "s1" }]];
+  const own = (altId: string, _id = "s1") => (u: URL) => (u.pathname.endsWith("/estimate/list") ? { estimates: [{ _id: "other" }, { _id, altId }] } : { _id, altId, altType: "location" });
+  for (const family of ["invoices", "invoices-v3"]) for (const [what, slug, params] of cases) for (const mode of ["limited", "one token, limited"] as Mode[]) {
+    const id = `${family}__${slug}`;
+    const good = await call(mode, id, params, {}, own(A));
+    assert.equal(good.refused, false, `${id}: ${good.error}`);
+    const [read, write] = good.sent.slice(-2);
+    assert.equal(read.method, "GET"); assert.match(read.url, new RegExp(`altId=${A}&altType=location|altType=location.*altId=${A}`)); assert.notEqual(write.method, "GET", what);
+    assert.ok(!JSON.stringify(write.body ?? {}).includes("altId"), "the call itself goes as GHL documents it");
+    // somebody else's, unknown, unreadable, or an answer about another object: the write is never sent
+    for (const answer of [own(X), own(C), () => null, () => ({}), own(A, "s2"), () => ({ estimates: [] }), () => "text"]) {
+      const bad = await call(mode, id, params, {}, answer);
+      assert.equal(bad.refused, true, id); assert.ok(bad.sent.every((s) => s.method === "GET"), `${id}: only reads left`);
+    }
+    for (const more of [{ dry_run: true }, ...(what === "schedule" ? [{ confirm: false }] : [])]) {
+      const preview = await call(mode, id, params, more, own(A));
+      assert.equal(preview.refused, false, preview.error); assert.ok(preview.sent.every((s) => /\/locations\//.test(s.url)), "a preview reads no invoice");
+      if (more.dry_run !== true) assert.equal(preview.status, "confirmation_required");
+    }
+    assert.equal((await call(mode, id, { ...params, altId: X }, {}, own(A))).refused, true);
+  }
+  // without a limit nothing changes: no read, one write
+  const free = await call("no limit", "invoices-v3__update-invoice-last-visited-at", { invoiceId: "s1" }); assert.equal(free.refused, false); assert.equal(free.sent.filter((s) => /\/invoices\//.test(s.url)).length, 1);
+});
+
+test("a refused read of a person says how to do it", async () => {
+  for (const id of ["users-v3__get-user", "users__get-user"]) { const r = await call("limited", id, { userId: "u1" }); assert.match(r.error, /search-users.*\bids\b.*locationId/); }
+  const w = await call("limited", "users-v3__delete-user", { userId: "u1" }); assert.doesNotMatch(w.error, /search-users/);
 });
