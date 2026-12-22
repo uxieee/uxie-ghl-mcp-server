@@ -2,7 +2,8 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { searchActions, SearchIndex } from "./search.js";
 import { executeAction, previewActionRequest } from "./executor.js";
-import { locationIdsIn, type AccountsRegistry } from "./accounts.js";
+import type { AccountsRegistry } from "./accounts.js";
+import { accountLimitProblem, type SentParts } from "./account-limit.js";
 import { RateLimiter } from "./rate-limiter.js";
 import type { RateBudget } from "./rate-budget.js";
 import type { ActionTip } from "./action-tips.js";
@@ -29,9 +30,14 @@ export interface ToolDeps {
   actionTips: Record<string, ActionTip>;
 }
 
+/** The request a call would become, or null when it cannot be built; executeAction then refuses it for the same reason. */
+function sentParts(action: CatalogAction, params: Record<string, unknown>, baseUrl: string): SentParts | null {
+  try { return previewActionRequest(action, params, baseUrl); } catch { return null; }
+}
+
 export function registerTools(server: McpServer, deps: ToolDeps) {
   const { catalog, searchIndex, actionById, categorySummary, getToken, rateLimiter, rateBudget, actionTips, accounts, allowedLocations } = deps;
-  const scope = accounts?.allowedIds ?? (allowedLocations?.length ? new Set(allowedLocations) : null);
+  const tokenLimit = allowedLocations?.length ? new Set(allowedLocations) : null;
 
   // Tool 1: List all categories
   server.registerTool(
@@ -502,27 +508,11 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         delete params.result_limit;
       }
 
-      // The setting scopes a folder to some sub-accounts. The token alone does not: the body can name others.
-      const outside = scope ? locationIdsIn({ ...params, ...(locationId && { locationId }) }).filter((id) => !scope.has(id)) : [];
-      if (outside.length) {
-        const structuredContent = {
-          action: { id: action.id },
-          status: "error",
-          ok: false,
-          error: `GHL_ALLOWED_LOCATIONS limits this server to ${scope!.size} sub-account(s), and the call names other(s): ${outside.join(", ")}. Nothing was sent.`,
-          nextStep: "Take them out of the call, or ask the person who set up this folder to widen its scope.",
-        };
-        return {
-          isError: true,
-          structuredContent,
-          content: [{ type: "text" as const, text: JSON.stringify(structuredContent) }],
-        };
-      }
-
       // ── multi sub-account resolution ────────────────────────────────────────────────
       // Pick the token, inject the location the way THIS action expresses it, and refuse
       // outright when the action carries no location at all and the binding is unproven.
       let selectedAccount: { id: string; name: string; token: string } | null = null;
+      let shape: ReturnType<typeof locationShapeOf> | null = null;
       if (accounts) {
         try {
           selectedAccount = accounts.resolve(locationId);
@@ -541,50 +531,44 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           };
         }
 
-        const shape = locationShapeOf(action);
-        if (shape === "locationId") {
-          // The executor routes by the catalog's `in`, and anything undeclared falls through
-          // to the body — so one assignment covers the query (301), path (186) and
-          // body-only (221) cases correctly.
-          if (params.locationId === undefined) params.locationId = selectedAccount.id;
-          else if (params.locationId !== selectedAccount.id) {
-            const structuredContent = {
-              action: { id: action.id },
-              status: "error",
-              ok: false,
-              error: `Conflicting locations: locationId="${selectedAccount.id}" selects the token, but params.locationId="${String(params.locationId)}" would be sent to GHL. Refusing rather than letting one pick the credential and the other pick the target.`,
-            };
-            return {
-              isError: true,
-              structuredContent,
-              content: [{ type: "text" as const, text: JSON.stringify(structuredContent) }],
-            };
-          }
-        } else if (shape === "altId") {
-          if (params.altId === undefined) params.altId = selectedAccount.id;
-          if (params.altType === undefined) params.altType = "location";
-        } else {
-          // ~407 actions name no location anywhere. Nothing to inject and nothing for GHL to
-          // reject, so a mis-keyed token would write to the WRONG client silently. Prove the
-          // binding first; this is the one case where an unverified mapping is unsafe.
-          const state = await accounts.verify(selectedAccount.id, catalog.baseUrl);
-          if (state !== "verified") {
-            const structuredContent = {
-              action: { id: action.id },
-              status: "error",
-              ok: false,
-              error:
-                state === "mismatched"
-                  ? `The token configured for "${selectedAccount.name}" (${selectedAccount.id}) cannot reach that location. The accounts file maps it to the wrong sub-account. Refusing: this action names no location, so GHL would have accepted the call against whichever sub-account the token really belongs to.`
-                  : `Could not verify which sub-account the token for "${selectedAccount.name}" belongs to, and this action carries no location parameter for GHL to check. Refusing rather than risk writing to the wrong sub-account.`,
-              nextStep: "Fix the id in the accounts file, or retry when GHL is reachable.",
-            };
-            return {
-              isError: true,
-              structuredContent,
-              content: [{ type: "text" as const, text: JSON.stringify(structuredContent) }],
-            };
-          }
+        // The executor routes by the catalog's `in`, and anything undeclared falls through to the body, so one
+        // assignment covers a query, a path and a body-only location.
+        shape = locationShapeOf(action);
+        if (shape === "locationId") params.locationId ??= selectedAccount.id;
+        else if (shape === "altId") { params.altId ??= selectedAccount.id; params.altType ??= "location"; }
+      }
+
+      // Judged on the final call, after every default and before anything leaves (account-limit.ts).
+      const sent = sentParts(action, params, catalog.baseUrl);
+      const problem = accountLimitProblem({ action, params, sent,
+        selectedId: selectedAccount?.id ?? null, requestedId: accounts ? null : locationId, allowed: accounts?.allowedIds ?? tokenLimit, outside: accounts?.outsideIds ?? new Set() });
+      if (problem) {
+        const structuredContent = { action: { id: action.id }, status: "error", ok: false, error: `${problem} Nothing was sent.`,
+          nextStep: "Correct the sub-account ids in the call, or ask the person who set up this folder to widen its limit." };
+        return { isError: true, structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent) }] };
+      }
+
+      if (accounts && selectedAccount && shape === "none" && sent) {
+        // ~400 actions name no location anywhere. Nothing to inject and nothing for GHL to reject, so a mis-keyed token
+        // would write to the WRONG client silently. Prove the binding first; this is the one case where an unverified
+        // mapping is unsafe.
+        const state = await accounts.verify(selectedAccount.id, catalog.baseUrl);
+        if (state !== "verified") {
+          const structuredContent = {
+            action: { id: action.id },
+            status: "error",
+            ok: false,
+            error:
+              state === "mismatched"
+                ? `The token configured for "${selectedAccount.name}" (${selectedAccount.id}) cannot reach that location. The accounts file maps it to the wrong sub-account. Refusing: this action names no location, so GHL would have accepted the call against whichever sub-account the token really belongs to.`
+                : `Could not verify which sub-account the token for "${selectedAccount.name}" belongs to, and this action carries no location parameter for GHL to check. Refusing rather than risk writing to the wrong sub-account.`,
+            nextStep: "Fix the id in the accounts file, or retry when GHL is reachable.",
+          };
+          return {
+            isError: true,
+            structuredContent,
+            content: [{ type: "text" as const, text: JSON.stringify(structuredContent) }],
+          };
         }
       }
 

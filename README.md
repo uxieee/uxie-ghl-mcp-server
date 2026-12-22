@@ -203,10 +203,12 @@ claude mcp add ghl \
   -- npx -y @uxieee/ghl-mcp
 ```
 
-Scoped-out accounts are dropped at load — they never enter the process, so they cannot appear in
-`list_locations` or be selected. An id in `GHL_ALLOWED_LOCATIONS` that is **not** in the accounts
-file is a startup error, so a typo cannot silently narrow your access instead. A call that names another sub-account
-inside its parameters (`locationIds` of a pipeline copy or of a user, at any depth) is refused before it is sent.
+The tokens and names of scoped-out accounts are dropped at load, so they cannot appear in `list_locations`
+or be selected. Only their ids are kept, to refuse a call that contains one. An id in `GHL_ALLOWED_LOCATIONS` that is **not** in the accounts
+file is a startup error, so a typo cannot silently narrow your access instead. The finished call is
+checked before it is sent: one that names a sub-account outside the limit, that cannot be read plainly, or that works on
+the whole agency is refused. The limit cannot see whose object an id belongs to, so give a client's folder the token of
+that one sub-account, not an agency token.
 
 Putting this in a `.mcp.json` at a parent folder applies it to every folder beneath, which is
 usually what you want for an agency directory holding several clients.

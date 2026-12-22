@@ -43,8 +43,8 @@ claude mcp add ghl \
 
 Scoped-out accounts do not appear in `list_locations` and are refused exactly like an unknown
 id. A location id in the allowlist that is **not** in the accounts file is a startup error, so
-a typo cannot silently narrow your access instead. The ids inside a call count too: `locationIds` in the body, at any depth,
-may only name allowed sub-accounts.
+a typo cannot silently narrow your access instead. The ids inside a call count too, wherever they stand and however they are
+written, and calls on the whole agency are refused. With an agency token HighLevel alone checks whose object an id belongs to.
 
 ## Setting it up
 

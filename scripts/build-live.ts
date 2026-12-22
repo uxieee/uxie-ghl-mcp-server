@@ -18,6 +18,7 @@
 import { extractActions } from "./build-catalog.js";
 import { opKey, type ListedOp, type OpenAPIDoc, type Tree, DOCS } from "./live-docs.js";
 import { WORKFLOWS_ACCESS } from "../src/instructions.js";
+import { ASKS_FIRST, ownDescription } from "../src/risk.js";
 import type { Catalog, CatalogAction, ClassedWrite } from "../src/types.js";
 
 export interface UndocumentedEntry { id: string; opKey: string; since: string; note: string }
@@ -67,10 +68,10 @@ export function classWrites(actions: CatalogAction[], classed: Record<string, Cl
   return actions.map(({ unclassed, classed: was, ...a }) => {
     const c = classed[a.id];
     // Taken off first, so that applying the classes twice does not write it twice.
-    a.description = a.description.replace(/\s*\[Side effect: [^\]]*\]$/, "");
-    if (c?.sideEffect) a.description = `${a.description} [Side effect: ${c.sideEffect}]`.trim();
-    if (c) return { ...a, classed: { class: c.class, confirm: c.confirm } };
-    return a.method !== "GET" && (unclassed || was || fresh.has(a.id)) ? { ...a, unclassed: true as const } : a;
+    const open = !c && a.method !== "GET" && Boolean(unclassed || was || fresh.has(a.id));
+    a.description = [ownDescription(a.description), c?.sideEffect && `[Side effect: ${c.sideEffect}]`, (c?.confirm || open) && ASKS_FIRST].filter(Boolean).join(" ");
+    if (c) return { ...a, classed: { class: c.class, confirm: c.confirm, ...(c.unless && { unless: c.unless }) } };
+    return open ? { ...a, unclassed: true as const } : a;
   });
 }
 
@@ -120,6 +121,7 @@ export function buildFromLive(input: BuildInput): { catalog: Catalog | null; rep
       const notes = t === "v3" && fresh.description.includes("WORKFLOW_API_NOT_ENABLED_FOR_LOCATION") ? [WORKFLOWS_NOTE] : [];
       const shape = (id: string, category: string, versionHeader: string | null, aliases?: Record<string, string>, marks: Pick<CatalogAction, "unclassed" | "classed"> = {}): CatalogAction => ({
         ...fresh, id, category, versionHeader,
+        ...(spec["x-agency-token"] ? { agencyToken: true as const } : {}),
         ...(dep !== undefined ? { deprecated: { replacement: dep } } : {}),
         ...(notes.length ? { notes } : {}),
         ...(aliases && Object.keys(aliases).length ? { paramAliases: aliases } : {}),

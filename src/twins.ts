@@ -6,6 +6,7 @@
  * And a -v3 CATEGORY has not always guaranteed the v3 header (the instructions give the current count, if any),
  * so the version has to be read off the action, never inferred from its category name.
  */
+import { altIdIsMessageId } from "./account-limit.js";
 import type { CatalogAction } from "./types.js";
 
 /**
@@ -21,6 +22,7 @@ import type { CatalogAction } from "./types.js";
 export function locationShapeOf(action: CatalogAction): "locationId" | "altId" | "none" {
   const names = new Set(action.parameters.map((p) => p.name));
   if (names.has("locationId")) return "locationId";
+  if (altIdIsMessageId(action)) return "none"; // its altId is a mail provider's message id
   if (names.has("altId") && names.has("altType")) return "altId";
   const schema = action.requestBody?.schema as Record<string, unknown> | undefined;
   const props = schema?.properties as Record<string, unknown> | undefined;

@@ -20,12 +20,29 @@
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
   },
-  "calendars-v3__edit-appointment": {
-    "class": "write",
-    "confirm": false,
-    "why": "Changes one appointment, as create-appointment does, which never asked. `toNotify` defaults to true, so the sub-account's own automations run as they do for a change on the screen.",
+  "calendars-v3__create-appointment": {
+    "class": "send",
+    "confirm": true,
+    "why": "Runs the sub-account's appointment automations, which can message the client.",
     "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "date": "2026-12-23",
+    "sideEffect": "it runs the sub-account's appointment automations, which can message the client. With toNotify: false they do not run, and the call does not ask.",
+    "unless": {
+      "param": "toNotify",
+      "value": false
+    }
+  },
+  "calendars-v3__edit-appointment": {
+    "class": "send",
+    "confirm": true,
+    "why": "Runs the sub-account's appointment automations, which can message the client.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-23",
+    "sideEffect": "it runs the sub-account's appointment automations, which can message the client. With toNotify: false they do not run, and the call does not ask.",
+    "unless": {
+      "param": "toNotify",
+      "value": false
+    }
   },
   "calendars-v3__update-calendar": {
     "class": "write",
@@ -34,12 +51,29 @@
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
   },
-  "calendars__edit-appointment": {
-    "class": "write",
-    "confirm": false,
-    "why": "Changes one appointment, as create-appointment does, which never asked. `toNotify` defaults to true, so the sub-account's own automations run as they do for a change on the screen.",
+  "calendars__create-appointment": {
+    "class": "send",
+    "confirm": true,
+    "why": "Runs the sub-account's appointment automations, which can message the client.",
     "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "date": "2026-12-23",
+    "sideEffect": "it runs the sub-account's appointment automations, which can message the client. With toNotify: false they do not run, and the call does not ask.",
+    "unless": {
+      "param": "toNotify",
+      "value": false
+    }
+  },
+  "calendars__edit-appointment": {
+    "class": "send",
+    "confirm": true,
+    "why": "Runs the sub-account's appointment automations, which can message the client.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-23",
+    "sideEffect": "it runs the sub-account's appointment automations, which can message the client. With toNotify: false they do not run, and the call does not ask.",
+    "unless": {
+      "param": "toNotify",
+      "value": false
+    }
   },
   "calendars__update-calendar": {
     "class": "write",
@@ -48,12 +82,40 @@
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
   },
+  "contacts-v3__add-contact-to-campaign": {
+    "class": "send",
+    "confirm": true,
+    "why": "Puts the contact in a campaign, which can start messages to them.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-23"
+  },
+  "contacts-v3__add-contact-to-workflow": {
+    "class": "send",
+    "confirm": true,
+    "why": "Starts the workflow for this contact: its next steps can text or email them.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-23"
+  },
   "contacts-v3__update-contact": {
     "class": "write",
     "confirm": false,
     "why": "Changes the fields of one contact.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
+  },
+  "contacts__add-contact-to-campaign": {
+    "class": "send",
+    "confirm": true,
+    "why": "Puts the contact in a campaign, which can start messages to them.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-23"
+  },
+  "contacts__add-contact-to-workflow": {
+    "class": "send",
+    "confirm": true,
+    "why": "Starts the workflow for this contact: its next steps can text or email them.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-23"
   },
   "contacts__update-contact": {
     "class": "write",
@@ -981,12 +1043,26 @@
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
   },
+  "social-media-posting__start-csv-finalize": {
+    "class": "send",
+    "confirm": true,
+    "why": "Schedules every post of the CSV for publishing.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-23"
+  },
   "social-planner-v3__attach-oauth-accounts": {
     "class": "access",
     "confirm": true,
     "why": "Connects a social account, so the sub-account can read it and post in its name.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
+  },
+  "social-planner-v3__start-csv-finalize": {
+    "class": "send",
+    "confirm": true,
+    "why": "Schedules every post of the CSV for publishing.",
+    "by": "read from GHL's doc page",
+    "date": "2026-12-23"
   },
   "ticketing-v3__create-ticket": {
     "class": "write",
@@ -1153,11 +1229,11 @@
     "date": "2026-12-22"
   },
   "voice-ai-v3__create-agent": {
-    "class": "write",
-    "confirm": false,
-    "why": "Creates a voice agent; it takes no calls until it is given a number.",
+    "class": "send",
+    "confirm": true,
+    "why": "Can go live as it is made: it takes phone numbers, a number pool, workflows to start after each call and the address of an outside model.",
     "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
   },
   "voice-ai-v3__create-agent-version-draft": {
     "class": "write",
@@ -1244,11 +1320,11 @@
     "date": "2026-12-22"
   },
   "voice-ai__create-agent": {
-    "class": "write",
-    "confirm": false,
-    "why": "Creates a voice agent; it takes no calls until it is given a number.",
+    "class": "send",
+    "confirm": true,
+    "why": "Can go live as it is made: it takes phone numbers, a number pool, workflows to start after each call and the address of an outside model.",
     "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
   },
   "voice-ai__patch-agent": {
     "class": "send",

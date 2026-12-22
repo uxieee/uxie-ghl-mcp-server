@@ -4,7 +4,7 @@ import { readFileSync, mkdtempSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
-import { parseOpsList, parseOpSpec, deprecatedOps, cachedFetch, opKey } from "../scripts/live-docs.js";
+import { takesAgencyToken, parseOpsList, parseOpSpec, deprecatedOps, cachedFetch, opKey } from "../scripts/live-docs.js";
 
 const fx = (f: string) => readFileSync(fileURLToPath(new URL(`./fixtures/live-docs/${f}`, import.meta.url)), "utf8");
 
@@ -79,4 +79,12 @@ test("deprecatedOps reads the replacement GHL writes as a Markdown link or in ba
     block("/locations/{locationId}/permissions", "Use `GET /locations/{locationId}/features` (feature-permissions framework).")].join("\n"));
   assert.equal(d.get("GET /locations/{}/customValues"), "GET /locations/{locationId}/custom-values");
   assert.equal(d.get("GET /locations/{}/permissions"), "GET /locations/{locationId}/features");
+});
+
+test("takesAgencyToken reads the Authentication section of a page, and fails on a page without one", () => {
+  assert.equal(takesAgencyToken(fx("v3-contacts-update-contact.md"), "x"), false);
+  const page = (list: string) => `# T\n\n## Authentication\n\nSend \`Authorization: Bearer <token>\` using any one of:\n\n${list}\n\n## Parameters\n`;
+  assert.equal(takesAgencyToken(page("- **Sub-Account token: OAuth.**\n- **Agency token: OAuth.** Scopes: `users.write`"), "x"), true);
+  assert.equal(takesAgencyToken(page("- **OAuth2: a token for one sub-account. Agency tokens are not accepted.**"), "x"), false);
+  assert.throws(() => takesAgencyToken("# T\n\n## Parameters\n", "where"), /shape changed: where/);
 });

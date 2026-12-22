@@ -4,6 +4,24 @@
 
 **The catalogue is built from GHL's live API docs**, not the GitHub docs repo, which stopped moving in June.
 
+- **Security: the account limit had holes. The ones we found are closed.** `GHL_ALLOWED_LOCATIONS` is there so that one client's
+  folder cannot reach another client. It chose the token, but it did not check every place where a call can name an account,
+  so with a token that reaches several accounts a limited server could still act on one outside its limit. Every version
+  with this setting is affected.
+  - The finished call is checked now: parameters, path, query, headers and body, before anything is sent. A call that names
+    an account outside the limit is refused, and so is one that cannot be read plainly.
+  - No other configured account's id may appear anywhere in a call. Only the ids of those accounts are kept for this, not
+    their names or tokens.
+  - Calls on the whole agency are refused under a limit, unless they name an allowed account in a field documented for it.
+    So are changes to a user or a custom menu link by its id, because the call cannot show whose it is.
+  - Also without a limit: an `altId`, or a single location id, that is not the chosen account is refused.
+  - The limit works with a single `GHL_API_TOKEN` too; it was ignored there.
+  - Fixed on the way: on inbound and outbound messages `altId` is a message id, and the server no longer fills it with the
+    account id.
+  - What it still cannot see: whose object an id belongs to. With an agency token, HighLevel alone checks that. A token of one
+    sub-account stays the safest choice for a client's folder.
+- **A build and its catalogue belong together.** Both carry the id of the confirmation rules, and the server does not start
+  when they differ. An older build asks for every new write. After a `git pull`, run `npm run build`.
 - **Rebuild 2026-12-22 (no version bump, nothing published).** 1,822 actions (was 1,614). GHL's v3 docs list 1,002
   operations (was 822), the dated docs 758 (was 741).
   - **Added, 208: 80 reads and 128 writes.** Events (45), opportunities (33: pipeline permissions, copy and restore, smart
@@ -23,22 +41,22 @@
   - **Deprecated marks** now show the replacement when GHL writes it as a link or in backticks, and reach ids that only the
     other tree still documents.
   - **Workflows API:** access depends on each sub-account. The texts name the Labs switch behind the 403.
-  - **Asks for confirmation now, and did not before (32 ids):**
+  - **Asks for confirmation now, and did not before (44 ids):**
     - access: create and update a user, both access-token calls, the external-auth migration, connecting a social account
       (8 ids), the snapshot share link;
     - other sub-accounts: create and update a custom menu link, create a sub-account;
-    - live phone agents: create and update a Voice AI action, change a Voice AI agent.
-    - Also: updating a sub-account when the call carries `mailgun`, `twilio` or `snapshot`.
-  - **Does not ask, although GHL's longer descriptions would have made it (14 ids):** opportunity search, and the ordinary
-    writes update-contact, edit-appointment, update-calendar, create and update a custom value (old path), create a Voice AI
-    agent. Six new POST calls that only read (campaign preview, validation and estimate, forecast reports) do not ask either.
+    - messages: create and update an appointment, unless `toNotify` is `false`; add a contact to a workflow or a campaign;
+      finish a social CSV import, which schedules its posts;
+    - live phone agents: create and update a Voice AI agent or one of its actions.
+    - Also: updating a sub-account when the call carries `mailgun`, `twilio` or `snapshot`, and updating a calendar when it
+      carries `isLivePaymentMode`.
+  - **Does not ask, although GHL's longer descriptions would have made it (10 ids):** opportunity search, and the ordinary
+    writes update-contact, update-calendar, and create and update a custom value (old path). Six new POST calls that only read (campaign preview, validation and estimate, forecast reports) do not ask either.
   - **GETs that do more than read.** Reading the Social Listening notification settings can turn the weekly digest off, so it
     asks. Five others start a small refresh or create the help desk's default lists; their descriptions say so.
   - **Header parameters are sent as headers.** They went into the body, so an `Idempotency-Key` never arrived; 12 operations
     require one, paid AI runs among them. A retry sends the same key. No parameter can replace `Authorization`, `Version` or
     `Host`.
-  - **`GHL_ALLOWED_LOCATIONS` also checks the sub-accounts named inside a call** (`locationIds` of a pipeline copy or a user, at
-    any depth), and works with a single token too.
   - `npm run build-catalog -- --reclass` applies a changed class without fetching.
 - **Rebuild 2026-11-06 (delta on the 2026-10-29 build; no version bump, nothing published).** 1,614 actions (was 1,603).
   - **Added, 11:** Wallet v3 (9: balance, transactions, billing and usage summaries, usage records, complimentary

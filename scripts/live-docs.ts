@@ -111,6 +111,14 @@ export async function listOps(tree: Tree, get: (url: string) => Promise<string>)
   return { ops: parseOpsList(txt), sha256: createHash("sha256").update(txt).digest("hex") };
 }
 
+/** Whether the page's Authentication section takes an agency token. The embedded spec only says "bearer" for most. */
+export function takesAgencyToken(md: string, where: string): boolean {
+  const auth = /^## Authentication\s*\n([\s\S]*?)(?=^## )/m.exec(md)?.[1];
+  if (!auth) throw new Error(`shape changed: ${where} has no Authentication section`);
+  return /\*\*Agency token/.test(auth);
+}
+
 export async function fetchOpSpec(op: ListedOp, get: (url: string) => Promise<string>): Promise<OpenAPIDoc> {
-  return parseOpSpec(await get(op.url), op.url);
+  const md = await get(op.url);
+  return { ...parseOpSpec(md, op.url), ...(takesAgencyToken(md, op.url) && { "x-agency-token": true }) };
 }

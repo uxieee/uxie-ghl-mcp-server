@@ -8,6 +8,14 @@
  */
 import type { CatalogAction, ActionRisk, ActionRiskKind, WriteClass } from "./types.js";
 
+/**
+ * On every write that asks (scripts/build-live.ts, classWrites). For the agent it is a hint; for a build from before
+ * December 2026, which knows no classes, it is the gate: its rules read the description, and "send" makes them ask.
+ */
+export const ASKS_FIRST = "[Asks first: review the preview before you send it.]";
+/** GHL's own description, without the notes the build puts behind it. */
+export const ownDescription = (description: string) => description.replace(ASKS_FIRST, "").replace(/\s*\[Side effect: [^\]]*\]\s*$/, "").trim();
+
 /** What each class of data/classed-writes.json adds: the kind it gates under and the sentence the agent reads. */
 const CLASS_RISK: Record<WriteClass, { kind?: ActionRiskKind; note: string }> = {
   read: { note: "Classed as a read: it changes nothing." },
@@ -24,13 +32,13 @@ const CLASS_RISK: Record<WriteClass, { kind?: ActionRiskKind; note: string }> = 
  * text-reading rules below gated one twin and not the other: purchase-phone-number ran ungated
  * under its v2 id while its v3 twin asked first. With `all`, the STRICTER twin's gate wins.
  */
-export function inferActionRisk(action: CatalogAction, all: CatalogAction[] = []): ActionRisk {
-  const own = baseRisk(action);
+export function inferActionRisk(action: CatalogAction, all: CatalogAction[] = [], params?: Record<string, unknown>): ActionRisk {
+  const own = baseRisk(action, params);
   if (own.requiresConfirmation) return own;
   const twin = all.find((a) => a.id !== action.id && a.method === action.method && a.path === action.path
-    && baseRisk(a).requiresConfirmation);
+    && baseRisk(a, params).requiresConfirmation);
   if (!twin) return own;
-  const strict = baseRisk(twin);
+  const strict = baseRisk(twin, params);
   return {
     level: "high",
     kinds: [...new Set([...own.kinds, ...strict.kinds])],
@@ -39,16 +47,19 @@ export function inferActionRisk(action: CatalogAction, all: CatalogAction[] = []
   };
 }
 
-function baseRisk(action: CatalogAction): ActionRisk {
+function baseRisk(action: CatalogAction, params?: Record<string, unknown>): ActionRisk {
   const method = action.method.toUpperCase();
   // A ruling with confirm:false (data/classed-writes.json; the ids are pinned in tests/unclassed-writes.test.ts).
-  const cleared = action.classed?.confirm === false && !action.unclassed ? action.classed.class : null;
+  // A write that asks `unless` one parameter has one exact value is an ordinary write when the call carries it.
+  const unless = action.classed?.unless;
+  const quiet = Boolean(unless && params && params[unless.param] === unless.value);
+  const cleared = action.unclassed ? null : quiet ? "write" : action.classed?.confirm === false ? action.classed.class : null;
   if (cleared === "read" && method === "POST") {
     return { level: "low", kinds: ["read"], notes: [CLASS_RISK.read.note], requiresConfirmation: false };
   }
   // An ordinary write a person has read is not judged by its words again: GHL's longer descriptions say "send only the
   // fields to change" or "send null to remove", which gated update-contact. Its method and path are still judged below.
-  const text = cleared === "write" ? "" : `${action.id} ${action.summary} ${action.description}`.toLowerCase();
+  const text = cleared === "write" ? "" : `${action.id} ${action.summary} ${ownDescription(action.description)}`.toLowerCase();
   const kinds = new Set<ActionRiskKind>();
   const notes: string[] = [];
 
@@ -137,7 +148,7 @@ function baseRisk(action: CatalogAction): ActionRisk {
     forced = true;
     notes.push("New in GHL's docs and nobody has classed it yet, so it asks first.");
   }
-  if (action.classed) {
+  if (action.classed && !quiet) {
     const c = CLASS_RISK[action.classed.class];
     if (c.kind) kinds.add(c.kind);
     if (action.classed.class !== "read") kinds.add("write"); // a GET can change something too
@@ -145,7 +156,7 @@ function baseRisk(action: CatalogAction): ActionRisk {
   }
 
   const requiresConfirmation =
-    action.classed?.confirm === true ||
+    (action.classed?.confirm === true && !quiet) ||
     method !== "GET" && (
       forced ||
       kinds.has("delete") ||
@@ -179,8 +190,13 @@ function baseRisk(action: CatalogAction): ActionRisk {
  * `params` is the flat execute_action object; `mode` is not a path or query param, so it is the body value as sent.
  */
 export function inferCallRisk(action: CatalogAction, params: Record<string, unknown>, all: CatalogAction[] = []): ActionRisk {
-  const risk = inferActionRisk(action, all);
+  const risk = inferActionRisk(action, all, params);
   const method = action.method.toUpperCase();
+  // The payment mode of a calendar decides whether the next booking takes real money.
+  if (method === "PUT" && /^\/calendars\/\{[^}/]+\}\/?$/.test(action.path) && params.isLivePaymentMode !== undefined) {
+    return { ...risk, level: "high", requiresConfirmation: true, kinds: [...new Set<ActionRiskKind>([...risk.kinds, "billing"])],
+      notes: [...risk.notes, "Sets whether the calendar takes real payments or test payments."] };
+  }
   // A sub-account update is an ordinary write, until it carries the keys of its mail or phone provider, or a snapshot
   // that loads over what is there.
   const heavy = method === "PUT" && /^\/locations\/\{[^}/]+\}\/?$/.test(action.path)

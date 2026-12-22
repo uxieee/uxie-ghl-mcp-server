@@ -6,7 +6,7 @@
  *   npm run build-catalog                         fetch fresh (about 1,600 pages, 1–2 minutes)
  *   npm run build-catalog -- --offline            rebuild from .cache/live-docs/ only
  *   npm run build-catalog -- --accept-undocumented  add newly undocumented previous ops to data/undocumented.json
- *   npm run build-catalog -- --reclass            no fetch: apply a changed data/classed-writes.json to the catalogue
+ *   npm run build-catalog -- --reclass            no fetch: apply a changed data/classed-writes.json or a changed rule
  *
  * Until 2026-10-29 the source was GitHub's GoHighLevel/highlevel-api-docs, which stopped moving in June while the live
  * docs gained the Workflows and Courses APIs (203 operations behind).
@@ -14,6 +14,7 @@
 
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 import { applyCatalogOverrides } from "../src/catalog-overrides.js";
 import { TREES, cachedFetch, listOps, fetchOpSpec, deprecatedOps, llmsFullUrl, type Tree, type OpenAPIDoc } from "./live-docs.js";
 import { buildFromLive, classWrites, type UndocumentedEntry } from "./build-live.js";
@@ -181,11 +182,25 @@ export function extractActions(spec: any, category: string): CatalogAction[] {
   return actions;
 }
 
+/** The files that decide what asks and what is refused. Their hash ties a build to its catalogue. */
+const RULE_FILES = ["src/risk.ts", "src/account-limit.ts"];
+export function rulesIdOf(): string {
+  const h = createHash("sha256");
+  for (const f of RULE_FILES) h.update(f).update(readFileSync(fileURLToPath(new URL(`../${f}`, import.meta.url)), "utf8").replace(/\r\n/g, "\n"));
+  return h.digest("hex").slice(0, 16);
+}
+function writeCatalog(catalog: object) {
+  const rulesId = rulesIdOf();
+  writeFileSync(data("catalog.json"), JSON.stringify({ ...catalog, rulesId }, null, 2));
+  writeFileSync(fileURLToPath(new URL("../src/rules-id.ts", import.meta.url)),
+    `// Written by npm run build-catalog (also with -- --reclass). Do not edit.\n// The hash of ${RULE_FILES.join(" and ")}; data/catalog.json carries the same one, and stdio.ts refuses to start when they differ.\nexport const RULES_ID = "${rulesId}";\n`);
+}
+
 async function main() {
   if (process.argv.includes("--reclass")) {
     const catalog = readJSON("catalog.json", null as any);
     const actions = classWrites(catalog.actions, readJSON<Record<string, ClassedWrite>>("classed-writes.json", {}), new Set());
-    writeFileSync(data("catalog.json"), JSON.stringify({ ...catalog, actions }, null, 2));
+    writeCatalog({ ...catalog, actions });
     console.log(`Classes applied; ${actions.filter((a) => a.unclassed).length} writes are unclassed and ask first`);
     return;
   }
@@ -227,7 +242,7 @@ async function main() {
   }
   const catalog = applyCatalogOverrides(result.catalog);
   assertCatalogCompleteness(catalog.totalActions, catalog.categories.length);
-  writeFileSync(data("catalog.json"), JSON.stringify(catalog, null, 2));
+  writeCatalog(catalog);
   writeFileSync(data("undocumented.json"), `${JSON.stringify(result.undocumented, null, 2)}\n`);
   writeFileSync(data("build-report.json"), `${JSON.stringify(r, null, 2)}\n`);
   console.log(`\nCatalog written: ${catalog.totalActions} actions across ${catalog.categories.length} categories (data/build-report.json has the details)`);

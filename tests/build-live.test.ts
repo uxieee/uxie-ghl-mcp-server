@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildFromLive } from "../scripts/build-live.js";
+import { ASKS_FIRST, ownDescription } from "../src/risk.js";
 import type { ListedOp, OpenAPIDoc, Tree } from "../scripts/live-docs.js";
 import type { CatalogAction, ClassedWrite } from "../src/types.js";
 
@@ -108,7 +109,7 @@ test("a renamed placeholder is recorded as a param alias", () => {
 test("a DEPRECATED op gets the deprecated field; its description is unchanged", () => {
   const a = get(world(), "emails__create-template");
   assert.deepEqual(a.deprecated, { replacement: null });
-  assert.equal(a.description, "d");
+  assert.equal(ownDescription(a.description), "d");
 });
 
 test("v3 workflows ops say that access depends on the sub-account and name the Labs switch behind the 403", () => {
@@ -125,6 +126,7 @@ test("the unclassed mark goes on new writes only, survives a second rebuild, and
   const gen1 = world();
   assert.equal(get(gen1, "ad-publishing-v3__fb-new-thing").unclassed, true, "a new POST");
   assert.equal(get(gen1, "users-v3__update-user").unclassed, true, "a new PUT");
+  assert.equal(get(gen1, "users-v3__update-user").description, `d ${ASKS_FIRST}`, "and an older build reads it in the description");
   assert.equal(get(gen1, "contacts-v3__update-contact").unclassed, undefined, "a write the previous catalogue had");
   assert.equal(get(gen1, "ad-publishing-v3__fb-get-pages").unclassed, undefined, "a GET");
   const gen2 = world({ previous: gen1.catalog!.actions });
@@ -156,6 +158,14 @@ test("a class for an id that is not in the catalogue fails the build", () => {
 test("an action carried over from the other tree takes that tree's DEPRECATED mark", () => {
   const r = world({ deprecated: { v3: new Map(), "2021-07-28": new Map([["POST /brand-boards", "POST /brand-boards/v2"]]) } });
   assert.deepEqual(get(r, "brand-boards-v3__createBrandBoard").deprecated, { replacement: "POST /brand-boards/v2" });
+});
+
+test("an op that takes an agency token is marked, on a kept id too", () => {
+  const agency = { ...doc("PUT", "/users/{userId}"), "x-agency-token": true };
+  const row: [ListedOp, OpenAPIDoc] = [op("v3", "users", "update-user", "PUT", "/users/{userId}"), agency];
+  const r = world({ v3: [row], previous: [prev("users-v3__update-user", "PUT", "/users/{userId}")] });
+  assert.equal(get(r, "users-v3__update-user").agencyToken, true);
+  assert.equal(get(world(), "contacts-v3__update-contact").agencyToken, undefined);
 });
 
 test("an id collision fails the build", () => {

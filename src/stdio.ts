@@ -29,6 +29,7 @@ import { registerTools, buildCatalogData } from "./tools.js";
 import { RateBudget } from "./rate-budget.js";
 import { ACTION_TIPS, getSearchBoosts } from "./action-tips.js";
 import { applyCatalogOverrides } from "./catalog-overrides.js";
+import { RULES_ID } from "./rules-id.js";
 import type { Catalog } from "./types.js";
 import { parseAccountsFile, type AccountsRegistry } from "./accounts.js";
 
@@ -37,6 +38,12 @@ const catalogPath = join(__dirname, "..", "data", "catalog.json");
 const typedCatalog: Catalog = applyCatalogOverrides(
   JSON.parse(readFileSync(catalogPath, "utf-8"))
 );
+
+// A build of other rules would read this catalogue without knowing what it says must ask (rules-id.ts).
+if (typedCatalog.rulesId !== RULES_ID) {
+  console.error("Error: this build and data/catalog.json do not belong together, so it cannot know which calls must ask first. Run: npm run build");
+  process.exit(1);
+}
 
 // Multi sub-account: a PATH to a secrets file, never the secrets themselves. Claude Code
 // writes env values verbatim into ~/.claude.json, so putting N tokens there would ship every
@@ -48,6 +55,10 @@ const allowedLocations = (process.env.GHL_ALLOWED_LOCATIONS || "")
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean);
+if (process.env.GHL_ALLOWED_LOCATIONS && allowedLocations.length === 0) {
+  console.error("Error: GHL_ALLOWED_LOCATIONS is set but holds no sub-account id. Remove it for no limit, or put the ids in.");
+  process.exit(1);
+}
 let accounts: AccountsRegistry | undefined;
 if (accountsPath) {
   try {

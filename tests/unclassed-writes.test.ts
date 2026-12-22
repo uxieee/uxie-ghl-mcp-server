@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { applyCatalogOverrides } from "../src/catalog-overrides.js";
-import { inferActionRisk, inferCallRisk } from "../src/risk.js";
+import { ASKS_FIRST, inferActionRisk, inferCallRisk } from "../src/risk.js";
 import { buildSearchIndex } from "../src/search.js";
 import { registerTools } from "../src/tools.js";
 import { classWrites } from "../scripts/build-live.js";
@@ -24,9 +24,9 @@ const READS_SENT_AS_POST = [
 ];
 // Ordinary writes that never asked; GHL's longer descriptions of December 2026 would have gated them:
 const ORDINARY_WRITES = [
-  "calendars-v3__edit-appointment", "calendars-v3__update-calendar", "calendars__edit-appointment", "calendars__update-calendar",
+  "calendars-v3__update-calendar", "calendars__update-calendar",
   "contacts-v3__update-contact", "contacts__update-contact", "locations-v3__create-custom-value", "locations-v3__update-custom-value",
-  "locations__create-custom-value", "locations__update-custom-value", "voice-ai-v3__create-agent", "voice-ai__create-agent",
+  "locations__create-custom-value", "locations__update-custom-value",
 ];
 // GETs that also start or create something small; the description says so:
 const READS_WITH_A_SIDE_EFFECT = [
@@ -133,7 +133,7 @@ test("the shipped catalogue carries every class in data/classed-writes.json, and
     const a = byId.get(id);
     assert.ok(a, `${id} is in the catalogue`);
     assert.equal(a.unclassed, undefined, id);
-    assert.deepEqual(a.classed, { class: w.class, confirm: w.confirm }, id);
+    assert.deepEqual(a.classed, { class: w.class, confirm: w.confirm, ...(w.unless && { unless: w.unless }) }, id);
     assert.ok(w.why && w.by && /^\d{4}-\d\d-\d\d$/.test(w.date), `${id} says why, by whom and when`);
     assert.equal(inferActionRisk(a, c.actions).requiresConfirmation, w.confirm, id);
   }
@@ -205,6 +205,10 @@ test("the side effect of a read stays in its description once, however often the
   const entry = { [a.id]: classed({ class: "read", confirm: false, sideEffect: "starts a refresh" }) };
   const once = classWrites([a], entry, new Set());
   assert.equal(once[0].description, "Get a thing. [Side effect: starts a refresh]");
+  const asks = classWrites([a], { [a.id]: classed({ class: "send", sideEffect: "it texts" }) }, new Set());
+  assert.equal(asks[0].description, `Get a thing. [Side effect: it texts] ${ASKS_FIRST}`);
+  assert.deepEqual(classWrites(asks, { [a.id]: classed({ class: "send", sideEffect: "it texts" }) }, new Set()), asks);
+  assert.equal(classWrites(asks, {}, new Set())[0].description, "Get a thing.");
   assert.deepEqual(classWrites(once, entry, new Set()), once);
   assert.equal(classWrites(once, {}, new Set())[0].description, "Get a thing.");
 });
@@ -220,6 +224,37 @@ test("the old voice agent writes that callers meet at once are ruled to ask", ()
   for (const id of ["voice-ai__create-action", "voice-ai-v3__create-action", "voice-ai__update-action", "voice-ai-v3__update-action", "voice-ai__patch-agent", "voice-ai-v3__patch-agent"]) {
     assert.deepEqual([classes[id]?.class, classes[id]?.confirm], ["send", true], id);
     assert.equal(inferActionRisk(c.actions.find((a) => a.id === id)!, c.actions).requiresConfirmation, true, id);
+  }
+});
+
+test("an appointment asks unless toNotify is exactly false, and its description says so", () => {
+  const c = shipped();
+  const hits = c.actions.filter((a) => /^\/calendars\/events\/appointments(\/\{[^}]+\})?$/.test(a.path) && ["POST", "PUT"].includes(a.method));
+  assert.equal(hits.length, 4);
+  for (const a of hits) {
+    assert.match(a.description, /toNotify: false/, a.id);
+    assert.equal(inferActionRisk(a, c.actions).requiresConfirmation, true, `${a.id}: as a search shows it`);
+    for (const v of [undefined, true, "false", 0, null, "", [false]]) assert.equal(inferCallRisk(a, { title: "t", ...(v !== undefined && { toNotify: v }) }, c.actions).requiresConfirmation, true, `${a.id} ${JSON.stringify(v)}`);
+    const quiet = inferCallRisk(a, { title: "t", toNotify: false }, c.actions);
+    assert.deepEqual([quiet.requiresConfirmation, quiet.kinds], [false, ["write"]], a.id);
+  }
+});
+
+test("a calendar update asks when it carries the payment mode", () => {
+  const c = shipped();
+  for (const id of ["calendars__update-calendar", "calendars-v3__update-calendar"]) {
+    const a = c.actions.find((x) => x.id === id)!;
+    assert.equal(inferCallRisk(a, { name: "n" }, c.actions).requiresConfirmation, false, id);
+    for (const v of [true, false]) { const r = inferCallRisk(a, { isLivePaymentMode: v }, c.actions); assert.equal(r.requiresConfirmation, true, id); assert.ok(r.kinds.includes("billing"), id); }
+  }
+});
+
+test("old operations that start messages or make a phone agent ask, in every tree that has them", () => {
+  const c = shipped(); const classes = shippedClasses();
+  for (const [m, p, n] of [["POST", /^\/contacts\/\{[^}]+\}\/workflow\/\{[^}]+\}$/, 2], ["POST", /^\/contacts\/\{[^}]+\}\/campaigns\/\{[^}]+\}$/, 2], ["PATCH", /^\/social-media-posting\/\{[^}]+\}\/csv\/\{[^}]+\}$/, 2], ["POST", /^\/voice-ai\/agents$/, 2]] as const) {
+    const hits = c.actions.filter((a) => a.method === m && p.test(a.path));
+    assert.equal(hits.length, n, String(p));
+    for (const a of hits) { assert.deepEqual([classes[a.id]?.class, classes[a.id]?.confirm], ["send", true], a.id); assert.equal(inferActionRisk(a, c.actions).requiresConfirmation, true, a.id); }
   }
 });
 

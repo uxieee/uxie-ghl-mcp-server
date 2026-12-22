@@ -293,6 +293,7 @@ function buildGhlRequest(
     if (value === undefined) continue;
 
     if (param.in === "path") {
+      if (/^\.{1,2}$/.test(String(value).trim())) throw new Error(`Path parameter "${param.name}" may not be "${String(value)}": it would change the route.`);
       url = url.replace(`{${param.name}}`, encodeURIComponent(String(value)));
       usedParams.add(param.name);
     } else if (param.in === "query") {

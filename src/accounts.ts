@@ -98,36 +98,6 @@ export function validateAccountsFile(file: AccountsFile): string | null {
   return null;
 }
 
-const LOCATION_KEY = /^(?:(?:share|source|target|destination|from|to|provider)_?)?(?:location|sub_?account)_?ids?$/i;
-
-/**
- * Every sub-account a call names in its parameters, at any depth. The token decides whose account a call runs in, but an
- * agency token can also reach the accounts listed in the body: a pipeline copied into 25 of them, a user given entry to
- * one. Look-alikes (serviceLocationId, a mail provider's altId, the geo `locations` of an ad) are left out.
- */
-export function locationIdsIn(params: unknown): string[] {
-  const out = new Set<string>();
-  const add = (v: unknown) => {
-    if (Array.isArray(v)) v.forEach(add);
-    else if (typeof v === "string") for (const id of v.split(/[^A-Za-z0-9_-]+/)) { if (id) out.add(id); } // "a,b" and "[\"a\"]" too
-    else walk(v);
-  };
-  const walk = (v: unknown): void => {
-    if (Array.isArray(v)) { v.forEach(walk); return; }
-    if (!v || typeof v !== "object") return;
-    const o = v as Record<string, unknown>;
-    for (const [k, x] of Object.entries(o)) {
-      if (LOCATION_KEY.test(k) || (k === "altId" && o.altType === "location")) add(x);
-      else if (k === "locations" && Array.isArray(x)) x.forEach((i) => (typeof i === "string" ? /^[A-Za-z0-9]{20}$/.test(i) && out.add(i) : walk(i)));
-      else if (k === "showToAllLocations" && x === true) out.add("all sub-accounts");
-      else if (k === "twilioPhone" && x && typeof x === "object") Object.keys(x).forEach((id) => out.add(id)); // keyed by location id
-      else walk(x);
-    }
-  };
-  walk(params);
-  return [...out];
-}
-
 export type BindingState = "unverified" | "verified" | "mismatched";
 
 export class AccountsRegistry {
@@ -135,6 +105,8 @@ export class AccountsRegistry {
   private readonly defaultId?: string;
   /** The GHL_ALLOWED_LOCATIONS of this server, or null when it is not scoped. */
   readonly allowedIds: ReadonlySet<string> | null;
+  /** The ids, and only the ids, of the configured accounts outside it, so that a call naming one can be refused. */
+  readonly outsideIds: ReadonlySet<string>;
   /** locationId -> binding outcome. Process-lifetime only; no storage, no Durable Object. */
   private readonly binding = new Map<string, BindingState>();
 
@@ -152,6 +124,7 @@ export class AccountsRegistry {
     if (problem) throw new Error(problem);
     const allowSet = allowed && allowed.length > 0 ? new Set(allowed) : null;
     this.allowedIds = allowSet;
+    this.outsideIds = new Set(allowSet ? file.accounts.map((a) => a.id).filter((id) => !allowSet.has(id)) : []);
     if (allowSet) {
       const known = new Set(file.accounts.map((a) => a?.id));
       const unknown = [...allowSet].filter((id) => !known.has(id));

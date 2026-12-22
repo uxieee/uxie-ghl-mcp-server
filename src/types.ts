@@ -17,7 +17,9 @@ export interface CatalogAction {
   /** A write a rebuild added that nobody has read yet: it asks for confirmation until data/classed-writes.json names it. */
   unclassed?: true;
   /** What a person read the op to do, copied in from data/classed-writes.json by the build. */
-  classed?: Pick<ClassedWrite, "class" | "confirm">;
+  classed?: Pick<ClassedWrite, "class" | "confirm" | "unless">;
+  /** GHL's docs accept an agency token for it, so the token alone does not hold the call inside one sub-account. */
+  agencyToken?: true;
   /** Old path-placeholder name → the name GHL's live docs use now; the executor accepts either. */
   paramAliases?: Record<string, string>;
 }
@@ -39,6 +41,8 @@ export interface RequestBodyInfo {
 
 export interface Catalog {
   generatedAt: string;
+  /** The rules this catalogue was classed for (src/rules-id.ts). A server with other rules does not start on it. */
+  rulesId?: string;
   /**
    * Where the catalogue was built from. Since W3 (2026-10-29): GHL's live docs, with the sha256 of each tree's llms.txt.
    * 2026-09-24 → 2026-10-29: a commit of GitHub's highlevel-api-docs (repo/ref/sha/committedAt).
@@ -62,6 +66,8 @@ export interface ClassedWrite {
   class: WriteClass; confirm: boolean; why: string; by: string; date: string;
   /** For a read that also starts or creates something small: what. The build adds it to the description. */
   sideEffect?: string;
+  /** The one parameter value with which the write does not do it, so the call then runs without asking. */
+  unless?: { param: string; value: string | number | boolean };
 }
 
 /** What a call TOUCHES — the basis for confirmation gating. See risk.ts. */

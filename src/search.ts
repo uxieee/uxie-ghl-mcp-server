@@ -1,3 +1,4 @@
+import { ownDescription } from "./risk.js";
 import type { CatalogAction } from "./types.js";
 
 /**
@@ -68,7 +69,7 @@ export function buildSearchIndex(
     const fields = [
       action.id,
       action.summary,
-      action.description,
+      ownDescription(action.description),
       action.category,
       ...action.tags,
       action.method,
