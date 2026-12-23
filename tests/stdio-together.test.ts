@@ -15,6 +15,7 @@ for (const entry of [join(root, "src", "stdio.ts"), ...(existsSync(built) && exi
   const client = new Client({ name: "test", version: "1" });
   try {
     await client.connect(new StdioClientTransport({ command: process.execPath, args: ["--import", "tsx", "--import", join(root, "tests", "fixtures", "no-network.mjs"), entry], cwd: root, stderr: "ignore", env: { PATH: process.env.PATH!, GHL_API_TOKEN: "pit-test", FAKE_LOG: log } }));
+    assert.equal(client.getServerVersion()?.version, JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version, "the client can show what runs");
     const sent = () => (existsSync(log) ? readFileSync(log, "utf8").split("\n").filter((l) => l && !l.startsWith("GET")) : []);
     const send = (calls: [string, object][]) => Promise.all(calls.map(async ([action_id, params]) => ((await client.callTool({ name: "execute_action", arguments: { action_id, params, confirm: true } })) as any).structuredContent.status));
     const tags = Array.from({ length: 40 }, (_, n): [string, object] => ["contacts__add-tags", { contactId: `ct${n}`, tags: ["vip"] }]), message = Array.from({ length: 4 }, (): [string, object] => ["conversations-v3__send-a-new-message", { type: "SMS", contactId: "ct1", message: "Hi" }]);

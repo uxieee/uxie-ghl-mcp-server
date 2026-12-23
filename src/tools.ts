@@ -14,7 +14,7 @@ import { campaignQuestions } from "./campaign-question.js";
 import { postQuestions } from "./post-question.js";
 import { PER_HIT, WHOLE, partAt, partNames, shorten, type Form } from "./forms.js";
 import type { AccountsRegistry } from "./accounts.js";
-import { accountLimitProblem, isAbsent, selectorsOf, type SentParts } from "./account-limit.js";
+import { accountInRequest, accountLimitProblem, isAbsent, selectorsOf, type SentParts } from "./account-limit.js";
 import { needsOwnerCheck, ownerProblem } from "./owner-check.js";
 import { RateLimiter } from "./rate-limiter.js";
 import type { RateBudget } from "./rate-budget.js";
@@ -585,8 +585,10 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       for (const name of [...selectorsOf(action).map((s) => s.name), "locationId", ...(shape === "altId" ? ["altType"] : [])]) if (name in params && isAbsent(params[name])) delete params[name];
       // The executor routes by the catalog's `in`, and anything undeclared falls through to the body, so one
       // assignment covers a query, a path and a body-only location.
-      if (selectedId && shape === "locationId") params.locationId ??= selectedId;
-      if (selectedId && shape === "altId") { params.altId ??= selectedId; params.altType ??= "location"; }
+      // A server with one token puts in the account that the agent asked for, so that HighLevel sees it too.
+      const chosen = selectedId ?? locationId;
+      if (chosen && shape === "locationId") params.locationId ??= chosen;
+      if (chosen && shape === "altId") { params.altId ??= chosen; params.altType ??= "location"; }
 
       // Judged on the final call, after every default and before anything leaves (account-limit.ts).
       const allowed = accounts?.allowedIds ?? tokenLimit;
@@ -637,6 +639,12 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       // From the request itself, not from the parameters: the question must speak of the very values that go out.
       let values: Record<string, unknown> = params, unbuilt: string | null = null;
       try { values = sentValues(action, params, catalog.baseUrl); } catch (e) { unbuilt = (e as Error).message.slice(0, 300); }
+      // The account that the request itself names. When another one was chosen, the token or the question would speak of the wrong one.
+      const named = accountInRequest(action, values), other = named.conflict ?? (chosen && named.id !== undefined && named.id !== chosen ? `${quote(chosen, 64)} was chosen, but ${quote(named.field, 64)} names ${quote(named.id, 64)}` : null);
+      if (other) {
+        const structuredContent = { action: { id: action.id }, status: "error", ok: false, error: `Conflicting locations: ${other}. Nothing was sent.`, nextStep: "Name one sub-account: pass locationId at the top level, and leave it out of params." };
+        return { isError: true, structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent) }] };
+      }
       const writes = requiresConfirmation || risk.kinds.includes("write");
       const did = risk.kinds.includes("external_send") ? "sent" : "done";
       const own = sends.isOwn(action, params);
@@ -688,10 +696,12 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       // it for as long as the ticket of that first send holds. A yes to a later question is checked like any other.
       const repeat = !!before?.key && !!ticket && ticket.askedAt! <= before.at;
       // The account that the call speaks of, chosen by the server or named by the agent; what a read shows must belong to it.
-      const here = selectedId ?? locationId ?? [params.locationId, params.altId].find((x): x is string => typeof x === "string");
-      const question = kept || repeat ? undefined : questionFor(action) ?? (byPerson ? objectQuestion(action, catalog.actions, here) : undefined);
-      const ours = (id: string) => (here ? id === here : !allowed || allowed.has(id));
-      const where = whereItActs(params.altType === "company" ? undefined : here, selectedAccount?.name, params.companyId ?? params.altId);
+      // An account that the agent only asked for, and that no field of the request carries, is not known to be the one of the token.
+      const here = named.id ?? selectedId ?? undefined;
+      const question = kept || repeat ? undefined : questionFor(action) ?? (byPerson ? objectQuestion(action, catalog.actions, here ?? locationId) : undefined);
+      const meant = here ?? locationId, ours = (id: string) => (meant ? id === meant : !allowed || allowed.has(id));
+      const agency = values.altType === "company" ? values.altId : values.companyId, acts = values.altType === "company" ? undefined : here, asked = !here && locationId ? locationId : undefined;
+      const where = whereItActs(acts, selectedAccount?.name, agency, asked), told = acts ?? (typeof agency === "string" ? agency : undefined);
       let brief: Brief | Adds | null = null, remark: string | undefined;
       const lostAt = before?.lost ? `The same call went out at ${clock(before.at)} and its answer was lost, so it may be ${did} already.` : "";
       const readGhl: Read = async (id, p, timeoutMs) => {
@@ -712,7 +722,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         }
         if (brief && !byPerson) ticket = null; // asked again
       }
-      const words = () => `${(brief?.says ? [brief.says, alsoHolds(action, values, brief.spoken ?? [])] : [risk.notes[0], brief?.adds, holds(action, values)]).filter(Boolean).join(" ")}`;
+      const words = () => `${(brief?.says ? [brief.says, alsoHolds(action, values, brief.spoken ?? [], told)] : [risk.notes[0], brief?.adds, holds(action, values, told)]).filter(Boolean).join(" ")}`;
       const earlier = () => [
         before?.lost && `${lostAt} ${before.key ? "It carries the same key again, so GHL gives the first result and does not do it twice." : `Look first: ${lookFor(action, params, catalog.actions)}.`}`,
         before?.done && asks && `The same call was ${did} at ${clock(before.at)}. ${before.sameKey ? "It carries the same key again, so GHL gives the first result and does nothing new. To do it once more, leave the key out." : "A yes now does it once more."}`];
@@ -721,8 +731,8 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         for (let open = true; open; ) {
           const byClass = risk.raised && risk.kinds.includes("billing") ? "money" : risk.raised ? "send" : classIn(action, values), kind = !byClass || byClass === "read" ? "send" : byClass;
           const back = bringsBack(action, catalog.actions), others = call.strict ? 0 : MOST_PER_YES - 1, differ = mayDiffer(action, own);
-          const said = await person!.ask(formText({ action, values, where, what: risk.notes[0], brief, costs: kind === "money" || /\/conversations\/messages\/?$/.test(action.path),
-            head: formHead({ action, values, brief, name: selectedAccount?.name, id: params.altType === "company" ? undefined : here, agency: params.companyId ?? params.altId, what: risk.notes[0], kind, restores: !!back, more: others }),
+          const said = await person!.ask(formText({ action, values, id: told, where, what: risk.notes[0], brief, costs: kind === "money" || /\/conversations\/messages\/?$/.test(action.path),
+            head: formHead({ action, values, brief, name: selectedAccount?.name, id: acts, told, agency, asked, what: risk.notes[0], kind, restores: !!back, more: others }),
             after: [callBack(kind, back), others > 0 && `Your yes covers this call and up to ${others} more in this sub-account within 30 minutes. ${differ ? `Only ${differ.join(", ")} may differ in them.` : "The values about people, money and being live stay the same in them."}`,
               usedUp > 0 && `${usedUp} such calls went out under your last yes.`, ...earlier()] }), signal);
           if (said !== "yes") { settle?.(said); return said === "no" ? declined() : unanswered(); }

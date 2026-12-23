@@ -4,30 +4,28 @@
  * what it costs, live or test and when, whether it can be called back, and every other value. What has no room is named with its length.
  */
 import type { CatalogAction } from "./types.js";
-import { day, hour, num, obj, quote, type Adds, type Brief, type Params } from "./question.js";
+import { isTold } from "./name-question.js";
+import { day, hour, isSecret, num, quote, type Adds, type Brief, type Params } from "./question.js";
 import { kindOf, pageNames } from "./weighs.js";
 
 /** Claude's chat keeps 4,000 characters of a form and may cut the rest without a word (claude.com/docs, 2026-12-24). */
 const MOST = 3_900;
 /** So much of the room stays free for the sentences around the values, and so much of a text that is too long is shown. */
 const SENTENCES = 600, BEGINNING = 300;
-const SECRET = /password|secret|token|api_?key|credential/i;
-/** They say where, and the first line has said it. */
-const PLACES = new Set(["locationId", "companyId", "altId", "altType"]);
 /** Whom or what a call is about, by its id: it belongs to the people, before the money. */
 const WHOM = /^(contactId|contactIds|contacts|contactDetails|email|phone|phoneNumber|calendarId|appointmentId|locationIds)$/;
 
 export const isWhom = (path: string[]) => path.some((n) => WHOM.test(n));
 export interface Leaf { at: string; path: string[]; value: unknown }
-/** Every single value of the call with its place; a list of plain values is one. */
-export function leaves(values: Params): Leaf[] {
+/** Every single value of the call with its place; a list of plain values is one. `id` is the account that the first line names. */
+export function leaves(values: Params, id: string | undefined): Leaf[] {
   const found: Leaf[] = [];
   const walk = (v: unknown, at: string, path: string[]) => {
     const inside = v && typeof v === "object" ? Object.entries(v) : [];
     if (!inside.length || path.length > 12 || (Array.isArray(v) && v.every((x) => x === null || typeof x !== "object"))) { found.push({ at, path, value: v }); return; }
     for (const [name, inner] of inside) walk(inner, Array.isArray(v) ? `${at}[${name}]` : at ? `${at}.${name}` : name, Array.isArray(v) ? path : [...path, name]);
   };
-  for (const [name, v] of Object.entries(values)) if (!PLACES.has(name)) walk(v, name, [name]);
+  for (const [name, v] of Object.entries(values)) if (!isTold(name, v, id)) walk(v, name, [name]);
   return found;
 }
 
@@ -47,7 +45,7 @@ export const plainName = (action: CatalogAction, path: string[]) => label({ at: 
 
 function said(leaf: Leaf): string {
   const name = leaf.path[leaf.path.length - 1], v = leaf.value;
-  if (leaf.path.some((n) => SECRET.test(n))) return "(given, not shown)";
+  if ([v].flat().some((x) => isSecret(leaf.path, x))) return "(given, not shown)";
   if (typeof v === "string") return quote(v, Infinity);
   if (Array.isArray(v)) return v.length ? v.map((x) => (typeof x === "string" ? quote(x, Infinity) : String(x))).join(", ") : "(empty)";
   if (typeof v === "boolean" && /^(live_?mode|isLivePaymentMode)$/i.test(name)) return v ? "true (real money)" : "false (a test, no real money)";
@@ -59,6 +57,8 @@ export interface FormParts {
   action: CatalogAction; values: Params;
   /** The line about the sub-account, and what the command does. */
   where: string; what: string;
+  /** The account that the first line names. */
+  id?: string;
   brief: Brief | Adds | null;
   /** The first three lines. */
   head: string[];
@@ -68,13 +68,13 @@ export interface FormParts {
   costs: boolean;
 }
 
-export function formText({ action, values, head, where, what, brief, after, costs }: FormParts): string {
+export function formText({ action, values, id, head, where, what, brief, after, costs }: FormParts): string {
   const known = new Set([...pageNames(action), "the text that is stored"]), object = new Set(action.parameters.filter((p) => p.in === "path").map((p) => p.name)), says = brief?.says ?? "", spoken = brief?.spoken ?? [];
   // A sentence of ours cuts a long text and a long list; such a value stands below once more, whole.
   const isSaid = (l: Leaf) => spoken.some((s) => l.at === s || l.at.startsWith(`${s}.`) || l.at.startsWith(`${s}[`))
     && ![l.value].flat().some((v) => typeof v === "string" && !says.includes(quote(v, Infinity)) && ([...v].length > 59 || (Array.isArray(l.value) && l.value.length > 10)));
   const group: string[][] = [[], [], [], []], cut: string[] = []; let room = MOST - SENTENCES - head.join("\n").length - where.length - what.length - says.length;
-  const all = [...leaves(values).filter((l) => !isSaid(l)), ...(brief?.stored && !says.includes(quote(brief.stored, Infinity)) ? [{ at: "the text that is stored", path: ["the text that is stored"], value: brief.stored }] : [])].map((leaf) => {
+  const all = [...leaves(values, id).filter((l) => !isSaid(l)), ...(brief?.stored && !says.includes(quote(brief.stored, Infinity)) ? [{ at: "the text that is stored", path: ["the text that is stored"], value: brief.stored }] : [])].map((leaf) => {
     const kind = isWhom(leaf.path) || object.has(leaf.at) ? 0 : leaf.path.map(kindOf).find((k) => k >= 0) ?? 3;
     return { value: leaf.value, kind: kind === 0 && /amount|price|total|qty/i.test(leaf.path[leaf.path.length - 1]) ? 1 : kind, name: label(leaf, known), text: said(leaf) };
   });
@@ -110,7 +110,7 @@ export function callBack(kind: "send" | "money" | "delete" | "access" | "write",
 }
 
 /** The first line of every question. The name comes from the server's own list of accounts, never from the call. */
-export function whereItActs(id: string | undefined, name: string | undefined, agency: unknown): string {
+export function whereItActs(id: string | undefined, name: string | undefined, agency: unknown, asked?: string): string {
   if (id) return name && name !== id ? `In the sub-account ${quote(name)} (${quote(id, 60).slice(1, -1)}):` : `In the sub-account ${quote(id, 60)} (this server does not know its name):`;
-  return typeof agency === "string" ? `In the agency ${quote(agency, 60)}, not in one sub-account:` : "In the sub-account of the token (the call and the settings of this server do not name it):";
+  return typeof agency === "string" ? `In the agency ${quote(agency, 60)}, not in one sub-account:` : asked ? `In the sub-account of the token. The agent asked for ${quote(asked, 60)}, but the request does not carry that:` : "In the sub-account of the token (the call and the settings of this server do not name it):";
 }

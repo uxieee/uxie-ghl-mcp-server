@@ -13,11 +13,13 @@ export type Params = Record<string, unknown>;
 /** One read of GHL. It never throws; status 0 means that no answer came. */
 export type Read = (actionId: string, params: Params, timeoutMs?: number) => Promise<Answer>;
 /** What the first lines of the form say in few words (form-head.ts), where the call alone does not show it. */
-export interface Head { what?: string; who?: string; when?: string; text?: string }
+/** A name that GHL or the call gives, with the words before it. It is cut only where it is printed, inside its quotes. */
+export interface Name { text: string; before?: string }
+export interface Head { what?: string; /** Stands in quotes behind `what`, cut to the room of the line. */ subject?: string; who?: string; /** Behind `who`, as many as have room. */ names?: string[]; when?: string; text?: string }
 /** What the question says, and what the confirmed call is measured against; or why the call is refused. */
 export type Brief = { says: string; head?: Head; known?: undefined; named?: undefined; /** What of the call the sentence has said, by place: `emailMeta.subject`. The rest is named behind it. */ spoken?: string[]; /** A text that is stored at GHL and that the sentence cuts. */ stored?: string; count?: number; changed?: true; refuse?: undefined; adds?: undefined; total?: undefined } | { refuse: string; head?: undefined; known?: undefined; named?: undefined; says?: undefined; spoken?: undefined; stored?: undefined; changed?: undefined; adds?: undefined; total?: undefined };
 /** What a read adds to the sentence of the command. */
-export type Adds = { adds: string; head?: undefined; /** The names that the read shows, the most telling first, each in quotes. */ known?: string[]; /** The fields of the call whose names these are. */ named?: string[]; stored?: undefined; /** The amount that the read shows, for the line about money in the form. */ total?: string; says?: undefined; spoken?: undefined; changed?: undefined; refuse?: undefined };
+export type Adds = { adds: string; head?: undefined; /** The names that the read shows, the most telling first. */ known?: Name[]; /** The fields of the call whose names these are. */ named?: string[]; stored?: undefined; /** The amount that the read shows, for the line about money in the form. */ total?: string; says?: undefined; spoken?: undefined; changed?: undefined; refuse?: undefined };
 /** The read shows that the call does nothing that needs a yes. */
 export type NoNeed = { noNeed: true; refuse?: undefined };
 /** After the yes, when no new question is needed: what the answer to the send must say all the same. */
@@ -46,6 +48,11 @@ export const quote = (v: unknown, most = 120) => {
   // Line ends and signs that nobody sees are written out, so the text is shown as it is. An emoji may need \u200d.
   return JSON.stringify(chars.length > most ? `${chars.slice(0, most).join("")}…` : all).replace(/[\p{C}\p{Zl}\p{Zp}]/gu, (c) => (c === "\u200d" ? c : `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`));
 };
+/** Names and values that are never printed, in no question and in no form, at any depth. One rule for all of them. */
+const SECRET_NAME = /password|passcode|secret|token|credential|bearer|authentication(value)?$|^authorization$|(api|publishable|private|access|auth|signing|encryption|license)[\s_-]?keys?$/i;
+const SECRET_VALUE = /^\s*(bearer|basic)\s+\S{6,}|^\s*(pit|sk|pk|rk|whsec)[-_]\w{6,}/i;
+/** `at` is the place of the value: `live.apiKey`, or its names. */
+export const isSecret = (at: string | string[], v?: unknown) => (Array.isArray(at) ? at : at.split(/[.[\]]+/)).some((name) => SECRET_NAME.test(name)) || (typeof v === "string" && SECRET_VALUE.test(v));
 export const oneOf = (v: unknown, words: Record<string, string>, otherwise: string) => (typeof v === "string" && Object.hasOwn(words, v) ? words[v] : otherwise);
 
 /** What a field must be, exactly. */

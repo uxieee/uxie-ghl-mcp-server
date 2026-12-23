@@ -20,7 +20,7 @@ const update: Question = {
     if (!ok(a) || !post) return { adds: "Whether the post is live now could not be read." };
     if (post.status === "DRAFT" && (params.status === undefined || params.status === "DRAFT") && staysDraft(params)) return { noNeed: true };
     const title = text(post.title) ? quote(post.title, 60) : "";
-    return { adds: `GHL knows the post as ${[title, `now ${oneOf(post.status, STATUS, "in an unknown state")}`].filter(Boolean).join(", ")}.`, ...(title && { known: [title], named: ["postId"] }) };
+    return { adds: `GHL knows the post as ${[title, `now ${oneOf(post.status, STATUS, "in an unknown state")}`].filter(Boolean).join(", ")}.`, ...(title && { known: [{ text: text(post.title) }], named: ["postId"] }) };
   },
 };
 

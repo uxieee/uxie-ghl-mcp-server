@@ -1,3 +1,3 @@
 // Written by npm run build-catalog (also with -- --reclass). Do not edit.
 // The hash of src/risk.ts, src/account-limit.ts, src/owner-check.ts, src/sends.ts, src/weighs.ts; data/catalog.json carries the same one, and stdio.ts refuses to start when they differ.
-export const RULES_ID = "e7f085461f73e87f";
+export const RULES_ID = "b977572a1ecc9ac8";

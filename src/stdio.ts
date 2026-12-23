@@ -35,6 +35,8 @@ import type { Catalog } from "./types.js";
 import { parseAccountsFile, type AccountsRegistry } from "./accounts.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+/** What runs here, for the client to show. */
+const { version } = JSON.parse(readFileSync(join(__dirname, "..", "package.json"), "utf-8")) as { version: string };
 const catalogPath = join(__dirname, "..", "data", "catalog.json");
 const typedCatalog: Catalog = applyCatalogOverrides(
   JSON.parse(readFileSync(catalogPath, "utf-8"))
@@ -101,7 +103,7 @@ const { actionById, categorySummary } = buildCatalogData(typedCatalog);
 const rateBudget = new RateBudget();
 
 const server = new McpServer(
-  { name: "ghl-mcp-server", version: "0.1.0" },
+  { name: "ghl-mcp-server", version },
   {
     instructions: serverInstructions(typedCatalog, personAnswers),
   }

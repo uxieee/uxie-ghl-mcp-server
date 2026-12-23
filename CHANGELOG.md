@@ -53,7 +53,7 @@ The details:
   runs and `claude -p` have nobody to answer.
   - The first three lines of the form say in which sub-account, what happens, to whom, money, live or test, when, whether it
     can be called back, and the first words. The whole call stands below; a text that is too long is named with its length.
-  - Where one yes covers several calls, the form says "and up to 49 more like this", and comes again after 50.
+  - Where one yes covers several calls, the form says "and up to 49 more", and comes again after 50.
 - **A lost answer is not an error any more.** A write that gets no answer, or a 5xx, has the status `unknown`. The note names
   the command that shows whether it was done. The same call within ten minutes asks first and says when the first one went
   out. After a lost answer the server never sends again by itself. When no connection stood at all, the answer is an error and
@@ -72,6 +72,13 @@ The details:
     reads the name behind the id once: "GHL knows the contact as …". When the read shows that a contact, an invoice, its
     schedule or a campaign belongs to another sub-account than the one of the call, the call is refused, without the name.
     When the read fails, the question says so.
+  - The sub-account in the first line is the one that the request itself names. When it names another one than was chosen, the call
+    is refused, also without `GHL_ALLOWED_LOCATIONS`. So is a call that names two. A server with one token puts the `locationId`
+    that you pass at the top level into the request, when the command has a field for it.
+  - No password, key, token or credential stands in a question or a form, at any depth.
+  - The form shows the sum with its parts, "20 x 50 = 1,000 USD", with the discount in it, and says when tax or charges come on
+    top. When the sum cannot be worked out for certain, it says that, and shows the parts.
+- **The client shows which version runs.** Until now the server said 0.1.0 for every version.
 - **Before an email campaign is scheduled, the question says how many people get it.** The server reads the number from GHL,
   with the recipients of the call, and the size of the whole account next to it: "at most 1,240 of 1,245 people". The question
   also names the sender, the time in both zones, and what GHL's own check of the content finds.

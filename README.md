@@ -31,7 +31,9 @@ claude mcp add ghl -e GHL_API_TOKEN=pit-your-token -- npx -y @uxieee/ghl-mcp
 
 ## Install
 
-Nothing to clone or build. `npx` fetches the current version each time it starts.
+Nothing to clone or build. With npm 9 or newer, `npx` looks for a newer version each time your client starts the server. A server that
+runs already, an older npm, or a copy that is installed in the folder or globally stays on its version: then restart the client, or
+write `@uxieee/ghl-mcp@latest`. The client shows which version runs (`serverInfo.version`, right since 1.0.6).
 
 ### One sub-account
 
@@ -219,10 +221,11 @@ With `GHL_ASK_PERSON=1` the server does not take the agent's word for a yes. Eve
 client, and only your "yes" there sends it. "No", a closed form, or no answer within 10 minutes: nothing is sent.
 
 - **The first three lines say what decides:** the sub-account and what happens; to whom, with long lists counted; money, live or test,
-  when, whether it can be called back, and the first words of the text. The whole call stands below. Claude Code shows only the first
-  three lines and then "(+8 more lines)"; `ctrl+o` shows the call.
+  when, and whether it can be called back. Behind that stand the first words of the text, where there is room; the subject of a
+  campaign stands in the first line. When the sum cannot be worked out for certain, the form says so. The whole call stands
+  below. Claude Code shows only the first three lines and then "(+8 more lines)"; `ctrl+o` shows the call.
 - **One yes can cover up to 50 calls** for the commands with a written exception (one tag for many contacts). The form then says "and
-  up to 49 more like this". After 50 it comes again.
+  up to 49 more". After 50 it comes again.
 - After your yes the server checks the time and the number of people once more.
 
 ```bash
@@ -302,7 +305,7 @@ Top-level arguments on `execute_action`, **not** inside `params`:
 - **Injects the sub-account** the way each endpoint expects — `locationId` in query, path or body
   (717 actions), or the `altId` + `altType` pair (188).
 - **Refuses to guess.** An unknown `locationId` is an error, never quietly served with another
-  account's token. If `params.locationId` disagrees with the top-level one, the call is refused
+  account's token. If `params.locationId` or `altId` disagrees with the top-level one, the call is refused
   rather than letting one pick the credential and the other pick the target.
 - **Verifies bindings.** 302 actions name no sub-account anywhere, so nothing can be injected and
   GHL has nothing to reject — a mis-keyed token would succeed against whichever sub-account it

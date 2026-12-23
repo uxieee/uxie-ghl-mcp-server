@@ -83,6 +83,24 @@ export function selectorsOf(action: CatalogAction): Selector[] {
   return [...new Set(names)].flatMap((name) => { const kind = kindOf(plainKey(name)); return kind ? [{ name, kind }] : []; });
 }
 
+/**
+ * The one sub-account that a request names itself, in its own fields. `values` are the values that go out. Two different ones, or one
+ * that is no plain text, are a conflict: the token would pick the one and the fields the other.
+ */
+export function accountInRequest(action: CatalogAction, values: Record<string, unknown>): { id?: string; field?: string; conflict?: string } {
+  if (altIdIsMessageId(action)) values = Object.fromEntries(Object.entries(values).filter(([key]) => !isAltId(plainKey(key))));
+  const own = new Set(selectorsOf(action).filter((s) => s.kind === "one" || s.kind === "alt").map((s) => s.name)); let found: { id: string; field: string } | undefined;
+  for (const [key, v] of Object.entries(values)) {
+    // A field that the page does not name counts only under HighLevel's own spelling: `location_id` may be a shop of the client.
+    const alt = isAltId(plainKey(key));
+    if (isAbsent(v) || !(own.has(key) || ["locationId", "altId", "subAccountId"].includes(key)) || (alt && values.altType === "company")) continue;
+    if (typeof v !== "string") return { conflict: `${asWritten(key)} is no plain text` };
+    if (found && found.id !== v) return { conflict: `${asWritten(found.field)} names ${asWritten(found.id)}, and ${asWritten(key)} names ${asWritten(v)}` };
+    found ??= { id: v, field: key };
+  }
+  return found ?? {};
+}
+
 /** The ids of a selector exactly as they will be sent, or null when it is not plain text or a plain list. */
 function idsOf(kind: SelectorKind, v: unknown): string[] | null {
   if (kind === "list") return Array.isArray(v) && v.length > 0 && v.every((x) => typeof x === "string") ? (v as string[]) : null;

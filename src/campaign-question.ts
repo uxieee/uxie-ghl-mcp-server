@@ -101,7 +101,7 @@ function shortly(params: Params, zone: string | null, n: number, all: number | s
   const type = params.scheduleType, own = params.timeZone as string, meta = obj(params.emailMeta), recipients = obj(params.recipients), at = sendAt(params);
   const ids = Object.entries(recipients).filter(([k]) => k !== "type" && k !== "freezeList").flatMap(([, v]) => (Array.isArray(v) ? v : [v])).filter((v): v is string => typeof v === "string");
   const when = type === "immediate" ? "at once" : type === "rss" ? "for each new entry of a feed, until it is stopped" : `${type === "batch" ? "in groups, from " : type === "smart_send" ? "from " : ""}${shortTime(at!, own)}${zone && zone !== own ? ` (${hour(at!, zone)} ${city(zone)})` : ""}`;
-  return { what: "Sends an email campaign.", when, text: `${quote(meta.subject, 36)} from ${quote(meta.fromName, 20)}, ${quote(meta.fromEmail, 30)}`,
+  return { what: "Sends the email campaign", subject: meta.subject as string, when, text: `From ${quote(meta.fromName, 20)}, ${quote(meta.fromEmail, 30)}.`,
     who: `at most ${num(n)}${typeof all === "number" ? ` of ${num(all)}` : ""} people (${recipients.type === "all" ? "everybody" : `${String(recipients.type).replace("_", " ")}${ids.length === 1 ? ` ${quote(ids[0], 24)}` : ids.length ? `, ${num(ids.length)} ids` : ""}`})` };
 }
 

@@ -29,7 +29,7 @@ function moment(v: unknown): number | null {
 }
 const at = (ms: number, zone: string | null) => (zone ? `${day(ms, zone)} at ${hour(ms, zone)} in ${zone}, the zone of this account` : `${day(ms, "UTC")} at ${hour(ms, "UTC")} UTC (the zone of this account could not be read)`);
 
-type Accounts = { said: string; short: string; networks: string[] } | { refuse: string };
+type Accounts = { said: string; short: string; names?: string[]; networks: string[] } | { refuse: string };
 /** The accounts by name. When GHL does not give the list, the ids and the reason: the person can still know them. */
 async function named(accountIds: string[], locationId: unknown, read: Read): Promise<Accounts> {
   const a = await read("social-planner-v3__get-account", { locationId });
@@ -41,7 +41,13 @@ async function named(accountIds: string[], locationId: unknown, read: Read): Pro
   const one = (id: string) => { const { platform, type, name, isExpired, active } = known.get(id)!; return `${[word(platform), word(type)].filter(Boolean).join(" ")} ${quote(name)}${isExpired === true ? " (its connection has expired)" : active === false ? " (it is not connected now)" : ""}`; };
   const names = accountIds.slice(0, 20).map(one), rest = accountIds.length - names.length;
   if (rest > 0) names.push(`${rest} more`);
-  return { said: names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0], short: `${accountIds.length > 1 ? `${num(accountIds.length)} accounts: ` : ""}${names.join(", ")}`, networks: [...new Set(accountIds.map((id) => text(known.get(id)!.platform).toLowerCase()))] };
+  return { said: names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0], ...shortly(accountIds.map((id) => known.get(id)!)), networks: [...new Set(accountIds.map((id) => text(known.get(id)!.platform).toLowerCase()))] };
+}
+
+/** The networks first, then the accounts: `facebook, instagram, 2 accounts, 1 not connected: "Bella Bistro", "bella.bistro"`. */
+function shortly(rows: Params[]): { short: string; names: string[] } {
+  const networks = [...new Set(rows.map((r) => word(r.platform) || "a network without a name"))], broken = rows.filter((r) => r.isExpired === true || r.active === false).length;
+  return { short: `${networks.length > 4 ? `${num(networks.length)} networks` : networks.join(", ")}, ${num(rows.length)} ${rows.length === 1 ? "account" : "accounts"}${broken ? `, ${num(broken)} not connected` : ""}`, names: rows.map((r) => text(r.name)).filter(Boolean) };
 }
 
 /** What a post says of itself, exactly: the fields that the question repeats. `at` is where the post stands in the call. */
@@ -96,7 +102,7 @@ const post = (zones: Zones, edit: boolean): Question => ({
     const strictest = accounts.networks.map((n) => LIMIT[n]).filter(Boolean).sort((a, b) => a - b)[0];
     const what = `the ${type ?? "post"} ${said ? quote(said) : said === "" ? "with an empty text" : "without a text in the call"}`;
     const formats = Object.keys(DETAILS).filter((k) => obj(params[k]).type !== undefined && obj(params[k]).type !== type).map((k) => `${DETAILS[k]} as ${obj(params[k]).type}`);
-    return { spoken: ["status", "accountIds", "summary", "scheduleDate", "type", "followUpComment", "selectedBestTime", "postApprovalDetails.approvalStatus", "postApprovalDetails.approver", "communityPostDetails.notifyAllGroupMembers", ...Object.keys(DETAILS).map((k) => `${k}.type`)], head: { what: status === "in_review" ? "Asks for approval of a post." : edit ? "Changes a post, which then goes out." : "Publishes a post.", who: accounts.short, when: status === "published" ? "at once" : shortTime(moment(params.scheduleDate)!, zone ?? "UTC") }, ...(params.summary === undefined && said && { stored: said }), says: [
+    return { spoken: ["status", "accountIds", "summary", "scheduleDate", "type", "followUpComment", "selectedBestTime", "postApprovalDetails.approvalStatus", "postApprovalDetails.approver", "communityPostDetails.notifyAllGroupMembers", ...Object.keys(DETAILS).map((k) => `${k}.type`)], head: { what: status === "in_review" ? "Asks for approval of a post." : edit ? "Changes a post, which then goes out." : "Publishes a post.", who: accounts.short, names: accounts.names, when: status === "published" ? "at once" : shortTime(moment(params.scheduleDate)!, zone ?? "UTC") }, ...(params.summary === undefined && said && { stored: said }), says: [
       status === "in_review" ? `Asks for approval of ${what} for ${accounts.said}, planned ${when}.` : `Publishes ${what} on ${accounts.said}, ${when}.`,
       approval(params) || (status === "in_review" && "The call does not say who approves."),
       edit && "It changes a post that exists.",

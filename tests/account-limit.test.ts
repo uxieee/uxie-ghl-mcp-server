@@ -291,19 +291,20 @@ test("a foreign {locationId} in the path is refused whatever its length: every o
   }
 });
 
-test("without a limit a call is refused only where the version before the limit refused it: every operation", async () => {
-  // That version: a locationId of the operation itself must be the chosen account; nothing else about accounts was checked.
-  const before = (a: (typeof catalog.actions)[number], params: Record<string, unknown>) => {
-    const names = new Set(a.parameters.map((p) => p.name)); const body = (a.requestBody?.schema?.properties ?? {}) as object;
-    const pinned = names.has("locationId") || (!(names.has("altId") && names.has("altType")) && "locationId" in body);
-    return pinned && params.locationId !== undefined && params.locationId !== A;
+test("without a limit a call is refused only when a field of its own names another account than the chosen one: every operation", async () => {
+  const conflict = (a: (typeof catalog.actions)[number], params: Record<string, unknown>) => {
+    const mail = /^\/conversations\/messages\/(inbound|outbound)$/.test(a.path); // there altId is the id of a message
+    // What a page does not name goes out only in a body; a GET does not send it, and a DELETE only when its page has a body.
+    const goes = (name: string) => ["POST", "PUT", "PATCH"].includes(a.method) || (a.method === "DELETE" && !!a.requestBody) || a.parameters.some((p) => p.name === name) || Object.hasOwn((a.requestBody?.schema?.properties ?? {}) as object, name);
+    // One old command spells it `location_id` on its page; elsewhere that word may be a field of the client.
+    return ["locationId", ...(a.parameters.some((p) => p.name === "location_id") ? ["location_id"] : []), ...((params.altType === "company" && goes("altType")) || mail ? [] : ["altId"])].some((name) => goes(name) && params[name] !== undefined && params[name] !== A);
   };
   const extras: Record<string, unknown>[] = [{}, { altId: X, altType: "location" }, { altId: X }, { altId: C, altType: "company" }, { location_id: X }, { locationId: X }, { locationId: "other" }, { locationIds: [C, X] }, { companyId: "comp1", type: "agency" }, { data: { altId: X, locationId: C } }];
   for (const a of catalog.actions) for (const extra of extras) {
     const params = { ...least(a), ...(a.path.includes("{locationId}") ? { locationId: A } : {}), ...extra };
     const r = await call("no limit", a.id, params);
     const incomplete = /^(scheduleType|status|accountIds|sessionId) must be/.test(r.error); // refused for what a campaign or a post lacks, not for its account
-    assert.equal(r.refused && !incomplete, before(a, params), `${a.id} ${JSON.stringify(extra)}: ${r.error}`);
+    assert.equal(r.refused && !incomplete, conflict(a, params), `${a.id} ${JSON.stringify(extra)}: ${r.error}`);
   }
 });
 
