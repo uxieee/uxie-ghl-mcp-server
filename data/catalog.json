@@ -25506,7 +25506,7 @@
       "method": "POST",
       "path": "/emails/locations/{locationId}/templates",
       "summary": "Create an email template",
-      "description": "Create a reusable email template (a design saved to the Templates list, not sent by itself). Use it when the user asks for a template or a design to reuse; to send an email to contacts, create a campaign with Create Email Campaign (optionally from this template with `templateId`). [Asks first: review the preview before you send it.]",
+      "description": "Create a reusable email template (a design saved to the Templates list, not sent by itself). Use it when the user asks for a template or a design to reuse; to send an email to contacts, create a campaign with Create Email Campaign (optionally from this template with `templateId`).",
       "tags": [],
       "scopes": [
         "emails/templates.write"
@@ -25593,7 +25593,7 @@
       "versionHeader": "v3",
       "classed": {
         "class": "write",
-        "confirm": true,
+        "confirm": false,
         "why": "Creates an email template; nothing is sent."
       }
     },
@@ -25780,7 +25780,7 @@
       "classed": {
         "class": "write",
         "confirm": true,
-        "why": "Makes a draft copy that is not scheduled."
+        "why": "Makes a draft copy that is not scheduled. The page does not say whether the chosen people are copied too."
       }
     },
     {
@@ -25789,7 +25789,7 @@
       "method": "POST",
       "path": "/emails/locations/{locationId}/templates/{templateId}/duplicate",
       "summary": "Duplicate Email Template",
-      "description": "Clone this email template, optionally renaming it or placing it in an active template folder in this location. Returns the same public shape as Get Email Template. [Asks first: review the preview before you send it.]",
+      "description": "Clone this email template, optionally renaming it or placing it in an active template folder in this location. Returns the same public shape as Get Email Template.",
       "tags": [],
       "scopes": [
         "emails/templates.write"
@@ -25844,8 +25844,8 @@
       "versionHeader": "v3",
       "classed": {
         "class": "write",
-        "confirm": true,
-        "why": "Makes a copy of a template."
+        "confirm": false,
+        "why": "Makes a copy of an email template; nothing is sent."
       }
     },
     {
@@ -35059,7 +35059,7 @@
       "method": "POST",
       "path": "/links/folders",
       "summary": "Create Trigger Link Folder",
-      "description": "Creates a trigger link folder for a location. Folder names are not required to be unique. [Asks first: review the preview before you send it.]",
+      "description": "Creates a trigger link folder for a location. Folder names are not required to be unique.",
       "tags": [],
       "scopes": [
         "links.write"
@@ -35091,8 +35091,8 @@
       "versionHeader": "v3",
       "classed": {
         "class": "write",
-        "confirm": true,
-        "why": "Creates an empty folder."
+        "confirm": false,
+        "why": "Creates an empty folder for trigger links."
       }
     },
     {
@@ -35282,7 +35282,7 @@
       "classed": {
         "class": "write",
         "confirm": true,
-        "why": "Moves links between folders; the links do not change."
+        "why": "Moves links to another folder. The page does not say whether the address of a link stays the same."
       }
     },
     {
@@ -35291,7 +35291,7 @@
       "method": "PUT",
       "path": "/links/folders/{folderId}",
       "summary": "Rename Trigger Link Folder",
-      "description": "Renames a trigger link folder. [Asks first: review the preview before you send it.]",
+      "description": "Renames a trigger link folder.",
       "tags": [],
       "scopes": [
         "links.write"
@@ -35331,8 +35331,8 @@
       "versionHeader": "v3",
       "classed": {
         "class": "write",
-        "confirm": true,
-        "why": "Renames a folder."
+        "confirm": false,
+        "why": "Renames a folder for trigger links."
       }
     },
     {
@@ -35621,7 +35621,7 @@
       "method": "POST",
       "path": "/locations/{locationId}/custom-values",
       "summary": "Create Custom Value",
-      "description": "Create Custom Value. The merge key (`fieldKey`) is built from the name: runs of whitespace (spaces, tabs, new lines) become `_`, every character other than a-z, A-Z, 0-9 and `_` is removed (accented letters included), and the result is lowercased. For example `ZZ Mixed Case Name` → `zz_mixed_case_name`, `zz Ünïcödé café` → `zz_ncd_caf`, `zz-dash/slash.dot` → `zzdashslashdot`. The key is set once, at create: renaming the custom value keeps its key. Two names that give the same key clash (400). A name with none of those characters (only spaces, symbols or non-Latin letters) builds an empty key, and only one custom value per location can have it. `value` is optional and has no length limit. [Asks first: review the preview before you send it.]",
+      "description": "Create Custom Value. The merge key (`fieldKey`) is built from the name: runs of whitespace (spaces, tabs, new lines) become `_`, every character other than a-z, A-Z, 0-9 and `_` is removed (accented letters included), and the result is lowercased. For example `ZZ Mixed Case Name` → `zz_mixed_case_name`, `zz Ünïcödé café` → `zz_ncd_caf`, `zz-dash/slash.dot` → `zzdashslashdot`. The key is set once, at create: renaming the custom value keeps its key. Two names that give the same key clash (400). A name with none of those characters (only spaces, symbols or non-Latin letters) builds an empty key, and only one custom value per location can have it. `value` is optional and has no length limit.",
       "tags": [],
       "scopes": [
         "locations/customValues.write"
@@ -35663,8 +35663,8 @@
       },
       "classed": {
         "class": "write",
-        "confirm": true,
-        "why": "Creates a custom value."
+        "confirm": false,
+        "why": "Creates a custom value; a name that would clash with another one is refused."
       }
     },
     {
@@ -39837,7 +39837,7 @@
       "method": "POST",
       "path": "/opportunities/lost-reason",
       "summary": "Create lost reason",
-      "description": "Create lost reason [Asks first: review the preview before you send it.]",
+      "description": "Create lost reason",
       "tags": [],
       "scopes": [
         "opportunities.write"
@@ -39869,7 +39869,7 @@
       "versionHeader": "v3",
       "classed": {
         "class": "write",
-        "confirm": true,
+        "confirm": false,
         "why": "Adds a lost reason to the list."
       }
     },
@@ -40153,7 +40153,7 @@
       "method": "POST",
       "path": "/opportunities/smart-filters",
       "summary": "Create a new smart filter",
-      "description": "Creates a new smart filter for a pipeline, defining reusable filter criteria that can be applied to opportunity views. [Asks first: review the preview before you send it.]",
+      "description": "Creates a new smart filter for a pipeline, defining reusable filter criteria that can be applied to opportunity views.",
       "tags": [],
       "scopes": [
         "pipelines.write"
@@ -40247,7 +40247,7 @@
       "versionHeader": "v3",
       "classed": {
         "class": "write",
-        "confirm": true,
+        "confirm": false,
         "why": "Creates a saved filter on a pipeline."
       }
     },
@@ -41414,7 +41414,7 @@
       "method": "PUT",
       "path": "/opportunities/lost-reason/{lostReasonId}",
       "summary": "Update lost reason",
-      "description": "Update lost reason [Asks first: review the preview before you send it.]",
+      "description": "Update lost reason",
       "tags": [],
       "scopes": [
         "opportunities.write"
@@ -41454,7 +41454,7 @@
       "versionHeader": "v3",
       "classed": {
         "class": "write",
-        "confirm": true,
+        "confirm": false,
         "why": "Renames a lost reason."
       }
     },
@@ -41805,7 +41805,7 @@
       "method": "PATCH",
       "path": "/opportunities/pipelines/{pipelineId}/position",
       "summary": "Update Pipeline Position",
-      "description": "Moves a pipeline in the location's pipeline order (the order Get Pipelines returns). Name the pipelines that should sit right before and after it: `prevPipelineId: null` moves it to the top, `nextPipelineId: null` to the bottom, and two ids place it between those two pipelines, which should be next to each other in the list. Send both fields. The server computes the new `position`; you never set it directly. A pipeline created a moment ago may return 404 for a few seconds; retry shortly. [Asks first: review the preview before you send it.]",
+      "description": "Moves a pipeline in the location's pipeline order (the order Get Pipelines returns). Name the pipelines that should sit right before and after it: `prevPipelineId: null` moves it to the top, `nextPipelineId: null` to the bottom, and two ids place it between those two pipelines, which should be next to each other in the list. Send both fields. The server computes the new `position`; you never set it directly. A pipeline created a moment ago may return 404 for a few seconds; retry shortly.",
       "tags": [],
       "scopes": [
         "pipelines.write"
@@ -41845,7 +41845,7 @@
       "versionHeader": "v3",
       "classed": {
         "class": "write",
-        "confirm": true,
+        "confirm": false,
         "why": "Changes the order of the pipeline list."
       }
     },
@@ -58494,7 +58494,7 @@
       "classed": {
         "class": "write",
         "confirm": true,
-        "why": "Adds a category to the help desk settings."
+        "why": "Adds a category to the help desk. Customers can choose it in the ticket form, unless `visibleForContacts` is false."
       }
     },
     {
@@ -58503,7 +58503,7 @@
       "method": "POST",
       "path": "/ticketing/priorities",
       "summary": "Create ticket priority",
-      "description": ":::info\nTicketing is in Labs and is only available to agencies on the Founder's Plan ($497).\n:::\n\nCreates a ticket priority. A location can have at most 10 active priorities; beyond that the request fails with 422 and code `max_priorities_reached`. [Asks first: review the preview before you send it.]",
+      "description": ":::info\nTicketing is in Labs and is only available to agencies on the Founder's Plan ($497).\n:::\n\nCreates a ticket priority. A location can have at most 10 active priorities; beyond that the request fails with 422 and code `max_priorities_reached`. [Asks first when it carries: isDefault.]",
       "tags": [],
       "scopes": [
         "ticketing/settings.write"
@@ -58560,8 +58560,17 @@
       "versionHeader": "v3",
       "classed": {
         "class": "write",
-        "confirm": true,
-        "why": "Adds a priority to the help desk settings."
+        "confirm": false,
+        "why": "Adds a priority to the help desk settings.",
+        "when": {
+          "params": {
+            "isDefault": [
+              false
+            ]
+          },
+          "class": "write",
+          "why": "Makes the new priority the standard one, in place of the one that is standard now."
+        }
       }
     },
     {
@@ -58570,7 +58579,7 @@
       "method": "POST",
       "path": "/ticketing/statuses",
       "summary": "Create ticket status",
-      "description": ":::info\nTicketing is in Labs and is only available to agencies on the Founder's Plan ($497).\n:::\n\nCreates a ticket status. Names must be unique within the location (409 `DUPLICATE_NAME`). A location can have at most 10 active statuses; beyond that the request fails with 400 and code `max_ticket_statuses_reached` (archive or delete a status first).\n\n`behavior` decides whether tickets in this status are open (`pending`) or resolved (`completed`). [Asks first: review the preview before you send it.]",
+      "description": ":::info\nTicketing is in Labs and is only available to agencies on the Founder's Plan ($497).\n:::\n\nCreates a ticket status. Names must be unique within the location (409 `DUPLICATE_NAME`). A location can have at most 10 active statuses; beyond that the request fails with 400 and code `max_ticket_statuses_reached` (archive or delete a status first).\n\n`behavior` decides whether tickets in this status are open (`pending`) or resolved (`completed`). [Asks first when it carries: isDefault.]",
       "tags": [],
       "scopes": [
         "ticketing/settings.write"
@@ -58631,8 +58640,17 @@
       "versionHeader": "v3",
       "classed": {
         "class": "write",
-        "confirm": true,
-        "why": "Adds a status to the help desk settings."
+        "confirm": false,
+        "why": "Adds a status to the help desk settings.",
+        "when": {
+          "params": {
+            "isDefault": [
+              false
+            ]
+          },
+          "class": "write",
+          "why": "Makes the new status the standard one, in place of the one that is standard now."
+        }
       }
     },
     {
@@ -58916,7 +58934,7 @@
       "method": "POST",
       "path": "/ticketing/categories/reorder",
       "summary": "Reorder ticket categories",
-      "description": ":::info\nTicketing is in Labs and is only available to agencies on the Founder's Plan ($497).\n:::\n\nSets the display order of the location's ticket categories. `orderedIds` must list every active (non-archived) category id exactly once; archived categories cannot be included. Each category's `order` becomes its index in the list. [Asks first: review the preview before you send it.]",
+      "description": ":::info\nTicketing is in Labs and is only available to agencies on the Founder's Plan ($497).\n:::\n\nSets the display order of the location's ticket categories. `orderedIds` must list every active (non-archived) category id exactly once; archived categories cannot be included. Each category's `order` becomes its index in the list.",
       "tags": [],
       "scopes": [
         "ticketing/settings.write"
@@ -58952,7 +58970,7 @@
       "versionHeader": "v3",
       "classed": {
         "class": "write",
-        "confirm": true,
+        "confirm": false,
         "why": "Changes the display order only."
       }
     },
@@ -58962,7 +58980,7 @@
       "method": "POST",
       "path": "/ticketing/priorities/reorder",
       "summary": "Reorder ticket priorities",
-      "description": ":::info\nTicketing is in Labs and is only available to agencies on the Founder's Plan ($497).\n:::\n\nSets the display order of the location's ticket priorities. `orderedIds` must list every active (non-archived) priority id exactly once; archived priorities cannot be included. Each priority's `order` becomes its index in the list. [Asks first: review the preview before you send it.]",
+      "description": ":::info\nTicketing is in Labs and is only available to agencies on the Founder's Plan ($497).\n:::\n\nSets the display order of the location's ticket priorities. `orderedIds` must list every active (non-archived) priority id exactly once; archived priorities cannot be included. Each priority's `order` becomes its index in the list.",
       "tags": [],
       "scopes": [
         "ticketing/settings.write"
@@ -58998,7 +59016,7 @@
       "versionHeader": "v3",
       "classed": {
         "class": "write",
-        "confirm": true,
+        "confirm": false,
         "why": "Changes the display order only."
       }
     },
@@ -59008,7 +59026,7 @@
       "method": "POST",
       "path": "/ticketing/statuses/reorder",
       "summary": "Reorder ticket statuses",
-      "description": ":::info\nTicketing is in Labs and is only available to agencies on the Founder's Plan ($497).\n:::\n\nSets the display order of the location's ticket statuses. `orderedIds` must list every active (non-archived) status id exactly once; archived statuses cannot be included. Each status's `order` becomes its index in the list. [Asks first: review the preview before you send it.]",
+      "description": ":::info\nTicketing is in Labs and is only available to agencies on the Founder's Plan ($497).\n:::\n\nSets the display order of the location's ticket statuses. `orderedIds` must list every active (non-archived) status id exactly once; archived statuses cannot be included. Each status's `order` becomes its index in the list.",
       "tags": [],
       "scopes": [
         "ticketing/settings.write"
@@ -59044,7 +59062,7 @@
       "versionHeader": "v3",
       "classed": {
         "class": "write",
-        "confirm": true,
+        "confirm": false,
         "why": "Changes the display order only."
       }
     },
@@ -62157,7 +62175,7 @@
       "method": "PATCH",
       "path": "/voice-ai/agents/{agentId}/versions/{version}",
       "summary": "Update Agent Version",
-      "description": "Sets or removes the label of a saved version. Nothing else changes: the saved configuration cannot be edited. To change the agent, create a draft from the version and publish it. [Asks first: review the preview before you send it.]",
+      "description": "Sets or removes the label of a saved version. Nothing else changes: the saved configuration cannot be edited. To change the agent, create a draft from the version and publish it.",
       "tags": [],
       "scopes": [
         "voice-ai-agents.write"
@@ -62202,8 +62220,8 @@
       "versionHeader": "v3",
       "classed": {
         "class": "write",
-        "confirm": true,
-        "why": "Changes the label of a saved version."
+        "confirm": false,
+        "why": "Changes the label of a saved version; nothing else changes."
       }
     },
     {
@@ -62212,7 +62230,7 @@
       "method": "PATCH",
       "path": "/voice-ai/agents/{agentId}/versions/draft",
       "summary": "Update Agent Version Draft",
-      "description": "Sets or removes the title of the draft; it becomes the title of the version when the draft is published. To change the configuration of the draft, use Patch Agent with its draftAgentId. [Asks first: review the preview before you send it.]",
+      "description": "Sets or removes the title of the draft; it becomes the title of the version when the draft is published. To change the configuration of the draft, use Patch Agent with its draftAgentId.",
       "tags": [],
       "scopes": [
         "voice-ai-agents.write"
@@ -62250,7 +62268,7 @@
       "versionHeader": "v3",
       "classed": {
         "class": "write",
-        "confirm": true,
+        "confirm": false,
         "why": "Changes the title of the draft."
       }
     },
@@ -84055,7 +84073,7 @@
       "method": "POST",
       "path": "/emails/public/v2/locations/{locationId}/templates",
       "summary": "Create an email template",
-      "description": "Create a new email template [Asks first: review the preview before you send it.]",
+      "description": "Create a new email template",
       "tags": [],
       "scopes": [
         "emails/builder.write"
@@ -84138,7 +84156,7 @@
       },
       "classed": {
         "class": "write",
-        "confirm": true,
+        "confirm": false,
         "why": "Creates an email template; nothing is sent."
       }
     },
@@ -84148,7 +84166,7 @@
       "method": "POST",
       "path": "/emails/builder",
       "summary": "Create a new template",
-      "description": "Create a new template [Asks first: review the preview before you send it.]",
+      "description": "Create a new template",
       "tags": [],
       "scopes": [
         "emails/builder.write"
@@ -84265,7 +84283,7 @@
       },
       "classed": {
         "class": "write",
-        "confirm": true,
+        "confirm": false,
         "why": "Creates an email template; nothing is sent."
       }
     },
@@ -90993,7 +91011,7 @@
       "method": "POST",
       "path": "/links/folders",
       "summary": "Create Trigger Link Folder",
-      "description": "Creates a trigger link folder for a location. Folder names are not required to be unique. [Asks first: review the preview before you send it.]",
+      "description": "Creates a trigger link folder for a location. Folder names are not required to be unique.",
       "tags": [],
       "scopes": [
         "links.write"
@@ -91025,8 +91043,8 @@
       "versionHeader": "2021-07-28",
       "classed": {
         "class": "write",
-        "confirm": true,
-        "why": "Creates an empty folder."
+        "confirm": false,
+        "why": "Creates an empty folder for trigger links."
       }
     },
     {
@@ -91216,7 +91234,7 @@
       "classed": {
         "class": "write",
         "confirm": true,
-        "why": "Moves links between folders; the links do not change."
+        "why": "Moves links to another folder. The page does not say whether the address of a link stays the same."
       }
     },
     {
@@ -91225,7 +91243,7 @@
       "method": "PUT",
       "path": "/links/folders/{folderId}",
       "summary": "Rename Trigger Link Folder",
-      "description": "Renames a trigger link folder. [Asks first: review the preview before you send it.]",
+      "description": "Renames a trigger link folder.",
       "tags": [],
       "scopes": [
         "links.write"
@@ -91265,8 +91283,8 @@
       "versionHeader": "2021-07-28",
       "classed": {
         "class": "write",
-        "confirm": true,
-        "why": "Renames a folder."
+        "confirm": false,
+        "why": "Renames a folder for trigger links."
       }
     },
     {
@@ -91555,7 +91573,7 @@
       "method": "POST",
       "path": "/locations/{locationId}/customValues",
       "summary": "Create Custom Value",
-      "description": "Create Custom Value. Use [POST /locations/{locationId}/custom-values](/docs/ghl/locations/create-custom-value-v3) with the header `Version: v3` instead. The merge key (`fieldKey`) is built from the name: runs of whitespace (spaces, tabs, new lines) become `_`, every character other than a-z, A-Z, 0-9 and `_` is removed (accented letters included), and the result is lowercased. For example `ZZ Mixed Case Name` → `zz_mixed_case_name`, `zz Ünïcödé café` → `zz_ncd_caf`, `zz-dash/slash.dot` → `zzdashslashdot`. The key is set once, at create: renaming the custom value keeps its key. Two names that give the same key clash (400). A name with none of those characters (only spaces, symbols or non-Latin letters) builds an empty key, and only one custom value per location can have it. `value` is optional and has no length limit. [Asks first: review the preview before you send it.]",
+      "description": "Create Custom Value. Use [POST /locations/{locationId}/custom-values](/docs/ghl/locations/create-custom-value-v3) with the header `Version: v3` instead. The merge key (`fieldKey`) is built from the name: runs of whitespace (spaces, tabs, new lines) become `_`, every character other than a-z, A-Z, 0-9 and `_` is removed (accented letters included), and the result is lowercased. For example `ZZ Mixed Case Name` → `zz_mixed_case_name`, `zz Ünïcödé café` → `zz_ncd_caf`, `zz-dash/slash.dot` → `zzdashslashdot`. The key is set once, at create: renaming the custom value keeps its key. Two names that give the same key clash (400). A name with none of those characters (only spaces, symbols or non-Latin letters) builds an empty key, and only one custom value per location can have it. `value` is optional and has no length limit.",
       "tags": [],
       "scopes": [
         "locations/customValues.write"
@@ -91597,8 +91615,8 @@
       },
       "classed": {
         "class": "write",
-        "confirm": true,
-        "why": "Creates a custom value."
+        "confirm": false,
+        "why": "Creates a custom value; a name that would clash with another one is refused."
       }
     },
     {
@@ -95651,7 +95669,7 @@
       "method": "POST",
       "path": "/opportunities/lost-reason",
       "summary": "Create lost reason",
-      "description": "Create lost reason [Asks first: review the preview before you send it.]",
+      "description": "Create lost reason",
       "tags": [],
       "scopes": [
         "opportunities.write"
@@ -95683,7 +95701,7 @@
       "versionHeader": "2021-07-28",
       "classed": {
         "class": "write",
-        "confirm": true,
+        "confirm": false,
         "why": "Adds a lost reason to the list."
       }
     },
@@ -95897,7 +95915,7 @@
       "method": "POST",
       "path": "/opportunities/smart-filters",
       "summary": "Create a new smart filter",
-      "description": "Creates a new smart filter for a pipeline, defining reusable filter criteria that can be applied to opportunity views. [Asks first: review the preview before you send it.]",
+      "description": "Creates a new smart filter for a pipeline, defining reusable filter criteria that can be applied to opportunity views.",
       "tags": [],
       "scopes": [
         "pipelines.write"
@@ -95991,7 +96009,7 @@
       "versionHeader": "2021-07-28",
       "classed": {
         "class": "write",
-        "confirm": true,
+        "confirm": false,
         "why": "Creates a saved filter on a pipeline."
       }
     },
@@ -96710,7 +96728,7 @@
       "method": "PUT",
       "path": "/opportunities/lost-reason/{lostReasonId}",
       "summary": "Update lost reason",
-      "description": "Update lost reason [Asks first: review the preview before you send it.]",
+      "description": "Update lost reason",
       "tags": [],
       "scopes": [
         "opportunities.write"
@@ -96750,7 +96768,7 @@
       "versionHeader": "2021-07-28",
       "classed": {
         "class": "write",
-        "confirm": true,
+        "confirm": false,
         "why": "Renames a lost reason."
       }
     },
@@ -112030,7 +112048,7 @@
       "method": "POST",
       "path": "/locations/{locationId}/customValues",
       "summary": "Create Custom Value",
-      "description": "Create Custom Value [Asks first: review the preview before you send it.]",
+      "description": "Create Custom Value",
       "tags": [],
       "scopes": [
         "locations/customValues.write"
@@ -112074,8 +112092,8 @@
       ],
       "classed": {
         "class": "write",
-        "confirm": true,
-        "why": "Creates a custom value."
+        "confirm": false,
+        "why": "Creates a custom value; a name that would clash with another one is refused."
       }
     },
     {

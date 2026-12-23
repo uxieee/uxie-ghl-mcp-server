@@ -3346,7 +3346,7 @@
   },
   "emails-v3__create-email-template": {
     "class": "write",
-    "confirm": true,
+    "confirm": false,
     "why": "Creates an email template; nothing is sent.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3375,16 +3375,16 @@
   "emails-v3__duplicate-email-campaign": {
     "class": "write",
     "confirm": true,
-    "why": "Makes a draft copy that is not scheduled.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "why": "Makes a draft copy that is not scheduled. The page does not say whether the chosen people are copied too.",
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "emails-v3__duplicate-email-template": {
     "class": "write",
-    "confirm": true,
-    "why": "Makes a copy of a template.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "confirm": false,
+    "why": "Makes a copy of an email template; nothing is sent.",
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "emails-v3__estimate-recipients": {
     "class": "read",
@@ -3493,14 +3493,14 @@
   },
   "emails__create-email-template-v-2": {
     "class": "write",
-    "confirm": true,
+    "confirm": false,
     "why": "Creates an email template; nothing is sent.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
   },
   "emails__create-template": {
     "class": "write",
-    "confirm": true,
+    "confirm": false,
     "why": "Creates an email template; nothing is sent.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4435,10 +4435,10 @@
   },
   "links-v3__create-trigger-link-folder": {
     "class": "write",
-    "confirm": true,
-    "why": "Creates an empty folder.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "confirm": false,
+    "why": "Creates an empty folder for trigger links.",
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "links-v3__delete-link": {
     "class": "delete",
@@ -4457,16 +4457,16 @@
   "links-v3__move-trigger-links-to-folder": {
     "class": "write",
     "confirm": true,
-    "why": "Moves links between folders; the links do not change.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "why": "Moves links to another folder. The page does not say whether the address of a link stays the same.",
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "links-v3__rename-trigger-link-folder": {
     "class": "write",
-    "confirm": true,
-    "why": "Renames a folder.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "confirm": false,
+    "why": "Renames a folder for trigger links.",
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "links-v3__update-link": {
     "class": "send",
@@ -4498,10 +4498,10 @@
   },
   "links__create-trigger-link-folder": {
     "class": "write",
-    "confirm": true,
-    "why": "Creates an empty folder.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "confirm": false,
+    "why": "Creates an empty folder for trigger links.",
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "links__delete-link": {
     "class": "delete",
@@ -4520,16 +4520,16 @@
   "links__move-trigger-links-to-folder": {
     "class": "write",
     "confirm": true,
-    "why": "Moves links between folders; the links do not change.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "why": "Moves links to another folder. The page does not say whether the address of a link stays the same.",
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "links__rename-trigger-link-folder": {
     "class": "write",
-    "confirm": true,
-    "why": "Renames a folder.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "confirm": false,
+    "why": "Renames a folder for trigger links.",
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "links__update-link": {
     "class": "send",
@@ -4554,17 +4554,17 @@
   },
   "locations-v3__create-custom-value": {
     "class": "write",
-    "confirm": true,
-    "why": "Creates a custom value.",
+    "confirm": false,
+    "why": "Creates a custom value; a name that would clash with another one is refused.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
   },
   "locations-v3__create-custom-value-v-3": {
     "class": "write",
-    "confirm": true,
-    "why": "Creates a custom value.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "confirm": false,
+    "why": "Creates a custom value; a name that would clash with another one is refused.",
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "locations-v3__create-location": {
     "class": "write",
@@ -4729,8 +4729,8 @@
   },
   "locations__create-custom-value": {
     "class": "write",
-    "confirm": true,
-    "why": "Creates a custom value.",
+    "confirm": false,
+    "why": "Creates a custom value; a name that would clash with another one is refused.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
   },
@@ -5240,10 +5240,10 @@
   },
   "opportunities-v3__create-lost-reason": {
     "class": "write",
-    "confirm": true,
+    "confirm": false,
     "why": "Adds a lost reason to the list.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "opportunities-v3__create-opportunity": {
     "class": "send",
@@ -5268,10 +5268,10 @@
   },
   "opportunities-v3__create-smart-filter": {
     "class": "write",
-    "confirm": true,
+    "confirm": false,
     "why": "Creates a saved filter on a pipeline.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "opportunities-v3__delete-lost-reason": {
     "class": "delete",
@@ -5366,10 +5366,10 @@
   },
   "opportunities-v3__update-lost-reason": {
     "class": "write",
-    "confirm": true,
+    "confirm": false,
     "why": "Renames a lost reason.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "opportunities-v3__update-opportunity": {
     "class": "write",
@@ -5411,10 +5411,10 @@
   },
   "opportunities-v3__update-pipeline-position": {
     "class": "write",
-    "confirm": true,
+    "confirm": false,
     "why": "Changes the order of the pipeline list.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "opportunities-v3__update-smart-filter": {
     "class": "write",
@@ -5449,10 +5449,10 @@
   },
   "opportunities__create-lost-reason": {
     "class": "write",
-    "confirm": true,
+    "confirm": false,
     "why": "Adds a lost reason to the list.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "opportunities__create-opportunity": {
     "class": "send",
@@ -5470,10 +5470,10 @@
   },
   "opportunities__create-smart-filter": {
     "class": "write",
-    "confirm": true,
+    "confirm": false,
     "why": "Creates a saved filter on a pipeline.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "opportunities__delete-lost-reason": {
     "class": "delete",
@@ -5526,10 +5526,10 @@
   },
   "opportunities__update-lost-reason": {
     "class": "write",
-    "confirm": true,
+    "confirm": false,
     "why": "Renames a lost reason.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "opportunities__update-opportunity": {
     "class": "write",
@@ -7603,23 +7603,41 @@
   "ticketing-v3__create-ticket-category": {
     "class": "write",
     "confirm": true,
-    "why": "Adds a category to the help desk settings.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "why": "Adds a category to the help desk. Customers can choose it in the ticket form, unless `visibleForContacts` is false.",
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "ticketing-v3__create-ticket-priority": {
     "class": "write",
-    "confirm": true,
+    "confirm": false,
     "why": "Adds a priority to the help desk settings.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23",
+    "when": {
+      "params": {
+        "isDefault": [
+          false
+        ]
+      },
+      "class": "write",
+      "why": "Makes the new priority the standard one, in place of the one that is standard now."
+    }
   },
   "ticketing-v3__create-ticket-status": {
     "class": "write",
-    "confirm": true,
+    "confirm": false,
     "why": "Adds a status to the help desk settings.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23",
+    "when": {
+      "params": {
+        "isDefault": [
+          false
+        ]
+      },
+      "class": "write",
+      "why": "Makes the new status the standard one, in place of the one that is standard now."
+    }
   },
   "ticketing-v3__delete-ticket": {
     "class": "delete",
@@ -7675,24 +7693,24 @@
   },
   "ticketing-v3__reorder-ticket-categories": {
     "class": "write",
-    "confirm": true,
+    "confirm": false,
     "why": "Changes the display order only.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "ticketing-v3__reorder-ticket-priorities": {
     "class": "write",
-    "confirm": true,
+    "confirm": false,
     "why": "Changes the display order only.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "ticketing-v3__reorder-ticket-statuses": {
     "class": "write",
-    "confirm": true,
+    "confirm": false,
     "why": "Changes the display order only.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "ticketing-v3__update-ticket": {
     "class": "write",
@@ -7871,17 +7889,17 @@
   },
   "voice-ai-v3__update-agent-version": {
     "class": "write",
-    "confirm": true,
-    "why": "Changes the label of a saved version.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "confirm": false,
+    "why": "Changes the label of a saved version; nothing else changes.",
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "voice-ai-v3__update-agent-version-draft": {
     "class": "write",
-    "confirm": true,
+    "confirm": false,
     "why": "Changes the title of the draft.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "voice-ai__create-action": {
     "class": "send",

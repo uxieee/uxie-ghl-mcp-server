@@ -146,7 +146,7 @@ test("every write that asks, called without confirm, sends nothing and answers c
       categorySummary: "", getToken: () => "pit-test", rateLimiter: { check: () => true } as never, actionTips: {},
     });
     const writes = c.actions.filter((a) => a.unclassed || a.classed?.confirm);
-    assert.ok(writes.length >= 800, String(writes.length));
+    assert.ok(writes.length >= 780, String(writes.length));
     for (const a of writes) {
       const params = Object.fromEntries(a.parameters.filter((p) => p.in === "path").map((p) => [p.name, "x1"]));
       const r = await tools.get("execute_action")({ action_id: a.id, params, result_offset: 0 });
@@ -283,6 +283,10 @@ test("an ordinary write asks when the call carries more: tags, an opt-in, a pric
     ["calendars-v3__create-calendar", { googleInvitationEmails: false, isActive: false }, false], ["calendars-v3__create-calendar", { isActive: true }, true],
     ["calendars-v3__create-service-catalog", { name: "n" }, false], ["calendars-v3__create-service-catalog", { variations: [{ payment: { amount: 5 } }] }, true], ["calendars__update-service-catalog", { variations: [] }, true],
     ["knowledge-base__create", { question: "q", answer: "a" }, true],
+    ["ticketing-v3__create-ticket-status", { name: "n" }, false], ["ticketing-v3__create-ticket-status", { name: "n", isDefault: true }, true], ["ticketing-v3__create-ticket-priority", { isDefault: false }, false],
+    // Their pages leave something open: customers see a new category, and nobody says what happens to an address or to the people.
+    ["ticketing-v3__create-ticket-category", { name: "n" }, true], ["links__move-trigger-links-to-folder", { linkIds: ["l"] }, true], ["emails-v3__duplicate-email-campaign", {}, true],
+    ["emails__create-template", { title: "t" }, false], ["emails-v3__create-email-template", { name: "n" }, false], ["locations__create-custom-value", { name: "n" }, false], ["locations-v3__create-custom-value-v-3", { name: "n" }, false],
     ["courses-v3__create-lesson", { title: "t" }, false], ["courses-v3__create-lesson", { title: "t", visibility: "draft" }, false], ["courses-v3__create-lesson", { title: "t", visibility: "published" }, true],
     ["products__update-product-by-id", { name: "n" }, false], ["products__update-product-by-id", { prices: [] }, true], ["products__create-product", { availableInStore: true }, true],
     ["invoices-v3__create-new-estimate", {}, true], ["invoices-v3__create-estimate-template", { name: "n" }, true], ["invoices__update-estimate-last-visited-at", { estimateId: "e" }, true], ["invoices__update-invoice-last-visited-at", { invoiceId: "i" }, true],
