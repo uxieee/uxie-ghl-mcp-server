@@ -258,10 +258,10 @@ Top-level arguments on `execute_action`, **not** inside `params`:
 - **Keeps GHL's real error text.** Validation failures arrive as an array of per-field messages;
   they are preserved rather than flattened, because that is what an agent needs to fix its call.
 - **Checks that the question was shown.** `confirm=true` without it, or sooner than 5 seconds after the last question that the
-  server showed, sends nothing and returns the question; the 5 seconds then start again. A yes to a message, a post, a charge or
-  the delete of an object covers that one call, for 30 minutes. For the other commands that ask, it covers the command in that
-  sub-account for 30 minutes, as long as the values about people, money and being live stay the same: one tag for 50 contacts
-  costs one question, another tag asks again. Several questions can be collected and answered with one yes. A restart forgets them.
+  server showed, sends nothing and returns the question; the 5 seconds then start again. A yes to a call that sends, costs money,
+  gives access or deletes covers that one call, for 30 minutes. 43 such operations have a written exception: one yes covers up to 50
+  calls that differ only in the fields that the question names. One tag for 50 contacts costs one question; another tag, or contact
+  51, asks again. Several questions can be collected and answered with one yes. A restart forgets them.
   - **What this can do:** it stops a `confirm=true` that comes without a question, it stops a second send, and it binds a yes to a
     message, a post, a charge or a delete to that one call.
   - **What it cannot do:** it does not know whether a person said yes. The server sees calls, not the conversation. An agent that

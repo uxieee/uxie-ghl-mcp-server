@@ -1,7 +1,7 @@
 /**
  * Whom and what a call is about. "Sends the invoice to the customer" names no invoice and no customer, so nobody can see that it is
- * the wrong one. The question shows, in this order: what changes who gets it, what it costs or whether it is live (weighs.ts), all of
- * it; what tells one object or person from another; and the names of everything else in the call. Before a send that one yes
+ * the wrong one. The question shows, in this order: what changes who gets it, what it costs or whether it is live (weighs.ts); what
+ * tells one object or person from another; and everything else in the call, with its value for as long as there is room. Before a send that one yes
  * covers, the server reads the name behind the id from GHL once.
  */
 import type { CatalogAction } from "./types.js";
@@ -9,12 +9,12 @@ import { num, obj, ok, quote, type Brief, type Ours, type Params, type Question,
 import { pageNames, weighedIn } from "./weighs.js";
 
 /** The fields that tell one object or person from another, or are what somebody gets. */
-const TELLING = ["name", "title", "firstName", "lastName", "companyName", "documentName", "subject", "message", "html", "body", "attachments", "templateId", "email", "phone", "phoneNumber", "contactId", "contactIds", "contacts", "invoiceNumber",
+const TELLING = ["type", "name", "title", "firstName", "lastName", "companyName", "documentName", "subject", "message", "html", "body", "attachments", "templateId", "email", "phone", "phoneNumber", "contactId", "contactIds", "contacts", "invoiceNumber",
   "complimentaryCreditsAmount", "action", "tags", "urlSlug", "postIds", "ids", "productIds", "filesToBeDeleted", "url", "scheduledTimestamp", "calendarId", "startTime", "endTime", "documentId", "medium", "replyMessageId"];
 /** They say in which account, not what. */
 const PLACES = new Set(["locationId", "companyId", "altId", "altType"]);
 const SECRET = /password|secret|token|api_?key|credential/i;
-/** So much of the weighing values in one question; more than this is counted. */
+/** So many characters of values in each part of a question. After that the weighing values are counted, the others only named. */
 const MOST = 2_000;
 
 /** A value as it goes out, or how long it is when it is cut. */
@@ -26,10 +26,15 @@ function show(name: string, v: unknown): string {
   return String(v);
 }
 
-/** What of the call the sentence of a question has not said: names for texts and forms, the value for a number or a switch. */
+/** What of the call the sentence of a question has not said. */
 function rest(action: CatalogAction, values: Params, said: Set<string>): string {
-  const known = pageNames(action), left: string[] = []; let strange = 0;
-  const add = (at: string, names: string[], v: unknown) => { if (!names.every((n) => known.has(n))) strange++; else left.push(["number", "boolean"].includes(typeof v) && !SECRET.test(at) ? `${at} ${String(v)}` : at); };
+  const known = pageNames(action), left: string[] = []; let strange = 0, size = 0;
+  const add = (at: string, names: string[], v: unknown) => {
+    if (!names.every((n) => known.has(n))) { strange++; return; }
+    const text = `${at} ${show(at, v)}`, room = size + text.length <= MOST;
+    if (room) size += text.length;
+    left.push(room ? text : at);
+  };
   for (const [name, v] of Object.entries(values)) {
     if (PLACES.has(name) || said.has(name)) continue;
     const inside = [...said].some((s) => s.startsWith(`${name}.`) || s.startsWith(`${name}[`));

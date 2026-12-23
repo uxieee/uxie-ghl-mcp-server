@@ -3,7 +3,7 @@ import { z } from "zod";
 import { searchActions, SearchIndex } from "./search.js";
 import { executeAction, previewActionRequest, sentValues, WRITE_TIMEOUT_MS } from "./executor.js";
 import { lookFor } from "./look.js";
-import { Sends, keyHeaderOf, routeOf, strayKey, type Call, type Ticket } from "./sends.js";
+import { MOST_PER_YES, Sends, keyHeaderOf, routeOf, strayKey, type Call, type Ticket } from "./sends.js";
 import { Zones, quote, type Adds, type Brief, type Read } from "./question.js";
 import { alsoHolds, holds, nameQuestion } from "./name-question.js";
 import { campaignQuestions } from "./campaign-question.js";
@@ -19,7 +19,7 @@ import { WORKFLOWS_ACCESS } from "./instructions.js";
 import type { Catalog, CatalogAction, ActionRisk } from "./types.js";
 import { filterResponseData, projectResponseFields, countArrayItems, paginateResponseData, smartStringify, truncateString } from "./response-shaping.js";
 import { locationShapeOf, twinIdOf, categoryFamily, collapseTwins, preferTwin } from "./twins.js";
-import { inferActionRisk, inferCallRisk, needsOwnYes, reachOf, requiresActionConfirmation } from "./risk.js";
+import { inferActionRisk, inferCallRisk, mayDiffer, needsOwnYes, reachOf, requiresActionConfirmation } from "./risk.js";
 
 export interface ToolDeps {
   catalog: Catalog;
@@ -631,11 +631,12 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       try { values = sentValues(action, params, catalog.baseUrl); } catch (e) { unbuilt = (e as Error).message.slice(0, 300); }
       const writes = requiresConfirmation || risk.kinds.includes("write");
       const did = risk.kinds.includes("external_send") ? "sent" : "done";
+      const own = sends.isOwn(action, params);
       const call: Call = {
         arrived, route: routeOf(action), params,
         account: JSON.stringify([selectedId ?? locationId ?? null, params.companyId ?? null, ...selectorsOf(action).map((s) => params[s.name] ?? null)]),
-        reason: requiresConfirmation ? reachOf(action, values, risk, catalog.actions) : null,
-        strict: !requiresConfirmation || (needsOwnYes(action, values, catalog.actions) && !sends.isOwn(action, params)),
+        reason: requiresConfirmation ? reachOf(action, values, risk, catalog.actions, own) : null,
+        strict: !requiresConfirmation || (needsOwnYes(action, values, risk, catalog.actions) && !own),
       };
       const signal = extra?.signal;
       const keyHeader = writes ? keyName : undefined;
@@ -649,6 +650,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       if (writes && !dry_run) for (let first = sends.claimed(call); first; first = sends.claimed(call)) await first;
       const kept = writes && !dry_run ? sends.shared(call, signal) : null;
       const before = writes ? sends.before(call) : null;
+      const usedUp = writes ? sends.usedUp(call) : 0;
       let ticket = writes && !dry_run && !kept ? sends.take(call, confirm) : null, asks = requiresConfirmation;
       if (ticket) taken.push(ticket);
 
@@ -659,16 +661,19 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       // it for as long as the ticket of that first send holds. A yes to a later question is checked like any other.
       const repeat = !!before?.key && !!ticket && ticket.askedAt! <= before.at;
       const question = kept || repeat ? undefined : questionFor(action);
+      // The account that the call speaks of, chosen by the server or named by the agent; what a read shows must belong to it.
+      const here = selectedId ?? locationId ?? [params.locationId, params.altId].find((x) => typeof x === "string");
+      const ours = (id: string) => (here ? id === here : !allowed || allowed.has(id));
       let brief: Brief | Adds | null = null, remark: string | undefined;
       const lostAt = before?.lost ? `The same call went out at ${clock(before.at)} and its answer was lost, so it may be ${did} already.` : "";
+      const readGhl: Read = async (id, p, timeoutMs) => {
+        const a = actionById.get(id);
+        if (!a || !apiToken) return { status: 0, data: a ? "there is no GHL API token" : `${id} is not in the catalogue` };
+        try { return await executeAction(a, p, apiToken, catalog.baseUrl, { ...opts, ...(timeoutMs && { timeoutMs }) }); } catch (e) { return { status: 0, data: (e as Error).message }; }
+      };
       if (question) {
-        const read: Read = async (id, p, timeoutMs) => {
-          const a = actionById.get(id);
-          if (!a || !apiToken) return { status: 0, data: a ? "there is no GHL API token" : `${id} is not in the catalogue` };
-          try { return await executeAction(a, p, apiToken, catalog.baseUrl, { ...opts, ...(timeoutMs && { timeoutMs }) }); } catch (e) { return { status: 0, data: (e as Error).message }; }
-        };
         const no = unbuilt ?? question.refuse?.(values, now());
-        const said = no ? { refuse: no } : !requiresConfirmation ? null : ticket ? await question.again?.(values, read, now(), ticket.shown as Brief) ?? null : await question.ask(values, read, now(), (id) => (selectedId ? id === selectedId : !allowed || allowed.has(id)));
+        const said = no ? { refuse: no } : !requiresConfirmation ? null : ticket ? await question.again?.(values, readGhl, now(), ticket.shown as Brief) ?? null : await question.ask(values, readGhl, now(), ours);
         if (said && "remark" in said) remark = said.remark;
         else if (said && "noNeed" in said) { asks = false; call.reason = null; call.strict = true; if (!dry_run) ticket = sends.take(call, confirm); if (ticket) taken.push(ticket); }
         else brief = said as Brief | Adds | null;
@@ -679,18 +684,22 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         }
         if (brief) ticket = null; // asked again
       }
+      const words = () => `${(brief?.says ? [brief.says, alsoHolds(action, values, brief.spoken ?? [])] : [risk.notes[0], brief?.adds, holds(action, values)]).filter(Boolean).join(" ")}`;
+      const earlier = () => [
+        before?.lost && `${lostAt} ${before.key ? "It carries the same key again, so GHL gives the first result and does not do it twice." : `Look first: ${lookFor(action, params, catalog.actions)}.`}`,
+        before?.done && asks && `The same call was ${did} at ${clock(before.at)}. ${before.sameKey ? "It carries the same key again, so GHL gives the first result and does nothing new. To do it once more, leave the key out." : "A yes now does it once more."}`];
       if (dry_run || (writes && !kept && !ticket)) {
         try {
           const key = keyHeader && sends.key(call);
           const preview = previewActionRequest(action, key ? { ...params, [keyHeader!]: key } : params, catalog.baseUrl);
           const status = dry_run ? "dry_run" : "confirmation_required";
-          const lost = before?.lost;
+          const lost = before?.lost, may = mayDiffer(action, own);
           const note = [
-            asks && `Confirmation required before execution. ${(brief?.says ? [brief.says, alsoHolds(action, values, brief.spoken ?? [])] : [risk.notes[0], brief?.adds, holds(action, values)]).filter(Boolean).join(" ")}`,
-            lost && `${lostAt} ${before.key ? "It carries the same key again, so GHL gives the first result and does not do it twice." : `Look first: ${lookFor(action, params, catalog.actions)}.`}`,
-            before?.done && asks && `The same call was ${did} at ${clock(before.at)}. ${before.sameKey ? "It carries the same key again, so GHL gives the first result and does nothing new. To do it once more, leave the key out." : "A yes now does it once more."}`,
-            asks && confirm && !dry_run && !lost && !brief?.changed && "confirm=true came before anybody can have read this question, so nothing was sent.",
-            asks && !call.strict && "One yes covers this command in this sub-account for 30 minutes, for other objects too, while the values about people, money and being live (tags too) stay the same. So name all such calls that you plan, and send confirm=true with each.",
+            asks && `Confirmation required before execution. ${words()}`,
+            ...earlier(),
+            asks && usedUp > 0 && `${usedUp} such calls went out under the last yes, and one yes covers no more. Tell the user the number, and ask whether to go on.`,
+            asks && confirm && !dry_run && !lost && !brief?.changed && !usedUp && "confirm=true came before anybody can have read this question, so nothing was sent.",
+            asks && !call.strict && `One yes covers up to ${MOST_PER_YES} calls of this command in this sub-account for 30 minutes. ${may ? `Only ${may.join(", ")} may differ between them.` : "The values about people, money and being live must stay the same."} So name all such calls that you plan, and send confirm=true with each.`,
             asks ? "Ask the user. Only after their yes, call execute_action again with the same action_id and params plus confirm=true."
               : lost ? "Only when it is not done, call execute_action again with the same action_id and params plus confirm=true."
               : "Dry run only. No request was sent to GHL.",

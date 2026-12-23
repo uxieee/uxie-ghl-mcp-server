@@ -9,72 +9,80 @@
   it is scheduled (`freezeList`, default `true`).
   - `describe_action` shows the whole form up to about 12,000 characters. In a longer one it names the largest nested parts
     with their fields; `field` returns such a part in full, for example `field: "instagramPostDetails"`.
-  - Alternatives carry GHL's name for each: to attach a social account you choose between `Facebook`, `Instagram` and seven more.
+  - Alternatives carry GHL's name for each: to attach a social account you choose between `Facebook`, `Instagram` and seven
+    more.
   - What the page says about the form as a whole is shown, on 19 commands. Example: a private space needs `userIds`.
   - On 43 fields GHL says "object" and gives a plain text or number as the example. No type is shown there; the example is.
   - A pipeline stage shows `color`, `showInFunnel` and `showInPieChart`. Our own rules about stages had hidden them.
-- **`confirm=true` counts only after the question was shown.** Until now nobody checked it: an agent could send
-  `confirm=true` at once, and in our own records most did. Now such a call sends nothing and returns the question. This
-  changes how a call runs, for every command that asks:
-  - One yes for one call: sending a message, a campaign, an invoice, an estimate or a document; a social post or a published blog
-    post; a booking that tells the contact; a charge; deleting an object, such as a contact, an invoice or a workflow; and calls
-    that change much at once. The yes holds for exactly these parameters, once, within 30 minutes.
-  - All others that ask: one yes covers the command in that sub-account for 30 minutes, for other objects too. One tag for 50
-    contacts costs one question. Also here: creating or changing an invoice without sending it, removing tags or followers, and
-    deleting a folder whose content stays. The yes ends where a value changes that says who gets something, what it costs or
-    whether it is live: another tag, another workflow, another role or a password of a user, another price, real payments after
-    test payments. The names of the fields decide that, on every level, also for a field that GHL's page does not name.
-  - The yes counts for a call that arrives 5 seconds or more after the last question that the server showed, for this call or another. A
-    call that comes sooner gets its question again, and the 5 seconds start again. So calls that an agent sends in one message all get the
-    question, also when the client runs them one after another, unless it needs more than 5 seconds from one to the next.
-  - It cannot know whether a person said yes. An agent that takes the question, waits and confirms on its own goes through. The
-    README says what this check can and cannot do.
+- **`confirm=true` counts only after the question was shown.** Until now nobody checked it: an agent could send `confirm=true`
+  at once, and in our own records most did. Now such a call sends nothing and returns the question. This changes how a call
+  runs, for every command that asks:
+  - One yes for one call: every command that sends or publishes, costs money or sets a price, gives or takes access, or
+    deletes. The yes holds for exactly these parameters, once, within 30 minutes. The kind of the command decides, not a list
+    of commands, so a new one counts too.
+  - 43 operations have a written exception, with a reason, in `data/classed-writes.json`: one yes covers up to 50 calls that
+    differ only in the fields it names. One tag for 50 contacts costs one question; another tag, an unknown field, or contact
+    51 asks again. Also here: opportunities put in the same stage, one workflow or course offer for many contacts, the lessons
+    of one course, questions and answers for one knowledge base, and new invoices and estimates, which are drafts until a
+    command with its own yes sends them. An estimate that goes out at once (`sendEstimateDetails`) has no exception. Access
+    has none, and money only these two.
+  - An ordinary write that asks: one yes covers up to 50 calls of the command, until a value changes that says who gets
+    something, what it costs or whether it is live. The names of the fields decide that, on every level.
+  - The yes counts for a call that arrives 5 seconds or more after the last question that the server showed, for this call or
+    another. A call that comes sooner gets its question again, and the 5 seconds start again. So calls that an agent sends in
+    one message all get the question, also when the client runs them one after another, unless it needs more than 5 seconds
+    from one to the next. Once you had the time to read a question, a new one in between does not take your yes away.
+  - It cannot know whether a person said yes. An agent that takes the question, waits and confirms on its own goes through.
+    The README says what this check can and cannot do.
   - Several questions can be collected and answered with one yes of the user. They stay open side by side.
   - What the server created itself since it started, it may delete under one yes per command.
   - A restart of the server forgets every yes.
 - **A lost answer is not an error any more.** A write that gets no answer, or a 5xx, has the status `unknown`. The note names
-  the command that shows whether it was done. The same call within ten minutes asks first and says when the first one went out.
-  After a lost answer the server never sends again by itself. When no connection stood at all, the answer is an error and says
-  that nothing was sent.
-- **One key per send.** On the 25 operations whose page names `Idempotency-Key`, the server sets one, shows it, and uses it again
-  after a lost answer, so that GHL gives the first result. Your own key wins. On a command whose page names no key, a key is
-  refused: it would land in the request body. A key that went out with another call is refused too: GHL would give the answer of
-  that one.
-- **The same call twice at the same time goes out once.** While the first one is on its way, the second one waits and gets the same
-  answer. This holds for every write.
-- **A question names what the call is about.** First every value about who gets it (also `emailCc`, `emailBcc`, `forward`), then
-  what it costs, then whether it is live; then ids, names, texts and times. Long texts are cut, and a password is not shown. The other
-  fields of the call are named without their values, and fields that GHL's page does not know are counted.
-  - Before a message, an appointment, an invoice, a test mail, a workflow or a Facebook campaign goes out or live, the server reads the name
-    behind the id once: "GHL knows the contact as …". When the read shows that a contact, an invoice, its schedule or a campaign belongs to
-    another sub-account than the one of the call, the call is refused, without the name. When the read fails, the question says so.
-- **Before an email campaign is scheduled, the question says how many people get it.** The server reads the number from GHL, with
-  the recipients of the call, and the size of the whole account next to it: "at most 1,240 of 1,245 people". The question also names
-  the sender, the time in both zones, and what GHL's own check of the content finds.
-  - No number, no send. Also refused: an empty group, a time in the past, two smart lists (GHL uses only the first), an A/B test in
-    groups, and groups with another kind of sending than `batch` (GHL sends all at once).
-  - After the yes the server counts once more. It asks again when the group has grown by more than 2 percent, rounded down: on a
-    list of 40 one more person asks again. When it is smaller, the answer to the send says the number.
+  the command that shows whether it was done. The same call within ten minutes asks first and says when the first one went
+  out. After a lost answer the server never sends again by itself. When no connection stood at all, the answer is an error and
+  says that nothing was sent.
+- **One key per send.** On the 25 operations whose page names `Idempotency-Key`, the server sets one, shows it, and uses it
+  again after a lost answer, so that GHL gives the first result. Your own key wins. On a command whose page names no key, a
+  key is refused: it would land in the request body. A key that went out with another call is refused too: GHL would give the
+  answer of that one.
+- **The same call twice at the same time goes out once.** While the first one is on its way, the second one waits and gets the
+  same answer. This holds for every write.
+- **A question names what the call is about.** First every value about who gets it (also `emailCc`, `emailBcc`, `forward`),
+  then what it costs, then whether it is live; then ids, names, texts and times; then everything else in the call. Long texts
+  are cut, a password is not shown, and when there is no more room the rest is only named. Fields that GHL's page does not
+  know are counted.
+  - Before a message, an appointment, an invoice, a test mail, a workflow or a Facebook campaign goes out or live, the server
+    reads the name behind the id once: "GHL knows the contact as …". When the read shows that a contact, an invoice, its
+    schedule or a campaign belongs to another sub-account than the one of the call, the call is refused, without the name.
+    When the read fails, the question says so.
+- **Before an email campaign is scheduled, the question says how many people get it.** The server reads the number from GHL,
+  with the recipients of the call, and the size of the whole account next to it: "at most 1,240 of 1,245 people". The question
+  also names the sender, the time in both zones, and what GHL's own check of the content finds.
+  - No number, no send. Also refused: an empty group, a time in the past, two smart lists (GHL uses only the first), an A/B
+    test in groups, and groups with another kind of sending than `batch` (GHL sends all at once).
+  - After the yes the server counts once more. It asks again when the group has grown by more than 2 percent, rounded down: on
+    a list of 40 one more person asks again. When it is smaller, the answer to the send says the number.
   - Every text that GHL or the caller wrote stands in quotes, on one line and cut, so that it cannot pass for the question.
   - This costs three reads for the question, four the first time, and one at the yes. A preview (`dry_run`) reads too.
-- **Before a social post goes out, the question says where and when.** The server reads the connected accounts from GHL and names
-  each one with its network, and says when a connection has expired. The time is in the zone of the sub-account. The same holds for a
-  changed post, an import from a file, and a queue: how many posts it has, when the next one goes out, and that it begins again at
-  its end.
-  - A post with `status: "draft"` goes on without a question, and so does a change to a draft that stays a draft. Until now they
-    asked.
-  - Refused: an account that the sub-account does not have, a missing status (GHL does not say what happens then), a time without
-    its zone or in the past, and a post that says that it is approved: only a person approves.
+- **Before a social post goes out, the question says where and when.** The server reads the connected accounts from GHL and
+  names each one with its network, and says when a connection has expired. The time is in the zone of the sub-account. The
+  same holds for a changed post, an import from a file, and a queue: how many posts it has, when the next one goes out, and
+  that it begins again at its end.
+  - A post with `status: "draft"` goes on without a question, and so does a change to a draft that stays a draft. Until now
+    they asked.
+  - Refused: an account that the sub-account does not have, a missing status (GHL does not say what happens then), a time
+    without its zone or in the past, and a post that says that it is approved: only a person approves.
   - One text for several networks is cut to the strictest limit among them. The question says so when it happens.
   - When GHL does not give the list, the question shows the ids and says that the names are not known.
-- **These questions are made from the very values that go out.** A field that the question speaks of must be exactly what GHL's page
-  describes. A value with a space too much, a number as text, an empty list or a wrong case is refused and named; it is never
-  corrected in silence. A field that is not in the call is not a value.
-- **A write waits 45 seconds for GHL, a read 15 as before.** It was 15 for both, and a slow answer to a write is worth waiting for.
+- **These questions are made from the very values that go out.** A field that the question speaks of must be exactly what
+  GHL's page describes. A value with a space too much, a number as text, an empty list or a wrong case is refused and named;
+  it is never corrected in silence. A field that is not in the call is not a value.
+- **A write waits 45 seconds for GHL, a read 15 as before.** It was 15 for both, and a slow answer to a write is worth waiting
+  for.
   - A client that stops waiting earlier does not stop the send. When it tells the server, the server keeps the answer for 30
     minutes, and the same call then returns it and sends nothing.
-- **A rebuild from the saved pages changes only what the rules change.** The day on which a parameter left GHL's docs stays, and so
-  does the date of the catalogue.
+- **A rebuild from the saved pages changes only what the rules change.** The day on which a parameter left GHL's docs stays,
+  and so does the date of the catalogue.
 
 ## 1.0.5 — 2026-12-23
 

@@ -9,10 +9,6 @@
   "ad-manager__fb-batch-update-audience-members": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "operationType",
-      "smartlistIds"
-    ],
     "why": "Adds or removes many contacts of a Facebook advert audience; their details go to Meta.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -41,7 +37,6 @@
   "ad-manager__fb-delete-ad": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a Facebook advert.",
     "look": {
       "action": "ad-publishing-v3__fb-get-entity",
@@ -63,7 +58,6 @@
   "ad-manager__fb-delete-adset": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a Facebook ad set.",
     "look": {
       "action": "ad-publishing-v3__fb-get-entity",
@@ -78,7 +72,6 @@
   "ad-manager__fb-delete-campaign": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a Facebook campaign.",
     "look": {
       "action": "ad-publishing-v3__fb-get-campaign",
@@ -93,7 +86,6 @@
   "ad-manager__fb-delete-custom-audience": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a Facebook advert audience.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -115,7 +107,6 @@
   "ad-manager__fb-duplicate-ad": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Copies a Facebook advert; a copy that runs spends money.",
     "look": {
       "action": "ad-publishing-v3__fb-get-entity",
@@ -130,7 +121,6 @@
   "ad-manager__fb-duplicate-adset": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Copies a Facebook ad set with its budget; a copy that runs spends money.",
     "look": {
       "action": "ad-publishing-v3__fb-get-entity",
@@ -145,7 +135,6 @@
   "ad-manager__fb-duplicate-campaign": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Copies a Facebook campaign with its budget; a copy that runs spends money.",
     "look": {
       "action": "ad-publishing-v3__fb-get-entity",
@@ -202,7 +191,6 @@
   "ad-manager__fb-publish-campaign": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Puts a Facebook campaign live: it starts to spend money.",
     "look": {
       "action": "ad-publishing-v3__fb-get-campaign-publishing-progress",
@@ -217,6 +205,12 @@
   "ad-manager__fb-remove-custom-audience-member": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "Taking a list of contacts out of one audience is one act, and they can be put back.",
+      "may": [
+        "contactId"
+      ]
+    },
     "why": "Takes one contact out of a Facebook advert audience.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -224,7 +218,6 @@
   "ad-manager__fb-resume-ad": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Starts a paused Facebook advert again: it spends money.",
     "look": {
       "action": "ad-publishing-v3__fb-get-entity",
@@ -239,7 +232,6 @@
   "ad-manager__fb-resume-adset": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Starts a paused Facebook ad set again: it spends money.",
     "look": {
       "action": "ad-publishing-v3__fb-get-entity",
@@ -254,7 +246,6 @@
   "ad-manager__fb-resume-campaign": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Starts a paused Facebook campaign again: it spends money.",
     "look": {
       "action": "ad-publishing-v3__fb-get-campaign",
@@ -283,7 +274,6 @@
   "ad-manager__fb-upsert-ad": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Creates or changes a Facebook advert, also one that is running.",
     "look": {
       "action": "ad-publishing-v3__fb-get-entity",
@@ -298,7 +288,6 @@
   "ad-manager__fb-upsert-ad-2021-07-28": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Creates or changes a Facebook advert, also one that is running.",
     "look": {
       "action": "ad-publishing-v3__fb-get-entity",
@@ -313,7 +302,6 @@
   "ad-manager__fb-upsert-adset": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Creates or changes a Facebook ad set: its budget, times and audience.",
     "look": {
       "action": "ad-publishing-v3__fb-get-entity",
@@ -328,7 +316,6 @@
   "ad-manager__fb-upsert-campaign": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Creates or changes a Facebook campaign, also one that is running.",
     "look": {
       "action": "ad-publishing-v3__fb-get-entity",
@@ -357,10 +344,6 @@
   "ad-manager__google-create-offline-user-list-job": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "smartListIds",
-      "userListId"
-    ],
     "why": "Uploads people's details to a Google advert list.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -375,7 +358,6 @@
   "ad-manager__google-delete-conversion": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes what Google Ads counts as a result.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -383,7 +365,6 @@
   "ad-manager__google-delete-segment": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a group of people for Google adverts.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -398,7 +379,6 @@
   "ad-manager__google-publish-ad": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Puts a Google advert live: it starts to spend money.",
     "look": {
       "action": "ad-publishing-v3__google-get-publishing-progress",
@@ -427,7 +407,6 @@
   "ad-manager__google-upsert-campaign": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Creates or changes a whole Google campaign, its budget included.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -456,9 +435,6 @@
   "ad-manager__li-create-lead-form": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "state"
-    ],
     "why": "Creates a lead form in the LinkedIn advert account.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -473,7 +449,6 @@
   "ad-manager__li-publish-campaign-group": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Puts a LinkedIn campaign live: it starts to spend money.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -481,7 +456,6 @@
   "ad-manager__li-update-ad-status": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Stops a LinkedIn advert or starts it again; a started one spends money.",
     "look": {
       "action": "ad-publishing-v3__li-get-campaign-group",
@@ -496,7 +470,6 @@
   "ad-manager__li-upsert-campaign-group": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Creates or changes a LinkedIn campaign, its budget included.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -511,10 +484,6 @@
   "ad-publishing-v3__fb-batch-update-audience-members": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "operationType",
-      "smartlistIds"
-    ],
     "why": "Adds or removes many contacts of a Facebook advert audience; their details go to Meta.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -543,7 +512,6 @@
   "ad-publishing-v3__fb-delete-ad": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a Facebook advert.",
     "look": {
       "action": "ad-publishing-v3__fb-get-entity",
@@ -565,7 +533,6 @@
   "ad-publishing-v3__fb-delete-adset": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a Facebook ad set.",
     "look": {
       "action": "ad-publishing-v3__fb-get-entity",
@@ -580,7 +547,6 @@
   "ad-publishing-v3__fb-delete-campaign": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a Facebook campaign.",
     "look": {
       "action": "ad-publishing-v3__fb-get-campaign",
@@ -595,7 +561,6 @@
   "ad-publishing-v3__fb-delete-custom-audience": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a Facebook advert audience.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -617,7 +582,6 @@
   "ad-publishing-v3__fb-duplicate-ad": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Copies a Facebook advert; a copy that runs spends money.",
     "look": {
       "action": "ad-publishing-v3__fb-get-entity",
@@ -632,7 +596,6 @@
   "ad-publishing-v3__fb-duplicate-adset": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Copies a Facebook ad set with its budget; a copy that runs spends money.",
     "look": {
       "action": "ad-publishing-v3__fb-get-entity",
@@ -647,7 +610,6 @@
   "ad-publishing-v3__fb-duplicate-campaign": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Copies a Facebook campaign with its budget; a copy that runs spends money.",
     "look": {
       "action": "ad-publishing-v3__fb-get-entity",
@@ -704,7 +666,6 @@
   "ad-publishing-v3__fb-publish-campaign": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Puts a Facebook campaign live: it starts to spend money.",
     "look": {
       "action": "ad-publishing-v3__fb-get-campaign-publishing-progress",
@@ -719,6 +680,12 @@
   "ad-publishing-v3__fb-remove-custom-audience-member": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "Taking a list of contacts out of one audience is one act, and they can be put back.",
+      "may": [
+        "contactId"
+      ]
+    },
     "why": "Takes one contact out of a Facebook advert audience.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -726,7 +693,6 @@
   "ad-publishing-v3__fb-resume-ad": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Starts a paused Facebook advert again: it spends money.",
     "look": {
       "action": "ad-publishing-v3__fb-get-entity",
@@ -741,7 +707,6 @@
   "ad-publishing-v3__fb-resume-adset": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Starts a paused Facebook ad set again: it spends money.",
     "look": {
       "action": "ad-publishing-v3__fb-get-entity",
@@ -756,7 +721,6 @@
   "ad-publishing-v3__fb-resume-campaign": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Starts a paused Facebook campaign again: it spends money.",
     "look": {
       "action": "ad-publishing-v3__fb-get-campaign",
@@ -785,7 +749,6 @@
   "ad-publishing-v3__fb-upsert-ad": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Creates or changes a Facebook advert, also one that is running.",
     "look": {
       "action": "ad-publishing-v3__fb-get-entity",
@@ -800,7 +763,6 @@
   "ad-publishing-v3__fb-upsert-adset": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Creates or changes a Facebook ad set: its budget, times and audience.",
     "look": {
       "action": "ad-publishing-v3__fb-get-entity",
@@ -815,7 +777,6 @@
   "ad-publishing-v3__fb-upsert-campaign": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Creates or changes a Facebook campaign, also one that is running.",
     "look": {
       "action": "ad-publishing-v3__fb-get-entity",
@@ -844,10 +805,6 @@
   "ad-publishing-v3__google-create-offline-user-list-job": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "smartListIds",
-      "userListId"
-    ],
     "why": "Uploads people's details to a Google advert list.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -862,7 +819,6 @@
   "ad-publishing-v3__google-delete-conversion": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes what Google Ads counts as a result.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -870,7 +826,6 @@
   "ad-publishing-v3__google-delete-segment": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a group of people for Google adverts.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -885,7 +840,6 @@
   "ad-publishing-v3__google-publish-ad": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Puts a Google advert live: it starts to spend money.",
     "look": {
       "action": "ad-publishing-v3__google-get-publishing-progress",
@@ -914,7 +868,6 @@
   "ad-publishing-v3__google-upsert-campaign": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Creates or changes a whole Google campaign, its budget included.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -943,9 +896,6 @@
   "ad-publishing-v3__li-create-lead-form": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "state"
-    ],
     "why": "Creates a lead form in the LinkedIn advert account.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -960,7 +910,6 @@
   "ad-publishing-v3__li-publish-campaign-group": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Puts a LinkedIn campaign live: it starts to spend money.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -968,7 +917,6 @@
   "ad-publishing-v3__li-update-ad-status": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Stops a LinkedIn advert or starts it again; a started one spends money.",
     "look": {
       "action": "ad-publishing-v3__li-get-campaign-group",
@@ -983,7 +931,6 @@
   "ad-publishing-v3__li-upsert-campaign-group": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Creates or changes a LinkedIn campaign, its budget included.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1023,9 +970,6 @@
   "affiliate-manager-v3__create-payout-method": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "paypalEmail"
-    ],
     "why": "Stores where an affiliate is paid: a PayPal address or a bank account.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1033,7 +977,6 @@
   "affiliate-manager-v3__delete-affiliate-media": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a file or folder of the affiliate media.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1041,7 +984,6 @@
   "affiliate-manager-v3__delete-commission": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a commission and changes its payout.",
     "look": {
       "action": "affiliate-manager-v3__list-commissions",
@@ -1055,7 +997,6 @@
   "affiliate-manager-v3__delete-customer": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a customer of an affiliate.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1063,7 +1004,6 @@
   "affiliate-manager-v3__delete-payout-method": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the account to which an affiliate is paid.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1091,7 +1031,6 @@
   "affiliate-manager-v3__move-affiliate-campaign": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Enrols the affiliate in another campaign and can send them a welcome email (`sendWelcomeEmail`).",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1099,11 +1038,28 @@
   "affiliate-manager-v3__update-affiliate": {
     "class": "delete",
     "confirm": true,
-    "per": [
-      "campaignId",
-      "tier",
-      "parentAffiliateId"
-    ],
+    "light": {
+      "why": "Correcting the details of a list of affiliates; campaign, tier and parent must stay the same.",
+      "may": [
+        "affiliateId",
+        "affiliateFirstName",
+        "affiliateLastName",
+        "affiliateEmail",
+        "phoneNumber",
+        "websiteUrl",
+        "companyName",
+        "companyPhoneNumber",
+        "vatId",
+        "country",
+        "address",
+        "avatar",
+        "facebookUrl",
+        "twitterUrl",
+        "youtubeUrl",
+        "linkedInUrl",
+        "instagramUrl"
+      ]
+    },
     "why": "Replaces the whole affiliate: a field you leave out is cleared.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1139,9 +1095,6 @@
   "affiliate-manager-v3__update-commission-status": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "action"
-    ],
     "why": "Changes a commission and its payout, for example to approved or paid.",
     "look": {
       "action": "affiliate-manager-v3__list-commissions",
@@ -1162,9 +1115,6 @@
   "affiliate-manager-v3__update-payout-method": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "paypalEmail"
-    ],
     "why": "Changes the account to which an affiliate is paid.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1211,9 +1161,6 @@
   "affiliate-manager__create-payout-method": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "paypalEmail"
-    ],
     "why": "Stores where an affiliate is paid: a PayPal address or a bank account.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1221,7 +1168,6 @@
   "affiliate-manager__delete-affiliate-media": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a file or folder of the affiliate media.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1229,7 +1175,6 @@
   "affiliate-manager__delete-commission": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a commission and changes its payout.",
     "look": {
       "action": "affiliate-manager-v3__list-commissions",
@@ -1243,7 +1188,6 @@
   "affiliate-manager__delete-customer": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a customer of an affiliate.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1251,7 +1195,6 @@
   "affiliate-manager__delete-payout-method": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the account to which an affiliate is paid.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1279,7 +1222,6 @@
   "affiliate-manager__move-affiliate-campaign": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Enrols the affiliate in another campaign and can send them a welcome email (`sendWelcomeEmail`).",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1287,11 +1229,28 @@
   "affiliate-manager__update-affiliate": {
     "class": "delete",
     "confirm": true,
-    "per": [
-      "campaignId",
-      "tier",
-      "parentAffiliateId"
-    ],
+    "light": {
+      "why": "Correcting the details of a list of affiliates; campaign, tier and parent must stay the same.",
+      "may": [
+        "affiliateId",
+        "affiliateFirstName",
+        "affiliateLastName",
+        "affiliateEmail",
+        "phoneNumber",
+        "websiteUrl",
+        "companyName",
+        "companyPhoneNumber",
+        "vatId",
+        "country",
+        "address",
+        "avatar",
+        "facebookUrl",
+        "twitterUrl",
+        "youtubeUrl",
+        "linkedInUrl",
+        "instagramUrl"
+      ]
+    },
     "why": "Replaces the whole affiliate: a field you leave out is cleared.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1327,9 +1286,6 @@
   "affiliate-manager__update-commission-status": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "action"
-    ],
     "why": "Changes a commission and its payout, for example to approved or paid.",
     "look": {
       "action": "affiliate-manager-v3__list-commissions",
@@ -1350,9 +1306,6 @@
   "affiliate-manager__update-payout-method": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "paypalEmail"
-    ],
     "why": "Changes the account to which an affiliate is paid.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1374,7 +1327,6 @@
   "agent-studio-v3__deleteAgent": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an agent and all its versions.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1382,7 +1334,6 @@
   "agent-studio-v3__execute-managed-agent": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Runs a live Managed Agent for one turn: it can act on contacts and use paid AI.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1390,7 +1341,6 @@
   "agent-studio-v3__executeAgent": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Runs a live agent: it can act on contacts and use paid AI.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1398,7 +1348,6 @@
   "agent-studio-v3__executeAgent-deprecated": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Runs a live agent: it can act on contacts and use paid AI.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1406,7 +1355,6 @@
   "agent-studio-v3__promoteAndPublish": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Puts a draft version of an agent live.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1414,7 +1362,6 @@
   "agent-studio-v3__publish-managed-agent": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Puts the agent live: its triggers and reply channels start to act on contacts.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -1429,7 +1376,6 @@
   "agent-studio-v3__unpublish-managed-agent": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Takes a live agent down: its triggers stop and scheduled runs are cancelled.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -1465,7 +1411,6 @@
   "agent-studio__deleteAgent": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an agent and all its versions.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1473,7 +1418,6 @@
   "agent-studio__executeAgent": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Runs a live agent: it can act on contacts and use paid AI.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1481,7 +1425,6 @@
   "agent-studio__executeAgent-deprecated": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Runs a live agent: it can act on contacts and use paid AI.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1489,7 +1432,6 @@
   "agent-studio__promoteAndPublish": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Puts a draft version of an agent live.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1539,7 +1481,6 @@
   "associations-v3__delete-association": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a kind of link and every link of that kind between records.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1547,6 +1488,12 @@
   "associations-v3__delete-relation": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "Only the link goes, both records stay.",
+      "may": [
+        "relationId"
+      ]
+    },
     "why": "Deletes the link between two records.",
     "look": {
       "action": "associations-v3__get-relations-by-record-id",
@@ -1589,7 +1536,6 @@
   "associations__delete-association": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a kind of link and every link of that kind between records.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1597,6 +1543,12 @@
   "associations__delete-relation": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "Only the link goes, both records stay.",
+      "may": [
+        "relationId"
+      ]
+    },
     "why": "Deletes the link between two records.",
     "look": {
       "action": "associations-v3__get-relations-by-record-id",
@@ -1618,12 +1570,6 @@
   "blogs-v3__create-blog-post": {
     "class": "send",
     "confirm": true,
-    "strictUnless": {
-      "status": [
-        "DRAFT",
-        "ARCHIVED"
-      ]
-    },
     "why": "Creates a blog post; with the status published it is public at once.",
     "look": {
       "action": "blogs-v3__get-blog-post",
@@ -1638,12 +1584,6 @@
   "blogs-v3__update-blog-post": {
     "class": "send",
     "confirm": true,
-    "strictUnless": {
-      "status": [
-        "DRAFT",
-        "ARCHIVED"
-      ]
-    },
     "why": "Changes a blog post; on a published post visitors see it at once.",
     "look": {
       "action": "blogs-v3__get-blog-post-by-id",
@@ -1658,12 +1598,6 @@
   "blogs__create-blog-post": {
     "class": "send",
     "confirm": true,
-    "strictUnless": {
-      "status": [
-        "DRAFT",
-        "ARCHIVED"
-      ]
-    },
     "why": "Creates a blog post; with the status published it is public at once.",
     "look": {
       "action": "blogs-v3__get-blog-post",
@@ -1678,12 +1612,6 @@
   "blogs__update-blog-post": {
     "class": "send",
     "confirm": true,
-    "strictUnless": {
-      "status": [
-        "DRAFT",
-        "ARCHIVED"
-      ]
-    },
     "why": "Changes a blog post; on a published post visitors see it at once.",
     "look": {
       "action": "blogs-v3__get-blog-post-by-id",
@@ -1719,7 +1647,6 @@
   "brand-boards-v3__delete-brand-voice": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a brand voice.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1727,7 +1654,6 @@
   "brand-boards-v3__delete-design-kit": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a design kit.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1735,7 +1661,6 @@
   "brand-boards-v3__deleteBrandBoard": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a brand board.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1792,7 +1717,6 @@
   "brand-boards__delete-brand-voice-v-1": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a brand voice.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1800,7 +1724,6 @@
   "brand-boards__deleteBrandBoard": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a brand board.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1836,7 +1759,6 @@
   "businesses-v3__delete-Business": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a company.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1858,7 +1780,6 @@
   "businesses__delete-Business": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a company.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1880,7 +1801,6 @@
   "calendars-v3__create-appointment": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Runs the sub-account's appointment automations, which can message the client.",
     "look": {
       "action": "contacts-v3__get-appointments-for-contact",
@@ -2009,7 +1929,6 @@
   "calendars-v3__delete-appointment-note": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a note of an appointment.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2017,7 +1936,6 @@
   "calendars-v3__delete-calendar": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the calendar; nobody can book there any more.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2025,7 +1943,6 @@
   "calendars-v3__delete-calendar-resource": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a room or a piece of equipment.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2033,7 +1950,6 @@
   "calendars-v3__delete-event": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an appointment or a blocked time.",
     "look": {
       "action": "calendars-v3__get-appointment",
@@ -2047,7 +1963,6 @@
   "calendars-v3__delete-event-notification": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a message that the calendar sends by itself.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2055,7 +1970,6 @@
   "calendars-v3__delete-group": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a calendar group; its booking page is gone.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2063,7 +1977,6 @@
   "calendars-v3__delete-service-booking": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the booking of a contact.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2071,7 +1984,6 @@
   "calendars-v3__delete-service-catalog": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a service; nobody can book it any more.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2079,7 +1991,6 @@
   "calendars-v3__delete-service-location": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a place where services are given.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2087,7 +1998,6 @@
   "calendars-v3__deleteSchedule": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes working hours for good.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2102,7 +2012,6 @@
   "calendars-v3__edit-appointment": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Runs the sub-account's appointment automations, which can message the client.",
     "sideEffect": "it runs the sub-account's appointment automations, which can message the client. With toNotify: false they do not run, and the call does not ask.",
     "unless": {
@@ -2129,6 +2038,12 @@
   "calendars-v3__remove-calendar-from-schedule": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "Taking one schedule away from a list of calendars is one act, and it can be given back.",
+      "may": [
+        "calendarId"
+      ]
+    },
     "why": "Takes the working hours away from a calendar, which changes when people can book.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2143,6 +2058,12 @@
   "calendars-v3__update-calendar": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "The same change for a list of calendars is one act.",
+      "may": [
+        "calendarId"
+      ]
+    },
     "why": "Changes a calendar: read it first. Opening hours that you leave out are emptied. Send the slot fields along too; on a class calendar they were reset once. It can also switch the calendar or its messages on or off.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2157,13 +2078,6 @@
   "calendars-v3__update-event-notification": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "receiverType",
-      "additionalEmailIds",
-      "additionalPhoneNumbers",
-      "selectedUsers",
-      "channel"
-    ],
     "why": "Changes a message that the calendar sends by itself, or switches it on or off.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2228,7 +2142,6 @@
   "calendars__create-appointment": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Runs the sub-account's appointment automations, which can message the client.",
     "look": {
       "action": "contacts-v3__get-appointments-for-contact",
@@ -2357,7 +2270,6 @@
   "calendars__delete-appointment-note": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a note of an appointment.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2365,7 +2277,6 @@
   "calendars__delete-calendar": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the calendar; nobody can book there any more.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2373,7 +2284,6 @@
   "calendars__delete-calendar-resource": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a room or a piece of equipment.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2381,7 +2291,6 @@
   "calendars__delete-event": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an appointment or a blocked time.",
     "look": {
       "action": "calendars-v3__get-appointment",
@@ -2395,7 +2304,6 @@
   "calendars__delete-event-notification": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a message that the calendar sends by itself.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2403,7 +2311,6 @@
   "calendars__delete-group": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a calendar group; its booking page is gone.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2411,7 +2318,6 @@
   "calendars__delete-service-booking": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the booking of a contact.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2419,7 +2325,6 @@
   "calendars__delete-service-catalog": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a service; nobody can book it any more.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2427,7 +2332,6 @@
   "calendars__delete-service-location": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a place where services are given.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2435,7 +2339,6 @@
   "calendars__deleteSchedule": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes working hours for good.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2450,7 +2353,6 @@
   "calendars__edit-appointment": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Runs the sub-account's appointment automations, which can message the client.",
     "sideEffect": "it runs the sub-account's appointment automations, which can message the client. With toNotify: false they do not run, and the call does not ask.",
     "unless": {
@@ -2477,6 +2379,12 @@
   "calendars__remove-calendar-from-schedule": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "Taking one schedule away from a list of calendars is one act, and it can be given back.",
+      "may": [
+        "calendarId"
+      ]
+    },
     "why": "Takes the working hours away from a calendar, which changes when people can book.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2491,6 +2399,12 @@
   "calendars__update-calendar": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "The same change for a list of calendars is one act.",
+      "may": [
+        "calendarId"
+      ]
+    },
     "why": "Changes a calendar: read it first. Opening hours that you leave out are emptied. Send the slot fields along too; on a class calendar they were reset once. It can also switch the calendar or its messages on or off.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2512,13 +2426,6 @@
   "calendars__update-event-notification": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "receiverType",
-      "additionalEmailIds",
-      "additionalPhoneNumbers",
-      "selectedUsers",
-      "channel"
-    ],
     "why": "Changes a message that the calendar sends by itself, or switches it on or off.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2604,7 +2511,6 @@
   "chat-widget-v3__delete": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a chat widget; it disappears from the website.",
     "look": {
       "action": "chat-widget-v3__getChatWidget",
@@ -2626,6 +2532,12 @@
   "chat-widget-v3__updateChatWidget": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "The same change for a list of widgets is one act.",
+      "may": [
+        "id"
+      ]
+    },
     "why": "Replaces the whole chat widget on the website; a setting you leave out is lost.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2668,7 +2580,6 @@
   "chat-widget__delete-chat-widget": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a chat widget; it disappears from the website.",
     "look": {
       "action": "chat-widget-v3__getChatWidget",
@@ -2690,6 +2601,12 @@
   "chat-widget__update-chat-widget": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "The same change for a list of widgets is one act.",
+      "may": [
+        "id"
+      ]
+    },
     "why": "Replaces the whole chat widget on the website; a setting you leave out is lost.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2704,7 +2621,6 @@
   "clientportal-ai-v3__apply-project-change": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Carries out the planned change in the app and in the sub-account.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2768,7 +2684,6 @@
   "clientportal-ai-v3__promote-project-to-production": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Publishes the app on its public address and on every domain attached to it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2776,7 +2691,6 @@
   "clientportal-ai-v3__publish-app-customization": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Publishes the app's settings and screens to the people who have it installed.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2812,9 +2726,12 @@
   "contacts-v3__add-contact-to-campaign": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "campaignId"
-    ],
+    "light": {
+      "why": "Putting a list of contacts in one campaign is one act.",
+      "may": [
+        "contactId"
+      ]
+    },
     "why": "Puts the contact in a campaign, which can start messages to them.",
     "by": "read from GHL's doc page",
     "date": "2026-12-23"
@@ -2822,9 +2739,13 @@
   "contacts-v3__add-contact-to-workflow": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "workflowId"
-    ],
+    "light": {
+      "why": "Starting one workflow for a list of contacts is one act.",
+      "may": [
+        "contactId",
+        "eventStartTime"
+      ]
+    },
     "why": "Starts the workflow for this contact: its next steps can text or email them.",
     "look": {
       "action": "workflows-v3__get-workflow-logs",
@@ -2853,9 +2774,12 @@
   "contacts-v3__add-tags": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "tags"
-    ],
+    "light": {
+      "why": "Tagging a list of contacts with the same tags is one act for the person who asks for it.",
+      "may": [
+        "contactId"
+      ]
+    },
     "why": "Adds tags. Every published automation that starts on such a tag starts at once and can text or email the contact.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2870,7 +2794,6 @@
   "contacts-v3__create-association": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Adds or removes tags of many contacts at once. An automation that starts on such a tag starts for each of them.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2878,9 +2801,31 @@
   "contacts-v3__create-contact": {
     "class": "write",
     "confirm": false,
-    "per": [
-      "tags"
-    ],
+    "light": {
+      "why": "An import of contacts with the same tags is one act; tags and do-not-disturb must stay the same.",
+      "may": [
+        "firstName",
+        "lastName",
+        "name",
+        "email",
+        "phone",
+        "gender",
+        "address1",
+        "city",
+        "state",
+        "postalCode",
+        "country",
+        "website",
+        "timezone",
+        "companyName",
+        "dateOfBirth",
+        "source",
+        "customFields",
+        "additionalEmails",
+        "additionalPhones",
+        "assignedTo"
+      ]
+    },
     "why": "Creates a contact.",
     "look": {
       "action": "contacts-v3__get-duplicate-contact",
@@ -2918,7 +2863,6 @@
   "contacts-v3__delete-contact": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the contact; a clean-up of what belongs to them starts too.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2926,9 +2870,13 @@
   "contacts-v3__delete-contact-from-workflow": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "workflowId"
-    ],
+    "light": {
+      "why": "Taking a list of contacts out of one workflow is one act, and it stops messages.",
+      "may": [
+        "contactId",
+        "eventStartTime"
+      ]
+    },
     "why": "Takes the contact out of a workflow: its next steps do not reach them.",
     "look": {
       "action": "workflows-v3__get-workflow-logs",
@@ -2943,7 +2891,6 @@
   "contacts-v3__delete-note": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a note.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2951,7 +2898,6 @@
   "contacts-v3__delete-task": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Takes a task away from the contact; with `deleteTask` the task itself is deleted.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2959,9 +2905,12 @@
   "contacts-v3__remove-contact-from-campaign": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "campaignId"
-    ],
+    "light": {
+      "why": "Taking a list of contacts out of one campaign is one act, and it stops messages.",
+      "may": [
+        "contactId"
+      ]
+    },
     "why": "Takes the contact out of a campaign.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2969,6 +2918,12 @@
   "contacts-v3__remove-contact-from-every-campaign": {
     "class": "send",
     "confirm": true,
+    "light": {
+      "why": "Taking a list of contacts out of every campaign is one act, and it stops messages.",
+      "may": [
+        "contactId"
+      ]
+    },
     "why": "Takes the contact out of every campaign.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2976,6 +2931,12 @@
   "contacts-v3__remove-followers-contact": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "Taking the same team members off a list of contacts is one act, and they can be put back.",
+      "may": [
+        "contactId"
+      ]
+    },
     "why": "Removes team members who follow the contact.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2983,9 +2944,12 @@
   "contacts-v3__remove-tags": {
     "class": "delete",
     "confirm": true,
-    "per": [
-      "tags"
-    ],
+    "light": {
+      "why": "Taking the same tags off a list of contacts is one act.",
+      "may": [
+        "contactId"
+      ]
+    },
     "why": "Removes tags; lists and automations that use them then treat the contact differently.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3000,12 +2964,31 @@
   "contacts-v3__update-contact": {
     "class": "write",
     "confirm": false,
-    "per": [
-      "tags",
-      "dnd",
-      "dndSettings",
-      "inboundDndSettings"
-    ],
+    "light": {
+      "why": "Giving the same tags or the same do-not-disturb to a list of contacts is one act.",
+      "may": [
+        "contactId",
+        "firstName",
+        "lastName",
+        "name",
+        "email",
+        "phone",
+        "gender",
+        "address1",
+        "city",
+        "state",
+        "postalCode",
+        "country",
+        "website",
+        "timezone",
+        "dateOfBirth",
+        "source",
+        "customFields",
+        "additionalEmails",
+        "additionalPhones",
+        "assignedTo"
+      ]
+    },
     "why": "Changes the fields of one contact.",
     "sideEffect": "an automation of the sub-account that starts on this change starts, and it can message the contact.",
     "when": {
@@ -3047,12 +3030,29 @@
   "contacts-v3__upsert-contact": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "tags",
-      "dnd",
-      "dndSettings",
-      "inboundDndSettings"
-    ],
+    "light": {
+      "why": "An import of contacts with the same tags is one act; tags and do-not-disturb must stay the same.",
+      "may": [
+        "firstName",
+        "lastName",
+        "name",
+        "email",
+        "phone",
+        "gender",
+        "address1",
+        "city",
+        "state",
+        "postalCode",
+        "country",
+        "website",
+        "timezone",
+        "companyName",
+        "dateOfBirth",
+        "source",
+        "customFields",
+        "assignedTo"
+      ]
+    },
     "why": "Creates a contact or overwrites the one with the same email or phone; tags can start automations.",
     "look": {
       "action": "contacts-v3__get-duplicate-contact",
@@ -3068,9 +3068,12 @@
   "contacts__add-contact-to-campaign": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "campaignId"
-    ],
+    "light": {
+      "why": "Putting a list of contacts in one campaign is one act.",
+      "may": [
+        "contactId"
+      ]
+    },
     "why": "Puts the contact in a campaign, which can start messages to them.",
     "by": "read from GHL's doc page",
     "date": "2026-12-23"
@@ -3078,9 +3081,13 @@
   "contacts__add-contact-to-workflow": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "workflowId"
-    ],
+    "light": {
+      "why": "Starting one workflow for a list of contacts is one act.",
+      "may": [
+        "contactId",
+        "eventStartTime"
+      ]
+    },
     "why": "Starts the workflow for this contact: its next steps can text or email them.",
     "look": {
       "action": "workflows-v3__get-workflow-logs",
@@ -3109,9 +3116,12 @@
   "contacts__add-tags": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "tags"
-    ],
+    "light": {
+      "why": "Tagging a list of contacts with the same tags is one act for the person who asks for it.",
+      "may": [
+        "contactId"
+      ]
+    },
     "why": "Adds tags. Every published automation that starts on such a tag starts at once and can text or email the contact.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3126,7 +3136,6 @@
   "contacts__create-association": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Adds or removes tags of many contacts at once. An automation that starts on such a tag starts for each of them.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3134,9 +3143,31 @@
   "contacts__create-contact": {
     "class": "write",
     "confirm": false,
-    "per": [
-      "tags"
-    ],
+    "light": {
+      "why": "An import of contacts with the same tags is one act; tags and do-not-disturb must stay the same.",
+      "may": [
+        "firstName",
+        "lastName",
+        "name",
+        "email",
+        "phone",
+        "gender",
+        "address1",
+        "city",
+        "state",
+        "postalCode",
+        "country",
+        "website",
+        "timezone",
+        "companyName",
+        "dateOfBirth",
+        "source",
+        "customFields",
+        "additionalEmails",
+        "additionalPhones",
+        "assignedTo"
+      ]
+    },
     "why": "Creates a contact.",
     "look": {
       "action": "contacts-v3__get-duplicate-contact",
@@ -3174,7 +3205,6 @@
   "contacts__delete-contact": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the contact; a clean-up of what belongs to them starts too.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3182,9 +3212,13 @@
   "contacts__delete-contact-from-workflow": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "workflowId"
-    ],
+    "light": {
+      "why": "Taking a list of contacts out of one workflow is one act, and it stops messages.",
+      "may": [
+        "contactId",
+        "eventStartTime"
+      ]
+    },
     "why": "Takes the contact out of a workflow: its next steps do not reach them.",
     "look": {
       "action": "workflows-v3__get-workflow-logs",
@@ -3199,7 +3233,6 @@
   "contacts__delete-note": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a note.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3207,7 +3240,6 @@
   "contacts__delete-task": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Takes a task away from the contact; with `deleteTask` the task itself is deleted.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3215,9 +3247,12 @@
   "contacts__remove-contact-from-campaign": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "campaignId"
-    ],
+    "light": {
+      "why": "Taking a list of contacts out of one campaign is one act, and it stops messages.",
+      "may": [
+        "contactId"
+      ]
+    },
     "why": "Takes the contact out of a campaign.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3225,6 +3260,12 @@
   "contacts__remove-contact-from-every-campaign": {
     "class": "send",
     "confirm": true,
+    "light": {
+      "why": "Taking a list of contacts out of every campaign is one act, and it stops messages.",
+      "may": [
+        "contactId"
+      ]
+    },
     "why": "Takes the contact out of every campaign.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3232,6 +3273,12 @@
   "contacts__remove-followers-contact": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "Taking the same team members off a list of contacts is one act, and they can be put back.",
+      "may": [
+        "contactId"
+      ]
+    },
     "why": "Removes team members who follow the contact.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3239,9 +3286,12 @@
   "contacts__remove-tags": {
     "class": "delete",
     "confirm": true,
-    "per": [
-      "tags"
-    ],
+    "light": {
+      "why": "Taking the same tags off a list of contacts is one act.",
+      "may": [
+        "contactId"
+      ]
+    },
     "why": "Removes tags; lists and automations that use them then treat the contact differently.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3256,12 +3306,31 @@
   "contacts__update-contact": {
     "class": "write",
     "confirm": false,
-    "per": [
-      "tags",
-      "dnd",
-      "dndSettings",
-      "inboundDndSettings"
-    ],
+    "light": {
+      "why": "Giving the same tags or the same do-not-disturb to a list of contacts is one act.",
+      "may": [
+        "contactId",
+        "firstName",
+        "lastName",
+        "name",
+        "email",
+        "phone",
+        "gender",
+        "address1",
+        "city",
+        "state",
+        "postalCode",
+        "country",
+        "website",
+        "timezone",
+        "dateOfBirth",
+        "source",
+        "customFields",
+        "additionalEmails",
+        "additionalPhones",
+        "assignedTo"
+      ]
+    },
     "why": "Changes the fields of one contact.",
     "sideEffect": "an automation of the sub-account that starts on this change starts, and it can message the contact.",
     "when": {
@@ -3303,12 +3372,29 @@
   "contacts__upsert-contact": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "tags",
-      "dnd",
-      "dndSettings",
-      "inboundDndSettings"
-    ],
+    "light": {
+      "why": "An import of contacts with the same tags is one act; tags and do-not-disturb must stay the same.",
+      "may": [
+        "firstName",
+        "lastName",
+        "name",
+        "email",
+        "phone",
+        "gender",
+        "address1",
+        "city",
+        "state",
+        "postalCode",
+        "country",
+        "website",
+        "timezone",
+        "companyName",
+        "dateOfBirth",
+        "source",
+        "customFields",
+        "assignedTo"
+      ]
+    },
     "why": "Creates a contact or overwrites the one with the same email or phone; tags can start automations.",
     "look": {
       "action": "contacts-v3__get-duplicate-contact",
@@ -3348,7 +3434,6 @@
   "conversation-ai-v3__delete-action": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an action of a chat agent for good.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3356,7 +3441,6 @@
   "conversation-ai-v3__delete-agent": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a chat agent for good, with its settings and history.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3364,7 +3448,6 @@
   "conversation-ai-v3__delete-agent-working-hours": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the working hours: the chat agent then answers at any time.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3379,10 +3462,6 @@
   "conversation-ai-v3__update-agent": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "channels",
-      "isPrimary"
-    ],
     "why": "Changes a chat agent. If it is on, the next customer gets the new answers.",
     "unless": {
       "param": "mode",
@@ -3432,7 +3511,6 @@
   "conversation-ai__delete-action": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an action of a chat agent for good.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3440,7 +3518,6 @@
   "conversation-ai__delete-agent": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a chat agent for good, with its settings and history.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3448,7 +3525,6 @@
   "conversation-ai__delete-agent-working-hours": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the working hours: the chat agent then answers at any time.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3463,10 +3539,6 @@
   "conversation-ai__update-agent": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "channels",
-      "isPrimary"
-    ],
     "why": "Changes a chat agent. If it is on, the next customer gets the new answers.",
     "unless": {
       "param": "mode",
@@ -3562,7 +3634,6 @@
   "conversations-v3__delete-conversation": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a conversation; its messages are kept.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3577,6 +3648,14 @@
   "conversations-v3__live-chat-agent-typing": {
     "class": "send",
     "confirm": true,
+    "light": {
+      "why": "It only shows that somebody types, and comes many times in one chat.",
+      "may": [
+        "isTyping",
+        "visitorId",
+        "conversationId"
+      ]
+    },
     "why": "Shows a website visitor that somebody is typing.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3584,7 +3663,6 @@
   "conversations-v3__send-a-new-message": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Sends a real message to the contact.",
     "look": {
       "action": "conversations-v3__search-conversation",
@@ -3599,7 +3677,6 @@
   "conversations-v3__send-review-reply": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Answers a customer review in public on Google.",
     "look": {
       "action": "conversations-v3__get-messages",
@@ -3718,7 +3795,6 @@
   "conversations__delete-conversation": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a conversation; its messages are kept.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3733,6 +3809,14 @@
   "conversations__live-chat-agent-typing": {
     "class": "send",
     "confirm": true,
+    "light": {
+      "why": "It only shows that somebody types, and comes many times in one chat.",
+      "may": [
+        "isTyping",
+        "visitorId",
+        "conversationId"
+      ]
+    },
     "why": "Shows a website visitor that somebody is typing.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3740,7 +3824,6 @@
   "conversations__send-a-new-message": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Sends a real message to the contact.",
     "look": {
       "action": "conversations-v3__search-conversation",
@@ -3755,7 +3838,6 @@
   "conversations__send-review-reply": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Answers a customer review in public on Google.",
     "look": {
       "action": "conversations-v3__get-messages",
@@ -3825,7 +3907,6 @@
   "countdown-timer-v3__delete-countdown-timer": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a countdown timer that pages and emails may show.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3841,6 +3922,16 @@
   "courses-v3__create-category": {
     "class": "write",
     "confirm": false,
+    "light": {
+      "why": "The chapters of one course, published as they are made, are one act.",
+      "may": [
+        "title",
+        "description",
+        "posterImage",
+        "sequenceNo",
+        "metadata"
+      ]
+    },
     "why": "Creates a chapter in a course.",
     "sideEffect": "the page does not say whether a chapter made without `visibility` can be seen at once: say whether it is visible.",
     "when": {
@@ -3865,9 +3956,12 @@
   "courses-v3__create-enrollment": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "offerId"
-    ],
+    "light": {
+      "why": "Giving a list of members the same offer is one act.",
+      "may": [
+        "contactId"
+      ]
+    },
     "why": "Gives a contact access to a paid or free offer; automations can start on it.",
     "look": {
       "action": "courses-v3__list-enrollments",
@@ -3882,6 +3976,19 @@
   "courses-v3__create-lesson": {
     "class": "write",
     "confirm": false,
+    "light": {
+      "why": "The lessons of one course, published as they are made, are one act.",
+      "may": [
+        "categoryId",
+        "title",
+        "description",
+        "posterImage",
+        "sequenceNo",
+        "contentId",
+        "contentType",
+        "metaData"
+      ]
+    },
     "why": "Creates a lesson.",
     "sideEffect": "the page does not say whether a lesson made without `visibility` can be seen at once: say whether it is visible.",
     "when": {
@@ -3913,11 +4020,6 @@
   "courses-v3__create-offer": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "type",
-      "interval",
-      "intervalCount"
-    ],
     "why": "Creates an offer that sells courses at a price, or gives them away.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3925,7 +4027,6 @@
   "courses-v3__delete-assignment": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an assignment.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3933,7 +4034,6 @@
   "courses-v3__delete-category": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a chapter of a course.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3941,7 +4041,6 @@
   "courses-v3__delete-course": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a course; its members lose it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3949,9 +4048,6 @@
   "courses-v3__delete-enrollment": {
     "class": "access",
     "confirm": true,
-    "per": [
-      "offerId"
-    ],
     "why": "Takes a member's access to an offer away, and to every course in it.",
     "look": {
       "action": "courses-v3__list-enrollments",
@@ -3966,7 +4062,6 @@
   "courses-v3__delete-lesson": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a lesson.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3974,7 +4069,6 @@
   "courses-v3__delete-offer": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an offer.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3982,7 +4076,6 @@
   "courses-v3__delete-quiz": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a quiz.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4025,6 +4118,17 @@
   "courses-v3__update-category": {
     "class": "write",
     "confirm": false,
+    "light": {
+      "why": "Publishing the chapters of one course is one act.",
+      "may": [
+        "categoryId",
+        "title",
+        "description",
+        "posterImage",
+        "sequenceNo",
+        "metadata"
+      ]
+    },
     "why": "Changes a chapter of a course.",
     "when": {
       "params": {
@@ -4048,6 +4152,20 @@
   "courses-v3__update-lesson": {
     "class": "write",
     "confirm": false,
+    "light": {
+      "why": "Publishing the lessons of one course is one act.",
+      "may": [
+        "lessonId",
+        "categoryId",
+        "title",
+        "description",
+        "posterImage",
+        "sequenceNo",
+        "contentId",
+        "contentType",
+        "metaData"
+      ]
+    },
     "why": "Changes a lesson.",
     "when": {
       "params": {
@@ -4064,11 +4182,6 @@
   "courses-v3__update-offer": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "type",
-      "interval",
-      "intervalCount"
-    ],
     "why": "Changes an offer: its price, or what buyers get.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4125,7 +4238,6 @@
   "custom-fields-v3__delete-custom-field": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a field, and with it what is stored in it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4133,6 +4245,12 @@
   "custom-fields-v3__delete-custom-field-folder": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "Only the folder goes, the fields stay.",
+      "may": [
+        "id"
+      ]
+    },
     "why": "Deletes a folder for fields.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4182,7 +4300,6 @@
   "custom-fields__delete-custom-field": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a field, and with it what is stored in it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4190,6 +4307,12 @@
   "custom-fields__delete-custom-field-folder": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "Only the folder goes, the fields stay.",
+      "may": [
+        "id"
+      ]
+    },
     "why": "Deletes a folder for fields.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4222,7 +4345,6 @@
   "custom-menus-v3__delete-custom-menu": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a menu link in every sub-account that shows it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4252,7 +4374,6 @@
   "custom-menus__delete-custom-menu": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a menu link in every sub-account that shows it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4320,7 +4441,6 @@
   "emails-v3__delete-campaign": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an email campaign.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4328,7 +4448,6 @@
   "emails-v3__delete-email-template": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an email template that automations may use.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4385,7 +4504,6 @@
   "emails-v3__resume-campaign": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Sending to real contacts starts again.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -4393,7 +4511,6 @@
   "emails-v3__schedule-campaign": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Sends an email to everybody in the chosen group, now or at the chosen time. It cannot be called back.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4401,7 +4518,6 @@
   "emails-v3__test-email-campaign": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Sends a real email to one to five addresses.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -4409,7 +4525,6 @@
   "emails-v3__test-email-template": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Sends a real email to one to five addresses.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -4486,7 +4601,6 @@
   "emails__delete-campaign-v-2": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an email campaign.",
     "look": {
       "action": "emails-v3__get-email-campaign",
@@ -4501,7 +4615,6 @@
   "emails__delete-email-template-v-2": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an email template that automations may use.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4509,7 +4622,6 @@
   "emails__delete-template": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an email template that automations may use.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4531,7 +4643,6 @@
   "emails__schedule-campaign-v-2": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Sends an email to everybody in the chosen group, now or at the chosen time. It cannot be called back.",
     "look": {
       "action": "emails-v3__get-email-campaign",
@@ -4574,7 +4685,6 @@
   "events-management-v3__cancel-attendee": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Cancels every seat of the registration, stops its QR passes and notifies the buyer.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -4638,7 +4748,6 @@
   "events-management-v3__delete-event": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the event.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -4646,7 +4755,6 @@
   "events-management-v3__delete-exhibitor": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the booth; its members lose access.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -4654,7 +4762,6 @@
   "events-management-v3__delete-exhibitor-member": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Removes the member; their booth access ends at once.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -4662,7 +4769,6 @@
   "events-management-v3__delete-schedule-session": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a session from the agenda.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -4670,7 +4776,6 @@
   "events-management-v3__delete-speaker": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the speaker and removes them from every session.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -4678,7 +4783,6 @@
   "events-management-v3__delete-sponsor-tier": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the tier and its sponsors for good.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -4686,7 +4790,6 @@
   "events-management-v3__delete-ticket": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a ticket type nobody has bought, with its price.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -4694,7 +4797,6 @@
   "events-management-v3__publish-event": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Opens the event page and registration to the public.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -4702,7 +4804,6 @@
   "events-management-v3__unpublish-event": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Takes a public event back to draft.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -4745,6 +4846,14 @@
   "events-management-v3__update-sponsor-tier": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "The names and the order of the tiers of one event; the sponsors must stay the same.",
+      "may": [
+        "sponsorTierId",
+        "title",
+        "sortOrder"
+      ]
+    },
     "why": "A sent sponsor list replaces the old one: sponsors left out are removed.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -4773,10 +4882,6 @@
   "funnels-v3__create-redirect": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "target",
-      "action"
-    ],
     "why": "Sends visitors of a public address to another page at once.",
     "look": {
       "action": "funnels-v3__fetch-redirects-list",
@@ -4790,7 +4895,6 @@
   "funnels-v3__delete-redirect-by-id": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a redirect; visitors of that address no longer reach the page.",
     "look": {
       "action": "funnels-v3__fetch-redirects-list",
@@ -4804,10 +4908,6 @@
   "funnels-v3__update-redirect-by-id": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "target",
-      "action"
-    ],
     "why": "Changes where visitors of a public address are sent, at once.",
     "look": {
       "action": "funnels-v3__fetch-redirects-list",
@@ -4821,10 +4921,6 @@
   "funnels__create-redirect": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "target",
-      "action"
-    ],
     "why": "Sends visitors of a public address to another page at once.",
     "look": {
       "action": "funnels-v3__fetch-redirects-list",
@@ -4838,7 +4934,6 @@
   "funnels__delete-redirect-by-id": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a redirect; visitors of that address no longer reach the page.",
     "look": {
       "action": "funnels-v3__fetch-redirects-list",
@@ -4852,10 +4947,6 @@
   "funnels__update-redirect-by-id": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "target",
-      "action"
-    ],
     "why": "Changes where visitors of a public address are sent, at once.",
     "look": {
       "action": "funnels-v3__fetch-redirects-list",
@@ -4869,7 +4960,6 @@
   "invoices-v3__auto-payment-invoice-schedule": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Switches automatic charges of the customer's card on or off.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4891,6 +4981,23 @@
   "invoices-v3__create-invoice": {
     "class": "money",
     "confirm": true,
+    "light": {
+      "why": "A new invoice is a draft. The customer gets it only by the command that sends it, and that one asks again.",
+      "may": [
+        "name",
+        "title",
+        "contactDetails",
+        "invoiceNumber",
+        "issueDate",
+        "dueDate",
+        "items",
+        "discount",
+        "sentTo",
+        "termsNotes",
+        "attachments"
+      ],
+      "later": "invoices-v3__send-invoice"
+    },
     "why": "Creates an invoice for a customer.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4919,9 +5026,26 @@
   "invoices-v3__create-new-estimate": {
     "class": "money",
     "confirm": true,
-    "strictWith": [
-      "sendEstimateDetails"
-    ],
+    "light": {
+      "why": "A new estimate is a draft. The customer gets it only by the command that sends it, and that one asks again.",
+      "may": [
+        "name",
+        "title",
+        "contactDetails",
+        "estimateNumber",
+        "issueDate",
+        "expiryDate",
+        "items",
+        "discount",
+        "sentTo",
+        "termsNotes",
+        "attachments"
+      ],
+      "notWith": [
+        "sendEstimateDetails"
+      ],
+      "later": "invoices-v3__send-estimate"
+    },
     "why": "Creates an offer with prices for a customer. With `sendEstimateDetails` it goes to them at once; with `autoInvoice` an accepted one becomes an invoice.",
     "look": {
       "action": "invoices-v3__list-estimates",
@@ -4936,7 +5060,6 @@
   "invoices-v3__delete-estimate": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an estimate.",
     "look": {
       "action": "invoices-v3__list-estimates",
@@ -4951,7 +5074,6 @@
   "invoices-v3__delete-estimate-template": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a template for estimates.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4959,7 +5081,6 @@
   "invoices-v3__delete-invoice": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an invoice.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4967,7 +5088,6 @@
   "invoices-v3__delete-invoice-schedule": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes repeating invoices.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4975,7 +5095,6 @@
   "invoices-v3__delete-invoice-template": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a template for invoices.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4990,7 +5109,6 @@
   "invoices-v3__schedule-invoice-schedule": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Starts to send repeating invoices to the customer.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4998,7 +5116,6 @@
   "invoices-v3__send-estimate": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Sends an estimate to the customer.",
     "look": {
       "action": "invoices-v3__list-estimates",
@@ -5013,7 +5130,6 @@
   "invoices-v3__send-invoice": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Sends an invoice to the customer.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5021,7 +5137,6 @@
   "invoices-v3__text2pay-invoice": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Creates an invoice with a link to pay, and can text or email it to the customer.",
     "look": {
       "action": "invoices-v3__list-invoices",
@@ -5036,7 +5151,6 @@
   "invoices-v3__update-and-schedule-invoice-schedule": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Changes repeating invoices that are already running.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5044,9 +5158,6 @@
   "invoices-v3__update-estimate": {
     "class": "money",
     "confirm": true,
-    "strictWith": [
-      "sendEstimateDetails"
-    ],
     "why": "Changes an offer with prices, also one that the customer has. With `sendEstimateDetails` it goes to them at once.",
     "look": {
       "action": "invoices-v3__list-estimates",
@@ -5124,7 +5235,6 @@
   "invoices-v3__void-invoice": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Makes an invoice invalid: the customer can no longer pay it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5132,7 +5242,6 @@
   "invoices__auto-payment-invoice-schedule": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Switches automatic charges of the customer's card on or off.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5154,6 +5263,23 @@
   "invoices__create-invoice": {
     "class": "money",
     "confirm": true,
+    "light": {
+      "why": "A new invoice is a draft. The customer gets it only by the command that sends it, and that one asks again.",
+      "may": [
+        "name",
+        "title",
+        "contactDetails",
+        "invoiceNumber",
+        "issueDate",
+        "dueDate",
+        "items",
+        "discount",
+        "sentTo",
+        "termsNotes",
+        "attachments"
+      ],
+      "later": "invoices__send-invoice"
+    },
     "why": "Creates an invoice for a customer.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5182,9 +5308,26 @@
   "invoices__create-new-estimate": {
     "class": "money",
     "confirm": true,
-    "strictWith": [
-      "sendEstimateDetails"
-    ],
+    "light": {
+      "why": "A new estimate is a draft. The customer gets it only by the command that sends it, and that one asks again.",
+      "may": [
+        "name",
+        "title",
+        "contactDetails",
+        "estimateNumber",
+        "issueDate",
+        "expiryDate",
+        "items",
+        "discount",
+        "sentTo",
+        "termsNotes",
+        "attachments"
+      ],
+      "notWith": [
+        "sendEstimateDetails"
+      ],
+      "later": "invoices__send-estimate"
+    },
     "why": "Creates an offer with prices for a customer. With `sendEstimateDetails` it goes to them at once; with `autoInvoice` an accepted one becomes an invoice.",
     "look": {
       "action": "invoices-v3__list-estimates",
@@ -5199,7 +5342,6 @@
   "invoices__delete-estimate": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an estimate.",
     "look": {
       "action": "invoices-v3__list-estimates",
@@ -5214,7 +5356,6 @@
   "invoices__delete-estimate-template": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a template for estimates.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5222,7 +5363,6 @@
   "invoices__delete-invoice": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an invoice.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5230,7 +5370,6 @@
   "invoices__delete-invoice-schedule": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes repeating invoices.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5238,7 +5377,6 @@
   "invoices__delete-invoice-template": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a template for invoices.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5253,7 +5391,6 @@
   "invoices__schedule-invoice-schedule": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Starts to send repeating invoices to the customer.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5261,7 +5398,6 @@
   "invoices__send-estimate": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Sends an estimate to the customer.",
     "look": {
       "action": "invoices-v3__list-estimates",
@@ -5276,7 +5412,6 @@
   "invoices__send-invoice": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Sends an invoice to the customer.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5284,7 +5419,6 @@
   "invoices__text2pay-invoice": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Creates an invoice with a link to pay, and can text or email it to the customer.",
     "look": {
       "action": "invoices-v3__list-invoices",
@@ -5299,7 +5433,6 @@
   "invoices__update-and-schedule-invoice-schedule": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Changes repeating invoices that are already running.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5307,9 +5440,6 @@
   "invoices__update-estimate": {
     "class": "money",
     "confirm": true,
-    "strictWith": [
-      "sendEstimateDetails"
-    ],
     "why": "Changes an offer with prices, also one that the customer has. With `sendEstimateDetails` it goes to them at once.",
     "look": {
       "action": "invoices-v3__list-estimates",
@@ -5387,7 +5517,6 @@
   "invoices__void-invoice": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Makes an invoice invalid: the customer can no longer pay it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5395,6 +5524,13 @@
   "knowledge-base-v3__create": {
     "class": "send",
     "confirm": true,
+    "light": {
+      "why": "A list of questions and answers for one knowledge base is one act.",
+      "may": [
+        "question",
+        "answer"
+      ]
+    },
     "why": "Teaches the agent an answer; an agent that is on can give it to customers at once.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5409,7 +5545,6 @@
   "knowledge-base-v3__delete": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an answer for good.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5417,7 +5552,6 @@
   "knowledge-base-v3__delete-file": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a document; the agent no longer knows it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5425,7 +5559,6 @@
   "knowledge-base-v3__deleteKnowledgeBase": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a knowledge base for good, with everything the agent learned from it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5433,7 +5566,6 @@
   "knowledge-base-v3__deleteTrainedUrlsForKnowledgeBase": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Removes website pages; the agent no longer knows them.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5492,6 +5624,13 @@
   "knowledge-base__create": {
     "class": "send",
     "confirm": true,
+    "light": {
+      "why": "A list of questions and answers for one knowledge base is one act.",
+      "may": [
+        "question",
+        "answer"
+      ]
+    },
     "why": "Teaches the agent an answer; an agent that is on can give it to customers at once.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5506,7 +5645,6 @@
   "knowledge-base__delete": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an answer for good.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5514,7 +5652,6 @@
   "knowledge-base__delete-file": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a document; the agent no longer knows it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5522,7 +5659,6 @@
   "knowledge-base__deleteKnowledgeBase": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a knowledge base for good, with everything the agent learned from it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5530,7 +5666,6 @@
   "knowledge-base__deleteTrainedUrlsForKnowledgeBase": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Removes website pages; the agent no longer knows them.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5589,6 +5724,12 @@
   "links-v3__bulk-delete-trigger-link-folders": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "Only the folders go, the links stay.",
+      "may": [
+        "folderIds"
+      ]
+    },
     "why": "Deletes up to 100 folders; the links inside are kept.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -5596,7 +5737,6 @@
   "links-v3__bulk-delete-trigger-links": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes up to 100 trigger links in one call.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -5618,7 +5758,6 @@
   "links-v3__delete-link": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a link; in messages that people already have it no longer works.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5626,6 +5765,12 @@
   "links-v3__delete-trigger-link-folder": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "Only the folder goes, the links stay.",
+      "may": [
+        "folderId"
+      ]
+    },
     "why": "Deletes a folder; the links inside are kept.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -5654,6 +5799,12 @@
   "links__bulk-delete-trigger-link-folders": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "Only the folders go, the links stay.",
+      "may": [
+        "folderIds"
+      ]
+    },
     "why": "Deletes up to 100 folders; the links inside are kept.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -5661,7 +5812,6 @@
   "links__bulk-delete-trigger-links": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes up to 100 trigger links in one call.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -5683,7 +5833,6 @@
   "links__delete-link": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a link; in messages that people already have it no longer works.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5691,6 +5840,12 @@
   "links__delete-trigger-link-folder": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "Only the folder goes, the links stay.",
+      "may": [
+        "folderId"
+      ]
+    },
     "why": "Deletes a folder; the links inside are kept.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -5719,7 +5874,6 @@
   "locations-v3__DELETE-an-email-sms-template": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an email or text template that automations may use.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5775,7 +5929,6 @@
   "locations-v3__delete-custom-field": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a field, and with it what is stored in it for every contact.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5783,7 +5936,6 @@
   "locations-v3__delete-custom-value": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a custom value that pages and messages may use.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5791,7 +5943,6 @@
   "locations-v3__delete-custom-value-v-3": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a custom value that pages and messages may use.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -5799,7 +5950,6 @@
   "locations-v3__delete-location": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the whole sub-account of a client.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5807,7 +5957,6 @@
   "locations-v3__delete-recurring-task": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a repeating task.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5815,7 +5964,6 @@
   "locations-v3__delete-tag": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a tag; automations and lists that use it may stop to work.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5823,9 +5971,6 @@
   "locations-v3__patch-location-features": {
     "class": "access",
     "confirm": true,
-    "per": [
-      "disable"
-    ],
     "why": "Switches features of the sub-account on or off.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -5910,7 +6055,6 @@
   "locations__DELETE-an-email-sms-template": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an email or text template that automations may use.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5959,7 +6103,6 @@
   "locations__delete-custom-field": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a field, and with it what is stored in it for every contact.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5967,7 +6110,6 @@
   "locations__delete-custom-value": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a custom value that pages and messages may use.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5975,7 +6117,6 @@
   "locations__delete-location": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the whole sub-account of a client.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5983,7 +6124,6 @@
   "locations__delete-recurring-task": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a repeating task.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5991,7 +6131,6 @@
   "locations__delete-tag": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a tag; automations and lists that use it may stop to work.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -6062,7 +6201,6 @@
   "marketplace-v3__charge": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Charges the wallet of the sub-account.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -6070,7 +6208,6 @@
   "marketplace-v3__deleteCharge": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a charge of the sub-account's wallet.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -6085,7 +6222,6 @@
   "marketplace-v3__uninstall-application": {
     "class": "access",
     "confirm": true,
-    "strict": true,
     "why": "Uninstalls an app; everything that uses it stops.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -6093,7 +6229,6 @@
   "marketplace__charge": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Charges the wallet of the sub-account.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -6101,7 +6236,6 @@
   "marketplace__deleteCharge": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a charge of the sub-account's wallet.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -6116,7 +6250,6 @@
   "marketplace__uninstall-application": {
     "class": "access",
     "confirm": true,
-    "strict": true,
     "why": "Uninstalls an app; everything that uses it stops.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -6124,7 +6257,6 @@
   "medias-v3__bulk-delete-media-objects": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Moves many files to the trash; pages that show them can break.",
     "look": {
       "action": "medias-v3__fetch-media-content",
@@ -6170,7 +6302,6 @@
   "medias-v3__delete-media-content": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a file or a folder; pages that show it can break.",
     "look": {
       "action": "medias-v3__fetch-media-content",
@@ -6212,7 +6343,6 @@
   "medias__bulk-delete-media-objects": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Moves many files to the trash; pages that show them can break.",
     "look": {
       "action": "medias-v3__fetch-media-content",
@@ -6258,7 +6388,6 @@
   "medias__delete-media-content": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a file or a folder; pages that show it can break.",
     "look": {
       "action": "medias-v3__fetch-media-content",
@@ -6363,7 +6492,6 @@
   "objects-v3__delete-note": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a note.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -6371,7 +6499,6 @@
   "objects-v3__delete-object-record": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a record of a custom object or a company.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -6471,7 +6598,6 @@
   "objects__delete-note": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a note.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -6479,7 +6605,6 @@
   "objects__delete-object-record": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a record of a custom object or a company.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -6544,10 +6669,19 @@
   "opportunities-v3__Upsert-opportunity": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "pipelineId",
-      "pipelineStageId"
-    ],
+    "light": {
+      "why": "Opportunities put in the same stage with the same status are one act.",
+      "may": [
+        "id",
+        "name",
+        "contactId",
+        "monetaryValue",
+        "forecastExpectedCloseDate",
+        "forecastProbability",
+        "assignedTo",
+        "customFields"
+      ]
+    },
     "why": "Creates an opportunity, or changes the one that exists. A published automation that starts on it starts at once and can message the contact. Leave status and stage out when they do not change.",
     "look": {
       "action": "opportunities-v3__search-opportunity",
@@ -6583,10 +6717,18 @@
   "opportunities-v3__create-opportunity": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "pipelineId",
-      "pipelineStageId"
-    ],
+    "light": {
+      "why": "Opportunities put in the same stage with the same status are one act.",
+      "may": [
+        "name",
+        "contactId",
+        "monetaryValue",
+        "forecastExpectedCloseDate",
+        "forecastProbability",
+        "assignedTo",
+        "customFields"
+      ]
+    },
     "why": "Puts an opportunity in a stage of a pipeline. A published automation that starts on it starts at once and can message the contact.",
     "look": {
       "action": "opportunities-v3__search-opportunity",
@@ -6608,9 +6750,6 @@
   "opportunities-v3__create-pipeline-permissions": {
     "class": "access",
     "confirm": true,
-    "per": [
-      "overrides"
-    ],
     "why": "Sets which users can see and edit a pipeline.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -6625,7 +6764,6 @@
   "opportunities-v3__delete-lost-reason": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a lost reason.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -6633,7 +6771,6 @@
   "opportunities-v3__delete-opportunity": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an opportunity; it can be restored.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -6641,7 +6778,6 @@
   "opportunities-v3__delete-pipeline": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a pipeline and every opportunity in it for good.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -6656,6 +6792,12 @@
   "opportunities-v3__delete-smart-filter": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "A smart filter can be restored.",
+      "may": [
+        "id"
+      ]
+    },
     "why": "Deletes a smart filter; it can be restored.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -6685,6 +6827,12 @@
   "opportunities-v3__remove-followers-opportunity": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "Taking the same team members off a list of opportunities is one act, and they can be put back.",
+      "may": [
+        "id"
+      ]
+    },
     "why": "Removes team members who follow the opportunity.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -6727,10 +6875,18 @@
   "opportunities-v3__update-opportunity": {
     "class": "write",
     "confirm": false,
-    "per": [
-      "pipelineId",
-      "pipelineStageId"
-    ],
+    "light": {
+      "why": "Moving a list of opportunities to the same stage or status is one act.",
+      "may": [
+        "id",
+        "name",
+        "monetaryValue",
+        "forecastExpectedCloseDate",
+        "forecastProbability",
+        "assignedTo",
+        "customFields"
+      ]
+    },
     "why": "Changes an opportunity.",
     "sideEffect": "an automation of the sub-account that starts on this change starts, and it can message the contact.",
     "when": {
@@ -6748,6 +6904,12 @@
   "opportunities-v3__update-opportunity-status": {
     "class": "send",
     "confirm": true,
+    "light": {
+      "why": "Giving a list of opportunities the same status is one act.",
+      "may": [
+        "id"
+      ]
+    },
     "why": "Marks an opportunity as open, won, lost or abandoned. A published automation that starts on it starts at once and can message the contact.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -6755,7 +6917,6 @@
   "opportunities-v3__update-pipeline": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Changes a pipeline. A stage that you leave out of `stages` is removed.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -6763,9 +6924,6 @@
   "opportunities-v3__update-pipeline-permissions": {
     "class": "access",
     "confirm": true,
-    "per": [
-      "overrides"
-    ],
     "why": "Changes which users can see and edit a pipeline.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -6787,10 +6945,18 @@
   "opportunities__Upsert-opportunity": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "pipelineId",
-      "pipelineStageId"
-    ],
+    "light": {
+      "why": "Opportunities put in the same stage with the same status are one act.",
+      "may": [
+        "id",
+        "name",
+        "contactId",
+        "monetaryValue",
+        "forecastExpectedCloseDate",
+        "forecastProbability",
+        "assignedTo"
+      ]
+    },
     "why": "Creates an opportunity, or changes the one that exists. A published automation that starts on it starts at once and can message the contact. Leave status and stage out when they do not change.",
     "look": {
       "action": "opportunities-v3__search-opportunity",
@@ -6819,10 +6985,18 @@
   "opportunities__create-opportunity": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "pipelineId",
-      "pipelineStageId"
-    ],
+    "light": {
+      "why": "Opportunities put in the same stage with the same status are one act.",
+      "may": [
+        "name",
+        "contactId",
+        "monetaryValue",
+        "forecastExpectedCloseDate",
+        "forecastProbability",
+        "assignedTo",
+        "customFields"
+      ]
+    },
     "why": "Puts an opportunity in a stage of a pipeline. A published automation that starts on it starts at once and can message the contact.",
     "look": {
       "action": "opportunities-v3__search-opportunity",
@@ -6851,7 +7025,6 @@
   "opportunities__delete-lost-reason": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a lost reason.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -6859,7 +7032,6 @@
   "opportunities__delete-opportunity": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an opportunity; it can be restored.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -6867,7 +7039,6 @@
   "opportunities__delete-pipeline": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a pipeline and every opportunity in it for good.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -6875,6 +7046,12 @@
   "opportunities__delete-smart-filter": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "A smart filter can be restored.",
+      "may": [
+        "id"
+      ]
+    },
     "why": "Deletes a smart filter; it can be restored.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -6882,6 +7059,12 @@
   "opportunities__remove-followers-opportunity": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "Taking the same team members off a list of opportunities is one act, and they can be put back.",
+      "may": [
+        "id"
+      ]
+    },
     "why": "Removes team members who follow the opportunity.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -6910,10 +7093,18 @@
   "opportunities__update-opportunity": {
     "class": "write",
     "confirm": false,
-    "per": [
-      "pipelineId",
-      "pipelineStageId"
-    ],
+    "light": {
+      "why": "Moving a list of opportunities to the same stage or status is one act.",
+      "may": [
+        "id",
+        "name",
+        "monetaryValue",
+        "forecastExpectedCloseDate",
+        "forecastProbability",
+        "assignedTo",
+        "customFields"
+      ]
+    },
     "why": "Changes an opportunity.",
     "sideEffect": "an automation of the sub-account that starts on this change starts, and it can message the contact.",
     "when": {
@@ -6931,6 +7122,12 @@
   "opportunities__update-opportunity-status": {
     "class": "send",
     "confirm": true,
+    "light": {
+      "why": "Giving a list of opportunities the same status is one act.",
+      "may": [
+        "id"
+      ]
+    },
     "why": "Marks an opportunity as open, won, lost or abandoned. A published automation that starts on it starts at once and can message the contact.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -6938,7 +7135,6 @@
   "opportunities__update-pipeline": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Changes a pipeline. A stage that you leave out of `stages` is removed.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -6960,10 +7156,6 @@
   "payments-v3__create-coupon": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "usageLimit",
-      "limitPerCustomer"
-    ],
     "why": "Creates a discount that customers can use.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -6991,11 +7183,6 @@
   "payments-v3__create-order-fulfillment": {
     "class": "send",
     "confirm": true,
-    "strictUnless": {
-      "notifyCustomer": [
-        false
-      ]
-    },
     "why": "Marks an order as shipped and can tell the customer (`notifyCustomer`).",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7016,7 +7203,6 @@
   "payments-v3__delete-coupon": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a discount for good.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7057,10 +7243,6 @@
   "payments-v3__update-coupon": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "usageLimit",
-      "limitPerCustomer"
-    ],
     "why": "Changes a discount that customers can use.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7075,10 +7257,6 @@
   "payments__create-coupon": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "usageLimit",
-      "limitPerCustomer"
-    ],
     "why": "Creates a discount that customers can use.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7106,11 +7284,6 @@
   "payments__create-order-fulfillment": {
     "class": "send",
     "confirm": true,
-    "strictUnless": {
-      "notifyCustomer": [
-        false
-      ]
-    },
     "why": "Marks an order as shipped and can tell the customer (`notifyCustomer`).",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7131,7 +7304,6 @@
   "payments__delete-coupon": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a discount for good.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7172,10 +7344,6 @@
   "payments__update-coupon": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "usageLimit",
-      "limitPerCustomer"
-    ],
     "why": "Changes a discount that customers can use.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7211,6 +7379,12 @@
   "performance-ai-v3__prompt-optimizer-replace-scenarios": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "The same test suite for a list of agents is one act.",
+      "may": [
+        "evaluationAgentId"
+      ]
+    },
     "why": "Replaces the whole test suite: a scenario left out is deleted.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -7218,7 +7392,6 @@
   "performance-ai-v3__prompt-optimizer-start-optimization": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Up to the set number of paid AI test rounds; the record carries the amount charged.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -7226,7 +7399,6 @@
   "performance-ai-v3__prompt-optimizer-start-run": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "A paid AI test run: the run's record carries the amount charged. The call's own text does not say so.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -7234,7 +7406,6 @@
   "phone-system-v3__purchase-number-for-location": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Buys a phone number, which costs money every month.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7242,7 +7413,6 @@
   "phone-system__purchase-phone-number": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Buys a phone number, which costs money every month.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7264,7 +7434,6 @@
   "products-v3__bulkUpdate": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Changes the price or the sale of many products, or deletes them.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7272,9 +7441,6 @@
   "products-v3__create-price-for-product": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "recurring"
-    ],
     "why": "Adds a price that buyers can pay.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7306,7 +7472,6 @@
   "products-v3__delete-price-by-id-for-product": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a price; nobody can buy at it any more.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7314,7 +7479,6 @@
   "products-v3__delete-product-by-id": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a product.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7322,7 +7486,6 @@
   "products-v3__delete-product-collection": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a group of products.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7330,7 +7493,6 @@
   "products-v3__delete-product-review": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the review of a buyer.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7352,9 +7514,6 @@
   "products-v3__update-price-by-id-for-product": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "recurring"
-    ],
     "why": "Changes the price that buyers pay.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7395,9 +7554,6 @@
   "products-v3__update-store-status": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "action"
-    ],
     "why": "Puts products in the public store or takes them out.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7419,7 +7575,6 @@
   "products__bulkUpdate": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Changes the price or the sale of many products, or deletes them.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7427,9 +7582,6 @@
   "products__create-price-for-product": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "recurring"
-    ],
     "why": "Adds a price that buyers can pay.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7461,7 +7613,6 @@
   "products__delete-price-by-id-for-product": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a price; nobody can buy at it any more.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7469,7 +7620,6 @@
   "products__delete-product-by-id": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a product.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7477,7 +7627,6 @@
   "products__delete-product-collection": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a group of products.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7485,7 +7634,6 @@
   "products__delete-product-review": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the review of a buyer.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7507,9 +7655,6 @@
   "products__update-price-by-id-for-product": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "recurring"
-    ],
     "why": "Changes the price that buyers pay.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7550,9 +7695,6 @@
   "products__update-store-status": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "action"
-    ],
     "why": "Puts products in the public store or takes them out.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7623,7 +7765,6 @@
   "projects-v3__delete-projects-folder": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a folder and its lists.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7638,7 +7779,6 @@
   "projects-v3__delete-projects-list": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a list; its tasks can go with it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7653,7 +7793,6 @@
   "projects-v3__delete-projects-recurring-task": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a repeating task; no new ones are created.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7661,7 +7800,6 @@
   "projects-v3__delete-projects-space": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a space with its folders and lists.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7676,7 +7814,6 @@
   "projects-v3__delete-projects-task": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a task.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7684,7 +7821,6 @@
   "projects-v3__delete-projects-task-comment": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a comment.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7692,6 +7828,12 @@
   "projects-v3__remove-projects-list-task": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "The task stays, it only leaves a second list.",
+      "may": [
+        "taskId"
+      ]
+    },
     "why": "Takes a task out of a second list; the task stays.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7713,10 +7855,6 @@
   "projects-v3__update-projects-folder": {
     "class": "access",
     "confirm": true,
-    "per": [
-      "isPrivate",
-      "userIds"
-    ],
     "why": "Changes a folder and who can see it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7724,10 +7862,6 @@
   "projects-v3__update-projects-list": {
     "class": "access",
     "confirm": true,
-    "per": [
-      "isPrivate",
-      "userIds"
-    ],
     "why": "Changes a list and who can see it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7742,10 +7876,6 @@
   "projects-v3__update-projects-space": {
     "class": "access",
     "confirm": true,
-    "per": [
-      "isPrivate",
-      "userIds"
-    ],
     "why": "Changes a space and who can see it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7767,6 +7897,12 @@
   "projects-v3__upsert-projects-space-statuses": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "The same statuses for a list of spaces are one act.",
+      "may": [
+        "spaceId"
+      ]
+    },
     "why": "Replaces every status of the space: one that you leave out is removed.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7837,7 +7973,6 @@
   "projects__delete-projects-folder": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a folder and its lists.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7852,7 +7987,6 @@
   "projects__delete-projects-list": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a list; its tasks can go with it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7867,7 +8001,6 @@
   "projects__delete-projects-recurring-task": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a repeating task; no new ones are created.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7875,7 +8008,6 @@
   "projects__delete-projects-space": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a space with its folders and lists.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7890,7 +8022,6 @@
   "projects__delete-projects-task": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a task.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7898,7 +8029,6 @@
   "projects__delete-projects-task-comment": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a comment.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7906,6 +8036,12 @@
   "projects__remove-projects-list-task": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "The task stays, it only leaves a second list.",
+      "may": [
+        "taskId"
+      ]
+    },
     "why": "Takes a task out of a second list; the task stays.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7927,10 +8063,6 @@
   "projects__update-projects-folder": {
     "class": "access",
     "confirm": true,
-    "per": [
-      "isPrivate",
-      "userIds"
-    ],
     "why": "Changes a folder and who can see it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7938,10 +8070,6 @@
   "projects__update-projects-list": {
     "class": "access",
     "confirm": true,
-    "per": [
-      "isPrivate",
-      "userIds"
-    ],
     "why": "Changes a list and who can see it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7956,10 +8084,6 @@
   "projects__update-projects-space": {
     "class": "access",
     "confirm": true,
-    "per": [
-      "isPrivate",
-      "userIds"
-    ],
     "why": "Changes a space and who can see it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7981,6 +8105,12 @@
   "projects__upsert-projects-space-statuses": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "The same statuses for a list of spaces are one act.",
+      "may": [
+        "spaceId"
+      ]
+    },
     "why": "Replaces every status of the space: one that you leave out is removed.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7988,7 +8118,6 @@
   "proposals-v3__send-documents-contracts": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Sends a document to the client, for example to sign it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -7996,7 +8125,6 @@
   "proposals-v3__send-documents-contracts-template": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Makes a document from a template and sends it to the client.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -8004,7 +8132,6 @@
   "proposals__send-documents-contracts": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Sends a document to the client, for example to sign it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -8012,7 +8139,6 @@
   "proposals__send-documents-contracts-template": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Makes a document from a template and sends it to the client.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -8027,7 +8153,6 @@
   "saas-api__bulk-disable-saas": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Ends the paid plan of many sub-accounts at once.",
     "look": {
       "action": "saas-v3__get-saas-locations",
@@ -8041,7 +8166,6 @@
   "saas-api__bulk-disable-saas-deprecated": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Ends the paid plan of many sub-accounts at once.",
     "look": {
       "action": "saas-v3__get-saas-locations",
@@ -8055,7 +8179,6 @@
   "saas-api__bulk-enable-saas": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Puts many sub-accounts on a paid plan at once.",
     "look": {
       "action": "saas-v3__get-saas-locations",
@@ -8069,7 +8192,6 @@
   "saas-api__bulk-enable-saas-deprecated": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Puts many sub-accounts on a paid plan at once.",
     "look": {
       "action": "saas-v3__get-saas-locations",
@@ -8083,9 +8205,6 @@
   "saas-api__enable-saas-location": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "saasPlanId"
-    ],
     "why": "Puts the sub-account on a paid plan.",
     "look": {
       "action": "saas-v3__get-location-subscription",
@@ -8100,9 +8219,6 @@
   "saas-api__enable-saas-location-deprecated": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "saasPlanId"
-    ],
     "why": "Puts the sub-account on a paid plan.",
     "look": {
       "action": "saas-v3__get-location-subscription",
@@ -8159,7 +8275,6 @@
   "saas-api__update-location-wallet-balance": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Changes the balance or the free credit of a sub-account's wallet.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -8167,10 +8282,6 @@
   "saas-api__update-rebilling": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "product",
-      "locationIds"
-    ],
     "why": "Changes the prices at which the agency bills many sub-accounts again.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -8178,10 +8289,6 @@
   "saas-api__update-rebilling-deprecated": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "product",
-      "locationIds"
-    ],
     "why": "Changes the prices at which the agency bills many sub-accounts again.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -8210,7 +8317,6 @@
   "saas-v3__bulk-disable-saas": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Ends the paid plan of many sub-accounts at once.",
     "look": {
       "action": "saas-v3__get-saas-locations",
@@ -8224,7 +8330,6 @@
   "saas-v3__bulk-disable-saas-deprecated": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Ends the paid plan of many sub-accounts at once.",
     "look": {
       "action": "saas-v3__get-saas-locations",
@@ -8238,7 +8343,6 @@
   "saas-v3__bulk-enable-saas": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Puts many sub-accounts on a paid plan at once.",
     "look": {
       "action": "saas-v3__get-saas-locations",
@@ -8252,7 +8356,6 @@
   "saas-v3__bulk-enable-saas-deprecated": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Puts many sub-accounts on a paid plan at once.",
     "look": {
       "action": "saas-v3__get-saas-locations",
@@ -8266,9 +8369,6 @@
   "saas-v3__enable-saas-location": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "saasPlanId"
-    ],
     "why": "Puts the sub-account on a paid plan.",
     "look": {
       "action": "saas-v3__get-location-subscription",
@@ -8283,9 +8383,6 @@
   "saas-v3__enable-saas-location-deprecated": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "saasPlanId"
-    ],
     "why": "Puts the sub-account on a paid plan.",
     "look": {
       "action": "saas-v3__get-location-subscription",
@@ -8377,7 +8474,6 @@
   "saas-v3__update-location-wallet-balance": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Changes the balance or the free credit of a sub-account's wallet.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -8385,10 +8481,6 @@
   "saas-v3__update-rebilling": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "product",
-      "locationIds"
-    ],
     "why": "Changes the prices at which the agency bills many sub-accounts again.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -8396,10 +8488,6 @@
   "saas-v3__update-rebilling-deprecated": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "product",
-      "locationIds"
-    ],
     "why": "Changes the prices at which the agency bills many sub-accounts again.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -8407,7 +8495,6 @@
   "saas-v3__updateLocationWalletBalance": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Changes the balance or the free credit of a sub-account's wallet.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -8415,7 +8502,6 @@
   "self-healing-v3__self-healing-apply-agent-recommendation": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Replaces the live prompt of an agent that talks to customers.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -8423,7 +8509,6 @@
   "self-healing-v3__self-healing-generate-agent-expectations": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "The page asks for an acknowledgement that AI usage may be charged.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -8445,7 +8530,6 @@
   "self-healing-v3__self-healing-start-agent-run": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "The page asks for an acknowledgement that AI usage may be charged.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -8453,9 +8537,6 @@
   "self-healing-v3__self-healing-update-agent-health-settings": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "monitoringIntervalDays"
-    ],
     "why": "Sets the monthly AI budget and schedule for every agent of the sub-account.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -8463,9 +8544,6 @@
   "snapshots-v3__create-snapshot-share-link": {
     "class": "access",
     "confirm": true,
-    "per": [
-      "relationship_number"
-    ],
     "why": "Makes a link with which another agency or sub-account can load the snapshot.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -8473,9 +8551,6 @@
   "snapshots__create-snapshot-share-link": {
     "class": "access",
     "confirm": true,
-    "per": [
-      "relationship_number"
-    ],
     "why": "Makes a link with which another agency or sub-account can load the snapshot.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -8497,9 +8572,6 @@
   "social-listening-v3__create-topic-alert": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "cadence"
-    ],
     "why": "Emails a digest to the listed addresses every day or week.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -8507,7 +8579,6 @@
   "social-listening-v3__delete-topic": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Stops the topic and removes it.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -8515,7 +8586,6 @@
   "social-listening-v3__delete-topic-alert": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the email alert.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -8560,9 +8630,6 @@
   "social-listening-v3__update-topic-alert": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "cadence"
-    ],
     "why": "Changes who gets the emails, or starts them again.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -8619,7 +8686,6 @@
   "social-media-posting__bulk-delete-social-planner-posts": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes up to 50 posts in HighLevel; posts already on the network stay there.",
     "look": {
       "action": "social-planner-v3__get-posts",
@@ -8634,7 +8700,6 @@
   "social-media-posting__clone-queue-item": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Copies a queued post, so that it goes out twice; it needs an open edit session.",
     "look": {
       "action": "social-planner-v3__fetchQueueItems",
@@ -8648,7 +8713,6 @@
   "social-media-posting__create-comment": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Writes a public comment in the name of the business.",
     "look": {
       "action": "social-planner-v3__get-comment-list",
@@ -8663,6 +8727,12 @@
   "social-media-posting__create-like": {
     "class": "send",
     "confirm": true,
+    "light": {
+      "why": "A like can be taken back, and a list of comments on one network is one act.",
+      "may": [
+        "id"
+      ]
+    },
     "why": "Likes a public comment in the name of the business.",
     "look": {
       "action": "social-planner-v3__get-comment-list",
@@ -8677,7 +8747,6 @@
   "social-media-posting__create-post": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Creates a post for every account in the call. As scheduled or published it goes out in public; as draft it does not.",
     "look": {
       "action": "social-planner-v3__get-posts",
@@ -8710,7 +8779,6 @@
   "social-media-posting__create-queue-item": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Adds a post to a queue; with `directToQueue` it is in the live queue at once.",
     "look": {
       "action": "social-planner-v3__fetchQueueItems",
@@ -8738,7 +8806,6 @@
   "social-media-posting__delete-csv": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an import and all its posts.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -8746,7 +8813,6 @@
   "social-media-posting__delete-csv-post": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes one post of an import.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -8754,7 +8820,6 @@
   "social-media-posting__delete-current-active-post-and-schedule-next": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the planned post and plans the next one of the queue, which then goes out.",
     "look": {
       "action": "social-planner-v3__get-posts",
@@ -8769,6 +8834,12 @@
   "social-media-posting__delete-like": {
     "class": "send",
     "confirm": true,
+    "light": {
+      "why": "A like can be given again, and a list of comments on one network is one act.",
+      "may": [
+        "id"
+      ]
+    },
     "why": "Takes a public like back.",
     "look": {
       "action": "social-planner-v3__get-comment-list",
@@ -8783,7 +8854,6 @@
   "social-media-posting__delete-post": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a post.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -8791,7 +8861,6 @@
   "social-media-posting__delete-queue-item": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a post from a queue.",
     "look": {
       "action": "social-planner-v3__fetchQueueItems",
@@ -8805,7 +8874,6 @@
   "social-media-posting__delete-watermark": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a watermark; later posts no longer show it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -8813,6 +8881,13 @@
   "social-media-posting__discard-edit-session": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "Only changes that nobody has published go.",
+      "may": [
+        "queueId",
+        "sessionId"
+      ]
+    },
     "why": "Deletes every change of the edit session; the live queue stays as it is.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -8820,7 +8895,6 @@
   "social-media-posting__edit-post": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Changes a post, its time or its accounts; it can go out in public.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -8891,7 +8965,6 @@
   "social-media-posting__reset-queue-item": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Puts a queued post back to its first text and deletes your changes; without an edit session the live queue changes.",
     "look": {
       "action": "social-planner-v3__fetchQueueItems",
@@ -8905,7 +8978,6 @@
   "social-media-posting__save-edit-session": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Puts your changes in the live queue. A draft queue STARTS to publish, unless `keepInDraft` is true.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -8913,7 +8985,6 @@
   "social-media-posting__set-accounts": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Chooses the accounts on which every post of the import goes out.",
     "look": {
       "action": "social-planner-v3__get-upload-status",
@@ -8935,7 +9006,6 @@
   "social-media-posting__start-csv-finalize": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Schedules every post of the CSV for publishing.",
     "by": "read from GHL's doc page",
     "date": "2026-12-23"
@@ -8950,7 +9020,6 @@
   "social-media-posting__update-queue": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Starts, pauses or deletes a queue, or changes its times. An active queue publishes posts by itself, again and again.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -8958,7 +9027,6 @@
   "social-media-posting__update-queue-item": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Changes a post that waits in the queue; without an edit session the changed post goes out.",
     "look": {
       "action": "social-planner-v3__fetchQueueItems",
@@ -9000,7 +9068,6 @@
   "social-planner-v3__bulk-delete-social-planner-posts": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes up to 50 posts in HighLevel; posts already on the network stay there.",
     "look": {
       "action": "social-planner-v3__get-posts",
@@ -9015,7 +9082,6 @@
   "social-planner-v3__cloneQueueItem": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Copies a queued post, so that it goes out twice; it needs an open edit session.",
     "look": {
       "action": "social-planner-v3__fetchQueueItems",
@@ -9029,7 +9095,6 @@
   "social-planner-v3__create-comment": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Writes a public comment in the name of the business.",
     "look": {
       "action": "social-planner-v3__get-comment-list",
@@ -9044,6 +9109,12 @@
   "social-planner-v3__create-like": {
     "class": "send",
     "confirm": true,
+    "light": {
+      "why": "A like can be taken back, and a list of comments on one network is one act.",
+      "may": [
+        "id"
+      ]
+    },
     "why": "Likes a public comment in the name of the business.",
     "look": {
       "action": "social-planner-v3__get-comment-list",
@@ -9058,7 +9129,6 @@
   "social-planner-v3__create-post": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Creates a post for every account in the call. As scheduled or published it goes out in public; as draft it does not.",
     "look": {
       "action": "social-planner-v3__get-posts",
@@ -9098,7 +9168,6 @@
   "social-planner-v3__createQueueItem": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Adds a post to a queue; with `directToQueue` it is in the live queue at once.",
     "look": {
       "action": "social-planner-v3__fetchQueueItems",
@@ -9119,7 +9188,6 @@
   "social-planner-v3__delete-csv": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes an import and all its posts.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9127,7 +9195,6 @@
   "social-planner-v3__delete-csv-post": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes one post of an import.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9135,6 +9202,12 @@
   "social-planner-v3__delete-like": {
     "class": "send",
     "confirm": true,
+    "light": {
+      "why": "A like can be given again, and a list of comments on one network is one act.",
+      "may": [
+        "id"
+      ]
+    },
     "why": "Takes a public like back.",
     "look": {
       "action": "social-planner-v3__get-comment-list",
@@ -9149,7 +9222,6 @@
   "social-planner-v3__delete-post": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a post.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9157,7 +9229,6 @@
   "social-planner-v3__delete-watermark": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a watermark; later posts no longer show it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9165,7 +9236,6 @@
   "social-planner-v3__deleteCurrentActivePostAndScheduleNext": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the planned post and plans the next one of the queue, which then goes out.",
     "look": {
       "action": "social-planner-v3__get-posts",
@@ -9180,7 +9250,6 @@
   "social-planner-v3__deleteQueueItem": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a post from a queue.",
     "look": {
       "action": "social-planner-v3__fetchQueueItems",
@@ -9194,6 +9263,13 @@
   "social-planner-v3__discardEditSession": {
     "class": "delete",
     "confirm": true,
+    "light": {
+      "why": "Only changes that nobody has published go.",
+      "may": [
+        "queueId",
+        "sessionId"
+      ]
+    },
     "why": "Deletes every change of the edit session; the live queue stays as it is.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9201,7 +9277,6 @@
   "social-planner-v3__edit-post": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Changes a post, its time or its accounts; it can go out in public.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9272,7 +9347,6 @@
   "social-planner-v3__resetQueueItem": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Puts a queued post back to its first text and deletes your changes; without an edit session the live queue changes.",
     "look": {
       "action": "social-planner-v3__fetchQueueItems",
@@ -9286,7 +9360,6 @@
   "social-planner-v3__saveEditSession": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Puts your changes in the live queue. A draft queue STARTS to publish, unless `keepInDraft` is true.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9294,7 +9367,6 @@
   "social-planner-v3__set-accounts": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Chooses the accounts on which every post of the import goes out.",
     "look": {
       "action": "social-planner-v3__get-upload-status",
@@ -9309,7 +9381,6 @@
   "social-planner-v3__start-csv-finalize": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Schedules every post of the CSV for publishing.",
     "by": "read from GHL's doc page",
     "date": "2026-12-23"
@@ -9331,7 +9402,6 @@
   "social-planner-v3__updateQueue": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Starts, pauses or deletes a queue, or changes its times. An active queue publishes posts by itself, again and again.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9339,7 +9409,6 @@
   "social-planner-v3__updateQueueItem": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Changes a post that waits in the queue; without an edit session the changed post goes out.",
     "look": {
       "action": "social-planner-v3__fetchQueueItems",
@@ -9360,10 +9429,6 @@
   "store-v3__create-shipping-carrier": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "callbackUrl",
-      "services"
-    ],
     "why": "Adds a carrier whose address answers with the shipping price that buyers pay.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9371,11 +9436,6 @@
   "store-v3__create-shipping-rate": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "conditionType",
-      "minCondition",
-      "maxCondition"
-    ],
     "why": "Adds a shipping price that buyers pay.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9405,7 +9465,6 @@
   "store-v3__delete-shipping-carrier": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a carrier.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9413,7 +9472,6 @@
   "store-v3__delete-shipping-rate": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a shipping price.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9421,7 +9479,6 @@
   "store-v3__delete-shipping-zone": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a group of countries with its shipping prices.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9436,10 +9493,6 @@
   "store-v3__update-shipping-carrier": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "callbackUrl",
-      "services"
-    ],
     "why": "Changes a carrier whose address answers with the shipping price that buyers pay.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9447,11 +9500,6 @@
   "store-v3__update-shipping-rate": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "conditionType",
-      "minCondition",
-      "maxCondition"
-    ],
     "why": "Changes the shipping price that buyers pay.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9466,10 +9514,6 @@
   "store__create-shipping-carrier": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "callbackUrl",
-      "services"
-    ],
     "why": "Adds a carrier whose address answers with the shipping price that buyers pay.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9477,11 +9521,6 @@
   "store__create-shipping-rate": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "conditionType",
-      "minCondition",
-      "maxCondition"
-    ],
     "why": "Adds a shipping price that buyers pay.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9511,7 +9550,6 @@
   "store__delete-shipping-carrier": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a carrier.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9519,7 +9557,6 @@
   "store__delete-shipping-rate": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a shipping price.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9527,7 +9564,6 @@
   "store__delete-shipping-zone": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a group of countries with its shipping prices.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9542,10 +9578,6 @@
   "store__update-shipping-carrier": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "callbackUrl",
-      "services"
-    ],
     "why": "Changes a carrier whose address answers with the shipping price that buyers pay.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9553,11 +9585,6 @@
   "store__update-shipping-rate": {
     "class": "money",
     "confirm": true,
-    "per": [
-      "conditionType",
-      "minCondition",
-      "maxCondition"
-    ],
     "why": "Changes the shipping price that buyers pay.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9618,7 +9645,6 @@
   "ticketing-v3__delete-ticket": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Moves the ticket to the deleted view; only an admin in the app can restore it.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -9626,7 +9652,6 @@
   "ticketing-v3__delete-ticket-category": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the category for good.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -9634,7 +9659,6 @@
   "ticketing-v3__delete-ticket-priority": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the priority for good.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -9642,7 +9666,6 @@
   "ticketing-v3__delete-ticket-status": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the status for good.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -9723,10 +9746,6 @@
   "users-v3__create-user": {
     "class": "access",
     "confirm": true,
-    "per": [
-      "type",
-      "locationIds"
-    ],
     "why": "Gives a person a sign-in with a role, permissions and the sub-accounts they may enter.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -9734,7 +9753,6 @@
   "users-v3__delete-user": {
     "class": "access",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a user: the person can no longer sign in.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9749,10 +9767,6 @@
   "users-v3__update-user": {
     "class": "access",
     "confirm": true,
-    "per": [
-      "type",
-      "locationIds"
-    ],
     "why": "Can change a person's role, permissions, password and the sub-accounts they may enter.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -9760,10 +9774,6 @@
   "users__create-user": {
     "class": "access",
     "confirm": true,
-    "per": [
-      "type",
-      "locationIds"
-    ],
     "why": "Gives a person a sign-in with a role, permissions and the sub-accounts they may enter.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -9771,7 +9781,6 @@
   "users__delete-user": {
     "class": "access",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a user: the person can no longer sign in.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9786,10 +9795,6 @@
   "users__update-user": {
     "class": "access",
     "confirm": true,
-    "per": [
-      "type",
-      "locationIds"
-    ],
     "why": "Can change a person's role, permissions, password and the sub-accounts they may enter.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -9797,10 +9802,6 @@
   "voice-ai-v3__create-action": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "actionType",
-      "actionParameters"
-    ],
     "why": "Adds what a phone agent may do on a call: transfer it, send an SMS, start a workflow.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -9822,7 +9823,6 @@
   "voice-ai-v3__delete-action": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes what a phone agent may do on a call.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9830,7 +9830,6 @@
   "voice-ai-v3__delete-agent": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a phone agent for good; it stops answering at once.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9838,7 +9837,6 @@
   "voice-ai-v3__delete-agent-version": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a saved version for good.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -9846,7 +9844,6 @@
   "voice-ai-v3__discard-agent-version-draft": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes the draft and its unpublished changes for good.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -9861,7 +9858,6 @@
   "voice-ai-v3__make-agent-version-live": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Every new call runs the chosen version from then on.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -9869,10 +9865,6 @@
   "voice-ai-v3__patch-action": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "actionType",
-      "actionParameters"
-    ],
     "why": "Changes what a live phone agent does, for example the number it transfers to.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -9887,7 +9879,6 @@
   "voice-ai-v3__publish-agent-version-draft": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Every new call runs the draft from then on.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -9895,10 +9886,6 @@
   "voice-ai-v3__update-action": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "actionType",
-      "actionParameters"
-    ],
     "why": "Changes what a live phone agent does, for example the number it transfers to. The same change as patch-action.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -9920,10 +9907,6 @@
   "voice-ai__create-action": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "actionType",
-      "actionParameters"
-    ],
     "why": "Adds what a phone agent may do on a call: transfer it, send an SMS, start a workflow.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -9938,7 +9921,6 @@
   "voice-ai__delete-action": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes what a phone agent may do on a call.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9946,7 +9928,6 @@
   "voice-ai__delete-agent": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a phone agent for good; it stops answering at once.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9961,10 +9942,6 @@
   "voice-ai__update-action": {
     "class": "send",
     "confirm": true,
-    "per": [
-      "actionType",
-      "actionParameters"
-    ],
     "why": "Changes what a live phone agent does, for example the number it transfers to. The same change as patch-action.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -9972,7 +9949,6 @@
   "wallet-v3__add-complimentary-credits": {
     "class": "money",
     "confirm": true,
-    "strict": true,
     "why": "Gives a sub-account free credit in its wallet.",
     "look": {
       "action": "wallet-v3__list-wallet-transactions",
@@ -10000,7 +9976,6 @@
   "workflows-v3__delete-workflow": {
     "class": "delete",
     "confirm": true,
-    "strict": true,
     "why": "Deletes a workflow; contacts who are in it stop where they are.",
     "look": {
       "action": "workflows-v3__get-workflow-definition",
@@ -10022,7 +9997,6 @@
   "workflows-v3__update-workflow-definition": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Replaces a workflow in full: a step that you leave out is deleted. On a published one contacts get the new steps.",
     "look": {
       "action": "workflows-v3__get-workflow-definition",
@@ -10037,7 +10011,6 @@
   "workflows-v3__update-workflow-status": {
     "class": "send",
     "confirm": true,
-    "strict": true,
     "why": "Publishes a workflow, which then acts on contacts, or takes it back to draft.",
     "look": {
       "action": "workflows-v3__get-workflow-definition",

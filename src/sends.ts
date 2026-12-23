@@ -6,13 +6,15 @@
  * them had shown no question before. A lost answer was called an error, and an error invites a second send.
  *
  * A question opens a ticket for 30 minutes and one account.
- *  - Strict (`strict` in data/classed-writes.json: sends to people, posts, charges, deletes): for exactly these parameters, one use.
- *  - Light (all others that ask): for this command and this reason, so that 50 tags cost one question.
+ *  - Strict (all that sends, costs, opens access or deletes; risk.ts, needsOwnYes): for exactly these parameters, one use.
+ *  - Light (the written exceptions, and ordinary writes that ask): for this command and this reason, and for 50 calls at most, so that
+ *    one tag for 50 contacts costs one question.
  * It counts only for a call that arrives 5 seconds or more after the last question that went back, for this call or another. A call
  * that comes earlier gets its question again, and so starts the 5 seconds again. A client may run the calls of one message one
  * after another (Claude Code: 1.3 to 2 seconds apart, measured on 2026-12-24): twelve calls with confirm=true, or four questions
- * and then their four confirms, take longer than 5 seconds, and still nobody has read a question. Once a light yes has counted, the
- * calls under it wait for no other question.
+ * and then their four confirms, take longer than 5 seconds, and still nobody has read a question. When 5 seconds have gone by without
+ * a new question, all that are open count as read, and stay so: eight messages under one yes of the user all go out, also when a new
+ * question comes in between.
  */
 import type { CatalogAction } from "./types.js";
 
@@ -20,6 +22,8 @@ const MINUTE = 60_000;
 export const TICKET_MS = 30 * MINUTE;
 /** Nobody reads a question and says yes in less. */
 export const READ_MS = 5_000;
+/** So many calls go out under one light yes; then the question comes again, with this number. */
+export const MOST_PER_YES = 50;
 /** So long after a lost answer the same call asks first. */
 export const LOOK_FIRST_MS = 10 * MINUTE;
 /** GHL's pages name 24 hours for most keys, and no page names less. */
@@ -38,7 +42,7 @@ export interface Outcome { result: Answer; unknown: boolean }
 export interface Call { arrived: number; route: string; account: string; params: Params; reason: string | null; strict: boolean; keyHeader?: string; ownKey?: string }
 /** `shown` is what its question said, for a question that was read from GHL (question.ts). */
 export interface Ticket { giveBack(): void; release(): void; shown?: unknown; askedAt?: number }
-interface Past { at: number; state: "running" | "unknown" | "known"; status?: number; key?: string; params: Params; asked?: true; work?: Promise<Outcome>; kept?: true }
+interface Past { at: number; state: "running" | "unknown" | "known"; status?: number; key?: string; params: Params; asked?: "shown" | "read"; work?: Promise<Outcome>; kept?: true }
 
 /** The same for a v2 id and its v3 twin, whatever they call their parameters. */
 export const routeOf = (a: Pick<CatalogAction, "method" | "path">) => `${a.method.toUpperCase()} ${pathOf(a)}`;
@@ -78,7 +82,7 @@ const HOME: Record<string, string> = { "/calendars/events/appointments": "/calen
 const NOT_SURELY_NEW = new Set(["/conversations", "/calendars/{}/notifications"]);
 
 export class Sends {
-  private readonly questions = new Map<string, { until: number; shown?: unknown; counted?: true }>();
+  private readonly questions = new Map<string, { until: number; shown?: unknown; sent: number; read?: true }>();
   /** When the last question went back, for any call. */
   private lastAsked = -Infinity;
   private readonly past = new Map<string, Past>();
@@ -94,23 +98,35 @@ export class Sends {
   /** The question for this call was shown, or its preview. The wait starts now, also when it was shown before. */
   ask(c: Call, shown?: unknown): void {
     this.forget();
+    this.quiet(c.arrived);
     const t = this.now(), p = this.past.get(exact(c));
     if (c.reason !== null || p?.state === "unknown") this.lastAsked = t;
-    this.questions.set(ticketOf(c), { until: t + TICKET_MS, shown });
-    if (p?.state === "unknown") p.asked = true;
+    this.questions.set(ticketOf(c), { until: t + TICKET_MS, shown, sent: 0 });
+    if (p?.state === "unknown") p.asked = "shown";
+  }
+
+  /** A call that arrives 5 seconds or more after the last question: whoever sends it had the time to read all that are open. */
+  private quiet(arrived: number): void {
+    if (arrived < this.lastAsked + READ_MS) return;
+    for (const q of this.questions.values()) q.read = true;
+    for (const p of this.past.values()) if (p.asked) p.asked = "read";
   }
 
   /** May this call go out? Null means: show the question. A strict ticket is used up here; `giveBack` when nothing was sent. */
   take(c: Call, confirmed: boolean): Ticket | null {
-    const p = this.past.get(exact(c)), read = confirmed && c.arrived >= this.lastAsked + READ_MS;
+    this.quiet(c.arrived);
+    const p = this.past.get(exact(c));
     const lost = p?.state === "unknown" && !repeats(c, p) && this.now() - p.at < LOOK_FIRST_MS;
-    if (lost && !(read && p.asked)) return null;
+    if (lost && !(confirmed && p.asked === "read")) return null;
     if (c.reason === null) return { giveBack() {}, release: this.claim(c) };
     const id = ticketOf(c), q = this.questions.get(id);
-    if (!confirmed || !q || q.until < this.now() || !(read || q.counted)) return null;
-    if (c.strict) this.questions.delete(id); else q.counted = true;
-    return { giveBack: () => { this.questions.set(id, q); }, release: this.claim(c), shown: q.shown, askedAt: q.until - TICKET_MS };
+    if (!confirmed || !q?.read || q.until < this.now() || q.sent >= MOST_PER_YES) return null;
+    if (c.strict) this.questions.delete(id); else q.sent++;
+    return { giveBack: () => { if (c.strict) this.questions.set(id, q); else q.sent--; }, release: this.claim(c), shown: q.shown, askedAt: q.until - TICKET_MS };
   }
+
+  /** So many calls have gone out under the light yes for this one that it has ended. */
+  usedUp(c: Call): number { const q = c.strict || c.reason === null ? undefined : this.questions.get(ticketOf(c)); return q && q.until >= this.now() && q.sent >= MOST_PER_YES ? q.sent : 0; }
 
   private claim(c: Call): () => void {
     const id = exact(c); let open!: () => void;

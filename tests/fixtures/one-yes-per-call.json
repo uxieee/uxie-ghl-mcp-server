@@ -1,206 +1,284 @@
 {
- "strict, apart from DELETE": [
-  "PATCH /ad-publishing/linkedin/{}/status",
-  "PATCH /social-media-posting/{}/csv/{}",
-  "POST /ad-publishing/facebook/ads/{}/duplicate",
-  "POST /ad-publishing/facebook/ads/{}/resume",
-  "POST /ad-publishing/facebook/adsets/{}/duplicate",
-  "POST /ad-publishing/facebook/adsets/{}/resume",
-  "POST /ad-publishing/facebook/campaigns/{}/duplicate",
-  "POST /ad-publishing/facebook/campaigns/{}/publish",
-  "POST /ad-publishing/facebook/campaigns/{}/resume",
-  "POST /ad-publishing/google/ads/{}/publish",
-  "POST /ad-publishing/linkedin/ads/{}/publish",
-  "POST /affiliate-manager/affiliate-campaign/{}/affiliate/{}/move-campaign",
-  "POST /agent-studio/agent/versions/{}/publish",
-  "POST /agent-studio/agent/{}/execute",
-  "POST /agent-studio/managed-agents/{}/execute",
-  "POST /agent-studio/managed-agents/{}/publish",
-  "POST /agent-studio/managed-agents/{}/unpublish",
-  "POST /agent-studio/public-api/agents/{}/execute",
-  "POST /ai-builder-api/projects/{}/app-config/publish",
-  "POST /ai-builder-api/projects/{}/changes/apply",
-  "POST /ai-builder-api/projects/{}/infra/promote-to-production",
-  "POST /calendars/events/appointments",
-  "POST /contacts/bulk/tags/update/{}",
-  "POST /conversations/messages",
-  "POST /conversations/messages/review-reply",
-  "POST /emails/locations/{}/campaigns/emails/{}/resume",
-  "POST /emails/locations/{}/campaigns/emails/{}/schedule",
-  "POST /emails/locations/{}/campaigns/emails/{}/test",
-  "POST /emails/locations/{}/templates/{}/test",
-  "POST /emails/public/v2/locations/{}/campaigns/{}/schedule",
-  "POST /events-management/events/{}/attendees/{}/cancel",
-  "POST /events-management/events/{}/publish",
-  "POST /events-management/events/{}/unpublish",
-  "POST /invoices/estimate/{}/send",
-  "POST /invoices/schedule/{}/auto-payment",
-  "POST /invoices/schedule/{}/schedule",
-  "POST /invoices/schedule/{}/updateAndSchedule",
-  "POST /invoices/text2pay",
-  "POST /invoices/{}/send",
-  "POST /invoices/{}/void",
-  "POST /links/bulk/delete",
-  "POST /marketplace/billing/charges",
-  "POST /opportunities/pipelines/{}/duplicate",
-  "POST /performance-ai/prompt-optimizer/evaluation-agents/{}/optimizations",
-  "POST /performance-ai/prompt-optimizer/evaluation-agents/{}/runs",
-  "POST /phone-system/numbers/location/{}/purchase",
-  "POST /products/bulk-update",
-  "POST /proposals/document/send",
-  "POST /proposals/templates/send",
-  "POST /saas-api/public-api/bulk-disable-saas/{}",
-  "POST /saas-api/public-api/bulk-enable-saas/{}",
-  "POST /saas-api/public-api/companies/{}/locations/{}/wallet-balance/complimentary-credits",
-  "POST /saas/bulk-disable-saas/{}",
-  "POST /saas/bulk-enable-saas/{}",
-  "POST /saas/companies/{}/locations/{}/wallet-balance/complimentary-credits",
-  "POST /self-healing/{}/agents/{}/expectation-generations",
-  "POST /self-healing/{}/agents/{}/recommendations/{}/apply",
-  "POST /self-healing/{}/agents/{}/runs",
-  "POST /social-media-posting/category/queues/{}/create/item",
-  "POST /social-media-posting/category/queues/{}/edit/save",
-  "POST /social-media-posting/category/queues/{}/items/{}/clone",
-  "POST /social-media-posting/comments/{}",
-  "POST /social-media-posting/{}/posts",
-  "POST /social-media-posting/{}/posts/bulk-delete",
-  "POST /social-media-posting/{}/set-accounts",
-  "POST /voice-ai/agents/{}/versions/draft/publish",
-  "POST /voice-ai/agents/{}/versions/{}/make-live",
-  "POST /wallet/balance/complimentary-credits",
-  "PUT /ad-publishing/facebook/ads",
-  "PUT /ad-publishing/facebook/ads-v2",
-  "PUT /ad-publishing/facebook/adsets",
-  "PUT /ad-publishing/facebook/campaigns",
-  "PUT /ad-publishing/google/ads",
-  "PUT /ad-publishing/linkedin/ads",
-  "PUT /calendars/events/appointments/{}",
-  "PUT /medias/delete-files",
-  "PUT /opportunities/pipelines/{}",
-  "PUT /social-media-posting/category/queues/{}",
-  "PUT /social-media-posting/category/queues/{}/items/{}",
-  "PUT /social-media-posting/category/queues/{}/items/{}/reset",
-  "PUT /social-media-posting/{}/posts/{}",
-  "PUT /workflows/{}/definition",
-  "PUT /workflows/{}/status"
- ],
- "strict with a field": {
-  "POST /invoices/estimate": [
-   "sendEstimateDetails"
+ "sends or deletes, and one yes may cover several calls, which differ only in": {
+  "DELETE /ad-publishing/facebook/custom-audience/{}/member": [
+   "contactId"
   ],
-  "PUT /invoices/estimate/{}": [
-   "sendEstimateDetails"
+  "DELETE /associations/relations/{}": [
+   "relationId"
+  ],
+  "DELETE /calendars/schedules/{}/associations/{}": [
+   "calendarId"
+  ],
+  "DELETE /contacts/{}/campaigns/remove-all": [
+   "contactId"
+  ],
+  "DELETE /contacts/{}/campaigns/removeAll": [
+   "contactId"
+  ],
+  "DELETE /contacts/{}/campaigns/{}": [
+   "contactId"
+  ],
+  "DELETE /contacts/{}/followers": [
+   "contactId"
+  ],
+  "DELETE /contacts/{}/tags": [
+   "contactId"
+  ],
+  "DELETE /contacts/{}/workflow/{}": [
+   "contactId",
+   "eventStartTime"
+  ],
+  "DELETE /custom-fields/folder/{}": [
+   "id"
+  ],
+  "DELETE /links/folders/{}": [
+   "folderId"
+  ],
+  "DELETE /opportunities/smart-filters/{}": [
+   "id"
+  ],
+  "DELETE /opportunities/{}/followers": [
+   "id"
+  ],
+  "DELETE /projects/lists/{}/tasks/{}": [
+   "taskId"
+  ],
+  "DELETE /social-media-posting/comments/{}/{}/like": [
+   "id"
+  ],
+  "PATCH /events-management/events/{}/sponsor-tiers/{}": [
+   "sponsorTierId",
+   "title",
+   "sortOrder"
+  ],
+  "POST /contacts": [
+   "firstName",
+   "lastName",
+   "name",
+   "email",
+   "phone",
+   "gender",
+   "address1",
+   "city",
+   "state",
+   "postalCode",
+   "country",
+   "website",
+   "timezone",
+   "companyName",
+   "dateOfBirth",
+   "source",
+   "customFields",
+   "additionalEmails",
+   "additionalPhones",
+   "assignedTo"
+  ],
+  "POST /contacts/upsert": [
+   "firstName",
+   "lastName",
+   "name",
+   "email",
+   "phone",
+   "gender",
+   "address1",
+   "city",
+   "state",
+   "postalCode",
+   "country",
+   "website",
+   "timezone",
+   "companyName",
+   "dateOfBirth",
+   "source",
+   "customFields",
+   "assignedTo"
+  ],
+  "POST /contacts/{}/campaigns/{}": [
+   "contactId"
+  ],
+  "POST /contacts/{}/tags": [
+   "contactId"
+  ],
+  "POST /contacts/{}/workflow/{}": [
+   "contactId",
+   "eventStartTime"
+  ],
+  "POST /conversations/providers/live-chat/typing": [
+   "isTyping",
+   "visitorId",
+   "conversationId"
+  ],
+  "POST /courses/enrollments": [
+   "contactId"
+  ],
+  "POST /courses/products/{}/categories": [
+   "title",
+   "description",
+   "posterImage",
+   "sequenceNo",
+   "metadata"
+  ],
+  "POST /courses/products/{}/lessons": [
+   "categoryId",
+   "title",
+   "description",
+   "posterImage",
+   "sequenceNo",
+   "contentId",
+   "contentType",
+   "metaData"
+  ],
+  "POST /invoices": [
+   "name",
+   "title",
+   "contactDetails",
+   "invoiceNumber",
+   "issueDate",
+   "dueDate",
+   "items",
+   "discount",
+   "sentTo",
+   "termsNotes",
+   "attachments"
+  ],
+  "POST /invoices/estimate": [
+   "name",
+   "title",
+   "contactDetails",
+   "estimateNumber",
+   "issueDate",
+   "expiryDate",
+   "items",
+   "discount",
+   "sentTo",
+   "termsNotes",
+   "attachments"
+  ],
+  "POST /knowledge-bases/faqs": [
+   "question",
+   "answer"
+  ],
+  "POST /links/folders/bulk/delete": [
+   "folderIds"
+  ],
+  "POST /opportunities": [
+   "name",
+   "contactId",
+   "monetaryValue",
+   "forecastExpectedCloseDate",
+   "forecastProbability",
+   "assignedTo",
+   "customFields"
+  ],
+  "POST /opportunities/upsert": [
+   "id",
+   "name",
+   "contactId",
+   "monetaryValue",
+   "forecastExpectedCloseDate",
+   "forecastProbability",
+   "assignedTo"
+  ],
+  "POST /social-media-posting/category/queues/{}/edit/discard": [
+   "queueId",
+   "sessionId"
+  ],
+  "POST /social-media-posting/comments/{}/{}/like": [
+   "id"
+  ],
+  "PUT /affiliate-manager/{}/affiliates/{}": [
+   "affiliateId",
+   "affiliateFirstName",
+   "affiliateLastName",
+   "affiliateEmail",
+   "phoneNumber",
+   "websiteUrl",
+   "companyName",
+   "companyPhoneNumber",
+   "vatId",
+   "country",
+   "address",
+   "avatar",
+   "facebookUrl",
+   "twitterUrl",
+   "youtubeUrl",
+   "linkedInUrl",
+   "instagramUrl"
+  ],
+  "PUT /calendars/{}": [
+   "calendarId"
+  ],
+  "PUT /chat-widget/data/{}/{}": [
+   "id"
+  ],
+  "PUT /contacts/{}": [
+   "contactId",
+   "firstName",
+   "lastName",
+   "name",
+   "email",
+   "phone",
+   "gender",
+   "address1",
+   "city",
+   "state",
+   "postalCode",
+   "country",
+   "website",
+   "timezone",
+   "dateOfBirth",
+   "source",
+   "customFields",
+   "additionalEmails",
+   "additionalPhones",
+   "assignedTo"
+  ],
+  "PUT /courses/products/{}/categories/{}": [
+   "categoryId",
+   "title",
+   "description",
+   "posterImage",
+   "sequenceNo",
+   "metadata"
+  ],
+  "PUT /courses/products/{}/lessons/{}": [
+   "lessonId",
+   "categoryId",
+   "title",
+   "description",
+   "posterImage",
+   "sequenceNo",
+   "contentId",
+   "contentType",
+   "metaData"
+  ],
+  "PUT /opportunities/{}": [
+   "id",
+   "name",
+   "monetaryValue",
+   "forecastExpectedCloseDate",
+   "forecastProbability",
+   "assignedTo",
+   "customFields"
+  ],
+  "PUT /opportunities/{}/status": [
+   "id"
+  ],
+  "PUT /performance-ai/prompt-optimizer/evaluation-agents/{}/scenarios": [
+   "evaluationAgentId"
+  ],
+  "PUT /projects/spaces/{}/statuses": [
+   "spaceId"
   ]
  },
- "strict unless a field is calm": {
-  "POST /blogs/posts": {
-   "status": [
-    "DRAFT",
-    "ARCHIVED"
-   ]
-  },
-  "PUT /blogs/posts/{}": {
-   "status": [
-    "DRAFT",
-    "ARCHIVED"
-   ]
-  },
-  "POST /payments/orders/{}/fulfillments": {
-   "notifyCustomer": [
-    false
-   ]
-  }
- },
- "a yes for one value": {
-  "PUT /ad-publishing/facebook/custom-audience/{}/member/batch": [
-   "operationType",
-   "smartlistIds"
-  ],
-  "POST /ad-publishing/google/segments/offline-user-list-job": [
-   "smartListIds",
-   "userListId"
-  ],
-  "POST /ad-publishing/linkedin/{}/form": [
-   "state"
-  ],
+ "an ordinary write that needs a yes for each call": [
+  "POST /opportunities/pipelines/{}/duplicate"
+ ],
+ "an ordinary write whose yes also ends when one of these changes": {
   "POST /affiliate-manager/{}/affiliates": [
    "campaignId",
    "tier",
    "parentAffiliateId"
-  ],
-  "POST /affiliate-manager/{}/affiliate/{}/payout-method": [
-   "paypalEmail"
-  ],
-  "PUT /affiliate-manager/{}/affiliates/{}": [
-   "campaignId",
-   "tier",
-   "parentAffiliateId"
-  ],
-  "PUT /affiliate-manager/{}/commission/{}/status": [
-   "action"
-  ],
-  "PUT /affiliate-manager/{}/affiliate/{}/payout-method/{}": [
-   "paypalEmail"
-  ],
-  "PUT /calendars/{}/notifications/{}": [
-   "receiverType",
-   "additionalEmailIds",
-   "additionalPhoneNumbers",
-   "selectedUsers",
-   "channel"
-  ],
-  "POST /contacts/{}/campaigns/{}": [
-   "campaignId"
-  ],
-  "POST /contacts/{}/workflow/{}": [
-   "workflowId"
-  ],
-  "POST /contacts/{}/tags": [
-   "tags"
-  ],
-  "POST /contacts": [
-   "tags"
-  ],
-  "DELETE /contacts/{}/workflow/{}": [
-   "workflowId"
-  ],
-  "DELETE /contacts/{}/campaigns/{}": [
-   "campaignId"
-  ],
-  "DELETE /contacts/{}/tags": [
-   "tags"
-  ],
-  "PUT /contacts/{}": [
-   "tags",
-   "dnd",
-   "dndSettings",
-   "inboundDndSettings"
-  ],
-  "POST /contacts/upsert": [
-   "tags",
-   "dnd",
-   "dndSettings",
-   "inboundDndSettings"
-  ],
-  "PUT /conversation-ai/agents/{}": [
-   "channels",
-   "isPrimary"
-  ],
-  "POST /courses/enrollments": [
-   "offerId"
-  ],
-  "POST /courses/offers": [
-   "type",
-   "interval",
-   "intervalCount"
-  ],
-  "DELETE /courses/enrollments": [
-   "offerId"
-  ],
-  "PUT /courses/offers/{}": [
-   "type",
-   "interval",
-   "intervalCount"
   ],
   "POST /custom-menus": [
    "showOnCompany",
@@ -209,167 +287,6 @@
   "PUT /custom-menus/{}": [
    "showOnCompany",
    "showOnLocation"
-  ],
-  "POST /funnels/lookup/redirect": [
-   "target",
-   "action"
-  ],
-  "PATCH /funnels/lookup/redirect/{}": [
-   "target",
-   "action"
-  ],
-  "PATCH /locations/{}/features": [
-   "disable"
-  ],
-  "POST /opportunities": [
-   "pipelineId",
-   "pipelineStageId"
-  ],
-  "POST /opportunities/pipelines/permissions": [
-   "overrides"
-  ],
-  "PUT /opportunities/{}": [
-   "pipelineId",
-   "pipelineStageId"
-  ],
-  "PUT /opportunities/pipelines/{}/permissions": [
-   "overrides"
-  ],
-  "POST /opportunities/upsert": [
-   "pipelineId",
-   "pipelineStageId"
-  ],
-  "POST /payments/coupon": [
-   "usageLimit",
-   "limitPerCustomer"
-  ],
-  "PUT /payments/coupon": [
-   "usageLimit",
-   "limitPerCustomer"
-  ],
-  "POST /products/{}/price": [
-   "recurring"
-  ],
-  "PUT /products/{}/price/{}": [
-   "recurring"
-  ],
-  "POST /products/store/{}": [
-   "action"
-  ],
-  "PATCH /projects/folders/{}": [
-   "isPrivate",
-   "userIds"
-  ],
-  "PATCH /projects/lists/{}": [
-   "isPrivate",
-   "userIds"
-  ],
-  "PATCH /projects/spaces/{}": [
-   "isPrivate",
-   "userIds"
-  ],
-  "POST /saas/enable-saas/{}": [
-   "saasPlanId"
-  ],
-  "POST /saas/update-rebilling/{}": [
-   "product",
-   "locationIds"
-  ],
-  "PATCH /self-healing/settings": [
-   "monitoringIntervalDays"
-  ],
-  "POST /snapshots/share/link": [
-   "relationship_number"
-  ],
-  "POST /social-listening/topics/{}/alerts": [
-   "cadence"
-  ],
-  "PATCH /social-listening/topics/{}/alerts/{}": [
-   "cadence"
-  ],
-  "POST /store/shipping-carrier": [
-   "callbackUrl",
-   "services"
-  ],
-  "POST /store/shipping-zone/{}/shipping-rate": [
-   "conditionType",
-   "minCondition",
-   "maxCondition"
-  ],
-  "PUT /store/shipping-carrier/{}": [
-   "callbackUrl",
-   "services"
-  ],
-  "PUT /store/shipping-zone/{}/shipping-rate/{}": [
-   "conditionType",
-   "minCondition",
-   "maxCondition"
-  ],
-  "POST /users": [
-   "type",
-   "locationIds"
-  ],
-  "PUT /users/{}": [
-   "type",
-   "locationIds"
-  ],
-  "POST /voice-ai/actions": [
-   "actionType",
-   "actionParameters"
-  ],
-  "PATCH /voice-ai/actions/{}": [
-   "actionType",
-   "actionParameters"
-  ],
-  "PUT /voice-ai/actions/{}": [
-   "actionType",
-   "actionParameters"
-  ],
-  "POST /saas-api/public-api/enable-saas/{}": [
-   "saasPlanId"
-  ],
-  "POST /saas-api/public-api/update-rebilling/{}": [
-   "product",
-   "locationIds"
   ]
- },
- "deletes under a light ticket": [
-  "DELETE /ad-publishing/facebook/ad-accounts/{}",
-  "DELETE /ad-publishing/facebook/custom-audience/{}/member",
-  "DELETE /ad-publishing/facebook/integration",
-  "DELETE /ad-publishing/facebook/page",
-  "DELETE /ad-publishing/google/ad-accounts/{}",
-  "DELETE /ad-publishing/linkedin/ad-account",
-  "DELETE /associations/relations/{}",
-  "DELETE /calendars/schedules/{}/associations/{}",
-  "DELETE /contacts/{}/campaigns/remove-all",
-  "DELETE /contacts/{}/campaigns/removeAll",
-  "DELETE /contacts/{}/campaigns/{}",
-  "DELETE /contacts/{}/followers",
-  "DELETE /contacts/{}/tags",
-  "DELETE /contacts/{}/workflow/{}",
-  "DELETE /conversations/messages/email/{}/schedule",
-  "DELETE /conversations/messages/{}/schedule",
-  "DELETE /courses/enrollments",
-  "DELETE /custom-fields/folder/{}",
-  "DELETE /links/folders/{}",
-  "DELETE /opportunities/pipelines/{}/permissions",
-  "DELETE /opportunities/smart-filters/{}",
-  "DELETE /opportunities/{}/followers",
-  "DELETE /payments/custom-provider/provider",
-  "DELETE /projects/folders/{}/users/{}",
-  "DELETE /projects/lists/{}/tasks/{}",
-  "DELETE /projects/lists/{}/users/{}",
-  "DELETE /projects/spaces/{}/users/{}",
-  "DELETE /social-media-posting/comments/{}/{}/like",
-  "DELETE /social-media-posting/{}/accounts/{}",
-  "PATCH /events-management/events/{}/sponsor-tiers/{}",
-  "POST /links/folders/bulk/delete",
-  "POST /social-media-posting/category/queues/{}/edit/discard",
-  "PUT /affiliate-manager/{}/affiliates/{}",
-  "PUT /calendars/{}",
-  "PUT /chat-widget/data/{}/{}",
-  "PUT /performance-ai/prompt-optimizer/evaluation-agents/{}/scenarios",
-  "PUT /projects/spaces/{}/statuses"
- ]
+ }
 }

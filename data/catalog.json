@@ -244,10 +244,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "operationType",
-          "smartlistIds"
-        ],
         "why": "Adds or removes many contacts of a Facebook advert audience; their details go to Meta."
       }
     },
@@ -832,7 +828,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a Facebook advert.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -928,7 +923,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a Facebook ad set.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -980,7 +974,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a Facebook campaign.",
         "look": {
           "action": "ad-publishing-v3__fb-get-campaign",
@@ -1033,7 +1026,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a Facebook advert audience."
       }
     },
@@ -1152,7 +1144,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Copies a Facebook advert; a copy that runs spends money.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -1204,7 +1195,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Copies a Facebook ad set with its budget; a copy that runs spends money.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -1256,7 +1246,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Copies a Facebook campaign with its budget; a copy that runs spends money.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -2371,7 +2360,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Puts a Facebook campaign live: it starts to spend money.",
         "look": {
           "action": "ad-publishing-v3__fb-get-campaign-publishing-progress",
@@ -2437,6 +2425,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "Taking a list of contacts out of one audience is one act, and they can be put back.",
+          "may": [
+            "contactId"
+          ]
+        },
         "why": "Takes one contact out of a Facebook advert audience."
       }
     },
@@ -2481,7 +2475,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Starts a paused Facebook advert again: it spends money.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -2533,7 +2526,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Starts a paused Facebook ad set again: it spends money.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -2585,7 +2577,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Starts a paused Facebook campaign again: it spends money.",
         "look": {
           "action": "ad-publishing-v3__fb-get-campaign",
@@ -2998,7 +2989,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Creates or changes a Facebook advert, also one that is running.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -3495,7 +3485,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Creates or changes a Facebook ad set: its budget, times and audience.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -3654,7 +3643,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Creates or changes a Facebook campaign, also one that is running.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -3833,10 +3821,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "smartListIds",
-          "userListId"
-        ],
         "why": "Uploads people's details to a Google advert list."
       }
     },
@@ -3923,7 +3907,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes what Google Ads counts as a result."
       }
     },
@@ -3970,7 +3953,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a group of people for Google adverts."
       }
     },
@@ -5051,7 +5033,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Puts a Google advert live: it starts to spend money.",
         "look": {
           "action": "ad-publishing-v3__google-get-publishing-progress",
@@ -7301,7 +7282,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Creates or changes a whole Google campaign, its budget included."
       }
     },
@@ -8630,9 +8610,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "state"
-        ],
         "why": "Creates a lead form in the LinkedIn advert account."
       }
     },
@@ -9143,7 +9120,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Puts a LinkedIn campaign live: it starts to spend money."
       }
     },
@@ -9265,7 +9241,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Stops a LinkedIn advert or starts it again; a started one spends money.",
         "look": {
           "action": "ad-publishing-v3__li-get-campaign-group",
@@ -9921,7 +9896,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Creates or changes a LinkedIn campaign, its budget included."
       }
     },
@@ -10546,9 +10520,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "paypalEmail"
-        ],
         "why": "Stores where an affiliate is paid: a PayPal address or a bank account."
       }
     },
@@ -10585,7 +10556,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a file or folder of the affiliate media."
       }
     },
@@ -10622,7 +10592,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a commission and changes its payout.",
         "look": {
           "action": "affiliate-manager-v3__list-commissions",
@@ -10672,7 +10641,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a customer of an affiliate."
       }
     },
@@ -10716,7 +10684,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the account to which an affiliate is paid."
       }
     },
@@ -11479,7 +11446,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Enrols the affiliate in another campaign and can send them a welcome email (`sendWelcomeEmail`)."
       }
     },
@@ -11623,11 +11589,28 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "per": [
-          "campaignId",
-          "tier",
-          "parentAffiliateId"
-        ],
+        "light": {
+          "why": "Correcting the details of a list of affiliates; campaign, tier and parent must stay the same.",
+          "may": [
+            "affiliateId",
+            "affiliateFirstName",
+            "affiliateLastName",
+            "affiliateEmail",
+            "phoneNumber",
+            "websiteUrl",
+            "companyName",
+            "companyPhoneNumber",
+            "vatId",
+            "country",
+            "address",
+            "avatar",
+            "facebookUrl",
+            "twitterUrl",
+            "youtubeUrl",
+            "linkedInUrl",
+            "instagramUrl"
+          ]
+        },
         "why": "Replaces the whole affiliate: a field you leave out is cleared."
       }
     },
@@ -11912,9 +11895,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "action"
-        ],
         "why": "Changes a commission and its payout, for example to approved or paid.",
         "look": {
           "action": "affiliate-manager-v3__list-commissions",
@@ -12140,9 +12120,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "paypalEmail"
-        ],
         "why": "Changes the account to which an affiliate is paid."
       }
     },
@@ -12442,7 +12419,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an agent and all its versions."
       }
     },
@@ -12553,7 +12529,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Runs a live agent: it can act on contacts and use paid AI."
       }
     },
@@ -12667,7 +12642,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Runs a live agent: it can act on contacts and use paid AI."
       }
     },
@@ -12751,7 +12725,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Runs a live Managed Agent for one turn: it can act on contacts and use paid AI."
       }
     },
@@ -13097,7 +13070,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Puts a draft version of an agent live."
       }
     },
@@ -13149,7 +13121,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Puts the agent live: its triggers and reply channels start to act on contacts."
       }
     },
@@ -13306,7 +13277,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Takes a live agent down: its triggers stop and scheduled runs are cancelled."
       }
     },
@@ -13696,7 +13666,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a kind of link and every link of that kind between records."
       }
     },
@@ -13732,6 +13701,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "Only the link goes, both records stay.",
+          "may": [
+            "relationId"
+          ]
+        },
         "why": "Deletes the link between two records.",
         "look": {
           "action": "associations-v3__get-relations-by-record-id",
@@ -14153,12 +14128,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strictUnless": {
-          "status": [
-            "DRAFT",
-            "ARCHIVED"
-          ]
-        },
         "why": "Creates a blog post; with the status published it is public at once.",
         "look": {
           "action": "blogs-v3__get-blog-post",
@@ -14620,12 +14589,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strictUnless": {
-          "status": [
-            "DRAFT",
-            "ARCHIVED"
-          ]
-        },
         "why": "Changes a blog post; on a published post visitors see it at once.",
         "look": {
           "action": "blogs-v3__get-blog-post-by-id",
@@ -15002,7 +14965,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a brand voice."
       }
     },
@@ -15038,7 +15000,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a design kit."
       }
     },
@@ -15681,7 +15642,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a company."
       }
     },
@@ -15993,7 +15953,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Runs the sub-account's appointment automations, which can message the client.",
         "look": {
           "action": "contacts-v3__get-appointments-for-contact",
@@ -18210,7 +18169,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a note of an appointment."
       }
     },
@@ -18239,7 +18197,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the calendar; nobody can book there any more."
       }
     },
@@ -18282,7 +18239,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a room or a piece of equipment."
       }
     },
@@ -18318,7 +18274,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an appointment or a blocked time.",
         "look": {
           "action": "calendars-v3__get-appointment",
@@ -18360,7 +18315,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a message that the calendar sends by itself."
       }
     },
@@ -18389,7 +18343,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a calendar group; its booking page is gone."
       }
     },
@@ -18418,7 +18371,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes working hours for good."
       }
     },
@@ -18447,7 +18399,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the booking of a contact."
       }
     },
@@ -18476,7 +18427,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a service; nobody can book it any more."
       }
     },
@@ -18505,7 +18455,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a place where services are given."
       }
     },
@@ -18682,7 +18631,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Runs the sub-account's appointment automations, which can message the client.",
         "unless": {
           "param": "toNotify",
@@ -19609,6 +19557,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "Taking one schedule away from a list of calendars is one act, and it can be given back.",
+          "may": [
+            "calendarId"
+          ]
+        },
         "why": "Takes the working hours away from a calendar, which changes when people can book."
       }
     },
@@ -20513,6 +20467,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "The same change for a list of calendars is one act.",
+          "may": [
+            "calendarId"
+          ]
+        },
         "why": "Changes a calendar: read it first. Opening hours that you leave out are emptied. Send the slot fields along too; on a class calendar they were reset once. It can also switch the calendar or its messages on or off."
       }
     },
@@ -20948,13 +20908,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "receiverType",
-          "additionalEmailIds",
-          "additionalPhoneNumbers",
-          "selectedUsers",
-          "channel"
-        ],
         "why": "Changes a message that the calendar sends by itself, or switches it on or off."
       }
     },
@@ -22684,7 +22637,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a chat widget; it disappears from the website.",
         "look": {
           "action": "chat-widget-v3__getChatWidget",
@@ -24680,6 +24632,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "The same change for a list of widgets is one act.",
+          "may": [
+            "id"
+          ]
+        },
         "why": "Replaces the whole chat widget on the website; a setting you leave out is lost."
       }
     },
@@ -24844,7 +24802,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Carries out the planned change in the app and in the sub-account."
       }
     },
@@ -25856,7 +25813,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Publishes the app on its public address and on every domain attached to it."
       }
     },
@@ -25912,7 +25868,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Publishes the app's settings and screens to the people who have it installed."
       }
     },
@@ -26408,9 +26363,12 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "campaignId"
-        ],
+        "light": {
+          "why": "Putting a list of contacts in one campaign is one act.",
+          "may": [
+            "contactId"
+          ]
+        },
         "why": "Puts the contact in a campaign, which can start messages to them."
       }
     },
@@ -26459,9 +26417,13 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "workflowId"
-        ],
+        "light": {
+          "why": "Starting one workflow for a list of contacts is one act.",
+          "may": [
+            "contactId",
+            "eventStartTime"
+          ]
+        },
         "why": "Starts the workflow for this contact: its next steps can text or email them.",
         "look": {
           "action": "workflows-v3__get-workflow-logs",
@@ -26625,9 +26587,12 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "tags"
-        ],
+        "light": {
+          "why": "Tagging a list of contacts with the same tags is one act for the person who asks for it.",
+          "may": [
+            "contactId"
+          ]
+        },
         "why": "Adds tags. Every published automation that starts on such a tag starts at once and can text or email the contact."
       }
     },
@@ -27566,9 +27531,31 @@
       "classed": {
         "class": "write",
         "confirm": false,
-        "per": [
-          "tags"
-        ],
+        "light": {
+          "why": "An import of contacts with the same tags is one act; tags and do-not-disturb must stay the same.",
+          "may": [
+            "firstName",
+            "lastName",
+            "name",
+            "email",
+            "phone",
+            "gender",
+            "address1",
+            "city",
+            "state",
+            "postalCode",
+            "country",
+            "website",
+            "timezone",
+            "companyName",
+            "dateOfBirth",
+            "source",
+            "customFields",
+            "additionalEmails",
+            "additionalPhones",
+            "assignedTo"
+          ]
+        },
         "why": "Creates a contact.",
         "look": {
           "action": "contacts-v3__get-duplicate-contact",
@@ -27745,7 +27732,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the contact; a clean-up of what belongs to them starts too."
       }
     },
@@ -27794,9 +27780,13 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "workflowId"
-        ],
+        "light": {
+          "why": "Taking a list of contacts out of one workflow is one act, and it stops messages.",
+          "may": [
+            "contactId",
+            "eventStartTime"
+          ]
+        },
         "why": "Takes the contact out of a workflow: its next steps do not reach them.",
         "look": {
           "action": "workflows-v3__get-workflow-logs",
@@ -27842,7 +27832,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a note."
       }
     },
@@ -27885,7 +27874,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Takes a task away from the contact; with `deleteTask` the task itself is deleted."
       }
     },
@@ -28225,9 +28213,12 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "campaignId"
-        ],
+        "light": {
+          "why": "Taking a list of contacts out of one campaign is one act, and it stops messages.",
+          "may": [
+            "contactId"
+          ]
+        },
         "why": "Takes the contact out of a campaign."
       }
     },
@@ -28256,6 +28247,12 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "light": {
+          "why": "Taking a list of contacts out of every campaign is one act, and it stops messages.",
+          "may": [
+            "contactId"
+          ]
+        },
         "why": "Takes the contact out of every campaign."
       }
     },
@@ -28306,6 +28303,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "Taking the same team members off a list of contacts is one act, and they can be put back.",
+          "may": [
+            "contactId"
+          ]
+        },
         "why": "Removes team members who follow the contact."
       }
     },
@@ -28356,9 +28359,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "per": [
-          "tags"
-        ],
+        "light": {
+          "why": "Taking the same tags off a list of contacts is one act.",
+          "may": [
+            "contactId"
+          ]
+        },
         "why": "Removes tags; lists and automations that use them then treat the contact differently."
       }
     },
@@ -28650,7 +28656,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Adds or removes tags of many contacts at once. An automation that starts on such a tag starts for each of them."
       }
     },
@@ -29456,12 +29461,31 @@
       "classed": {
         "class": "write",
         "confirm": false,
-        "per": [
-          "tags",
-          "dnd",
-          "dndSettings",
-          "inboundDndSettings"
-        ],
+        "light": {
+          "why": "Giving the same tags or the same do-not-disturb to a list of contacts is one act.",
+          "may": [
+            "contactId",
+            "firstName",
+            "lastName",
+            "name",
+            "email",
+            "phone",
+            "gender",
+            "address1",
+            "city",
+            "state",
+            "postalCode",
+            "country",
+            "website",
+            "timezone",
+            "dateOfBirth",
+            "source",
+            "customFields",
+            "additionalEmails",
+            "additionalPhones",
+            "assignedTo"
+          ]
+        },
         "why": "Changes the fields of one contact.",
         "when": {
           "params": {
@@ -30421,12 +30445,29 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "tags",
-          "dnd",
-          "dndSettings",
-          "inboundDndSettings"
-        ],
+        "light": {
+          "why": "An import of contacts with the same tags is one act; tags and do-not-disturb must stay the same.",
+          "may": [
+            "firstName",
+            "lastName",
+            "name",
+            "email",
+            "phone",
+            "gender",
+            "address1",
+            "city",
+            "state",
+            "postalCode",
+            "country",
+            "website",
+            "timezone",
+            "companyName",
+            "dateOfBirth",
+            "source",
+            "customFields",
+            "assignedTo"
+          ]
+        },
         "why": "Creates a contact or overwrites the one with the same email or phone; tags can start automations.",
         "look": {
           "action": "contacts-v3__get-duplicate-contact",
@@ -32021,7 +32062,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an action of a chat agent for good."
       }
     },
@@ -32050,7 +32090,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a chat agent for good, with its settings and history."
       }
     },
@@ -32079,7 +32118,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the working hours: the chat agent then answers at any time."
       }
     },
@@ -33238,10 +33276,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "channels",
-          "isPrimary"
-        ],
         "why": "Changes a chat agent. If it is on, the next customer gets the new answers.",
         "unless": {
           "param": "mode",
@@ -34502,7 +34536,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a conversation; its messages are kept."
       }
     },
@@ -34926,6 +34959,14 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "light": {
+          "why": "It only shows that somebody types, and comes many times in one chat.",
+          "may": [
+            "isTyping",
+            "visitorId",
+            "conversationId"
+          ]
+        },
         "why": "Shows a website visitor that somebody is typing."
       }
     },
@@ -35508,7 +35549,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Sends a real message to the contact.",
         "look": {
           "action": "conversations-v3__search-conversation",
@@ -36431,7 +36471,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a countdown timer that pages and emails may show."
       }
     },
@@ -37116,6 +37155,16 @@
       "classed": {
         "class": "write",
         "confirm": false,
+        "light": {
+          "why": "The chapters of one course, published as they are made, are one act.",
+          "may": [
+            "title",
+            "description",
+            "posterImage",
+            "sequenceNo",
+            "metadata"
+          ]
+        },
         "why": "Creates a chapter in a course.",
         "when": {
           "params": {
@@ -37330,9 +37379,12 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "offerId"
-        ],
+        "light": {
+          "why": "Giving a list of members the same offer is one act.",
+          "may": [
+            "contactId"
+          ]
+        },
         "why": "Gives a contact access to a paid or free offer; automations can start on it.",
         "look": {
           "action": "courses-v3__list-enrollments",
@@ -37463,6 +37515,19 @@
       "classed": {
         "class": "write",
         "confirm": false,
+        "light": {
+          "why": "The lessons of one course, published as they are made, are one act.",
+          "may": [
+            "categoryId",
+            "title",
+            "description",
+            "posterImage",
+            "sequenceNo",
+            "contentId",
+            "contentType",
+            "metaData"
+          ]
+        },
         "why": "Creates a lesson.",
         "when": {
           "params": {
@@ -37758,11 +37823,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "type",
-          "interval",
-          "intervalCount"
-        ],
         "why": "Creates an offer that sells courses at a price, or gives them away."
       }
     },
@@ -37805,7 +37865,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an assignment."
       }
     },
@@ -37848,7 +37907,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a chapter of a course."
       }
     },
@@ -37884,7 +37942,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a course; its members lose it."
       }
     },
@@ -37935,9 +37992,6 @@
       "classed": {
         "class": "access",
         "confirm": true,
-        "per": [
-          "offerId"
-        ],
         "why": "Takes a member's access to an offer away, and to every course in it.",
         "look": {
           "action": "courses-v3__list-enrollments",
@@ -37987,7 +38041,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a lesson."
       }
     },
@@ -38023,7 +38076,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an offer."
       }
     },
@@ -38066,7 +38118,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a quiz."
       }
     },
@@ -39480,6 +39531,17 @@
       "classed": {
         "class": "write",
         "confirm": false,
+        "light": {
+          "why": "Publishing the chapters of one course is one act.",
+          "may": [
+            "categoryId",
+            "title",
+            "description",
+            "posterImage",
+            "sequenceNo",
+            "metadata"
+          ]
+        },
         "why": "Changes a chapter of a course.",
         "when": {
           "params": {
@@ -39774,6 +39836,20 @@
       "classed": {
         "class": "write",
         "confirm": false,
+        "light": {
+          "why": "Publishing the lessons of one course is one act.",
+          "may": [
+            "lessonId",
+            "categoryId",
+            "title",
+            "description",
+            "posterImage",
+            "sequenceNo",
+            "contentId",
+            "contentType",
+            "metaData"
+          ]
+        },
         "why": "Changes a lesson.",
         "when": {
           "params": {
@@ -39925,11 +40001,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "type",
-          "interval",
-          "intervalCount"
-        ],
         "why": "Changes an offer: its price, or what buyers get."
       }
     },
@@ -40359,7 +40430,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a field, and with it what is stored in it."
       }
     },
@@ -40395,6 +40465,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "Only the folder goes, the fields stay.",
+          "may": [
+            "id"
+          ]
+        },
         "why": "Deletes a folder for fields."
       }
     },
@@ -40771,7 +40847,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a menu link in every sub-account that shows it."
       }
     },
@@ -42478,7 +42553,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an email campaign."
       }
     },
@@ -42514,7 +42588,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an email template that automations may use."
       }
     },
@@ -43589,7 +43662,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Sending to real contacts starts again."
       }
     },
@@ -44172,7 +44244,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Sends an email to everybody in the chosen group, now or at the chosen time. It cannot be called back."
       }
     },
@@ -44265,7 +44336,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Sends a real email to one to five addresses."
       }
     },
@@ -44351,7 +44421,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Sends a real email to one to five addresses."
       }
     },
@@ -46426,7 +46495,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Cancels every seat of the registration, stops its QR passes and notifies the buyer."
       }
     },
@@ -47668,7 +47736,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the event."
       }
     },
@@ -47711,7 +47778,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the booth; its members lose access."
       }
     },
@@ -47761,7 +47827,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Removes the member; their booth access ends at once."
       }
     },
@@ -47804,7 +47869,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a session from the agenda."
       }
     },
@@ -47847,7 +47911,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the speaker and removes them from every session."
       }
     },
@@ -47890,7 +47953,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the tier and its sponsors for good."
       }
     },
@@ -47933,7 +47995,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a ticket type nobody has bought, with its price."
       }
     },
@@ -48772,7 +48833,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Opens the event page and registration to the public."
       }
     },
@@ -48808,7 +48868,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Takes a public event back to draft."
       }
     },
@@ -49875,6 +49934,14 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "The names and the order of the tiers of one event; the sponsors must stay the same.",
+          "may": [
+            "sponsorTierId",
+            "title",
+            "sortOrder"
+          ]
+        },
         "why": "A sent sponsor list replaces the old one: sponsors left out are removed."
       }
     },
@@ -50217,10 +50284,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "target",
-          "action"
-        ],
         "why": "Sends visitors of a public address to another page at once.",
         "look": {
           "action": "funnels-v3__fetch-redirects-list",
@@ -50262,7 +50325,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a redirect; visitors of that address no longer reach the page.",
         "look": {
           "action": "funnels-v3__fetch-redirects-list",
@@ -50519,10 +50581,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "target",
-          "action"
-        ],
         "why": "Changes where visitors of a public address are sent, at once.",
         "look": {
           "action": "funnels-v3__fetch-redirects-list",
@@ -50695,7 +50753,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Switches automatic charges of the customer's card on or off."
       }
     },
@@ -51847,6 +51904,23 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "light": {
+          "why": "A new invoice is a draft. The customer gets it only by the command that sends it, and that one asks again.",
+          "may": [
+            "name",
+            "title",
+            "contactDetails",
+            "invoiceNumber",
+            "issueDate",
+            "dueDate",
+            "items",
+            "discount",
+            "sentTo",
+            "termsNotes",
+            "attachments"
+          ],
+          "later": "invoices-v3__send-invoice"
+        },
         "why": "Creates an invoice for a customer."
       }
     },
@@ -54022,9 +54096,26 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strictWith": [
-          "sendEstimateDetails"
-        ],
+        "light": {
+          "why": "A new estimate is a draft. The customer gets it only by the command that sends it, and that one asks again.",
+          "may": [
+            "name",
+            "title",
+            "contactDetails",
+            "estimateNumber",
+            "issueDate",
+            "expiryDate",
+            "items",
+            "discount",
+            "sentTo",
+            "termsNotes",
+            "attachments"
+          ],
+          "notWith": [
+            "sendEstimateDetails"
+          ],
+          "later": "invoices-v3__send-estimate"
+        },
         "why": "Creates an offer with prices for a customer. With `sendEstimateDetails` it goes to them at once; with `autoInvoice` an accepted one becomes an invoice.",
         "look": {
           "action": "invoices-v3__list-estimates",
@@ -54085,7 +54176,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an estimate.",
         "look": {
           "action": "invoices-v3__list-estimates",
@@ -54146,7 +54236,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a template for estimates."
       }
     },
@@ -54194,7 +54283,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an invoice."
       }
     },
@@ -54242,7 +54330,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes repeating invoices."
       }
     },
@@ -54290,7 +54377,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a template for invoices."
       }
     },
@@ -55300,7 +55386,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Starts to send repeating invoices to the customer."
       }
     },
@@ -55397,7 +55482,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Sends an estimate to the customer.",
         "look": {
           "action": "invoices-v3__list-estimates",
@@ -55602,7 +55686,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Sends an invoice to the customer."
       }
     },
@@ -56356,7 +56439,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Creates an invoice with a link to pay, and can text or email it to the customer.",
         "look": {
           "action": "invoices-v3__list-invoices",
@@ -56394,7 +56476,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Changes repeating invoices that are already running."
       }
     },
@@ -57269,9 +57350,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strictWith": [
-          "sendEstimateDetails"
-        ],
         "why": "Changes an offer with prices, also one that the customer has. With `sendEstimateDetails` it goes to them at once.",
         "look": {
           "action": "invoices-v3__list-estimates",
@@ -59710,7 +59788,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Makes an invoice invalid: the customer can no longer pay it."
       }
     },
@@ -59765,6 +59842,13 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "light": {
+          "why": "A list of questions and answers for one knowledge base is one act.",
+          "may": [
+            "question",
+            "answer"
+          ]
+        },
         "why": "Teaches the agent an answer; an agent that is on can give it to customers at once."
       }
     },
@@ -59840,7 +59924,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an answer for good."
       }
     },
@@ -59869,7 +59952,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a document; the agent no longer knows it."
       }
     },
@@ -59898,7 +59980,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a knowledge base for good, with everything the agent learned from it."
       }
     },
@@ -59972,7 +60053,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Removes website pages; the agent no longer knows them."
       }
     },
@@ -60668,6 +60748,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "Only the folders go, the links stay.",
+          "may": [
+            "folderIds"
+          ]
+        },
         "why": "Deletes up to 100 folders; the links inside are kept."
       }
     },
@@ -60718,7 +60804,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes up to 100 trigger links in one call."
       }
     },
@@ -60843,7 +60928,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a link; in messages that people already have it no longer works."
       }
     },
@@ -60879,6 +60963,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "Only the folder goes, the links stay.",
+          "may": [
+            "folderId"
+          ]
+        },
         "why": "Deletes a folder; the links inside are kept."
       }
     },
@@ -62268,7 +62358,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an email or text template that automations may use."
       }
     },
@@ -62302,7 +62391,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a field, and with it what is stored in it for every contact."
       }
     },
@@ -62341,7 +62429,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a custom value that pages and messages may use."
       }
     },
@@ -62378,7 +62465,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the whole sub-account of a client."
       }
     },
@@ -62412,7 +62498,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a repeating task."
       }
     },
@@ -62448,7 +62533,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a tag; automations and lists that use it may stop to work."
       }
     },
@@ -62880,9 +62964,6 @@
       "classed": {
         "class": "access",
         "confirm": true,
-        "per": [
-          "disable"
-        ],
         "why": "Switches features of the sub-account on or off."
       }
     },
@@ -64273,7 +64354,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Charges the wallet of the sub-account."
       }
     },
@@ -64302,7 +64382,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a charge of the sub-account's wallet."
       }
     },
@@ -64671,7 +64750,6 @@
       "classed": {
         "class": "access",
         "confirm": true,
-        "strict": true,
         "why": "Uninstalls an app; everything that uses it stops."
       }
     },
@@ -64748,7 +64826,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Moves many files to the trash; pages that show them can break.",
         "look": {
           "action": "medias-v3__fetch-media-content",
@@ -64944,7 +65021,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a file or a folder; pages that show it can break.",
         "look": {
           "action": "medias-v3__fetch-media-content",
@@ -65292,7 +65368,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a note."
       }
     },
@@ -66045,7 +66120,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a record of a custom object or a company."
       }
     },
@@ -66794,10 +66868,18 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "pipelineId",
-          "pipelineStageId"
-        ],
+        "light": {
+          "why": "Opportunities put in the same stage with the same status are one act.",
+          "may": [
+            "name",
+            "contactId",
+            "monetaryValue",
+            "forecastExpectedCloseDate",
+            "forecastProbability",
+            "assignedTo",
+            "customFields"
+          ]
+        },
         "why": "Puts an opportunity in a stage of a pipeline. A published automation that starts on it starts at once and can message the contact.",
         "look": {
           "action": "opportunities-v3__search-opportunity",
@@ -67002,9 +67084,6 @@
       "classed": {
         "class": "access",
         "confirm": true,
-        "per": [
-          "overrides"
-        ],
         "why": "Sets which users can see and edit a pipeline."
       }
     },
@@ -67205,7 +67284,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a lost reason."
       }
     },
@@ -67234,7 +67312,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an opportunity; it can be restored."
       }
     },
@@ -67263,7 +67340,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a pipeline and every opportunity in it for good."
       }
     },
@@ -67320,6 +67396,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "A smart filter can be restored.",
+          "may": [
+            "id"
+          ]
+        },
         "why": "Deletes a smart filter; it can be restored."
       }
     },
@@ -68079,6 +68161,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "Taking the same team members off a list of opportunities is one act, and they can be put back.",
+          "may": [
+            "id"
+          ]
+        },
         "why": "Removes team members who follow the opportunity."
       }
     },
@@ -68815,10 +68903,18 @@
       "classed": {
         "class": "write",
         "confirm": false,
-        "per": [
-          "pipelineId",
-          "pipelineStageId"
-        ],
+        "light": {
+          "why": "Moving a list of opportunities to the same stage or status is one act.",
+          "may": [
+            "id",
+            "name",
+            "monetaryValue",
+            "forecastExpectedCloseDate",
+            "forecastProbability",
+            "assignedTo",
+            "customFields"
+          ]
+        },
         "why": "Changes an opportunity.",
         "when": {
           "params": {
@@ -68884,6 +68980,12 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "light": {
+          "why": "Giving a list of opportunities the same status is one act.",
+          "may": [
+            "id"
+          ]
+        },
         "why": "Marks an opportunity as open, won, lost or abandoned. A published automation that starts on it starts at once and can message the contact."
       }
     },
@@ -69004,7 +69106,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Changes a pipeline. A stage that you leave out of `stages` is removed."
       }
     },
@@ -69093,9 +69194,6 @@
       "classed": {
         "class": "access",
         "confirm": true,
-        "per": [
-          "overrides"
-        ],
         "why": "Changes which users can see and edit a pipeline."
       }
     },
@@ -69535,10 +69633,19 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "pipelineId",
-          "pipelineStageId"
-        ],
+        "light": {
+          "why": "Opportunities put in the same stage with the same status are one act.",
+          "may": [
+            "id",
+            "name",
+            "contactId",
+            "monetaryValue",
+            "forecastExpectedCloseDate",
+            "forecastProbability",
+            "assignedTo",
+            "customFields"
+          ]
+        },
         "why": "Creates an opportunity, or changes the one that exists. A published automation that starts on it starts at once and can message the contact. Leave status and stage out when they do not change.",
         "look": {
           "action": "opportunities-v3__search-opportunity",
@@ -69803,10 +69910,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "usageLimit",
-          "limitPerCustomer"
-        ],
         "why": "Creates a discount that customers can use."
       }
     },
@@ -70075,11 +70178,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strictUnless": {
-          "notifyCustomer": [
-            false
-          ]
-        },
         "why": "Marks an order as shipped and can tell the customer (`notifyCustomer`)."
       }
     },
@@ -70183,7 +70281,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a discount for good."
       }
     },
@@ -71292,10 +71389,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "usageLimit",
-          "limitPerCustomer"
-        ],
         "why": "Changes a discount that customers can use."
       }
     },
@@ -71802,6 +71895,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "The same test suite for a list of agents is one act.",
+          "may": [
+            "evaluationAgentId"
+          ]
+        },
         "why": "Replaces the whole test suite: a scenario left out is deleted."
       }
     },
@@ -71869,7 +71968,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Up to the set number of paid AI test rounds; the record carries the amount charged."
       }
     },
@@ -71943,7 +72041,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "A paid AI test run: the run's record carries the amount charged. The call's own text does not say so."
       }
     },
@@ -72213,7 +72310,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Buys a phone number, which costs money every month."
       }
     },
@@ -72709,7 +72805,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Changes the price or the sale of many products, or deletes them."
       }
     },
@@ -73102,9 +73197,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "recurring"
-        ],
         "why": "Adds a price that buyers can pay."
       }
     },
@@ -73502,7 +73594,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a price; nobody can buy at it any more."
       }
     },
@@ -73547,7 +73638,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a product."
       }
     },
@@ -73593,7 +73683,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a group of products."
       }
     },
@@ -73646,7 +73735,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the review of a buyer."
       }
     },
@@ -74708,9 +74796,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "recurring"
-        ],
         "why": "Changes the price that buyers pay."
       }
     },
@@ -75294,9 +75379,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "action"
-        ],
         "why": "Puts products in the public store or takes them out."
       }
     },
@@ -76162,7 +76244,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a folder and its lists."
       }
     },
@@ -76240,7 +76321,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a list; its tasks can go with it."
       }
     },
@@ -76318,7 +76398,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a repeating task; no new ones are created."
       }
     },
@@ -76354,7 +76433,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a space with its folders and lists."
       }
     },
@@ -76432,7 +76510,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a task."
       }
     },
@@ -76475,7 +76552,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a comment."
       }
     },
@@ -77140,6 +77216,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "The task stays, it only leaves a second list.",
+          "may": [
+            "taskId"
+          ]
+        },
         "why": "Takes a task out of a second list; the task stays."
       }
     },
@@ -77555,10 +77637,6 @@
       "classed": {
         "class": "access",
         "confirm": true,
-        "per": [
-          "isPrivate",
-          "userIds"
-        ],
         "why": "Changes a folder and who can see it."
       }
     },
@@ -77646,10 +77724,6 @@
       "classed": {
         "class": "access",
         "confirm": true,
-        "per": [
-          "isPrivate",
-          "userIds"
-        ],
         "why": "Changes a list and who can see it."
       }
     },
@@ -77909,10 +77983,6 @@
       "classed": {
         "class": "access",
         "confirm": true,
-        "per": [
-          "isPrivate",
-          "userIds"
-        ],
         "why": "Changes a space and who can see it."
       }
     },
@@ -78329,6 +78399,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "The same statuses for a list of spaces are one act.",
+          "may": [
+            "spaceId"
+          ]
+        },
         "why": "Replaces every status of the space: one that you leave out is removed."
       }
     },
@@ -78657,7 +78733,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Sends a document to the client, for example to sign it."
       }
     },
@@ -78721,7 +78796,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Makes a document from a template and sends it to the client."
       }
     },
@@ -79114,7 +79188,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Ends the paid plan of many sub-accounts at once.",
         "look": {
           "action": "saas-v3__get-saas-locations",
@@ -79208,7 +79281,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Puts many sub-accounts on a paid plan at once.",
         "look": {
           "action": "saas-v3__get-saas-locations",
@@ -79309,9 +79381,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "saasPlanId"
-        ],
         "why": "Puts the sub-account on a paid plan.",
         "look": {
           "action": "saas-v3__get-location-subscription",
@@ -79939,7 +80008,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Changes the balance or the free credit of a sub-account's wallet."
       }
     },
@@ -80035,10 +80103,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "product",
-          "locationIds"
-        ],
         "why": "Changes the prices at which the agency bills many sub-accounts again."
       }
     },
@@ -80118,7 +80182,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Replaces the live prompt of an agent that talks to customers."
       }
     },
@@ -80191,7 +80254,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "The page asks for an acknowledgement that AI usage may be charged."
       }
     },
@@ -80927,7 +80989,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "The page asks for an acknowledgement that AI usage may be charged."
       }
     },
@@ -81007,9 +81068,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "monitoringIntervalDays"
-        ],
         "why": "Sets the monthly AI budget and schedule for every agent of the sub-account."
       }
     },
@@ -81075,9 +81133,6 @@
       "classed": {
         "class": "access",
         "confirm": true,
-        "per": [
-          "relationship_number"
-        ],
         "why": "Makes a link with which another agency or sub-account can load the snapshot."
       }
     },
@@ -81522,9 +81577,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "cadence"
-        ],
         "why": "Emails a digest to the listed addresses every day or week."
       }
     },
@@ -81560,7 +81612,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Stops the topic and removes it."
       }
     },
@@ -81603,7 +81654,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the email alert."
       }
     },
@@ -82685,9 +82735,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "cadence"
-        ],
         "why": "Changes who gets the emails, or starts them again."
       }
     },
@@ -83318,7 +83365,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes up to 50 posts in HighLevel; posts already on the network stay there.",
         "look": {
           "action": "social-planner-v3__get-posts",
@@ -83389,7 +83435,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Copies a queued post, so that it goes out twice; it needs an open edit session.",
         "look": {
           "action": "social-planner-v3__fetchQueueItems",
@@ -83584,7 +83629,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Writes a public comment in the name of the business.",
         "look": {
           "action": "social-planner-v3__get-comment-list",
@@ -83641,6 +83685,12 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "light": {
+          "why": "A like can be taken back, and a list of comments on one network is one act.",
+          "may": [
+            "id"
+          ]
+        },
         "why": "Likes a public comment in the name of the business.",
         "look": {
           "action": "social-planner-v3__get-comment-list",
@@ -84604,7 +84654,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Creates a post for every account in the call. As scheduled or published it goes out in public; as draft it does not.",
         "look": {
           "action": "social-planner-v3__get-posts",
@@ -85782,7 +85831,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Adds a post to a queue; with `directToQueue` it is in the live queue at once.",
         "look": {
           "action": "social-planner-v3__fetchQueueItems",
@@ -85961,7 +86009,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an import and all its posts."
       }
     },
@@ -86004,7 +86051,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes one post of an import."
       }
     },
@@ -86040,7 +86086,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the planned post and plans the next one of the queue, which then goes out.",
         "look": {
           "action": "social-planner-v3__get-posts",
@@ -86097,6 +86142,12 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "light": {
+          "why": "A like can be given again, and a list of comments on one network is one act.",
+          "may": [
+            "id"
+          ]
+        },
         "why": "Takes a public like back.",
         "look": {
           "action": "social-planner-v3__get-comment-list",
@@ -86139,7 +86190,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a post."
       }
     },
@@ -86189,7 +86239,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a post from a queue.",
         "look": {
           "action": "social-planner-v3__fetchQueueItems",
@@ -86231,7 +86280,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a watermark; later posts no longer show it."
       }
     },
@@ -86288,6 +86336,13 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "Only changes that nobody has published go.",
+          "may": [
+            "queueId",
+            "sessionId"
+          ]
+        },
         "why": "Deletes every change of the edit session; the live queue stays as it is."
       }
     },
@@ -87251,7 +87306,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Changes a post, its time or its accounts; it can go out in public."
       }
     },
@@ -88596,7 +88650,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Puts a queued post back to its first text and deletes your changes; without an edit session the live queue changes.",
         "look": {
           "action": "social-planner-v3__fetchQueueItems",
@@ -88659,7 +88712,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Puts your changes in the live queue. A draft queue STARTS to publish, unless `keepInDraft` is true."
       }
     },
@@ -88747,7 +88799,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Chooses the accounts on which every post of the import goes out.",
         "look": {
           "action": "social-planner-v3__get-upload-status",
@@ -88806,7 +88857,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Schedules every post of the CSV for publishing."
       }
     },
@@ -89027,7 +89077,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Starts, pauses or deletes a queue, or changes its times. An active queue publishes posts by itself, again and again."
       }
     },
@@ -90098,7 +90147,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Changes a post that waits in the queue; without an edit session the changed post goes out.",
         "look": {
           "action": "social-planner-v3__fetchQueueItems",
@@ -90368,10 +90416,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "callbackUrl",
-          "services"
-        ],
         "why": "Adds a carrier whose address answers with the shipping price that buyers pay."
       }
     },
@@ -90506,11 +90550,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "conditionType",
-          "minCondition",
-          "maxCondition"
-        ],
         "why": "Adds a shipping price that buyers pay."
       }
     },
@@ -92856,7 +92895,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a carrier."
       }
     },
@@ -92907,7 +92945,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a shipping price."
       }
     },
@@ -92951,7 +92988,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a group of countries with its shipping prices."
       }
     },
@@ -95059,10 +95095,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "callbackUrl",
-          "services"
-        ],
         "why": "Changes a carrier whose address answers with the shipping price that buyers pay."
       }
     },
@@ -95193,11 +95225,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "conditionType",
-          "minCondition",
-          "maxCondition"
-        ],
         "why": "Changes the shipping price that buyers pay."
       }
     },
@@ -96842,7 +96869,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Moves the ticket to the deleted view; only an admin in the app can restore it."
       }
     },
@@ -96878,7 +96904,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the category for good."
       }
     },
@@ -96914,7 +96939,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the priority for good."
       }
     },
@@ -96950,7 +96974,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the status for good."
       }
     },
@@ -98438,10 +98461,6 @@
       "classed": {
         "class": "access",
         "confirm": true,
-        "per": [
-          "type",
-          "locationIds"
-        ],
         "why": "Gives a person a sign-in with a role, permissions and the sub-accounts they may enter."
       }
     },
@@ -98472,7 +98491,6 @@
       "classed": {
         "class": "access",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a user: the person can no longer sign in."
       }
     },
@@ -99438,10 +99456,6 @@
       "classed": {
         "class": "access",
         "confirm": true,
-        "per": [
-          "type",
-          "locationIds"
-        ],
         "why": "Can change a person's role, permissions, password and the sub-accounts they may enter."
       }
     },
@@ -100369,10 +100383,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "actionType",
-          "actionParameters"
-        ],
         "why": "Adds what a phone agent may do on a call: transfer it, send an SMS, start a workflow."
       }
     },
@@ -101618,7 +101628,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes what a phone agent may do on a call."
       }
     },
@@ -101654,7 +101663,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a phone agent for good; it stops answering at once."
       }
     },
@@ -101697,7 +101705,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a saved version for good."
       }
     },
@@ -101733,7 +101740,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the draft and its unpublished changes for good."
       }
     },
@@ -102374,7 +102380,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Every new call runs the chosen version from then on."
       }
     },
@@ -102464,10 +102469,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "actionType",
-          "actionParameters"
-        ],
         "why": "Changes what a live phone agent does, for example the number it transfers to."
       }
     },
@@ -103645,7 +103646,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Every new call runs the draft from then on."
       }
     },
@@ -104581,10 +104581,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "actionType",
-          "actionParameters"
-        ],
         "why": "Changes what a live phone agent does, for example the number it transfers to. The same change as patch-action."
       }
     },
@@ -104743,7 +104739,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Gives a sub-account free credit in its wallet.",
         "look": {
           "action": "wallet-v3__list-wallet-transactions",
@@ -105575,7 +105570,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a workflow; contacts who are in it stop where they are.",
         "look": {
           "action": "workflows-v3__get-workflow-definition",
@@ -106562,7 +106556,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Replaces a workflow in full: a step that you leave out is deleted. On a published one contacts get the new steps.",
         "look": {
           "action": "workflows-v3__get-workflow-definition",
@@ -106628,7 +106621,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Publishes a workflow, which then acts on contacts, or takes it back to draft.",
         "look": {
           "action": "workflows-v3__get-workflow-definition",
@@ -107246,10 +107238,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "operationType",
-          "smartlistIds"
-        ],
         "why": "Adds or removes many contacts of a Facebook advert audience; their details go to Meta."
       }
     },
@@ -107834,7 +107822,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a Facebook advert.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -107933,7 +107920,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a Facebook ad set.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -107985,7 +107971,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a Facebook campaign.",
         "look": {
           "action": "ad-publishing-v3__fb-get-campaign",
@@ -108031,7 +108016,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a Facebook advert audience."
       }
     },
@@ -108150,7 +108134,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Copies a Facebook advert; a copy that runs spends money.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -108205,7 +108188,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Copies a Facebook ad set with its budget; a copy that runs spends money.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -108257,7 +108239,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Copies a Facebook campaign with its budget; a copy that runs spends money.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -109326,7 +109307,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Puts a Facebook campaign live: it starts to spend money.",
         "look": {
           "action": "ad-publishing-v3__fb-get-campaign-publishing-progress",
@@ -109392,6 +109372,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "Taking a list of contacts out of one audience is one act, and they can be put back.",
+          "may": [
+            "contactId"
+          ]
+        },
         "why": "Takes one contact out of a Facebook advert audience."
       }
     },
@@ -109436,7 +109422,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Starts a paused Facebook advert again: it spends money.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -109491,7 +109476,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Starts a paused Facebook ad set again: it spends money.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -109543,7 +109527,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Starts a paused Facebook campaign again: it spends money.",
         "look": {
           "action": "ad-publishing-v3__fb-get-campaign",
@@ -109949,7 +109932,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Creates or changes a Facebook advert, also one that is running.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -110446,7 +110428,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Creates or changes a Facebook ad set: its budget, times and audience.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -110605,7 +110586,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Creates or changes a Facebook campaign, also one that is running.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -110784,10 +110764,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "smartListIds",
-          "userListId"
-        ],
         "why": "Uploads people's details to a Google advert list."
       }
     },
@@ -110867,7 +110843,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes what Google Ads counts as a result."
       }
     },
@@ -110914,7 +110889,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a group of people for Google adverts."
       }
     },
@@ -111932,7 +111906,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Puts a Google advert live: it starts to spend money.",
         "look": {
           "action": "ad-publishing-v3__google-get-publishing-progress",
@@ -114182,7 +114155,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Creates or changes a whole Google campaign, its budget included."
       }
     },
@@ -115504,9 +115476,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "state"
-        ],
         "why": "Creates a lead form in the LinkedIn advert account."
       }
     },
@@ -115982,7 +115951,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Puts a LinkedIn campaign live: it starts to spend money."
       }
     },
@@ -116097,7 +116065,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Stops a LinkedIn advert or starts it again; a started one spends money.",
         "look": {
           "action": "ad-publishing-v3__li-get-campaign-group",
@@ -116753,7 +116720,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Creates or changes a LinkedIn campaign, its budget included."
       }
     },
@@ -117378,9 +117344,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "paypalEmail"
-        ],
         "why": "Stores where an affiliate is paid: a PayPal address or a bank account."
       }
     },
@@ -117417,7 +117380,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a file or folder of the affiliate media."
       }
     },
@@ -117454,7 +117416,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a commission and changes its payout.",
         "look": {
           "action": "affiliate-manager-v3__list-commissions",
@@ -117504,7 +117465,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a customer of an affiliate."
       }
     },
@@ -117548,7 +117508,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the account to which an affiliate is paid."
       }
     },
@@ -118311,7 +118270,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Enrols the affiliate in another campaign and can send them a welcome email (`sendWelcomeEmail`)."
       }
     },
@@ -118455,11 +118413,28 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "per": [
-          "campaignId",
-          "tier",
-          "parentAffiliateId"
-        ],
+        "light": {
+          "why": "Correcting the details of a list of affiliates; campaign, tier and parent must stay the same.",
+          "may": [
+            "affiliateId",
+            "affiliateFirstName",
+            "affiliateLastName",
+            "affiliateEmail",
+            "phoneNumber",
+            "websiteUrl",
+            "companyName",
+            "companyPhoneNumber",
+            "vatId",
+            "country",
+            "address",
+            "avatar",
+            "facebookUrl",
+            "twitterUrl",
+            "youtubeUrl",
+            "linkedInUrl",
+            "instagramUrl"
+          ]
+        },
         "why": "Replaces the whole affiliate: a field you leave out is cleared."
       }
     },
@@ -118744,9 +118719,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "action"
-        ],
         "why": "Changes a commission and its payout, for example to approved or paid.",
         "look": {
           "action": "affiliate-manager-v3__list-commissions",
@@ -118972,9 +118944,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "paypalEmail"
-        ],
         "why": "Changes the account to which an affiliate is paid."
       }
     },
@@ -119274,7 +119243,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an agent and all its versions."
       }
     },
@@ -119378,7 +119346,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Runs a live agent: it can act on contacts and use paid AI."
       }
     },
@@ -119485,7 +119452,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Runs a live agent: it can act on contacts and use paid AI."
       }
     },
@@ -119727,7 +119693,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Puts a draft version of an agent live."
       }
     },
@@ -120117,7 +120082,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a kind of link and every link of that kind between records."
       }
     },
@@ -120153,6 +120117,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "Only the link goes, both records stay.",
+          "may": [
+            "relationId"
+          ]
+        },
         "why": "Deletes the link between two records.",
         "look": {
           "action": "associations-v3__get-relations-by-record-id",
@@ -120574,12 +120544,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strictUnless": {
-          "status": [
-            "DRAFT",
-            "ARCHIVED"
-          ]
-        },
         "why": "Creates a blog post; with the status published it is public at once.",
         "look": {
           "action": "blogs-v3__get-blog-post",
@@ -121041,12 +121005,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strictUnless": {
-          "status": [
-            "DRAFT",
-            "ARCHIVED"
-          ]
-        },
         "why": "Changes a blog post; on a published post visitors see it at once.",
         "look": {
           "action": "blogs-v3__get-blog-post-by-id",
@@ -122042,7 +122000,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a brand board."
       }
     },
@@ -122081,7 +122038,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a brand voice."
       }
     },
@@ -123309,7 +123265,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a company."
       }
     },
@@ -123621,7 +123576,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Runs the sub-account's appointment automations, which can message the client.",
         "look": {
           "action": "contacts-v3__get-appointments-for-contact",
@@ -125773,7 +125727,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a note of an appointment."
       }
     },
@@ -125802,7 +125755,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the calendar; nobody can book there any more."
       }
     },
@@ -125845,7 +125797,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a room or a piece of equipment."
       }
     },
@@ -125881,7 +125832,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an appointment or a blocked time.",
         "look": {
           "action": "calendars-v3__get-appointment",
@@ -125923,7 +125873,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a message that the calendar sends by itself."
       }
     },
@@ -125952,7 +125901,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a calendar group; its booking page is gone."
       }
     },
@@ -125981,7 +125929,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes working hours for good."
       }
     },
@@ -126010,7 +125957,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the booking of a contact."
       }
     },
@@ -126039,7 +125985,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a service; nobody can book it any more."
       }
     },
@@ -126068,7 +126013,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a place where services are given."
       }
     },
@@ -126245,7 +126189,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Runs the sub-account's appointment automations, which can message the client.",
         "unless": {
           "param": "toNotify",
@@ -127165,6 +127108,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "Taking one schedule away from a list of calendars is one act, and it can be given back.",
+          "may": [
+            "calendarId"
+          ]
+        },
         "why": "Takes the working hours away from a calendar, which changes when people can book."
       }
     },
@@ -128010,6 +127959,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "The same change for a list of calendars is one act.",
+          "may": [
+            "calendarId"
+          ]
+        },
         "why": "Changes a calendar: read it first. Opening hours that you leave out are emptied. Send the slot fields along too; on a class calendar they were reset once. It can also switch the calendar or its messages on or off."
       }
     },
@@ -128447,13 +128402,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "receiverType",
-          "additionalEmailIds",
-          "additionalPhoneNumbers",
-          "selectedUsers",
-          "channel"
-        ],
         "why": "Changes a message that the calendar sends by itself, or switches it on or off."
       }
     },
@@ -130342,7 +130290,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a chat widget; it disappears from the website.",
         "look": {
           "action": "chat-widget-v3__getChatWidget",
@@ -132657,6 +132604,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "The same change for a list of widgets is one act.",
+          "may": [
+            "id"
+          ]
+        },
         "why": "Replaces the whole chat widget on the website; a setting you leave out is lost."
       }
     },
@@ -132716,9 +132669,12 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "campaignId"
-        ],
+        "light": {
+          "why": "Putting a list of contacts in one campaign is one act.",
+          "may": [
+            "contactId"
+          ]
+        },
         "why": "Puts the contact in a campaign, which can start messages to them."
       }
     },
@@ -132767,9 +132723,13 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "workflowId"
-        ],
+        "light": {
+          "why": "Starting one workflow for a list of contacts is one act.",
+          "may": [
+            "contactId",
+            "eventStartTime"
+          ]
+        },
         "why": "Starts the workflow for this contact: its next steps can text or email them.",
         "look": {
           "action": "workflows-v3__get-workflow-logs",
@@ -132933,9 +132893,12 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "tags"
-        ],
+        "light": {
+          "why": "Tagging a list of contacts with the same tags is one act for the person who asks for it.",
+          "may": [
+            "contactId"
+          ]
+        },
         "why": "Adds tags. Every published automation that starts on such a tag starts at once and can text or email the contact."
       }
     },
@@ -133874,9 +133837,31 @@
       "classed": {
         "class": "write",
         "confirm": false,
-        "per": [
-          "tags"
-        ],
+        "light": {
+          "why": "An import of contacts with the same tags is one act; tags and do-not-disturb must stay the same.",
+          "may": [
+            "firstName",
+            "lastName",
+            "name",
+            "email",
+            "phone",
+            "gender",
+            "address1",
+            "city",
+            "state",
+            "postalCode",
+            "country",
+            "website",
+            "timezone",
+            "companyName",
+            "dateOfBirth",
+            "source",
+            "customFields",
+            "additionalEmails",
+            "additionalPhones",
+            "assignedTo"
+          ]
+        },
         "why": "Creates a contact.",
         "look": {
           "action": "contacts-v3__get-duplicate-contact",
@@ -134053,7 +134038,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the contact; a clean-up of what belongs to them starts too."
       }
     },
@@ -134102,9 +134086,13 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "workflowId"
-        ],
+        "light": {
+          "why": "Taking a list of contacts out of one workflow is one act, and it stops messages.",
+          "may": [
+            "contactId",
+            "eventStartTime"
+          ]
+        },
         "why": "Takes the contact out of a workflow: its next steps do not reach them.",
         "look": {
           "action": "workflows-v3__get-workflow-logs",
@@ -134150,7 +134138,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a note."
       }
     },
@@ -134193,7 +134180,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Takes a task away from the contact; with `deleteTask` the task itself is deleted."
       }
     },
@@ -134536,9 +134522,12 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "campaignId"
-        ],
+        "light": {
+          "why": "Taking a list of contacts out of one campaign is one act, and it stops messages.",
+          "may": [
+            "contactId"
+          ]
+        },
         "why": "Takes the contact out of a campaign."
       }
     },
@@ -134570,6 +134559,12 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "light": {
+          "why": "Taking a list of contacts out of every campaign is one act, and it stops messages.",
+          "may": [
+            "contactId"
+          ]
+        },
         "why": "Takes the contact out of every campaign."
       }
     },
@@ -134620,6 +134615,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "Taking the same team members off a list of contacts is one act, and they can be put back.",
+          "may": [
+            "contactId"
+          ]
+        },
         "why": "Removes team members who follow the contact."
       }
     },
@@ -134670,9 +134671,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "per": [
-          "tags"
-        ],
+        "light": {
+          "why": "Taking the same tags off a list of contacts is one act.",
+          "may": [
+            "contactId"
+          ]
+        },
         "why": "Removes tags; lists and automations that use them then treat the contact differently."
       }
     },
@@ -134964,7 +134968,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Adds or removes tags of many contacts at once. An automation that starts on such a tag starts for each of them."
       }
     },
@@ -135770,12 +135773,31 @@
       "classed": {
         "class": "write",
         "confirm": false,
-        "per": [
-          "tags",
-          "dnd",
-          "dndSettings",
-          "inboundDndSettings"
-        ],
+        "light": {
+          "why": "Giving the same tags or the same do-not-disturb to a list of contacts is one act.",
+          "may": [
+            "contactId",
+            "firstName",
+            "lastName",
+            "name",
+            "email",
+            "phone",
+            "gender",
+            "address1",
+            "city",
+            "state",
+            "postalCode",
+            "country",
+            "website",
+            "timezone",
+            "dateOfBirth",
+            "source",
+            "customFields",
+            "additionalEmails",
+            "additionalPhones",
+            "assignedTo"
+          ]
+        },
         "why": "Changes the fields of one contact.",
         "when": {
           "params": {
@@ -136735,12 +136757,29 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "tags",
-          "dnd",
-          "dndSettings",
-          "inboundDndSettings"
-        ],
+        "light": {
+          "why": "An import of contacts with the same tags is one act; tags and do-not-disturb must stay the same.",
+          "may": [
+            "firstName",
+            "lastName",
+            "name",
+            "email",
+            "phone",
+            "gender",
+            "address1",
+            "city",
+            "state",
+            "postalCode",
+            "country",
+            "website",
+            "timezone",
+            "companyName",
+            "dateOfBirth",
+            "source",
+            "customFields",
+            "assignedTo"
+          ]
+        },
         "why": "Creates a contact or overwrites the one with the same email or phone; tags can start automations.",
         "look": {
           "action": "contacts-v3__get-duplicate-contact",
@@ -138335,7 +138374,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an action of a chat agent for good."
       }
     },
@@ -138364,7 +138402,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a chat agent for good, with its settings and history."
       }
     },
@@ -138393,7 +138430,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the working hours: the chat agent then answers at any time."
       }
     },
@@ -139552,10 +139588,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "channels",
-          "isPrimary"
-        ],
         "why": "Changes a chat agent. If it is on, the next customer gets the new answers.",
         "unless": {
           "param": "mode",
@@ -140816,7 +140848,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a conversation; its messages are kept."
       }
     },
@@ -141240,6 +141271,14 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "light": {
+          "why": "It only shows that somebody types, and comes many times in one chat.",
+          "may": [
+            "isTyping",
+            "visitorId",
+            "conversationId"
+          ]
+        },
         "why": "Shows a website visitor that somebody is typing."
       }
     },
@@ -141822,7 +141861,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Sends a real message to the contact.",
         "look": {
           "action": "conversations-v3__search-conversation",
@@ -142881,7 +142919,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a field, and with it what is stored in it."
       }
     },
@@ -142917,6 +142954,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "Only the folder goes, the fields stay.",
+          "may": [
+            "id"
+          ]
+        },
         "why": "Deletes a folder for fields."
       }
     },
@@ -143293,7 +143336,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a menu link in every sub-account that shows it."
       }
     },
@@ -145055,7 +145097,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an email campaign.",
         "look": {
           "action": "emails-v3__get-email-campaign",
@@ -145101,7 +145142,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an email template that automations may use."
       }
     },
@@ -145140,7 +145180,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an email template that automations may use."
       }
     },
@@ -147043,7 +147082,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Sends an email to everybody in the chosen group, now or at the chosen time. It cannot be called back.",
         "look": {
           "action": "emails-v3__get-email-campaign",
@@ -148693,10 +148731,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "target",
-          "action"
-        ],
         "why": "Sends visitors of a public address to another page at once.",
         "look": {
           "action": "funnels-v3__fetch-redirects-list",
@@ -148738,7 +148772,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a redirect; visitors of that address no longer reach the page.",
         "look": {
           "action": "funnels-v3__fetch-redirects-list",
@@ -148995,10 +149028,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "target",
-          "action"
-        ],
         "why": "Changes where visitors of a public address are sent, at once.",
         "look": {
           "action": "funnels-v3__fetch-redirects-list",
@@ -149171,7 +149200,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Switches automatic charges of the customer's card on or off."
       }
     },
@@ -150323,6 +150351,23 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "light": {
+          "why": "A new invoice is a draft. The customer gets it only by the command that sends it, and that one asks again.",
+          "may": [
+            "name",
+            "title",
+            "contactDetails",
+            "invoiceNumber",
+            "issueDate",
+            "dueDate",
+            "items",
+            "discount",
+            "sentTo",
+            "termsNotes",
+            "attachments"
+          ],
+          "later": "invoices__send-invoice"
+        },
         "why": "Creates an invoice for a customer."
       }
     },
@@ -152498,9 +152543,26 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strictWith": [
-          "sendEstimateDetails"
-        ],
+        "light": {
+          "why": "A new estimate is a draft. The customer gets it only by the command that sends it, and that one asks again.",
+          "may": [
+            "name",
+            "title",
+            "contactDetails",
+            "estimateNumber",
+            "issueDate",
+            "expiryDate",
+            "items",
+            "discount",
+            "sentTo",
+            "termsNotes",
+            "attachments"
+          ],
+          "notWith": [
+            "sendEstimateDetails"
+          ],
+          "later": "invoices__send-estimate"
+        },
         "why": "Creates an offer with prices for a customer. With `sendEstimateDetails` it goes to them at once; with `autoInvoice` an accepted one becomes an invoice.",
         "look": {
           "action": "invoices-v3__list-estimates",
@@ -152561,7 +152623,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an estimate.",
         "look": {
           "action": "invoices-v3__list-estimates",
@@ -152622,7 +152683,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a template for estimates."
       }
     },
@@ -152670,7 +152730,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an invoice."
       }
     },
@@ -152718,7 +152777,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes repeating invoices."
       }
     },
@@ -152766,7 +152824,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a template for invoices."
       }
     },
@@ -153776,7 +153833,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Starts to send repeating invoices to the customer."
       }
     },
@@ -153873,7 +153929,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Sends an estimate to the customer.",
         "look": {
           "action": "invoices-v3__list-estimates",
@@ -154078,7 +154133,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Sends an invoice to the customer."
       }
     },
@@ -154832,7 +154886,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Creates an invoice with a link to pay, and can text or email it to the customer.",
         "look": {
           "action": "invoices-v3__list-invoices",
@@ -154870,7 +154923,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Changes repeating invoices that are already running."
       }
     },
@@ -155745,9 +155797,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strictWith": [
-          "sendEstimateDetails"
-        ],
         "why": "Changes an offer with prices, also one that the customer has. With `sendEstimateDetails` it goes to them at once.",
         "look": {
           "action": "invoices-v3__list-estimates",
@@ -158186,7 +158235,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Makes an invoice invalid: the customer can no longer pay it."
       }
     },
@@ -158241,6 +158289,13 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "light": {
+          "why": "A list of questions and answers for one knowledge base is one act.",
+          "may": [
+            "question",
+            "answer"
+          ]
+        },
         "why": "Teaches the agent an answer; an agent that is on can give it to customers at once."
       }
     },
@@ -158316,7 +158371,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an answer for good."
       }
     },
@@ -158345,7 +158399,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a document; the agent no longer knows it."
       }
     },
@@ -158374,7 +158427,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a knowledge base for good, with everything the agent learned from it."
       }
     },
@@ -158448,7 +158500,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Removes website pages; the agent no longer knows them."
       }
     },
@@ -159144,6 +159195,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "Only the folders go, the links stay.",
+          "may": [
+            "folderIds"
+          ]
+        },
         "why": "Deletes up to 100 folders; the links inside are kept."
       }
     },
@@ -159194,7 +159251,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes up to 100 trigger links in one call."
       }
     },
@@ -159319,7 +159375,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a link; in messages that people already have it no longer works."
       }
     },
@@ -159355,6 +159410,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "Only the folder goes, the links stay.",
+          "may": [
+            "folderId"
+          ]
+        },
         "why": "Deletes a folder; the links inside are kept."
       }
     },
@@ -160744,7 +160805,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an email or text template that automations may use."
       }
     },
@@ -160778,7 +160838,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a field, and with it what is stored in it for every contact."
       }
     },
@@ -160817,7 +160876,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a custom value that pages and messages may use."
       }
     },
@@ -160854,7 +160912,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the whole sub-account of a client."
       }
     },
@@ -160888,7 +160945,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a repeating task."
       }
     },
@@ -160924,7 +160980,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a tag; automations and lists that use it may stop to work."
       }
     },
@@ -162721,7 +162776,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Charges the wallet of the sub-account."
       }
     },
@@ -162750,7 +162804,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a charge of the sub-account's wallet."
       }
     },
@@ -163119,7 +163172,6 @@
       "classed": {
         "class": "access",
         "confirm": true,
-        "strict": true,
         "why": "Uninstalls an app; everything that uses it stops."
       }
     },
@@ -163196,7 +163248,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Moves many files to the trash; pages that show them can break.",
         "look": {
           "action": "medias-v3__fetch-media-content",
@@ -163392,7 +163443,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a file or a folder; pages that show it can break.",
         "look": {
           "action": "medias-v3__fetch-media-content",
@@ -163740,7 +163790,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a note."
       }
     },
@@ -164513,7 +164562,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a record of a custom object or a company."
       }
     },
@@ -165126,10 +165174,18 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "pipelineId",
-          "pipelineStageId"
-        ],
+        "light": {
+          "why": "Opportunities put in the same stage with the same status are one act.",
+          "may": [
+            "name",
+            "contactId",
+            "monetaryValue",
+            "forecastExpectedCloseDate",
+            "forecastProbability",
+            "assignedTo",
+            "customFields"
+          ]
+        },
         "why": "Puts an opportunity in a stage of a pipeline. A published automation that starts on it starts at once and can message the contact.",
         "look": {
           "action": "opportunities-v3__search-opportunity",
@@ -165448,7 +165504,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a lost reason."
       }
     },
@@ -165477,7 +165532,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an opportunity; it can be restored."
       }
     },
@@ -165506,7 +165560,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a pipeline and every opportunity in it for good."
       }
     },
@@ -165535,6 +165588,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "A smart filter can be restored.",
+          "may": [
+            "id"
+          ]
+        },
         "why": "Deletes a smart filter; it can be restored."
       }
     },
@@ -165823,6 +165882,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "Taking the same team members off a list of opportunities is one act, and they can be put back.",
+          "may": [
+            "id"
+          ]
+        },
         "why": "Removes team members who follow the opportunity."
       }
     },
@@ -166488,10 +166553,18 @@
       "classed": {
         "class": "write",
         "confirm": false,
-        "per": [
-          "pipelineId",
-          "pipelineStageId"
-        ],
+        "light": {
+          "why": "Moving a list of opportunities to the same stage or status is one act.",
+          "may": [
+            "id",
+            "name",
+            "monetaryValue",
+            "forecastExpectedCloseDate",
+            "forecastProbability",
+            "assignedTo",
+            "customFields"
+          ]
+        },
         "why": "Changes an opportunity.",
         "when": {
           "params": {
@@ -166556,6 +166629,12 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "light": {
+          "why": "Giving a list of opportunities the same status is one act.",
+          "may": [
+            "id"
+          ]
+        },
         "why": "Marks an opportunity as open, won, lost or abandoned. A published automation that starts on it starts at once and can message the contact."
       }
     },
@@ -166676,7 +166755,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Changes a pipeline. A stage that you leave out of `stages` is removed."
       }
     },
@@ -166966,10 +167044,18 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "pipelineId",
-          "pipelineStageId"
-        ],
+        "light": {
+          "why": "Opportunities put in the same stage with the same status are one act.",
+          "may": [
+            "id",
+            "name",
+            "contactId",
+            "monetaryValue",
+            "forecastExpectedCloseDate",
+            "forecastProbability",
+            "assignedTo"
+          ]
+        },
         "why": "Creates an opportunity, or changes the one that exists. A published automation that starts on it starts at once and can message the contact. Leave status and stage out when they do not change.",
         "look": {
           "action": "opportunities-v3__search-opportunity",
@@ -167234,10 +167320,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "usageLimit",
-          "limitPerCustomer"
-        ],
         "why": "Creates a discount that customers can use."
       }
     },
@@ -167506,11 +167588,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strictUnless": {
-          "notifyCustomer": [
-            false
-          ]
-        },
         "why": "Marks an order as shipped and can tell the customer (`notifyCustomer`)."
       }
     },
@@ -167614,7 +167691,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a discount for good."
       }
     },
@@ -168723,10 +168799,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "usageLimit",
-          "limitPerCustomer"
-        ],
         "why": "Changes a discount that customers can use."
       }
     },
@@ -169002,7 +169074,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Buys a phone number, which costs money every month."
       }
     },
@@ -169498,7 +169569,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Changes the price or the sale of many products, or deletes them."
       }
     },
@@ -169891,9 +169961,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "recurring"
-        ],
         "why": "Adds a price that buyers can pay."
       }
     },
@@ -170291,7 +170358,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a price; nobody can buy at it any more."
       }
     },
@@ -170336,7 +170402,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a product."
       }
     },
@@ -170382,7 +170447,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a group of products."
       }
     },
@@ -170435,7 +170499,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the review of a buyer."
       }
     },
@@ -171497,9 +171560,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "recurring"
-        ],
         "why": "Changes the price that buyers pay."
       }
     },
@@ -172083,9 +172143,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "action"
-        ],
         "why": "Puts products in the public store or takes them out."
       }
     },
@@ -172941,7 +172998,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a folder and its lists."
       }
     },
@@ -173019,7 +173075,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a list; its tasks can go with it."
       }
     },
@@ -173097,7 +173152,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a repeating task; no new ones are created."
       }
     },
@@ -173133,7 +173187,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a space with its folders and lists."
       }
     },
@@ -173211,7 +173264,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a task."
       }
     },
@@ -173254,7 +173306,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a comment."
       }
     },
@@ -173912,6 +173963,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "The task stays, it only leaves a second list.",
+          "may": [
+            "taskId"
+          ]
+        },
         "why": "Takes a task out of a second list; the task stays."
       }
     },
@@ -174312,10 +174369,6 @@
       "classed": {
         "class": "access",
         "confirm": true,
-        "per": [
-          "isPrivate",
-          "userIds"
-        ],
         "why": "Changes a folder and who can see it."
       }
     },
@@ -174403,10 +174456,6 @@
       "classed": {
         "class": "access",
         "confirm": true,
-        "per": [
-          "isPrivate",
-          "userIds"
-        ],
         "why": "Changes a list and who can see it."
       }
     },
@@ -174656,10 +174705,6 @@
       "classed": {
         "class": "access",
         "confirm": true,
-        "per": [
-          "isPrivate",
-          "userIds"
-        ],
         "why": "Changes a space and who can see it."
       }
     },
@@ -175030,6 +175075,12 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "The same statuses for a list of spaces are one act.",
+          "may": [
+            "spaceId"
+          ]
+        },
         "why": "Replaces every status of the space: one that you leave out is removed."
       }
     },
@@ -175358,7 +175409,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Sends a document to the client, for example to sign it."
       }
     },
@@ -175422,7 +175472,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Makes a document from a template and sends it to the client."
       }
     },
@@ -175570,7 +175619,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Ends the paid plan of many sub-accounts at once.",
         "look": {
           "action": "saas-v3__get-saas-locations",
@@ -175629,7 +175677,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Ends the paid plan of many sub-accounts at once.",
         "look": {
           "action": "saas-v3__get-saas-locations",
@@ -175721,7 +175768,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Puts many sub-accounts on a paid plan at once.",
         "look": {
           "action": "saas-v3__get-saas-locations",
@@ -175816,7 +175862,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Puts many sub-accounts on a paid plan at once.",
         "look": {
           "action": "saas-v3__get-saas-locations",
@@ -175915,9 +175960,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "saasPlanId"
-        ],
         "why": "Puts the sub-account on a paid plan.",
         "look": {
           "action": "saas-v3__get-location-subscription",
@@ -176020,9 +176062,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "saasPlanId"
-        ],
         "why": "Puts the sub-account on a paid plan.",
         "look": {
           "action": "saas-v3__get-location-subscription",
@@ -176657,7 +176696,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Changes the balance or the free credit of a sub-account's wallet."
       }
     },
@@ -176753,10 +176791,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "product",
-          "locationIds"
-        ],
         "why": "Changes the prices at which the agency bills many sub-accounts again."
       }
     },
@@ -176855,10 +176889,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "product",
-          "locationIds"
-        ],
         "why": "Changes the prices at which the agency bills many sub-accounts again."
       }
     },
@@ -176924,9 +176954,6 @@
       "classed": {
         "class": "access",
         "confirm": true,
-        "per": [
-          "relationship_number"
-        ],
         "why": "Makes a link with which another agency or sub-account can load the snapshot."
       }
     },
@@ -177672,7 +177699,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes up to 50 posts in HighLevel; posts already on the network stay there.",
         "look": {
           "action": "social-planner-v3__get-posts",
@@ -177743,7 +177769,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Copies a queued post, so that it goes out twice; it needs an open edit session.",
         "look": {
           "action": "social-planner-v3__fetchQueueItems",
@@ -177938,7 +177963,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Writes a public comment in the name of the business.",
         "look": {
           "action": "social-planner-v3__get-comment-list",
@@ -177995,6 +178019,12 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "light": {
+          "why": "A like can be taken back, and a list of comments on one network is one act.",
+          "may": [
+            "id"
+          ]
+        },
         "why": "Likes a public comment in the name of the business.",
         "look": {
           "action": "social-planner-v3__get-comment-list",
@@ -178958,7 +178988,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Creates a post for every account in the call. As scheduled or published it goes out in public; as draft it does not.",
         "look": {
           "action": "social-planner-v3__get-posts",
@@ -180136,7 +180165,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Adds a post to a queue; with `directToQueue` it is in the live queue at once.",
         "look": {
           "action": "social-planner-v3__fetchQueueItems",
@@ -180315,7 +180343,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes an import and all its posts."
       }
     },
@@ -180358,7 +180385,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes one post of an import."
       }
     },
@@ -180394,7 +180420,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Deletes the planned post and plans the next one of the queue, which then goes out.",
         "look": {
           "action": "social-planner-v3__get-posts",
@@ -180451,6 +180476,12 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "light": {
+          "why": "A like can be given again, and a list of comments on one network is one act.",
+          "may": [
+            "id"
+          ]
+        },
         "why": "Takes a public like back.",
         "look": {
           "action": "social-planner-v3__get-comment-list",
@@ -180493,7 +180524,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a post."
       }
     },
@@ -180543,7 +180573,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a post from a queue.",
         "look": {
           "action": "social-planner-v3__fetchQueueItems",
@@ -180585,7 +180614,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a watermark; later posts no longer show it."
       }
     },
@@ -180642,6 +180670,13 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "light": {
+          "why": "Only changes that nobody has published go.",
+          "may": [
+            "queueId",
+            "sessionId"
+          ]
+        },
         "why": "Deletes every change of the edit session; the live queue stays as it is."
       }
     },
@@ -181605,7 +181640,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Changes a post, its time or its accounts; it can go out in public."
       }
     },
@@ -182946,7 +182980,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Puts a queued post back to its first text and deletes your changes; without an edit session the live queue changes.",
         "look": {
           "action": "social-planner-v3__fetchQueueItems",
@@ -183009,7 +183042,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Puts your changes in the live queue. A draft queue STARTS to publish, unless `keepInDraft` is true."
       }
     },
@@ -183097,7 +183129,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Chooses the accounts on which every post of the import goes out.",
         "look": {
           "action": "social-planner-v3__get-upload-status",
@@ -183156,7 +183187,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Schedules every post of the CSV for publishing."
       }
     },
@@ -183377,7 +183407,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Starts, pauses or deletes a queue, or changes its times. An active queue publishes posts by itself, again and again."
       }
     },
@@ -184448,7 +184477,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Changes a post that waits in the queue; without an edit session the changed post goes out.",
         "look": {
           "action": "social-planner-v3__fetchQueueItems",
@@ -184718,10 +184746,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "callbackUrl",
-          "services"
-        ],
         "why": "Adds a carrier whose address answers with the shipping price that buyers pay."
       }
     },
@@ -184856,11 +184880,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "conditionType",
-          "minCondition",
-          "maxCondition"
-        ],
         "why": "Adds a shipping price that buyers pay."
       }
     },
@@ -187206,7 +187225,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a carrier."
       }
     },
@@ -187257,7 +187275,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a shipping price."
       }
     },
@@ -187301,7 +187318,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a group of countries with its shipping prices."
       }
     },
@@ -189409,10 +189425,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "callbackUrl",
-          "services"
-        ],
         "why": "Changes a carrier whose address answers with the shipping price that buyers pay."
       }
     },
@@ -189543,11 +189555,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "conditionType",
-          "minCondition",
-          "maxCondition"
-        ],
         "why": "Changes the shipping price that buyers pay."
       }
     },
@@ -191545,10 +191552,6 @@
       "classed": {
         "class": "access",
         "confirm": true,
-        "per": [
-          "type",
-          "locationIds"
-        ],
         "why": "Gives a person a sign-in with a role, permissions and the sub-accounts they may enter."
       }
     },
@@ -191579,7 +191582,6 @@
       "classed": {
         "class": "access",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a user: the person can no longer sign in."
       }
     },
@@ -192571,10 +192573,6 @@
       "classed": {
         "class": "access",
         "confirm": true,
-        "per": [
-          "type",
-          "locationIds"
-        ],
         "why": "Can change a person's role, permissions, password and the sub-accounts they may enter."
       }
     },
@@ -192986,10 +192984,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "actionType",
-          "actionParameters"
-        ],
         "why": "Adds what a phone agent may do on a call: transfer it, send an SMS, start a workflow."
       }
     },
@@ -193320,7 +193314,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes what a phone agent may do on a call."
       }
     },
@@ -193356,7 +193349,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a phone agent for good; it stops answering at once."
       }
     },
@@ -194320,10 +194312,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "actionType",
-          "actionParameters"
-        ],
         "why": "Changes what a live phone agent does, for example the number it transfers to. The same change as patch-action."
       }
     },
@@ -194441,7 +194429,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a custom value that pages and messages may use."
       }
     },
@@ -195052,7 +195039,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Creates or changes a Facebook advert, also one that is running.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -195386,7 +195372,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Answers a customer review in public on Google.",
         "look": {
           "action": "conversations-v3__get-messages",
@@ -197427,7 +197412,6 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "strict": true,
         "why": "Deletes a brand board."
       }
     },
@@ -198296,7 +198280,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strict": true,
         "why": "Answers a customer review in public on Google.",
         "look": {
           "action": "conversations-v3__get-messages",
@@ -198606,7 +198589,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Ends the paid plan of many sub-accounts at once.",
         "look": {
           "action": "saas-v3__get-saas-locations",
@@ -198712,9 +198694,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "saasPlanId"
-        ],
         "why": "Puts the sub-account on a paid plan.",
         "look": {
           "action": "saas-v3__get-location-subscription",
@@ -198887,10 +198866,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "product",
-          "locationIds"
-        ],
         "why": "Changes the prices at which the agency bills many sub-accounts again."
       }
     },
@@ -199048,7 +199023,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Puts many sub-accounts on a paid plan at once.",
         "look": {
           "action": "saas-v3__get-saas-locations",
@@ -199215,10 +199189,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strict": true,
         "why": "Changes the balance or the free credit of a sub-account's wallet."
       }
     }
   ],
-  "rulesId": "2d6993fe5d41dfe1"
+  "rulesId": "048b842a085f8fea"
 }

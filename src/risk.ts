@@ -189,7 +189,7 @@ export function inferCallRisk(action: CatalogAction, params: Record<string, unkn
   const method = action.method.toUpperCase();
   // The payment mode of a calendar decides whether the next booking takes real money.
   if (["POST", "PUT"].includes(method) && /^\/calendars(\/\{[^}/]+\})?\/?$/.test(action.path) && params.isLivePaymentMode !== undefined) {
-    return { ...risk, level: "high", requiresConfirmation: true, kinds: [...new Set<ActionRiskKind>([...risk.kinds, "billing"])],
+    return { ...risk, level: "high", requiresConfirmation: true, raised: true, kinds: [...new Set<ActionRiskKind>([...risk.kinds, "billing"])],
       notes: ["Sets whether the calendar takes real payments or test payments.", ...risk.notes] };
   }
   // A sub-account update is an ordinary write, until it carries the keys of its mail or phone provider, or a snapshot
@@ -197,7 +197,7 @@ export function inferCallRisk(action: CatalogAction, params: Record<string, unkn
   const heavy = method === "PUT" && /^\/locations\/\{[^}/]+\}\/?$/.test(action.path)
     ? ["mailgun", "twilio", "snapshot"].filter((k) => params[k] !== undefined) : [];
   if (heavy.length) {
-    return { ...risk, level: "high", requiresConfirmation: true, notes: [`Sets ${heavy.join(" and ")} of the sub-account: provider keys or a snapshot, not a plain field.`, ...risk.notes] };
+    return { ...risk, level: "high", requiresConfirmation: true, raised: true, notes: [`Sets ${heavy.join(" and ")} of the sub-account: provider keys or a snapshot, not a plain field.`, ...risk.notes] };
   }
   const agentWrite = ["POST", "PUT", "PATCH"].includes(method) && /^\/conversation-ai\/agents(\/\{[^}/]+\})?\/?$/.test(action.path);
   if (!agentWrite || params.mode === undefined || params.mode === "off") return risk;
@@ -209,6 +209,7 @@ export function inferCallRisk(action: CatalogAction, params: Record<string, unkn
       ...risk.notes,
     ],
     requiresConfirmation: true,
+    raised: true,
   };
 }
 
@@ -219,19 +220,31 @@ const plain = (v: unknown): unknown => (Array.isArray(v) ? v.map(plain) : v && t
 const present = (list: Record<string, (string | number | boolean)[]> | undefined, params: Params) => Object.entries(list ?? {}).filter(([name, harmless]) => params[name] !== undefined && !(harmless as unknown[]).includes(params[name])).map(([name]) => name);
 const twinsOf = (action: CatalogAction, all: CatalogAction[]) => [action, ...all.filter((a) => a.id !== action.id && a.method === action.method && a.path === action.path)];
 
-/** One yes for one call (sends.ts). A write that nobody has read counts as such, and so does the twin of a strict one. */
-export function needsOwnYes(action: CatalogAction, params: Params, all: CatalogAction[] = []): boolean {
-  return twinsOf(action, all).some((a) => a.classed?.strict === true || (a.classed?.strictWith ?? []).some((name) => params[name] !== undefined)
-    || Object.entries(a.classed?.strictUnless ?? {}).some(([name, calm]) => !(calm as unknown[]).includes(params[name])) || (!a.classed && a.method.toUpperCase() !== "GET"));
-}
+/** These reach people, cost, open access or destroy: one yes covers one call, unless the class file writes an exception (`light`). */
+const OWN_YES = new Set<WriteClass | undefined>(["send", "money", "access", "delete"]);
+const classIn = ({ classed: c }: CatalogAction, params: Params) => (present(c?.when?.params, params).length ? c!.when!.class : c?.class);
 
 /**
- * What a light yes covers besides the command: its sentence, the parameters that made it ask, and every value that changes who gets
- * it, what it costs or whether it is live.
+ * One yes for one call (sends.ts). The class decides, not a list of commands or fields: a list misses one. A write that nobody has
+ * read counts as such, and so does a twin of one, a call that its parameters make stronger, and one that asks only because of the
+ * rules on its method and path.
  */
-export function reachOf(action: CatalogAction, params: Params, risk: ActionRisk, all: CatalogAction[] = []): string {
-  const asked = [...new Set(twinsOf(action, all).flatMap((a) => present(a.classed?.when?.params, params)))].sort();
-  return JSON.stringify([risk.notes[0], asked, weighedIn(action, params).map(({ at, value }) => [at, plain(value)]).sort(([a], [b]) => (String(a) < String(b) ? -1 : 1))]);
+export function needsOwnYes(action: CatalogAction, params: Params, risk: ActionRisk, all: CatalogAction[] = []): boolean {
+  return risk.raised === true || twinsOf(action, all).some((a) => (a.classed ? a.classed.strict === true || (OWN_YES.has(classIn(a, params)) && (!a.classed.light || a.classed.light.notWith?.some((n) => params[n] !== undefined))) || (!a.classed.confirm && !present(a.classed.when?.params, params).length) : a.method.toUpperCase() !== "GET"));
+}
+
+/** The fields that may differ between two calls under one light yes, or null for an ordinary write, where the values that weigh decide. */
+export const mayDiffer = (action: CatalogAction, own: boolean): string[] | null => (own ? action.parameters.filter((p) => p.in === "path").map((p) => p.name) : action.classed?.light?.may ?? null);
+
+/**
+ * What a light yes covers besides the command: its sentence, the parameters that made it ask, and the values that must stay the same.
+ * Under a written exception that is everything but the fields it names, so a field that nobody thought of counts too. `own`: the
+ * object was made by this server. For an ordinary write it is every value about people, money or being live (weighs.ts).
+ */
+export function reachOf(action: CatalogAction, params: Params, risk: ActionRisk, all: CatalogAction[] = [], own = false): string {
+  const asked = [...new Set(twinsOf(action, all).flatMap((a) => present(a.classed?.when?.params, params)))].sort(), may = mayDiffer(action, own);
+  const same: [string, unknown][] = may ? Object.entries(params).filter(([name]) => !may.includes(name)) : weighedIn(action, params).map(({ at, value }) => [at, value]);
+  return JSON.stringify([risk.notes[0], asked, same.map(([at, value]) => [at, plain(value)]).sort(([a], [b]) => (String(a) < String(b) ? -1 : 1))]);
 }
 
 export function requiresActionConfirmation(risk: ActionRisk): boolean {

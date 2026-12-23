@@ -97,6 +97,14 @@ test("classing fails closed: an unknown id, or a class that has a consequence wi
   const a = action({ id: "events-v3__a", method: "POST" });
   assert.throws(() => classWrites([a], { "events-v3__typo": classed({ class: "read", confirm: false }) }), /events-v3__typo/);
   assert.throws(() => classWrites([a], { [a.id]: classed({ class: "write", confirm: false, strict: true }) }), /strict/);
+  // The written exception: a reason, fields that the command has, none for access, and for money only a draft that a strict command sends.
+  const p = { ...a, parameters: [{ name: "contactId", in: "path", required: true, type: "string", description: "" }] } as CatalogAction, light = { why: "One act.", may: ["contactId"] }, later = { ...p, id: "x__send" };
+  const both = (over: object, send: object = {}) => classWrites([p, later], { [p.id]: classed({ light, ...over } as never), [later.id]: classed({ class: "money", ...send } as never) })[0].classed!.light;
+  assert.deepEqual(both({ class: "send" }), light); assert.deepEqual(both({ class: "money", light: { ...light, later: "x__send" } }), { ...light, later: "x__send" });
+  assert.throws(() => both({ class: "access" }), /access has no exception/); assert.throws(() => both({ class: "access", light: { ...light, later: "x__send" } }), /access has no exception/); assert.throws(() => both({ class: "write" }), /"light"/);
+  for (const [over, send] of [[{ light }, {}], [{ light: { ...light, later: "x__typo" } }, {}], [{ light: { ...light, later: "x__send" } }, { class: "write" }], [{ light: { ...light, later: "x__send" } }, { class: "send", light }]] as const) assert.throws(() => both({ class: "money", ...over }, send), /moves money/, JSON.stringify([over, send]));
+  for (const odd of [{ ...light, may: ["contactid"] }, { ...light, notWith: ["sendNow"] }]) assert.throws(() => both({ class: "send", light: odd }), /which the command does not have/); for (const odd of [{ ...light, why: "" }, { ...light, may: [] }]) assert.throws(() => both({ class: "send", light: odd }), /without a reason, or without the fields/);
+  assert.throws(() => classWrites([a], { [a.id]: classed({ class: "send", per: ["x"] }) }), /ordinary write/);
   assert.throws(() => classWrites([a], { [a.id]: classed({ class: "send", look: { action: "events-v3__typo" } }) }), /look with events-v3__typo/);
   for (const c of ["send", "money", "delete", "access"] as const)
     assert.throws(() => classWrites([a], { [a.id]: classed({ class: c, confirm: false }) }), /confirm:false/, c);
@@ -125,7 +133,7 @@ test("the shipped catalogue carries every class in data/classed-writes.json, and
     const a = byId.get(id);
     assert.ok(a, `${id} is in the catalogue`);
     assert.equal(a.unclassed, undefined, id);
-    assert.deepEqual(a.classed, { class: w.class, confirm: w.confirm, ...(w.strict && { strict: true }), ...(w.strictWith && { strictWith: w.strictWith }), ...(w.strictUnless && { strictUnless: w.strictUnless }), ...(w.per && { per: w.per }), why: w.why, ...(w.look && { look: w.look }), ...(w.unless && { unless: w.unless }), ...(w.when && { when: w.when }) }, id);
+    assert.deepEqual(a.classed, { class: w.class, confirm: w.confirm, ...(w.strict && { strict: true }), ...(w.light && { light: w.light }), ...(w.per && { per: w.per }), why: w.why, ...(w.look && { look: w.look }), ...(w.unless && { unless: w.unless }), ...(w.when && { when: w.when }) }, id);
     assert.ok(w.why && w.by && /^\d{4}-\d\d-\d\d$/.test(w.date), `${id} says why, by whom and when`);
     assert.equal(inferActionRisk(a, c.actions).requiresConfirmation, w.confirm, id);
   }
