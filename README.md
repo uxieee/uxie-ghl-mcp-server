@@ -244,7 +244,7 @@ Top-level arguments on `execute_action`, **not** inside `params`:
 | `result_fields` | comma-separated fields to keep — works on lists *and* single records |
 | `result_offset` / `result_limit` | paginate array responses; `result_limit=0` returns just a count |
 | `dry_run` | preview the routed request without calling GHL |
-| `confirm` | required for every call that can send, publish, start, schedule, charge, enrol, delete or change access, and for a write nobody has read yet; the answer says in one sentence what the call does |
+| `confirm` | only after the user's yes. A call that can send, publish, start, schedule, charge, enrol, delete or change access, and a write nobody has read yet, first answers with a question that says in one sentence what it does |
 | `locationId` | which sub-account to operate on |
 
 ### What the server does for you
@@ -257,6 +257,12 @@ Top-level arguments on `execute_action`, **not** inside `params`:
   **path** parameter is fatal, because it cannot be turned into a URL.
 - **Keeps GHL's real error text.** Validation failures arrive as an array of per-field messages;
   they are preserved rather than flattened, because that is what an agent needs to fix its call.
+- **Checks that the question was shown.** `confirm=true` without it sends nothing and returns the question. A yes to a
+  message, a post, a charge or a delete covers that one call, for 30 minutes. For the other commands that ask, adding tags for
+  example, it covers the command in that sub-account for 30 minutes, so 50 tags cost one question. A restart forgets it.
+- **Tells a lost answer from a failure.** A write with no answer, or with a 5xx, has the status `unknown`, and the note names
+  the command that shows whether it was done. The server never repeats it by itself. The same call within ten minutes asks first.
+- **Sets one key per send** (`Idempotency-Key`) on the 25 operations whose page names it, and uses it again after a lost answer.
 - **Injects the sub-account** the way each endpoint expects — `locationId` in query, path or body
   (717 actions), or the `altId` + `altType` pair (188).
 - **Refuses to guess.** An unknown `locationId` is an error, never quietly served with another

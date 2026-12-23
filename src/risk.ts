@@ -210,6 +210,11 @@ export function inferCallRisk(action: CatalogAction, params: Record<string, unkn
   };
 }
 
+/** One yes for one call (sends.ts). A write that nobody has read counts as such, and so does the twin of a strict one. */
+export function needsOwnYes(action: CatalogAction, all: CatalogAction[] = []): boolean {
+  return [action, ...all.filter((a) => a.id !== action.id && a.method === action.method && a.path === action.path)].some((a) => a.classed?.strict === true || (!a.classed && a.method.toUpperCase() !== "GET"));
+}
+
 export function requiresActionConfirmation(risk: ActionRisk): boolean {
   return risk.requiresConfirmation;
 }

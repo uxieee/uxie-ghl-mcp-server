@@ -95,6 +95,8 @@ test("a class can gate a GET that changes something", () => {
 test("classing fails closed: an unknown id, or a class that has a consequence with confirm:false, is refused", () => {
   const a = action({ id: "events-v3__a", method: "POST" });
   assert.throws(() => classWrites([a], { "events-v3__typo": classed({ class: "read", confirm: false }) }), /events-v3__typo/);
+  assert.throws(() => classWrites([a], { [a.id]: classed({ class: "write", confirm: false, strict: true }) }), /strict/);
+  assert.throws(() => classWrites([a], { [a.id]: classed({ class: "send", look: { action: "events-v3__typo" } }) }), /look with events-v3__typo/);
   for (const c of ["send", "money", "delete", "access"] as const)
     assert.throws(() => classWrites([a], { [a.id]: classed({ class: c, confirm: false }) }), /confirm:false/, c);
 });
@@ -122,7 +124,7 @@ test("the shipped catalogue carries every class in data/classed-writes.json, and
     const a = byId.get(id);
     assert.ok(a, `${id} is in the catalogue`);
     assert.equal(a.unclassed, undefined, id);
-    assert.deepEqual(a.classed, { class: w.class, confirm: w.confirm, why: w.why, ...(w.unless && { unless: w.unless }), ...(w.when && { when: w.when }) }, id);
+    assert.deepEqual(a.classed, { class: w.class, confirm: w.confirm, ...(w.strict && { strict: true }), why: w.why, ...(w.look && { look: w.look }), ...(w.unless && { unless: w.unless }), ...(w.when && { when: w.when }) }, id);
     assert.ok(w.why && w.by && /^\d{4}-\d\d-\d\d$/.test(w.date), `${id} says why, by whom and when`);
     assert.equal(inferActionRisk(a, c.actions).requiresConfirmation, w.confirm, id);
   }

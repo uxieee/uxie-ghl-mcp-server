@@ -17,7 +17,7 @@ export interface CatalogAction {
   /** A write that data/classed-writes.json does not name: nobody has read it, so it asks. risk.ts asks for every write without `classed`, marked or not. */
   unclassed?: true;
   /** What a person read the op to do, copied in from data/classed-writes.json by the build. */
-  classed?: Pick<ClassedWrite, "class" | "confirm" | "why" | "unless" | "when">;
+  classed?: Pick<ClassedWrite, "class" | "confirm" | "strict" | "why" | "look" | "unless" | "when">;
   /** GHL's docs accept an agency token for it, so the token alone does not hold the call inside one sub-account. */
   agencyToken?: true;
   /** Old path-placeholder name → the name GHL's live docs use now; the executor accepts either. */
@@ -67,6 +67,10 @@ export interface ClassedWrite {
   /** What the call does to a person, to money or to the account, in one plain sentence. The question shows it. */
   why: string;
   by: string; date: string;
+  /** One yes covers one call: it reaches people, posts, charges, deletes something for good or changes much at once (sends.ts). */
+  strict?: true;
+  /** The command that shows whether it was done, when no answer came: `with` are the parameters both take, `then` ends the sentence. */
+  look?: { action: string; with?: string[]; then?: string };
   /** For a read that also starts or creates something small: what. The build adds it to the description. */
   sideEffect?: string;
   /** The one parameter value with which the write does not do it, so the call then runs without asking. */

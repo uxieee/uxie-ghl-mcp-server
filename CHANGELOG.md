@@ -13,6 +13,25 @@
   - What the page says about the form as a whole is shown, on 19 commands. Example: a private space needs `userIds`.
   - On 43 fields GHL says "object" and gives a plain text or number as the example. No type is shown there; the example is.
   - A pipeline stage shows `color`, `showInFunnel` and `showInPieChart`. Our own rules about stages had hidden them.
+- **`confirm=true` counts only after the question was shown.** Until now nobody checked it: an agent could send
+  `confirm=true` at once, and in our own records most did. Now such a call sends nothing and returns the question. This
+  changes how a call runs, for every command that asks:
+  - One yes for one call: messages, posts, campaigns, invoices, charges, deletes, and calls that change much at once. The yes
+    holds for exactly these parameters, once, within 30 minutes.
+  - All others that ask, for example adding tags: one yes covers the command in that sub-account for 30 minutes. 50 tags cost
+    one question.
+  - What the server created itself since it started, it may delete under one yes per command.
+  - A restart of the server forgets every yes.
+- **A lost answer is not an error any more.** A write that gets no answer, or a 5xx, has the status `unknown`. The note names
+  the command that shows whether it was done. The same call within ten minutes asks first and says when the first one went out.
+  After a lost answer the server never sends again by itself. When no connection stood at all, the answer is an error and says
+  that nothing was sent.
+- **One key per send.** On the 25 operations whose page names `Idempotency-Key`, the server sets one, shows it, and uses it again
+  after a lost answer, so that GHL gives the first result. Your own key wins. On a command whose page names no key, a key is
+  refused: it would land in the request body.
+- **A write waits 45 seconds for GHL, a read 15 as before.** It was 15 for both, and a slow answer to a write is worth waiting for.
+  - A client that stops waiting earlier does not stop the send. When it tells the server, the server keeps the answer for 30
+    minutes, and the same call then returns it and sends nothing.
 - **A rebuild from the saved pages changes only what the rules change.** The day on which a parameter left GHL's docs stays, and so
   does the date of the catalogue.
 

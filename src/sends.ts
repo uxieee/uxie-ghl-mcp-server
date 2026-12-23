@@ -1,0 +1,166 @@
+/**
+ * What the server remembers about its own calls while it runs: the questions it has shown, the sends whose answer nobody saw,
+ * and the keys that make a repeat safe. It is in memory only, so a restart forgets it.
+ *
+ * Why (1.0.6, 2026-12-23): `confirm=true` was a promise that nobody checked. In 463 recorded calls 16 came with it, and 15 of
+ * them had shown no question before. A lost answer was called an error, and an error invites a second send.
+ *
+ * A question opens a ticket for 30 minutes and one account.
+ *  - Strict (`strict` in data/classed-writes.json: sends to people, posts, charges, deletes): for exactly these parameters, one use.
+ *  - Light (all others that ask): for this command and this reason, so that 50 tags cost one question.
+ */
+import type { CatalogAction } from "./types.js";
+
+const MINUTE = 60_000;
+export const TICKET_MS = 30 * MINUTE;
+/** So long after a lost answer the same call asks first. */
+export const LOOK_FIRST_MS = 10 * MINUTE;
+/** GHL's pages name 24 hours for most keys, and no page names less. */
+const KEY_MS = 24 * 60 * MINUTE;
+
+/** GHL took the call, or not: it never said. */
+export class NoAnswer extends Error {}
+
+type Params = Record<string, unknown>;
+export interface Answer { status: number; data: unknown; rateLimit?: unknown }
+export interface Outcome { result: Answer; unknown: boolean }
+/** One call, as a person would tell it apart from another. `reason` is the sentence its question shows; null when it does not ask. */
+export interface Call { route: string; account: string; params: Params; reason: string | null; strict: boolean; ownKey?: string }
+export interface Ticket { giveBack(): void }
+interface Past { at: number; state: "running" | "unknown" | "known"; status?: number; key?: string; params: Params; asked?: boolean; kept?: Promise<Outcome> }
+
+/** The same for a v2 id and its v3 twin, whatever they call their parameters. */
+export const routeOf = (a: Pick<CatalogAction, "method" | "path">) => `${a.method.toUpperCase()} ${pathOf(a)}`;
+const pathOf = (a: Pick<CatalogAction, "path">) => a.path.replace(/\{[^}]*\}/g, "{}").replace(/\/$/, "");
+
+const isKeyName = (name: string) => name.toLowerCase().replace(/[-_]/g, "") === "idempotencykey";
+/** The header under which this command takes a key, as its page writes it. */
+export const keyHeaderOf = (a: CatalogAction) => a.parameters.find((p) => p.in === "header" && isKeyName(p.name))?.name;
+/** A key in the call that would land in the body, where GHL does not look for it. */
+export function strayKey(a: CatalogAction, params: Params): string | undefined {
+  const known = new Set([...a.parameters.map((p) => p.name), ...Object.keys((a.requestBody?.schema?.properties ?? {}) as object)]);
+  return Object.keys(params).find((name) => isKeyName(name) && !known.has(name));
+}
+
+/** The same text for the same content, in whatever order an agent writes it. */
+const plain = (v: unknown): unknown => (Array.isArray(v) ? v.map(plain) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, plain((v as Params)[k])])) : v);
+const exact = (c: Call) => JSON.stringify([c.route, c.account, plain(Object.fromEntries(Object.entries(c.params).filter(([k]) => !isKeyName(k))))]);
+/** A repeat that carries the key of the lost send. An agent that sets another key makes it a new send. */
+const repeats = (c: Call, p?: Past) => p?.state === "unknown" && p.key !== undefined && (c.ownKey === undefined || c.ownKey === p.key);
+const ticketOf = (c: Call) => (c.strict ? exact(c) : JSON.stringify([c.route, c.account, c.reason]));
+
+/** The ids on the first level of an answer that has any: `{ id }`, `{ contact: { id } }`, `{ results: { post: { _id } } }`. */
+function idsIn(data: unknown): string[] {
+  for (let level = [data], deep = 0; deep < 3; deep++) {
+    const objects = level.filter((x): x is Params => !!x && typeof x === "object" && !Array.isArray(x));
+    const ids = objects.flatMap((o) => [o.id, o._id]).filter((x): x is string => typeof x === "string" && x !== "");
+    if (ids.length) return ids;
+    level = objects.flatMap((o) => Object.values(o));
+  }
+  return [];
+}
+/** Where an object that is created at one address is deleted at another. */
+const HOME: Record<string, string> = { "/calendars/events/appointments": "/calendars/events", "/calendars/events/block-slots": "/calendars/events" };
+/** Nobody knows whether these answer with an object that was there before. */
+const NOT_SURELY_NEW = new Set(["/conversations"]);
+
+export class Sends {
+  private readonly questions = new Map<string, number>();
+  private readonly past = new Map<string, Past>();
+  private readonly keys = new Map<string, { key: string; until: number }>();
+  private readonly made = new Set<string>();
+
+  constructor(private readonly now: () => number = Date.now, private readonly newKey: () => string = () => crypto.randomUUID()) {}
+
+  /** The question for this call was shown. */
+  ask(c: Call): void {
+    this.forget();
+    this.questions.set(ticketOf(c), this.now() + TICKET_MS);
+    const p = this.past.get(exact(c));
+    if (p) p.asked = true;
+  }
+
+  /** May this call go out? Null means: show the question. A strict ticket is used up here; `giveBack` when nothing was sent. */
+  take(c: Call, confirmed: boolean): Ticket | null {
+    const p = this.past.get(exact(c));
+    const lost = p?.state === "unknown" && !repeats(c, p) && this.now() - p.at < LOOK_FIRST_MS;
+    if (lost && !(confirmed && p.asked)) return null;
+    if (c.reason === null) return { giveBack() {} };
+    const id = ticketOf(c), until = this.questions.get(id);
+    if (!confirmed || until === undefined || until < this.now()) return null;
+    if (c.strict) this.questions.delete(id);
+    return { giveBack: () => { this.questions.set(id, until); } };
+  }
+
+  /** What is known about the same call before this one, for its question. */
+  before(c: Call): { at: number; lost: boolean; done: boolean; key?: string } | null {
+    const p = this.past.get(exact(c));
+    if (!p || this.now() - p.at >= (p.state === "unknown" ? KEY_MS : TICKET_MS)) return null;
+    return { at: p.at, lost: p.state === "unknown", done: p.state === "known" && p.status! < 300, ...(repeats(c, p) && { key: p.key }) };
+  }
+
+  /** The key for this call: the agent's own, the one from its question or its lost send, or a new one. */
+  key(c: Call): string {
+    const id = exact(c), k = this.keys.get(id);
+    if (k && k.until >= this.now() && (c.ownKey ?? k.key) === k.key) return k.key;
+    const key = c.ownKey ?? this.newKey();
+    this.keys.set(id, { key, until: this.now() + TICKET_MS });
+    return key;
+  }
+
+  /** A repeat with the same key must carry the same bytes, so it carries the parameters in their first order. */
+  paramsFor(c: Call): Params { const p = this.past.get(exact(c)); return repeats(c, p) ? p!.params : c.params; }
+
+  /** The answer to a send whose client had stopped waiting. It is handed over once, and nothing is sent. */
+  kept(c: Call, signal?: AbortSignal): { at: number; outcome: Promise<Outcome> } | null {
+    const p = this.past.get(exact(c));
+    if (!p?.kept || this.now() - p.at > TICKET_MS) return null;
+    const work = p.kept;
+    delete p.kept;
+    return { at: p.at, outcome: this.wait(p, work, signal) };
+  }
+
+  /** Sends once. A client that stops waiting does not stop it. */
+  send(c: Call, ticket: Ticket, key: string | undefined, signal: AbortSignal | undefined, run: () => Promise<Answer>): Promise<Outcome> {
+    const id = exact(c), earlier = this.past.get(id);
+    const p: Past = { at: this.now(), state: "running", params: this.paramsFor(c), ...(key && { key }) };
+    this.past.set(id, p);
+    const work = run().catch((e: unknown): Answer => {
+      if (e instanceof NoAnswer) return { status: 0, data: e.message };
+      // Nothing left this machine.
+      if (earlier) this.past.set(id, earlier); else this.past.delete(id);
+      ticket.giveBack();
+      throw e;
+    }).then((result): Outcome => {
+      // 409 to a repeat says that the first one is still running, or is done. It is no refusal of the first.
+      const unknown = result.status === 0 || result.status >= 500 || (!!key && earlier?.state === "unknown" && earlier.key === key && result.status === 409);
+      p.state = unknown ? "unknown" : "known";
+      p.status = result.status;
+      if (key && unknown) { this.keys.set(id, { key, until: this.now() + KEY_MS }); ticket.giveBack(); }
+      if (!unknown) this.keys.delete(id); // "cancel, then schedule again" with an old key would only get the old answer
+      const [method, path] = c.route.split(" ");
+      if (method === "POST" && result.status < 300 && !unknown && !NOT_SURELY_NEW.has(path)) for (const made of idsIn(result.data)) this.made.add(`${HOME[path] ?? path} ${made}`);
+      return { result, unknown };
+    });
+    return this.wait(p, work, signal);
+  }
+
+  /** The call deletes one object that this server created itself since it started. */
+  isOwn(a: CatalogAction, params: Params): boolean {
+    const last = /^(.*)\/\{([^}]+)\}\/?$/.exec(a.path);
+    return a.method.toUpperCase() === "DELETE" && !!last && this.made.has(`${pathOf({ path: last[1] })} ${String(params[last[2]])}`);
+  }
+
+  private async wait(p: Past, work: Promise<Outcome>, signal?: AbortSignal): Promise<Outcome> {
+    const keep = () => { p.kept = work; };
+    if (signal?.aborted) keep(); else signal?.addEventListener("abort", keep, { once: true });
+    try { return await work; } finally { signal?.removeEventListener("abort", keep); }
+  }
+
+  private forget(): void {
+    const t = this.now();
+    for (const [k, until] of this.questions) if (until < t) this.questions.delete(k);
+    for (const [k, v] of this.keys) if (v.until < t) this.keys.delete(k);
+    for (const [k, p] of this.past) if (p.state !== "running" && t - p.at > KEY_MS) this.past.delete(k);
+  }
+}

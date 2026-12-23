@@ -1,7 +1,9 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { searchActions, SearchIndex } from "./search.js";
-import { executeAction, previewActionRequest } from "./executor.js";
+import { executeAction, previewActionRequest, WRITE_TIMEOUT_MS } from "./executor.js";
+import { lookFor } from "./look.js";
+import { Sends, keyHeaderOf, routeOf, strayKey, type Call } from "./sends.js";
 import { PER_HIT, WHOLE, partAt, partNames, shorten, type Form } from "./forms.js";
 import type { AccountsRegistry } from "./accounts.js";
 import { accountLimitProblem, isAbsent, selectorsOf, type SentParts } from "./account-limit.js";
@@ -13,7 +15,7 @@ import { WORKFLOWS_ACCESS } from "./instructions.js";
 import type { Catalog, CatalogAction, ActionRisk } from "./types.js";
 import { filterResponseData, projectResponseFields, countArrayItems, paginateResponseData, smartStringify, truncateString } from "./response-shaping.js";
 import { locationShapeOf, twinIdOf, categoryFamily, collapseTwins, preferTwin } from "./twins.js";
-import { inferActionRisk, inferCallRisk, requiresActionConfirmation } from "./risk.js";
+import { inferActionRisk, inferCallRisk, needsOwnYes, requiresActionConfirmation } from "./risk.js";
 
 export interface ToolDeps {
   catalog: Catalog;
@@ -30,6 +32,9 @@ export interface ToolDeps {
   /** GHL's documented limits per account (rate-budget.ts, W3). */
   rateBudget?: RateBudget;
   actionTips: Record<string, ActionTip>;
+  /** For tests: the clock and the keys of sends.ts. */
+  now?: () => number;
+  newKey?: () => string;
 }
 
 /** The request a call would become, or null when it cannot be built; executeAction then refuses it for the same reason. */
@@ -40,6 +45,8 @@ function sentParts(action: CatalogAction, params: Record<string, unknown>, baseU
 export function registerTools(server: McpServer, deps: ToolDeps) {
   const { catalog, searchIndex, actionById, categorySummary, getToken, rateLimiter, rateBudget, actionTips, accounts, allowedLocations } = deps;
   const tokenLimit = allowedLocations?.length ? new Set(allowedLocations) : null;
+  const sends = new Sends(deps.now, deps.newKey);
+  const clock = (at: number) => `${new Date(at).toISOString().slice(11, 16)} UTC`;
 
   // Tool 1: List all categories
   server.registerTool(
@@ -179,7 +186,9 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         nextStep:
           !risk.kinds.includes("write")
             ? "Call execute_action with these params."
-            : "Call execute_action with dry_run=true first to preview the routed request.",
+            : risk.requiresConfirmation
+              ? "Call execute_action without confirm: the answer is a question. Ask the user, and only after their yes send the same call with confirm=true."
+              : "Call execute_action with dry_run=true first to preview the routed request.",
       };
       return {
         structuredContent,
@@ -418,7 +427,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
     "execute_action",
     {
       description:
-        "Execute a GHL API action by its ID. Get the action ID and required params from search_actions first. Params are a flat object and are routed automatically. Use dry_run=true to preview any non-GET action. High-risk actions such as send, publish, delete, remove, cancel, and billing/payment actions require confirm=true after reviewing the preview.",
+        "Execute a GHL API action by its ID. Get the action ID and required params from search_actions first. Params are a flat object and are routed automatically. Use dry_run=true to preview any non-GET action. A call that sends, publishes, charges, deletes or changes access answers with a question first and does nothing. Ask the user, and only after the user's yes send the same call with confirm=true; without that question confirm=true sends nothing. Status \"unknown\" means that no answer came: it may be done, so look before you send again.",
       inputSchema: {
         action_id: z
           .string()
@@ -435,7 +444,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           .boolean()
           .default(false)
           .describe(
-            "Set to true only after reviewing a preview for high-risk actions such as send, publish, delete, remove, cancel, payment, or billing actions."
+            "Only after the user's yes to the question that this call returned (status confirmation_required, or a dry_run). Setting it at once sends nothing and returns the question."
           ),
         locationId: z
           .string()
@@ -483,7 +492,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       },
       annotations: { openWorldHint: true },
     },
-    async ({ action_id, params, confirm, dry_run, locationId, result_filter, result_fields, result_offset, result_limit }) => {
+    async ({ action_id, params, confirm, dry_run, locationId, result_filter, result_fields, result_offset, result_limit }, extra) => {
       const action = actionById.get(action_id);
       if (!action) {
         const structuredContent = buildExecuteStructured({
@@ -598,13 +607,45 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
 
       const risk = inferCallRisk(action, params, catalog.actions);
       const requiresConfirmation = requiresActionConfirmation(risk);
-      if (dry_run || (requiresConfirmation && !confirm)) {
+      const stray = strayKey(action, params);
+      if (stray) {
+        const structuredContent = buildExecuteStructured({ action: summarizeAction(action, risk), status: "error", ok: false,
+          error: `${keyHeaderOf(action) ? `The key of this command is called ${keyHeaderOf(action)}, not ${stray}` : `This command takes no Idempotency-Key: its page names none, and the key would land in the request body`}. Nothing was sent.` });
+        return { isError: true, structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent, null, 2) }] };
+      }
+
+      // The question first, a lost answer, one key per send: sends.ts.
+      const writes = requiresConfirmation || risk.kinds.includes("write");
+      const did = risk.kinds.includes("external_send") ? "sent" : "done";
+      const call: Call = {
+        route: routeOf(action), params,
+        account: JSON.stringify([selectedId ?? locationId ?? null, params.companyId ?? null, ...selectorsOf(action).map((s) => params[s.name] ?? null)]),
+        reason: requiresConfirmation ? risk.notes[0] : null,
+        strict: !requiresConfirmation || (needsOwnYes(action, catalog.actions) && !sends.isOwn(action, params)),
+      };
+      const signal = extra?.signal;
+      const keyHeader = writes ? keyHeaderOf(action) : undefined;
+      if (keyHeader && !isAbsent(params[keyHeader])) call.ownKey = String(params[keyHeader]).trim();
+      const kept = writes && !dry_run ? sends.kept(call, signal) : null;
+      const ticket = writes && !dry_run && !kept ? sends.take(call, confirm) : null;
+      if (dry_run || (writes && !kept && !ticket)) {
         try {
-          const preview = previewActionRequest(action, params, catalog.baseUrl);
+          const before = writes ? sends.before(call) : null;
+          const key = keyHeader && sends.key(call);
+          const preview = previewActionRequest(action, key ? { ...params, [keyHeader!]: key } : params, catalog.baseUrl);
           const status = dry_run ? "dry_run" : "confirmation_required";
-          const note = requiresConfirmation && !confirm
-            ? `Confirmation required before execution. ${risk.notes[0]} Review the preview, then call execute_action again with the same action_id and params plus confirm=true.`
-            : "Dry run only. No request was sent to GHL.";
+          const lost = before?.lost;
+          const note = [
+            requiresConfirmation && `Confirmation required before execution. ${risk.notes[0]}`,
+            lost && `The same call went out at ${clock(before.at)} and its answer was lost, so it may be ${did} already. ${before.key ? "It carries the same key again, so GHL gives the first result and does not do it twice." : `Look first: ${lookFor(action, params, catalog.actions)}.`}`,
+            before?.done && requiresConfirmation && `The same call was ${did} at ${clock(before.at)}. A yes now does it once more.`,
+            requiresConfirmation && confirm && !dry_run && !lost && "confirm=true came before the question was shown for this call, so nothing was sent.",
+            requiresConfirmation && !call.strict && "One yes covers this command in this sub-account for 30 minutes, so name all such calls that you plan, and send confirm=true with each.",
+            requiresConfirmation ? "Ask the user. Only after their yes, call execute_action again with the same action_id and params plus confirm=true."
+              : lost ? "Only when it is not done, call execute_action again with the same action_id and params plus confirm=true."
+              : "Dry run only. No request was sent to GHL.",
+          ].filter(Boolean).join(" ");
+          if (writes) sends.ask(call);
           const structuredContent = buildExecuteStructured({
             action: summarizeAction(action, risk),
             status,
@@ -642,6 +683,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           ok: false,
           error: "No GHL API token found. Pass your token via the X-GHL-Token header, Authorization: Bearer <token> (remote), or GHL_API_TOKEN env var (local).",
         });
+        ticket?.giveBack();
         return {
           isError: true,
           structuredContent,
@@ -649,7 +691,8 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         };
       }
 
-      if (!rateBudget && rateLimiter && !rateLimiter.check()) {
+      if (!rateBudget && rateLimiter && !kept && !rateLimiter.check()) {
+        ticket?.giveBack();
         const structuredContent = buildExecuteStructured({
           action: summarizeAction(action, risk),
           status: "rate_limited",
@@ -666,19 +709,34 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       try {
         const opts = rateBudget ? { budget: rateBudget, key: selectedAccount?.id ?? "single" } : {};
         // Under a limit, a call that takes only an object's id goes on when a read shows the object in the chosen account.
-        const notOurs = allowed && selectedId && needsOwnerCheck(action) ? await ownerProblem(action, params, selectedId, apiToken, catalog, opts) : null;
+        const notOurs = allowed && selectedId && !kept && needsOwnerCheck(action) ? await ownerProblem(action, params, selectedId, apiToken, catalog, opts) : null;
+        if (notOurs || (!kept && signal?.aborted)) ticket?.giveBack();
         if (notOurs) {
           const structuredContent = buildExecuteStructured({ action: summarizeAction(action, risk), status: "error", ok: false,
             error: `GHL_ALLOWED_LOCATIONS limits this server, and this call does not show whose object it changes. ${notOurs} The change was not sent.` });
           return { isError: true, structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent, null, 2) }] };
         }
-        const result = await executeAction(action, params, apiToken, catalog.baseUrl, opts);
+        if (!kept && signal?.aborted) throw new Error("The call was stopped before anything was sent.");
+        const key = keyHeader && !kept ? sends.key(call) : undefined;
+        const outgoing = key ? { ...sends.paramsFor(call), [keyHeader!]: key } : params;
+        const { result, unknown } = kept ? await kept.outcome
+          : ticket ? await sends.send(call, ticket, key, signal, () => executeAction(action, outgoing, apiToken, catalog.baseUrl, { ...opts, timeoutMs: WRITE_TIMEOUT_MS }))
+          : { result: await executeAction(action, params, apiToken, catalog.baseUrl, opts), unknown: false };
         const rateLimit = result.rateLimit;
+        const again = kept ? `Already sent at ${clock(kept.at)}: the client had stopped waiting for this answer. Nothing was sent again.` : undefined;
+        if (unknown) {
+          const sentKey = sends.before(call)?.key;
+          const structuredContent = buildExecuteStructured({ rateLimit, action: summarizeAction(action, risk), status: "unknown", ok: false, data: result.data,
+            note: [again, `Nobody knows if it was ${did}.`, sentKey
+              ? `Send the same call again${requiresConfirmation ? " with confirm=true" : ""}: it carries the same key (${keyHeader}: ${sentKey}), so GHL gives the first result and does not do it twice.`
+              : `Look first: ${lookFor(action, params, catalog.actions)}. A list can show it late: wait a moment and look twice. Send again only when it is not there.`].filter(Boolean).join(" ") });
+          return { structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent, null, 2) }] };
+        }
 
         let data = result.data;
         let filter: { term: string; matched: number; total: number } | null = null;
         let pagination: { offset: number; showing: number; total: number } | null = null;
-        const actionNote = actionTips[action.id]?.note;
+        const actionNote = [again, actionTips[action.id]?.note].filter(Boolean).join(" ") || undefined;
 
         // Apply result_filter to narrow array responses
         if (result_filter && typeof data === "object" && data !== null) {

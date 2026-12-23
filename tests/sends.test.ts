@@ -1,0 +1,225 @@
+// 1.0.6: a command that asks goes on only after its question was shown; a lost answer is no failure; one key per send.
+// Strict: a yes covers exactly these parameters. Light: this command, this account and this reason, for 30 minutes.
+import test, { mock } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { lookFor } from "../src/look.js";
+import { CAMPAIGN, MESSAGE, POST, byId, c, campaign, message, post, world } from "./fixtures/send-world.js";
+
+const KEY = "Idempotency-Key", MIN = 60_000;
+const takesKey = (id: string) => byId.get(id)!.parameters.some((p) => p.in === "header" && p.name.toLowerCase() === KEY.toLowerCase());
+const route = (a: { method: string; path: string }) => `${a.method} ${a.path.replace(/\{[^}]+\}/g, "{}").replace(/\/$/, "")}`;
+
+// ---- the ticket ----
+test("confirm=true without a question shown before gets the question, and nothing goes out", async () => {
+  for (const [id, params, end] of [[CAMPAIGN, campaign(), "/schedule"], [POST, post(), "/posts"]] as const) {
+    const w = world(); const r = await w.call(id, params, { confirm: true });
+    assert.equal(r.status, "confirmation_required", id); assert.equal(w.writes(end).length, 0, id);
+  }
+});
+test("question, then confirm: one send; the order of the parameters does not matter", async () => {
+  const w = world(); await w.call(CAMPAIGN, campaign());
+  const r = await w.call(CAMPAIGN, Object.fromEntries(Object.entries(campaign()).reverse()), { confirm: true });
+  assert.equal(r.ok, true); assert.equal(w.writes("/schedule").length, 1);
+});
+test("another parameter, 30 minutes, or a used ticket: the question comes again", async () => {
+  const w = world(); await w.call(CAMPAIGN, campaign());
+  assert.equal((await w.call(CAMPAIGN, campaign({ recipients: { type: "all" } }), { confirm: true })).status, "confirmation_required", "other people");
+  w.clock.now += 30 * MIN + 1; assert.equal((await w.call(CAMPAIGN, campaign(), { confirm: true })).status, "confirmation_required", "too old");
+  await w.call(CAMPAIGN, campaign(), { confirm: true }); assert.equal(w.writes("/schedule").length, 1);
+  assert.equal((await w.call(CAMPAIGN, campaign(), { confirm: true })).status, "confirmation_required", "used"); assert.equal(w.writes("/schedule").length, 1);
+});
+test("a ticket belongs to one account", async () => {
+  const w = world({ "POST /emails/locations/loc2/campaigns/recipients/estimate": { body: { count: 3 } } });
+  await w.call(CAMPAIGN, campaign()); assert.equal((await w.call(CAMPAIGN, campaign({ locationId: "loc2" }), { confirm: true })).status, "confirmation_required");
+});
+
+// ---- the light ticket: all others that ask ----
+const TAGS = "contacts__add-tags", tag = (n: number) => ({ contactId: `ct${n}`, tags: ["vip"] });
+test("confirm=true at once gets the question as its answer, with the reason why nothing was sent", async () => {
+  const w = world(); const r = await w.call(TAGS, tag(1), { confirm: true });
+  assert.equal(r.status, "confirmation_required"); assert.equal(w.sent.length, 0);
+  assert.match(r.note, /automation that starts on such a tag/); assert.match(r.note, /confirm=true came before the question was shown/);
+});
+test("fifty tags cost one question", async () => {
+  const w = world(); let questions = 0;
+  for (let n = 1; n <= 50; n++) if ((await w.call(TAGS, tag(n), { confirm: true })).status === "confirmation_required") { questions++; n--; }
+  assert.deepEqual([questions, w.sent.length], [1, 50]);
+  assert.match((await w.call(TAGS, tag(1))).note, /One yes covers this command in this sub-account for 30 minutes/); assert.doesNotMatch((await w.call(MESSAGE, message)).note, /One yes covers/);
+});
+test("the light ticket ends after 30 minutes, and holds for one account, one command and one reason", async () => {
+  const w = world(); await w.go(TAGS, tag(1));
+  assert.equal((await w.call("contacts__delete-contact", { contactId: "ct1" }, { confirm: true })).status, "confirmation_required", "another command");
+  assert.equal((await w.call("contacts-v3__add-tags", tag(2), { confirm: true })).ok, true, "the same command under its other name");
+  w.clock.now += 30 * MIN + 1; assert.equal((await w.call(TAGS, tag(3), { confirm: true })).status, "confirmation_required", "too old");
+  const cal = { calendarId: "c1", openHours: [] }; await w.go("calendars-v3__update-calendar", cal);
+  assert.equal((await w.call("calendars-v3__update-calendar", { ...cal, isLivePaymentMode: true }, { confirm: true })).status, "confirmation_required", "real payments are another question");
+  for (const [id, params] of [[TAGS, tag(1)], [MESSAGE, message]] as const) { // the account is not in the parameters here
+    await w.call(id, params, { locationId: "loc1" }); assert.equal((await w.call(id, params, { locationId: "loc2", confirm: true })).status, "confirmation_required", "another account");
+    assert.equal((await w.call(id, params, { locationId: "loc1", confirm: true })).ok, true);
+  }
+});
+test("a preview shows the question too", async () => {
+  const w = world(); await w.call(TAGS, tag(1), { dry_run: true }); assert.equal((await w.call(TAGS, tag(1), { confirm: true })).ok, true);
+});
+test("a command that does not ask needs no ticket", async () => {
+  const w = world(); assert.equal((await w.call("contacts__create-note", { contactId: "ct1", body: "x" })).ok, true); assert.equal(w.sent.length, 1, "and no extra read");
+});
+const strictIds = c.actions.filter((a) => a.classed?.strict);
+const pathParams = (a: { parameters: { in: string; name: string }[] }, v: string) => Object.fromEntries(a.parameters.filter((p) => p.in === "path").map((p) => [p.name, v]));
+test("a call that sends to people, posts, charges or deletes needs a ticket for exactly its parameters", async () => {
+  assert.ok(strictIds.length > 280, String(strictIds.length));
+  for (const a of strictIds) {
+    const w = world(); const params = (note: string) => ({ ...pathParams(a, "x1"), note });
+    await w.call(a.id, params("one")); const other = await w.call(a.id, params("two"), { confirm: true });
+    assert.equal(other.status, "confirmation_required", `${a.id}: other parameters`); assert.equal(w.sent.length, 0, a.id);
+    assert.equal((await w.call(a.id, params("two"), { confirm: true })).ok, true, `${a.id}: after its own question`);
+    assert.equal((await w.call(a.id, params("two"), { confirm: true })).status, "confirmation_required", `${a.id}: used`); assert.equal(w.sent.length, 1, a.id);
+  }
+});
+test("which commands need their own yes is a list that a person changes on purpose", () => {
+  const list = JSON.parse(readFileSync(new URL("./fixtures/one-yes-per-call.json", import.meta.url), "utf8"));
+  const routes = (f: (a: (typeof c.actions)[number]) => boolean) => [...new Set(c.actions.filter(f).map(route))].sort();
+  assert.deepEqual(routes((a) => a.classed?.strict === true && a.method !== "DELETE"), list["strict, apart from DELETE"]);
+  assert.deepEqual(routes((a) => a.classed?.confirm === true && !a.classed.strict && (a.method === "DELETE" || a.classed.class === "delete")), list["deletes under a light ticket"]);
+});
+test("a write that nobody has classed needs its own yes", async () => {
+  const a = byId.get("contacts__add-tags")!; const { classed } = a; delete a.classed;
+  try { const w = world(); await w.go(a.id, tag(1)); assert.equal((await w.call(a.id, tag(2), { confirm: true })).status, "confirmation_required"); } finally { a.classed = classed; }
+});
+test("what this server made itself, it may delete under a light ticket; what was there before, not", async () => {
+  let n = 0; const w = world({ "POST /contacts/": () => ({ status: 201, body: { contact: { id: `new${++n}` } } }), "POST /calendars/events/appointments": { status: 201, body: { id: "ev1", contactId: "ct1" } }, "POST /contacts/upsert": { body: { new: false, contact: { id: "old1" } } }, "POST /conversations/": { body: { conversation: { id: "cv1" } } } });
+  const DEL = "contacts-v3__delete-contact", ask = async (id: string, params: object) => (await w.call(id, params, { confirm: true })).status === "confirmation_required";
+  for (let i = 0; i < 3; i++) await w.go("contacts__create-contact", { locationId: "loc1", firstName: "A" });
+  await w.go("contacts__upsert-contact", { locationId: "loc1", email: "a@b.test" }); await w.go("calendars-v3__create-appointment", { calendarId: "c1", contactId: "ct1", locationId: "loc1" });
+  assert.deepEqual([await ask(DEL, { contactId: "new1" }), await ask(DEL, { contactId: "new1" }), await ask(DEL, { contactId: "new2" }), await ask(DEL, { contactId: "new3" })], [true, false, false, false], "one question for all three");
+  await w.go("conversations-v3__create-conversation", { locationId: "loc1", contactId: "ct1" }); const cv = { conversationId: "cv1" }, DC = "conversations-v3__delete-conversation";
+  assert.deepEqual([await ask(DC, cv), await ask(DC, cv), await ask(DC, cv)], [true, false, true], "a conversation may have been there before");
+  for (const id of ["ct1", "old1", "ev1"]) assert.equal(await ask(DEL, { contactId: id }), true, `${id} is not a contact that was made here`);
+  assert.deepEqual([await ask("calendars-v3__delete-event", { eventId: "ev1" }), await ask("calendars-v3__delete-event", { eventId: "ev1" })], [true, false]);
+});
+test("after a send that worked, the question for the same call says that it was sent", async () => {
+  const w = world(); await w.go(MESSAGE, message); w.clock.now += 5 * MIN;
+  assert.match((await w.call(MESSAGE, message)).note, /The same call was sent at 10:00 UTC\. A yes now does it once more/);
+});
+test("a preview with confirm=true shows the question, and sends nothing", async () => {
+  const w = world(); const r = await w.call(MESSAGE, message, { dry_run: true, confirm: true });
+  assert.deepEqual([r.status, w.sent.length], ["dry_run", 0]); assert.match(r.note, /after their yes/); assert.equal((await w.call(MESSAGE, message, { confirm: true })).ok, true);
+});
+test("the texts say plainly that confirm=true comes after the user's yes", () => {
+  const { texts } = world(); const tool = texts.get("execute_action");
+  for (const [where, text] of [["the tool", tool.description], ["confirm", tool.inputSchema.confirm.description], ["the README", readFileSync(new URL("../README.md", import.meta.url), "utf8")]]) assert.match(text, /after the user(?:'s| has said) yes/, where);
+});
+
+// ---- a lost answer ----
+test("a write with no answer, or with 500, 502, 503 or 504, is unknown: not sent again by itself, and never called an error", async () => {
+  for (const reply of [{ lost: true }, { status: 500, body: { message: "Internal server error" } }, { status: 502 }, { status: 503, body: { message: "x" } }, { status: 504 }]) for (const [id, params, key] of [
+    [MESSAGE, message, "POST /conversations/messages"], ["contacts__update-contact", { contactId: "ct1", firstName: "A" }, "PUT /contacts/ct1"], ["contacts__delete-contact", { contactId: "ct1" }, "DELETE /contacts/ct1"]] as const) {
+    const w = world({ [key]: reply }); const r = await w.go(id, params);
+    assert.deepEqual([r.status, r.ok], ["unknown", false], `${id} ${JSON.stringify(reply)}`);
+    assert.match(r.note, /^Nobody knows if it was (sent|done)\. Look first: /); assert.equal(w.sent.length, 1);
+  }
+});
+test("a clear refusal stays what it is, and a read is never unknown", async () => {
+  for (const status of [400, 401, 403, 404, 409, 422, 429]) { const w = world({ "POST /conversations/messages": { status, body: { message: "no" } } }); assert.notEqual((await w.go(MESSAGE, message)).status, "unknown", String(status)); }
+  const w = world({ "GET /contacts/ct1": { status: 503 } }); assert.notEqual((await w.call("contacts__get-contact", { contactId: "ct1" })).status, "unknown");
+});
+test("the same call within ten minutes asks, says when the first went out, and where to look", async () => {
+  const w = world({ "POST /conversations/messages": { lost: true } }); await w.go(MESSAGE, message); w.clock.now += 3 * MIN;
+  const r = await w.call(MESSAGE, message, { confirm: true });
+  assert.equal(r.status, "confirmation_required"); assert.match(r.note, /10:00.*answer was lost.*conversations-v3__(search-conversation|get-messages)/s); assert.equal(w.sent.length, 1);
+  assert.equal((await w.call(MESSAGE, message, { confirm: true })).status, "unknown", "after that question it goes out"); assert.equal(w.sent.length, 2);
+});
+test("where to look names commands that exist", () => {
+  const classes: Record<string, { look?: { action: string } }> = JSON.parse(readFileSync(new URL("../data/classed-writes.json", import.meta.url), "utf8"));
+  const looks = Object.entries(classes).filter(([, v]) => v.look);
+  assert.ok(looks.length >= 20, String(looks.length));
+  for (const [id, v] of looks) { const a = byId.get(v.look!.action); assert.ok(a, id); assert.ok(a.method === "GET" || a.classed?.class === "read", `${id}: ${v.look!.action} only reads`); }
+});
+
+test("an ordinary write whose answer was lost asks once to look first, and only then goes out again", async () => {
+  const NOTE = "contacts__create-note", note = { contactId: "ct1", body: "x" };
+  const w = world({ "POST /contacts/ct1/notes": { lost: true } }); await w.call(NOTE, note);
+  for (const more of [{}, { confirm: false }]) { const r = await w.call(NOTE, note, more); assert.equal(r.status, "confirmation_required"); assert.match(r.note, /Look first: contacts-v3__get-all-notes with contactId "ct1"|Look first: contacts__get-all-notes with contactId "ct1"/); assert.doesNotMatch(r.note, /Ask the user/); }
+  assert.equal(w.sent.length, 1); await w.call(NOTE, { ...note, body: "y" }); assert.equal(w.sent.length, 2, "another note is another call");
+  await w.call(NOTE, note, { confirm: true }); assert.equal(w.sent.length, 3); w.clock.now += 10 * MIN; await w.call(NOTE, note); assert.equal(w.sent.length, 4, "ten minutes later");
+});
+test("no connection at all is an error: nothing was sent, and the ticket stays", async () => {
+  const w = world({ "POST /conversations/messages": { error: Object.assign(new TypeError("fetch failed"), { cause: { code: "ECONNREFUSED" } }) } });
+  await w.call(MESSAGE, message); for (let i = 0; i < 2; i++) { const r = await w.call(MESSAGE, message, { confirm: true }); assert.equal(r.status, "error"); assert.match(r.error, /could not be reached.*Nothing was sent/); }
+  const cut = world({ "POST /conversations/messages": { error: Object.assign(new TypeError("fetch failed"), { cause: { code: "ECONNRESET" } }) } }); assert.equal((await cut.go(MESSAGE, message)).status, "unknown", "a connection that broke is another matter");
+});
+test("every write names a place to look, and that command exists", () => {
+  let plain = 0; const all = c.actions.filter((a) => a.method !== "GET" && a.classed?.class !== "read");
+  for (const a of all) { const say = lookFor(a, pathParams(a, "x1"), c.actions); if (say.startsWith("read the object")) { plain++; continue; } assert.ok(byId.has(say.split(/[ ,]/)[0]), `${a.id}: ${say}`); }
+  assert.ok(plain <= 54, `${plain} of ${all.length} have no read that we know`);
+});
+
+// ---- one key ----
+test("after a lost answer the campaign goes out again with the same key; a known answer ends the key", async () => {
+  let n = 0; const w = world({ "POST /emails/locations/loc1/campaigns/emails/cmp1/schedule": () => (++n === 1 ? { lost: true } : { status: 201, body: { campaignId: "cmp1" } }) });
+  await w.call(CAMPAIGN, campaign()); const lost = await w.call(CAMPAIGN, campaign(), { confirm: true });
+  assert.equal(lost.status, "unknown"); const key = w.writes("/schedule")[0].headers[KEY]; assert.ok(key && JSON.stringify(lost).includes(key), "the answer shows the key");
+  assert.equal((await w.call(CAMPAIGN, campaign(), { confirm: true })).ok, true); assert.equal(w.writes("/schedule")[1].headers[KEY], key);
+  await w.call(CAMPAIGN, campaign()); await w.call(CAMPAIGN, campaign(), { confirm: true }); assert.notEqual(w.writes("/schedule")[2].headers[KEY], key, "a new send, a new key");
+});
+test("a repeat with the key carries the same bytes; when its question has expired, the next one keeps the key", async () => {
+  let n = 0; const w = world({ "POST /emails/locations/loc1/campaigns/emails/cmp1/schedule": () => [{ lost: true }, { status: 409, body: { message: "still in progress" } }, { status: 503 }, { status: 201, body: {} }][n++] });
+  await w.go(CAMPAIGN, campaign()); const turned = Object.fromEntries(Object.entries(campaign()).reverse());
+  assert.equal((await w.call(CAMPAIGN, turned, { confirm: true })).status, "unknown", "409: the first one is still running");
+  w.clock.now += 40 * MIN; const q = await w.call(CAMPAIGN, turned, { confirm: true }); assert.equal(q.status, "confirmation_required"); assert.match(q.note, /10:00 UTC and its answer was lost.*same key/s);
+  assert.equal(q.data.headers[KEY], "key-1"); assert.equal((await w.call(CAMPAIGN, turned, { confirm: true })).status, "unknown"); assert.equal((await w.call(CAMPAIGN, turned, { confirm: true })).ok, true);
+  const out = w.writes("/schedule"); assert.deepEqual([...new Set(out.map((s) => s.headers[KEY]))], ["key-1"]); assert.equal(new Set(out.map((s) => s.raw)).size, 1); assert.equal(out.length, 4);
+});
+test("another key after a lost answer is a new send, so it asks to look first", async () => {
+  const w = world({ "POST /emails/locations/loc1/campaigns/emails/cmp1/schedule": { lost: true } }); await w.go(CAMPAIGN, campaign());
+  const r = await w.call(CAMPAIGN, campaign({ [KEY]: "other" }), { confirm: true }); assert.equal(r.status, "confirmation_required"); assert.match(r.note, /Look first: emails-v3__get-email-campaign/); assert.equal(w.writes("/schedule").length, 1);
+  await w.call(CAMPAIGN, campaign({ [KEY]: "key-1" }), { confirm: true }); assert.equal(w.writes("/schedule")[1].headers[KEY], "key-1", "its own key, copied from the answer, is the repeat");
+});
+test("the agent's own key wins", async () => {
+  const w = world(); const p = campaign({ [KEY]: "mine" }); await w.call(CAMPAIGN, p); await w.call(CAMPAIGN, p, { confirm: true });
+  assert.equal(w.writes("/schedule")[0].headers[KEY], "mine");
+});
+test("a key goes to every command whose page names it, and to no other", async () => {
+  let named = 0;
+  for (const a of c.actions) {
+    if (a.method === "GET") continue;
+    const w = world(); await w.go(a.id, pathParams(a, "x1"));
+    const own = w.sent.find((s) => s.method === a.method && Object.keys(s.headers).some((h) => h.toLowerCase() === KEY.toLowerCase()));
+    if (takesKey(a.id)) { named++; assert.ok(own, `${a.id}: its page names the key`); } else assert.equal(own, undefined, `${a.id}: its page does not`);
+  }
+  assert.ok(named >= 24, String(named));
+});
+test("a key for a command that takes none is refused: it would land in the body", async () => {
+  const w = world(); const r = await w.go(MESSAGE, { ...message, [KEY]: "mine" });
+  assert.equal(r.status, "error"); assert.match(r.error, /takes no Idempotency-Key/); assert.equal(w.sent.length, 0);
+});
+
+// ---- waiting ----
+test("a write waits 45 seconds, a read 15", async () => {
+  for (const [id, params, path, ms] of [[MESSAGE, message, "POST /conversations/messages", 45_000], ["contacts__get-contact", { contactId: "ct1" }, "GET /contacts/ct1", 15_000]] as const) {
+    mock.timers.enable({ apis: ["setTimeout"] });
+    try {
+      const w = world({ [path]: { hang: true } }); if (id === MESSAGE) await w.call(id, params); let done = false; const p = w.call(id, params, { confirm: true }).then((r) => { done = true; return r; });
+      const settle = () => new Promise((r) => setImmediate(r)); await settle();
+      mock.timers.tick(ms - 1); await settle(); assert.equal(done, false, `${id} still waits`);
+      mock.timers.tick(1); const r = await p; assert.equal(r.status === "unknown", id === MESSAGE);
+    } finally { mock.timers.reset(); }
+  }
+});
+test("a client that stops waiting does not stop the send; the same call then gets the result and sends nothing", async () => {
+  let answer!: () => void; const after = new Promise<void>((r) => { answer = r; }); const client = new AbortController();
+  const w = world({ "POST /emails/locations/loc1/campaigns/emails/cmp1/schedule": { status: 201, body: { campaignId: "cmp1", sourceId: "src9" }, after } });
+  await w.call(CAMPAIGN, campaign());
+  const first = w.call(CAMPAIGN, campaign(), { confirm: true }, { signal: client.signal });
+  while (!w.writes("/schedule").length) await new Promise((r) => setImmediate(r));
+  client.abort(); answer(); await first;
+  const again = await w.call(CAMPAIGN, campaign(), { confirm: true });
+  assert.equal(again.ok, true); assert.equal(again.data.sourceId, "src9"); assert.match(again.note, /already sent/i);
+  assert.equal((await w.call(CAMPAIGN, campaign(), { confirm: true })).status, "confirmation_required", "handed over once; after that it is a new send");
+  assert.equal(w.writes("/schedule").length, 1);
+});
+test("a client that stopped before the send: nothing goes out, and the ticket stays", async () => {
+  const w = world(); await w.call(MESSAGE, message); const gone = AbortSignal.abort();
+  assert.equal((await w.call(MESSAGE, message, { confirm: true }, { signal: gone })).status, "error"); assert.equal(w.sent.length, 0); assert.equal((await w.call(MESSAGE, message, { confirm: true })).ok, true);
+});

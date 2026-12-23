@@ -32,7 +32,10 @@ async function call(mode: Mode, id: string, params: Record<string, unknown>, mor
     return new Response(JSON.stringify(body ?? { message: "no" }), { status: body == null ? 404 : 200, headers: { "content-type": "application/json" } });
   }) as typeof fetch;
   try {
-    const r = await tools.get("execute_action")({ action_id: id, params: structuredClone(params), confirm: true, locationId: A, result_offset: 0, ...more });
+    // confirm=true counts after the question was shown (sends.ts), so a call that asks is made twice.
+    const once = () => tools.get("execute_action")({ action_id: id, params: structuredClone(params), confirm: true, locationId: A, result_offset: 0, ...more });
+    let r = await once();
+    if (r.structuredContent.status === "confirmation_required" && more.confirm !== false) r = await once();
     return { refused: r.isError === true, error: String(r.structuredContent.error ?? ""), status: r.structuredContent.status, sent };
   } finally { globalThis.fetch = real; }
 }

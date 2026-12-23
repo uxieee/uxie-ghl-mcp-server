@@ -1,9 +1,12 @@
 import type { CatalogAction } from "./types.js";
 import type { RateBudget, RateLimitInfo } from "./rate-budget.js";
+import { NoAnswer } from "./sends.js";
 
 const GHL_BASE_URL = "https://services.leadconnectorhq.com";
 const ALLOWED_METHODS = new Set(["GET", "POST", "PUT", "PATCH", "DELETE"]);
-const FETCH_TIMEOUT_MS = 15_000;
+/** A read can be asked again. A write whose answer is lost costs a look and perhaps a second send, so it gets more time. */
+const READ_TIMEOUT_MS = 15_000;
+export const WRITE_TIMEOUT_MS = 45_000;
 // 4xx bodies carry the per-field reasons an agent needs to fix its call; 200 chars cut them off.
 const MAX_ERROR_HINT_LEN = 1000;
 const MAX_BODY_SIZE = 1_048_576; // 1MB
@@ -30,6 +33,8 @@ export interface ExecuteOptions {
   key?: string;
   fetchImpl?: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
+  /** How long to wait for GHL's answer; 15 seconds unless a write asks for more. */
+  timeoutMs?: number;
 }
 
 /** Set by this server or by fetch. A parameter with one of these names is never sent, whatever its spelling. */
@@ -57,7 +62,7 @@ export async function executeAction(
   opts: ExecuteOptions = {}
 ): Promise<{ status: number; data: unknown; rateLimit?: RateLimitInfo }> {
   const request = buildGhlRequest(action, params, apiToken, baseUrl);
-  const { budget, key = "single", fetchImpl = fetch, sleep = realSleep } = opts;
+  const { budget, key = "single", fetchImpl = fetch, sleep = realSleep, timeoutMs = READ_TIMEOUT_MS } = opts;
   let waited = false;
 
   if (budget) {
@@ -71,7 +76,7 @@ export async function executeAction(
 
   for (let attempt = 0; ; attempt++) {
     budget?.sent(key);
-    const { response, body } = await send(request, fetchImpl);
+    const { response, body } = await send(request, fetchImpl, timeoutMs);
     budget?.observe(key, response.headers);
     if (response.status === 429 && budget && attempt === 0 && !waited) {
       const retry = retryDelay(response, body, budget, key);
@@ -83,11 +88,14 @@ export async function executeAction(
   }
 }
 
-async function send(request: ReturnType<typeof buildGhlRequest>, fetchImpl: typeof fetch): Promise<{ response: Response; body: string }> {
+/** Errors from before a connection stood: no byte of the call left. */
+const NEVER_LEFT = new Set(["ENOTFOUND", "EAI_AGAIN", "ECONNREFUSED", "UND_ERR_CONNECT_TIMEOUT"]);
+
+async function send(request: ReturnType<typeof buildGhlRequest>, fetchImpl: typeof fetch, timeoutMs: number): Promise<{ response: Response; body: string }> {
   const controller = new AbortController();
   const timeoutId = setTimeout(
-    () => controller.abort(new Error(`GHL API request timed out after ${FETCH_TIMEOUT_MS}ms`)),
-    FETCH_TIMEOUT_MS
+    () => controller.abort(new Error(`GHL gave no answer within ${timeoutMs / 1000} seconds`)),
+    timeoutMs
   );
   try {
     const response = await fetchImpl(request.url, {
@@ -100,6 +108,10 @@ async function send(request: ReturnType<typeof buildGhlRequest>, fetchImpl: type
     const body = typeof response.text === "function" ? await response.text()
       : JSON.stringify(await (response as unknown as { json: () => Promise<unknown> }).json());
     return { response, body };
+  } catch (err) {
+    const { message, cause } = err as Error & { cause?: { code?: string } };
+    if (cause?.code && NEVER_LEFT.has(cause.code)) throw new Error(`GHL could not be reached (${cause.code}). Nothing was sent.`);
+    throw new NoAnswer(`${message}${cause?.code ? ` (${cause.code})` : ""}.`);
   } finally {
     clearTimeout(timeoutId);
   }
