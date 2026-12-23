@@ -102,7 +102,7 @@ The details:
 - **A rebuild from the saved pages changes only what the rules change.** The day on which a parameter left GHL's docs stays,
   and so does the date of the catalogue.
 
-## 1.0.5 — 2026-12-23
+## 1.0.5 — 2026-12-24
 
 **The catalogue is built from GHL's live API docs**, not the GitHub docs repo, which stopped moving in June.
 
