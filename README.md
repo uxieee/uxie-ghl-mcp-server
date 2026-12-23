@@ -262,6 +262,8 @@ Top-level arguments on `execute_action`, **not** inside `params`:
   example, it covers the command in that sub-account for 30 minutes, so 50 tags cost one question. A restart forgets it.
 - **Counts before a campaign.** The question for an email campaign says how many people get it, from GHL's own count. Without a
   number nothing is sent.
+- **Names the accounts before a post.** The question for a social post, an import or a queue says on which pages and profiles it goes
+  out, and when. A post as `draft` needs no question.
 - **Tells a lost answer from a failure.** A write with no answer, or with a 5xx, has the status `unknown`, and the note names
   the command that shows whether it was done. The server never repeats it by itself. The same call within ten minutes asks first.
 - **Sets one key per send** (`Idempotency-Key`) on the 25 operations whose page names it, and uses it again after a lost answer.

@@ -10,6 +10,7 @@ import { buildSearchIndex } from "../src/search.js";
 import { registerTools } from "../src/tools.js";
 import { classWrites } from "../scripts/build-live.js";
 import { gateDiff } from "../scripts/gate-diff.js";
+import { READS_FIRST } from "./fixtures/send-world.js";
 import type { Catalog, CatalogAction, ClassedWrite } from "../src/types.js";
 
 const action = (o: Partial<CatalogAction> & Pick<CatalogAction, "id" | "method">): CatalogAction => ({
@@ -150,7 +151,7 @@ test("every write that asks, called without confirm, sends nothing and answers c
     const writes = c.actions.filter((a) => a.unclassed || a.classed?.confirm);
     assert.ok(writes.length >= 780, String(writes.length));
     for (const a of writes) {
-      if (/\/campaigns\/.*\/(schedule|resume)$/.test(a.path)) continue; // these read GHL before they ask: campaign-question.test.ts
+      if (READS_FIRST.test(a.path)) continue; // campaign-question.test.ts, post-question.test.ts
       const params = Object.fromEntries(a.parameters.filter((p) => p.in === "path").map((p) => [p.name, "x1"]));
       const r = await tools.get("execute_action")({ action_id: a.id, params, result_offset: 0 });
       assert.equal(r.structuredContent.status, "confirmation_required", a.id);

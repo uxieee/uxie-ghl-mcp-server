@@ -38,6 +38,15 @@
     list of 40 one more person asks again. When it is smaller, the answer to the send says the number.
   - Every text that GHL or the caller wrote stands in quotes, on one line and cut, so that it cannot pass for the question.
   - This costs three reads for the question, four the first time, and one at the yes. A preview (`dry_run`) reads too.
+- **Before a social post goes out, the question says where and when.** The server reads the connected accounts from GHL and names
+  each one with its network, and says when a connection has expired. The time is in the zone of the sub-account. The same holds for a
+  changed post, an import from a file, and a queue: how many posts it has, when the next one goes out, and that it begins again at
+  its end.
+  - A post with `status: "draft"` goes on without a question. Until now it asked.
+  - Refused: an account that the sub-account does not have, a missing status (GHL does not say what happens then), a time without
+    its zone or in the past, and a post that says that it is approved: only a person approves.
+  - One text for several networks is cut to the strictest limit among them. The question says so when it happens.
+  - When GHL does not give the list, the question shows the ids and says that the names are not known.
 - **A write waits 45 seconds for GHL, a read 15 as before.** It was 15 for both, and a slow answer to a write is worth waiting for.
   - A client that stops waiting earlier does not stop the send. When it tells the server, the server keeps the answer for 30
     minutes, and the same call then returns it and sends nothing.

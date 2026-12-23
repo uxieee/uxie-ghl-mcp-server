@@ -2,13 +2,14 @@
  * Where to see whether a write that got no answer was done. A person names the read for the calls where the address does not
  * show it (`look` in data/classed-writes.json); for the others it is the read at the same address, or at the one above it.
  */
+import { quote } from "./question.js";
 import type { CatalogAction } from "./types.js";
 
 const folder = (path: string) => path.replace(/\{[^}]*\}/g, "{}").replace(/\/$/, "");
 const placeholders = (path: string) => [...path.matchAll(/\{([^}]+)\}/g)].map((m) => m[1]);
 const shown = (names: string[], params: Record<string, unknown>) => {
   const known = names.filter((n) => ["string", "number"].includes(typeof params[n]) && String(params[n]).length <= 80);
-  return known.length ? ` with ${known.map((n) => `${n} ${JSON.stringify(params[n])}`).join(", ")}` : "";
+  return known.length ? ` with ${known.map((n) => `${n} ${quote(String(params[n]))}`).join(", ")}` : "";
 };
 
 /** One phrase: "<command> with <values>, …". */

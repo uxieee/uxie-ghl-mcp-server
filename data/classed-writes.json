@@ -8270,7 +8270,11 @@
       "then": "around its time"
     },
     "by": "read from GHL's doc page, 2026-12-23 sweep",
-    "date": "2026-12-23"
+    "date": "2026-12-23",
+    "unless": {
+      "param": "status",
+      "value": "draft"
+    }
   },
   "social-media-posting__create-queue": {
     "class": "write",
@@ -8647,7 +8651,11 @@
       "then": "around its time"
     },
     "by": "read from GHL's doc page, 2026-12-23 sweep",
-    "date": "2026-12-23"
+    "date": "2026-12-23",
+    "unless": {
+      "param": "status",
+      "value": "draft"
+    }
   },
   "social-planner-v3__create-watermark": {
     "class": "write",

@@ -46,6 +46,8 @@ export function world(replies: Record<string, Reply | ((s: Sent) => Reply)> = {}
   const writes = (part: string) => sent.filter((s) => s.method !== "GET" && s.path.endsWith(part));
   return { sent, clock, call, go, writes, texts };
 }
+/** The commands whose question is read from GHL first, so that they need more than ids in a test. */
+export const READS_FIRST = /\/campaigns\/.*\/(schedule|resume)$|^\/social-media-posting\/(\{locationId\}\/(posts(\/\{id\})?|set-accounts|csv\/\{id\})|category\/queues\/\{queueId\}(\/edit\/save|\/create\/item|\/items\/\{itemId\})?)$/;
 export const CAMPAIGN = "emails-v3__schedule-campaign", POST = "social-planner-v3__create-post", MESSAGE = "conversations-v3__send-a-new-message";
 export const campaign = (over: object = {}) => ({ locationId: "loc1", campaignId: "cmp1", scheduleType: "scheduled", timeZone: "America/New_York", userId: "u1",
   emailMeta: { subject: "Our news", fromName: "Bella", fromEmail: "hi@bella.test" }, recipients: { type: "smart_list", smartListIds: ["sl1"] }, scheduleConfig: { sendAt: "2027-01-05 09:00 AM" }, ...over });

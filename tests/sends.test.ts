@@ -4,7 +4,7 @@ import test, { mock } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { lookFor } from "../src/look.js";
-import { CAMPAIGN, MESSAGE, POST, byId, c, campaign, message, post, world } from "./fixtures/send-world.js";
+import { CAMPAIGN, MESSAGE, POST, READS_FIRST, byId, c, campaign, message, post, world } from "./fixtures/send-world.js";
 
 const KEY = "Idempotency-Key", MIN = 60_000;
 const takesKey = (id: string) => byId.get(id)!.parameters.some((p) => p.in === "header" && p.name.toLowerCase() === KEY.toLowerCase());
@@ -70,7 +70,7 @@ const pathParams = (a: { parameters: { in: string; name: string }[] }, v: string
 test("a call that sends to people, posts, charges or deletes needs a ticket for exactly its parameters", async () => {
   assert.ok(strictIds.length > 280, String(strictIds.length));
   for (const a of strictIds) {
-    if (/\/campaigns\/.*\/(schedule|resume)$/.test(a.path)) continue; // these read GHL before they ask: campaign-question.test.ts
+    if (READS_FIRST.test(a.path)) continue; // campaign-question.test.ts, post-question.test.ts
     const w = world(); const params = (note: string) => ({ ...pathParams(a, "x1"), note });
     await w.call(a.id, params("one")); const other = await w.call(a.id, params("two"), { confirm: true });
     assert.equal(other.status, "confirmation_required", `${a.id}: other parameters`); assert.equal(w.sent.length, 0, a.id);
@@ -158,6 +158,7 @@ test("every write names a place to look, and that command exists", () => {
 
 test("the place to look carries the id under the name that this read uses", () => {
   assert.equal(lookFor(byId.get("conversations-v3__cancel-scheduled-message")!, { messageId: "m1" }, c.actions), 'conversations-v3__get-message with id "m1"');
+  assert.equal(lookFor(byId.get("contacts__delete-contact")!, { contactId: "a\n b" }, c.actions), 'contacts__get-contact with contactId "a b"');
   assert.match(lookFor(byId.get("social-planner-v3__deleteCurrentActivePostAndScheduleNext")!, { postId: "p1", locationId: "loc1" }, c.actions), /^social-planner-v3__get-posts with locationId "loc1"/);
 });
 

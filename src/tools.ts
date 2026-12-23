@@ -6,6 +6,7 @@ import { lookFor } from "./look.js";
 import { Sends, keyHeaderOf, routeOf, strayKey, type Call } from "./sends.js";
 import { Zones, type Brief, type Read } from "./question.js";
 import { campaignQuestions } from "./campaign-question.js";
+import { postQuestions } from "./post-question.js";
 import { PER_HIT, WHOLE, partAt, partNames, shorten, type Form } from "./forms.js";
 import type { AccountsRegistry } from "./accounts.js";
 import { accountLimitProblem, isAbsent, selectorsOf, type SentParts } from "./account-limit.js";
@@ -49,7 +50,8 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
   const tokenLimit = allowedLocations?.length ? new Set(allowedLocations) : null;
   const now = deps.now ?? Date.now;
   const sends = new Sends(now, deps.newKey);
-  const questionFor = campaignQuestions(new Zones());
+  const zones = new Zones(), forCampaign = campaignQuestions(zones), forPost = postQuestions(zones);
+  const questionFor = (a: CatalogAction) => forCampaign(a) ?? forPost(a);
   const clock = (at: number) => `${new Date(at).toISOString().slice(11, 16)} UTC`;
 
   // Tool 1: List all categories
@@ -460,7 +462,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           .boolean()
           .default(false)
           .describe(
-            "Preview the routed method, URL path, query params, body, and risk notes; nothing is sent. For an email campaign the server reads the number of people from GHL first. Recommended before any POST, PUT, PATCH, or DELETE."
+            "Preview the routed method, URL path, query params, body, and risk notes; nothing is sent. For an email campaign or a social post the server first reads from GHL how many people or which accounts. Recommended before any POST, PUT, PATCH, or DELETE."
           ),
         result_filter: z
           .string()

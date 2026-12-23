@@ -8,6 +8,7 @@
  * The rules on the method and the path below stay as a second look, so that one wrong class cannot open a delete, a wallet,
  * an advert or a user.
  */
+import { quote } from "./question.js";
 import type { CatalogAction, ActionRisk, ActionRiskKind, ClassedWrite, WriteClass } from "./types.js";
 
 /**
@@ -203,7 +204,7 @@ export function inferCallRisk(action: CatalogAction, params: Record<string, unkn
     level: "high",
     kinds: [...new Set<ActionRiskKind>([...risk.kinds, "external_send"])],
     notes: [
-      `mode "${String(params.mode)}" switches the agent on: an agent with enabled outbound triggers will start texting contacts on CRM events, with no workflow involved. Check its outbound triggers first; mode "off" does not need confirmation.`,
+      `mode ${quote(String(params.mode), 40)} switches the agent on: an agent with enabled outbound triggers will start texting contacts on CRM events, with no workflow involved. Check its outbound triggers first; mode "off" does not need confirmation.`,
       ...risk.notes,
     ],
     requiresConfirmation: true,
