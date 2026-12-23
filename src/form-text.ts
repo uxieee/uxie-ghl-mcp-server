@@ -5,7 +5,7 @@
  */
 import type { CatalogAction } from "./types.js";
 import { isTold } from "./name-question.js";
-import { day, hour, isSecret, num, quote, type Adds, type Brief, type Params } from "./question.js";
+import { day, hour, num, quote, readable, type Adds, type Brief, type Params } from "./question.js";
 import { kindOf, pageNames } from "./weighs.js";
 
 /** Claude's chat keeps 4,000 characters of a form and may cut the rest without a word (claude.com/docs, 2026-12-24). */
@@ -45,12 +45,15 @@ export const plainName = (action: CatalogAction, path: string[]) => label({ at: 
 
 function said(leaf: Leaf): string {
   const name = leaf.path[leaf.path.length - 1], v = leaf.value;
-  if ([v].flat().some((x) => isSecret(leaf.path, x))) return "(given, not shown)";
+  if (Array.isArray(v)) return v.length ? v.map((x) => readable(leaf.path, x, () => (typeof x === "string" ? quote(x, Infinity) : String(x)))).join(", ") : "(empty)";
+  return v && typeof v === "object" ? "(empty)" : readable(leaf.path, v, () => plainly(name, v));
+}
+/** One plain value, whole. */
+function plainly(name: string, v: unknown): string {
   if (typeof v === "string") return quote(v, Infinity);
-  if (Array.isArray(v)) return v.length ? v.map((x) => (typeof x === "string" ? quote(x, Infinity) : String(x))).join(", ") : "(empty)";
   if (typeof v === "boolean" && /^(live_?mode|isLivePaymentMode)$/i.test(name)) return v ? "true (real money)" : "false (a test, no real money)";
   if (typeof v === "number" && /timestamp$/i.test(name)) { const ms = v < 1e11 ? v * 1000 : v; return Number.isFinite(new Date(ms).getTime()) ? `${v} (${day(ms, "UTC")}, ${hour(ms, "UTC")} UTC)` : String(v); }
-  return v && typeof v === "object" ? "(empty)" : typeof v === "number" ? num(v) === String(v) || !Number.isInteger(v) ? String(v) : `${v}` : String(v);
+  return typeof v === "number" ? num(v) === String(v) || !Number.isInteger(v) ? String(v) : `${v}` : String(v);
 }
 
 export interface FormParts {
@@ -109,8 +112,12 @@ export function callBack(kind: "send" | "money" | "delete" | "access" | "write",
     access: "Can it be called back? It can be changed again, but not what happens until then.", write: "" }[kind];
 }
 
-/** The first line of every question. The name comes from the server's own list of accounts, never from the call. */
+/**
+ * The first line of every question. The name comes from the server's own list of accounts, never from the call. `agency` stands in a
+ * field that the page documents; `asked` is an account that only the agent speaks of.
+ */
 export function whereItActs(id: string | undefined, name: string | undefined, agency: unknown, asked?: string): string {
-  if (id) return name && name !== id ? `In the sub-account ${quote(name)} (${quote(id, 60).slice(1, -1)}):` : `In the sub-account ${quote(id, 60)} (this server does not know its name):`;
-  return typeof agency === "string" ? `In the agency ${quote(agency, 60)}, not in one sub-account:` : asked ? `In the sub-account of the token. The agent asked for ${quote(asked, 60)}, but the request does not carry that:` : "In the sub-account of the token (the call and the settings of this server do not name it):";
+  const whole = typeof agency === "string" ? `, for the agency ${quote(agency, 60)}` : "";
+  if (id) return name && name !== id ? `In the sub-account ${quote(name)} (${quote(id, 60).slice(1, -1)})${whole}:` : `In the sub-account ${quote(id, 60)} (this server does not know its name)${whole}:`;
+  return whole ? `In the agency ${quote(agency, 60)}, not in one sub-account${asked ? `. The agent asked for ${quote(asked, 60)}, but the request does not carry that` : ""}:` : asked ? `In the sub-account of the token. The agent asked for ${quote(asked, 60)}, but the request does not carry that:` : "In the sub-account of the token (the call and the settings of this server do not name it):";
 }

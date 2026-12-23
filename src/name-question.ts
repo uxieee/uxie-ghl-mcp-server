@@ -6,7 +6,7 @@
  */
 import type { CatalogAction } from "./types.js";
 import { readOf } from "./look.js";
-import { isSecret, num, obj, ok, quote, type Adds, type Brief, type Name, type Ours, type Params, type Question, type Read } from "./question.js";
+import { num, obj, ok, quote, readable, withoutSecrets, type Adds, type Brief, type Name, type Ours, type Params, type Question, type Read } from "./question.js";
 import { pageNames, weighedIn } from "./weighs.js";
 
 /** The fields that tell one object or person from another, or are what somebody gets. */
@@ -21,11 +21,10 @@ const MOST = 2_000;
 
 /** A value as it goes out, or how long it is when it is cut. */
 function show(name: string, v: unknown): string {
-  if (isSecret(name, v)) return "(given, not shown)";
-  if (typeof v === "string") return `${quote(v, 160)}${v.length > 160 ? ` (${num(v.length)} characters)` : ""}`;
-  if (Array.isArray(v) && v.length && v.every((x) => ["string", "number"].includes(typeof x))) return `${v.slice(0, 20).map((x) => quote(String(x), 80)).join(", ")}${v.length > 20 ? ` and ${num(v.length - 20)} more` : ""}`;
-  if (v && typeof v === "object") { const all = JSON.stringify(v, (k, x) => (isSecret(k, x) ? "(given, not shown)" : x)); return `${quote(all, 600)}${all.length > 600 ? ` (${num(all.length)} characters)` : ""}`; }
-  return String(v);
+  if (typeof v === "string") return readable(name, v, () => `${quote(v, 160)}${v.length > 160 ? ` (${num(v.length)} characters)` : ""}`);
+  if (Array.isArray(v) && v.length && v.every((x) => ["string", "number"].includes(typeof x))) return `${v.slice(0, 20).map((x) => readable(name, x, () => quote(String(x), 80))).join(", ")}${v.length > 20 ? ` and ${num(v.length - 20)} more` : ""}`;
+  if (v && typeof v === "object") { const all = JSON.stringify(withoutSecrets(v, name.split(/[.[\]]+/))); return `${quote(all, 600)}${all.length > 600 ? ` (${num(all.length)} characters)` : ""}`; }
+  return readable(name, v, String);
 }
 
 /** What of the call the sentence of a question has not said. */

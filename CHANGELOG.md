@@ -72,12 +72,17 @@ The details:
     reads the name behind the id once: "GHL knows the contact as …". When the read shows that a contact, an invoice, its
     schedule or a campaign belongs to another sub-account than the one of the call, the call is refused, without the name.
     When the read fails, the question says so.
-  - The sub-account in the first line is the one that the request itself names. When it names another one than was chosen, the call
-    is refused, also without `GHL_ALLOWED_LOCATIONS`. So is a call that names two. A server with one token puts the `locationId`
+  - The sub-account in the first line is the one of the token that the server chose, or the one in a field that GHL's page
+    documents for this command. An account in any other field only shows what the agent wants: "the account of the token (asked: …)".
+    A call that names two accounts is refused, also without `GHL_ALLOWED_LOCATIONS`. A server with one token puts the `locationId`
     that you pass at the top level into the request, when the command has a field for it.
-  - No password, key, token or credential stands in a question or a form, at any depth.
-  - The form shows the sum with its parts, "20 x 50 = 1,000 USD", with the discount in it, and says when tax or charges come on
-    top. When the sum cannot be worked out for certain, it says that, and shows the parts.
+  - `altId` and `altType` are refused in a write whose page does not document them, and so is an `altType` that the page does not
+    allow. Every write in the catalogue allows only `location`.
+  - No password, key, token or credential stands in a question or a form, at any depth; its length does. A value that looks like a
+    key is hidden only as a whole, and never as a recipient, an id or a text: there the form shows it and says what it looks like.
+  - The form shows the sum with its parts, "20 x 50 = 1,000 USD", with the discount in it, and says when tax, charges, late fees or
+    tips come on top. Only the fields that GHL's page documents make the sum. When it cannot be worked out for certain (tax and
+    discount together, a second list, a cost outside the items), the form says that, with the largest number in the call.
 - **The client shows which version runs.** Until now the server said 0.1.0 for every version.
 - **Before an email campaign is scheduled, the question says how many people get it.** The server reads the number from GHL,
   with the recipients of the call, and the size of the whole account next to it: "at most 1,240 of 1,245 people". The question

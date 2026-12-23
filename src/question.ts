@@ -48,11 +48,29 @@ export const quote = (v: unknown, most = 120) => {
   // Line ends and signs that nobody sees are written out, so the text is shown as it is. An emoji may need \u200d.
   return JSON.stringify(chars.length > most ? `${chars.slice(0, most).join("")}…` : all).replace(/[\p{C}\p{Zl}\p{Zp}]/gu, (c) => (c === "\u200d" ? c : `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`));
 };
-/** Names and values that are never printed, in no question and in no form, at any depth. One rule for all of them. */
+/**
+ * What is never printed, in no question and in no form, at any depth: a value under one of these names, and a value that as a whole is
+ * a key or token. But the form of a value hides nothing where a person must read what stands there (READ): the caller could hide who
+ * gets it, or what it says. In place of a hidden value stands how long it is, so nobody takes it for nothing.
+ */
 const SECRET_NAME = /password|passcode|secret|token|credential|bearer|authentication(value)?$|^authorization$|(api|publishable|private|access|auth|signing|encryption|license)[\s_-]?keys?$/i;
-const SECRET_VALUE = /^\s*(bearer|basic)\s+\S{6,}|^\s*(pit|sk|pk|rk|whsec)[-_]\w{6,}/i;
-/** `at` is the place of the value: `live.apiKey`, or its names. */
-export const isSecret = (at: string | string[], v?: unknown) => (Array.isArray(at) ? at : at.split(/[.[\]]+/)).some((name) => SECRET_NAME.test(name)) || (typeof v === "string" && SECRET_VALUE.test(v));
+const KEYS = [/^pit-[A-Za-z0-9-]{20,}$/, /^(sk|pk|rk)_(live|test)_[A-Za-z0-9]{8,}$/, /^sk-[A-Za-z0-9_-]{20,}$/, /^whsec_[A-Za-z0-9+/=]{8,}$/, /^bearer (?=\S*\d)[A-Za-z0-9._~+/-]{6,}=*$/i];
+const READ = /^(to|from|cc|bcc|tags?|text|caption)$|mail|phone|number|address|recipient|contact|forward|reply|ids?$|name$|subject|title|message|html|body|summary|content|description|note|url|link/i;
+/** "Basic membership" is a text; behind a real "Basic" stands a name and a password, joined by ":". */
+const isBasic = (v: string) => { const m = /^basic ([A-Za-z0-9+/]{6,}={0,2})$/i.exec(v); try { return !!m && /^[\x20-\x7e]*:[\x20-\x7e]*$/.test(atob(m[1])); } catch { return false; } };
+/** The whole value, not its beginning: an address or a sentence is none. */
+export const looksLikeKey = (v: unknown): v is string => typeof v === "string" && (KEYS.some((form) => form.test(v)) || isBasic(v));
+/** The words for one value that is not printed, or null. `at` is its place: `live.apiKey`, or its names. */
+export function hidden(at: string | string[], v: unknown): string | null {
+  const names = Array.isArray(at) ? at : at.split(/[.[\]]+/);
+  if (v === undefined || v === null || v === "" || typeof v === "boolean" || !(names.some((n) => SECRET_NAME.test(n)) || (looksLikeKey(v) && !names.some((n) => READ.test(n))))) return null;
+  const chars = [...(typeof v === "string" ? v : JSON.stringify(v))], ends = chars.length >= 24 && !names.some((n) => /pass/i.test(n));
+  return `(hidden, ${num(chars.length)} characters${ends ? `, ${quote(`${chars.slice(0, 4).join("")}…${chars.slice(-4).join("")}`)}` : ""})`;
+}
+/** One value for a person: as `print` writes it, or that it is hidden. A key in a place that people read is shown, and named as one. */
+export const readable = (at: string | string[], v: unknown, print: (v: unknown) => string) => hidden(at, v) ?? `${print(v)}${looksLikeKey(v) ? " (looks like a key)" : ""}`;
+/** A whole form, with only its secrets replaced. */
+export const withoutSecrets = (v: unknown, at: string[]): unknown => (Array.isArray(v) ? v.map((x) => withoutSecrets(x, at)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, withoutSecrets(x, [...at, k])])) : hidden(at, v) ?? v);
 export const oneOf = (v: unknown, words: Record<string, string>, otherwise: string) => (typeof v === "string" && Object.hasOwn(words, v) ? words[v] : otherwise);
 
 /** What a field must be, exactly. */

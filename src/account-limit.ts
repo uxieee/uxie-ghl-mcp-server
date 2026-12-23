@@ -83,22 +83,40 @@ export function selectorsOf(action: CatalogAction): Selector[] {
   return [...new Set(names)].flatMap((name) => { const kind = kindOf(plainKey(name)); return kind ? [{ name, kind }] : []; });
 }
 
+export interface NamedAccount {
+  /** The sub-account in a field that HighLevel's page documents for this command. */
+  id?: string;
+  /** The sub-account in another field. HighLevel may never look at it, so it only shows what the caller wants. */
+  loose?: string;
+  /** The first of these fields. */
+  field?: string;
+  /** The agency, in a field that the page documents. */
+  agency?: string;
+  /** Why the call is refused. */
+  conflict?: string; odd?: string;
+}
 /**
- * The one sub-account that a request names itself, in its own fields. `values` are the values that go out. Two different ones, or one
- * that is no plain text, are a conflict: the token would pick the one and the fields the other.
+ * The account that a request names itself. `values` are the values that go out. Two different ones, or one that is no plain text, are a
+ * conflict: the token would pick the one and the fields the other. altType turns an altId into an agency, so it counts only where the
+ * page documents both, with a word that the page allows.
  */
-export function accountInRequest(action: CatalogAction, values: Record<string, unknown>): { id?: string; field?: string; conflict?: string } {
-  if (altIdIsMessageId(action)) values = Object.fromEntries(Object.entries(values).filter(([key]) => !isAltId(plainKey(key))));
-  const own = new Set(selectorsOf(action).filter((s) => s.kind === "one" || s.kind === "alt").map((s) => s.name)); let found: { id: string; field: string } | undefined;
+export function accountInRequest(action: CatalogAction, values: Record<string, unknown>): NamedAccount {
+  const properties = (action.requestBody?.schema?.properties ?? {}) as Record<string, { enum?: unknown }>;
+  const page = new Set([...action.parameters.map((p) => p.name), ...Object.keys(properties)]), own = new Set(selectorsOf(action).filter((s) => s.kind === "one" || s.kind === "alt").map((s) => s.name));
+  for (const name of ["altId", "altType"]) if (!page.has(name) && !isAbsent(values[name])) return { odd: `${asWritten(name)} is no field of this command on HighLevel's page` };
+  const allowed = action.parameters.find((p) => p.name === "altType")?.enum ?? properties.altType?.enum;
+  if (!isAbsent(values.altType) && Array.isArray(allowed) && !allowed.includes(values.altType)) return { odd: `"altType" must be ${allowed.map((x) => quote(x, 40)).join(" or ")} here, by HighLevel's page` };
+  const whole = values.altType === "company" && own.has("altId"), agency = whole ? values.altId : page.has("companyId") ? values.companyId : undefined;
+  const found: { id: string; field: string; own: boolean }[] = [];
   for (const [key, v] of Object.entries(values)) {
     // A field that the page does not name counts only under HighLevel's own spelling: `location_id` may be a shop of the client.
-    const alt = isAltId(plainKey(key));
-    if (isAbsent(v) || !(own.has(key) || ["locationId", "altId", "subAccountId"].includes(key)) || (alt && values.altType === "company")) continue;
+    if (isAbsent(v) || !(own.has(key) || ["locationId", "subAccountId"].includes(key)) || (key === "altId" && whole)) continue;
     if (typeof v !== "string") return { conflict: `${asWritten(key)} is no plain text` };
-    if (found && found.id !== v) return { conflict: `${asWritten(found.field)} names ${asWritten(found.id)}, and ${asWritten(key)} names ${asWritten(v)}` };
-    found ??= { id: v, field: key };
+    if (found.length && found[0].id !== v) return { conflict: `${asWritten(found[0].field)} names ${asWritten(found[0].id)}, and ${asWritten(key)} names ${asWritten(v)}` };
+    found.push({ id: v, field: key, own: own.has(key) });
   }
-  return found ?? {};
+  const id = found.find((f) => f.own)?.id;
+  return { ...(id ? { id } : found.length ? { loose: found[0].id } : {}), ...(found.length && { field: found[0].field }), ...(typeof agency === "string" && !isAbsent(agency) && { agency }) };
 }
 
 /** The ids of a selector exactly as they will be sent, or null when it is not plain text or a plain list. */

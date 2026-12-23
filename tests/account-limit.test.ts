@@ -296,8 +296,12 @@ test("without a limit a call is refused only when a field of its own names anoth
     const mail = /^\/conversations\/messages\/(inbound|outbound)$/.test(a.path); // there altId is the id of a message
     // What a page does not name goes out only in a body; a GET does not send it, and a DELETE only when its page has a body.
     const goes = (name: string) => ["POST", "PUT", "PATCH"].includes(a.method) || (a.method === "DELETE" && !!a.requestBody) || a.parameters.some((p) => p.name === name) || Object.hasOwn((a.requestBody?.schema?.properties ?? {}) as object, name);
+    const page = (name: string) => a.parameters.find((p) => p.name === name) ?? ((a.requestBody?.schema?.properties ?? {}) as Record<string, { enum?: unknown[] }>)[name];
+    // An altId or an altType that the page does not know, and a word that it does not allow, are refused where they would go out.
+    for (const name of ["altId", "altType"]) if (goes(name) && params[name] !== undefined && !page(name)) return true;
+    const words = page("altType")?.enum; if (words && params.altType !== undefined && !words.includes(params.altType)) return true;
     // One old command spells it `location_id` on its page; elsewhere that word may be a field of the client.
-    return ["locationId", ...(a.parameters.some((p) => p.name === "location_id") ? ["location_id"] : []), ...((params.altType === "company" && goes("altType")) || mail ? [] : ["altId"])].some((name) => goes(name) && params[name] !== undefined && params[name] !== A);
+    return ["locationId", ...(page("location_id") ? ["location_id"] : []), ...((params.altType === "company" && goes("altType")) || mail ? [] : ["altId"])].some((name) => goes(name) && params[name] !== undefined && params[name] !== A);
   };
   const extras: Record<string, unknown>[] = [{}, { altId: X, altType: "location" }, { altId: X }, { altId: C, altType: "company" }, { location_id: X }, { locationId: X }, { locationId: "other" }, { locationIds: [C, X] }, { companyId: "comp1", type: "agency" }, { data: { altId: X, locationId: C } }];
   for (const a of catalog.actions) for (const extra of extras) {
@@ -332,4 +336,9 @@ test("an estimate row without an account counts, one that names another does not
     const r = await call("limited", "invoices-v3__update-estimate-last-visited-at", { estimateId: "s1" }, {}, row(more));
     assert.equal(!r.refused, ok, JSON.stringify(more));
   }
+});
+
+test("no write in the catalogue allows an altType but location, so no form can speak of an agency because of it", () => {
+  const writes = catalog.actions.filter((a) => a.method !== "GET").map((a) => [a.id, a.parameters.find((p) => p.name === "altType")?.enum ?? (a.requestBody?.schema?.properties as Record<string, { enum?: unknown }> | undefined)?.altType]).filter(([, v]) => v);
+  assert.ok(writes.length > 90, String(writes.length)); for (const [id, v] of writes) assert.deepEqual(Array.isArray(v) ? v : (v as { enum?: unknown }).enum, ["location"], String(id));
 });

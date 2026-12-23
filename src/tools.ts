@@ -640,9 +640,9 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       let values: Record<string, unknown> = params, unbuilt: string | null = null;
       try { values = sentValues(action, params, catalog.baseUrl); } catch (e) { unbuilt = (e as Error).message.slice(0, 300); }
       // The account that the request itself names. When another one was chosen, the token or the question would speak of the wrong one.
-      const named = accountInRequest(action, values), other = named.conflict ?? (chosen && named.id !== undefined && named.id !== chosen ? `${quote(chosen, 64)} was chosen, but ${quote(named.field, 64)} names ${quote(named.id, 64)}` : null);
-      if (other) {
-        const structuredContent = { action: { id: action.id }, status: "error", ok: false, error: `Conflicting locations: ${other}. Nothing was sent.`, nextStep: "Name one sub-account: pass locationId at the top level, and leave it out of params." };
+      const named = accountInRequest(action, values), says = named.id ?? named.loose, other = named.conflict ?? (chosen && says !== undefined && says !== chosen ? `${quote(chosen, 64)} was chosen, but ${quote(named.field, 64)} names ${quote(says, 64)}` : null);
+      if (named.odd || other) {
+        const structuredContent = { action: { id: action.id }, status: "error", ok: false, error: `${named.odd ?? `Conflicting locations: ${other}`}. Nothing was sent.`, nextStep: "Name one sub-account: pass locationId at the top level, and leave it out of params." };
         return { isError: true, structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent) }] };
       }
       const writes = requiresConfirmation || risk.kinds.includes("write");
@@ -697,11 +697,10 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       const repeat = !!before?.key && !!ticket && ticket.askedAt! <= before.at;
       // The account that the call speaks of, chosen by the server or named by the agent; what a read shows must belong to it.
       // An account that the agent only asked for, and that no field of the request carries, is not known to be the one of the token.
-      const here = named.id ?? selectedId ?? undefined;
-      const question = kept || repeat ? undefined : questionFor(action) ?? (byPerson ? objectQuestion(action, catalog.actions, here ?? locationId) : undefined);
-      const meant = here ?? locationId, ours = (id: string) => (meant ? id === meant : !allowed || allowed.has(id));
-      const agency = values.altType === "company" ? values.altId : values.companyId, acts = values.altType === "company" ? undefined : here, asked = !here && locationId ? locationId : undefined;
-      const where = whereItActs(acts, selectedAccount?.name, agency, asked), told = acts ?? (typeof agency === "string" ? agency : undefined);
+      const here = named.id ?? selectedId ?? undefined, asked = here ? undefined : locationId ?? named.loose;
+      const question = kept || repeat ? undefined : questionFor(action) ?? (byPerson ? objectQuestion(action, catalog.actions, here ?? asked) : undefined);
+      const meant = here ?? asked, ours = (id: string) => (meant ? id === meant : !allowed || allowed.has(id));
+      const { agency } = named, where = whereItActs(here, selectedAccount?.name, agency, asked), told = here ?? agency;
       let brief: Brief | Adds | null = null, remark: string | undefined;
       const lostAt = before?.lost ? `The same call went out at ${clock(before.at)} and its answer was lost, so it may be ${did} already.` : "";
       const readGhl: Read = async (id, p, timeoutMs) => {
@@ -732,7 +731,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           const byClass = risk.raised && risk.kinds.includes("billing") ? "money" : risk.raised ? "send" : classIn(action, values), kind = !byClass || byClass === "read" ? "send" : byClass;
           const back = bringsBack(action, catalog.actions), others = call.strict ? 0 : MOST_PER_YES - 1, differ = mayDiffer(action, own);
           const said = await person!.ask(formText({ action, values, id: told, where, what: risk.notes[0], brief, costs: kind === "money" || /\/conversations\/messages\/?$/.test(action.path),
-            head: formHead({ action, values, brief, name: selectedAccount?.name, id: acts, told, agency, asked, what: risk.notes[0], kind, restores: !!back, more: others }),
+            head: formHead({ action, values, brief, name: selectedAccount?.name, id: here, told, agency, asked, what: risk.notes[0], kind, restores: !!back, more: others }),
             after: [callBack(kind, back), others > 0 && `Your yes covers this call and up to ${others} more in this sub-account within 30 minutes. ${differ ? `Only ${differ.join(", ")} may differ in them.` : "The values about people, money and being live stay the same in them."}`,
               usedUp > 0 && `${usedUp} such calls went out under your last yes.`, ...earlier()] }), signal);
           if (said !== "yes") { settle?.(said); return said === "no" ? declined() : unanswered(); }
