@@ -3,8 +3,9 @@ import { z } from "zod";
 import { searchActions, SearchIndex } from "./search.js";
 import { executeAction, previewActionRequest, sentValues, WRITE_TIMEOUT_MS } from "./executor.js";
 import { lookFor } from "./look.js";
-import { Sends, keyHeaderOf, routeOf, strayKey, type Call } from "./sends.js";
-import { Zones, type Brief, type Read } from "./question.js";
+import { Sends, keyHeaderOf, routeOf, strayKey, type Call, type Ticket } from "./sends.js";
+import { Zones, quote, type Adds, type Brief, type Read } from "./question.js";
+import { holds, nameQuestion } from "./name-question.js";
 import { campaignQuestions } from "./campaign-question.js";
 import { postQuestions } from "./post-question.js";
 import { PER_HIT, WHOLE, partAt, partNames, shorten, type Form } from "./forms.js";
@@ -18,7 +19,7 @@ import { WORKFLOWS_ACCESS } from "./instructions.js";
 import type { Catalog, CatalogAction, ActionRisk } from "./types.js";
 import { filterResponseData, projectResponseFields, countArrayItems, paginateResponseData, smartStringify, truncateString } from "./response-shaping.js";
 import { locationShapeOf, twinIdOf, categoryFamily, collapseTwins, preferTwin } from "./twins.js";
-import { inferActionRisk, inferCallRisk, needsOwnYes, requiresActionConfirmation } from "./risk.js";
+import { inferActionRisk, inferCallRisk, needsOwnYes, reachOf, requiresActionConfirmation } from "./risk.js";
 
 export interface ToolDeps {
   catalog: Catalog;
@@ -51,7 +52,9 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
   const now = deps.now ?? Date.now;
   const sends = new Sends(now, deps.newKey);
   const zones = new Zones(), forCampaign = campaignQuestions(zones), forPost = postQuestions(zones);
-  const questionFor = (a: CatalogAction) => forCampaign(a) ?? forPost(a);
+  const questionFor = (a: CatalogAction) => forCampaign(a) ?? forPost(a) ?? nameQuestion(a);
+  /** However a call ends, the same call must not wait for it any longer. */
+  const releasing = <A, E, R>(run: (args: A, extra: E, taken: Ticket[]) => Promise<R>) => async (args: A, extra: E): Promise<R> => { const taken: Ticket[] = []; try { return await run(args, extra, taken); } finally { for (const t of taken) t.release(); } };
   const clock = (at: number) => `${new Date(at).toISOString().slice(11, 16)} UTC`;
 
   // Tool 1: List all categories
@@ -433,7 +436,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
     "execute_action",
     {
       description:
-        "Execute a GHL API action by its ID. Get the action ID and required params from search_actions first. Params are a flat object and are routed automatically. Use dry_run=true to preview any non-GET action. A call that sends, publishes, charges, deletes or changes access answers with a question first and does nothing. Ask the user, and only after the user's yes send the same call with confirm=true; without that question confirm=true sends nothing. Status \"unknown\" means that no answer came: it may be done, so look before you send again.",
+        "Execute a GHL API action by its ID. Get the action ID and required params from search_actions first. Params are a flat object and are routed automatically. Use dry_run=true to preview any non-GET action. A call that sends, publishes, charges, deletes or changes access answers with a question first and does nothing. Ask the user, and only after the user's yes send the same call with confirm=true; without that question confirm=true sends nothing. For several such calls, collect their questions first and ask the user once: one yes of the user to all of them is enough, and each call then needs its own confirm=true. Status \"unknown\" means that no answer came: it may be done, so look before you send again.",
       inputSchema: {
         action_id: z
           .string()
@@ -498,14 +501,15 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       },
       annotations: { openWorldHint: true },
     },
-    async ({ action_id, params, confirm, dry_run, locationId, result_filter, result_fields, result_offset, result_limit }, extra) => {
+    releasing(async ({ action_id, params, confirm, dry_run, locationId, result_filter, result_fields, result_offset, result_limit }, extra, taken) => {
+      const arrived = now();
       const action = actionById.get(action_id);
       if (!action) {
         const structuredContent = buildExecuteStructured({
           action: null,
           status: "error",
           ok: false,
-          error: `Unknown action: "${action_id.slice(0, 100)}". Use search_actions to find valid action IDs.`,
+          error: `Unknown action: ${quote(action_id, 100)}. Use search_actions to find valid action IDs.`,
         });
         return {
           isError: true,
@@ -622,20 +626,31 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       }
 
       // The question first, a lost answer, one key per send: sends.ts.
+      // From the request itself, not from the parameters: the question must speak of the very values that go out.
+      let values: Record<string, unknown> = params, unbuilt: string | null = null;
+      try { values = sentValues(action, params, catalog.baseUrl); } catch (e) { unbuilt = (e as Error).message.slice(0, 300); }
       const writes = requiresConfirmation || risk.kinds.includes("write");
       const did = risk.kinds.includes("external_send") ? "sent" : "done";
       const call: Call = {
-        route: routeOf(action), params,
+        arrived, route: routeOf(action), params,
         account: JSON.stringify([selectedId ?? locationId ?? null, params.companyId ?? null, ...selectorsOf(action).map((s) => params[s.name] ?? null)]),
-        reason: requiresConfirmation ? risk.notes[0] : null,
-        strict: !requiresConfirmation || (needsOwnYes(action, catalog.actions) && !sends.isOwn(action, params)),
+        reason: requiresConfirmation ? reachOf(action, values, risk, catalog.actions) : null,
+        strict: !requiresConfirmation || (needsOwnYes(action, values, catalog.actions) && !sends.isOwn(action, params)),
       };
       const signal = extra?.signal;
       const keyHeader = writes ? keyName : undefined;
       if (keyHeader) { call.keyHeader = keyHeader; if (params[keyHeader] !== undefined) call.ownKey = (params[keyHeader] as string).trim(); }
-      const kept = writes && !dry_run ? sends.kept(call, signal) : null;
+      const used = sends.keyOfAnother(call);
+      if (used !== null) {
+        const structuredContent = buildExecuteStructured({ action: summarizeAction(action, risk), status: "error", ok: false,
+          error: `The ${keyHeader} ${quote(call.ownKey)} went out at ${clock(used)} with another call, so GHL would give the answer of that one or refuse. Use a new key, or leave it out: the server sets one. Nothing was sent.` });
+        return { isError: true, structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent, null, 2) }] };
+      }
+      if (writes && !dry_run) for (let first = sends.claimed(call); first; first = sends.claimed(call)) await first;
+      const kept = writes && !dry_run ? sends.shared(call, signal) : null;
       const before = writes ? sends.before(call) : null;
-      let ticket = writes && !dry_run && !kept ? sends.take(call, confirm) : null;
+      let ticket = writes && !dry_run && !kept ? sends.take(call, confirm) : null, asks = requiresConfirmation;
+      if (ticket) taken.push(ticket);
 
       // The selected account's token when multi-account is configured; otherwise the single connection token.
       const apiToken = selectedAccount?.token ?? getToken();
@@ -644,7 +659,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       // it for as long as the ticket of that first send holds. A yes to a later question is checked like any other.
       const repeat = !!before?.key && !!ticket && ticket.askedAt! <= before.at;
       const question = kept || repeat ? undefined : questionFor(action);
-      let brief: Brief | null = null, remark: string | undefined;
+      let brief: Brief | Adds | null = null, remark: string | undefined;
       const lostAt = before?.lost ? `The same call went out at ${clock(before.at)} and its answer was lost, so it may be ${did} already.` : "";
       if (question) {
         const read: Read = async (id, p, timeoutMs) => {
@@ -652,11 +667,11 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           if (!a || !apiToken) return { status: 0, data: a ? "there is no GHL API token" : `${id} is not in the catalogue` };
           try { return await executeAction(a, p, apiToken, catalog.baseUrl, { ...opts, ...(timeoutMs && { timeoutMs }) }); } catch (e) { return { status: 0, data: (e as Error).message }; }
         };
-        // From the request itself, not from the parameters: the question must speak of the very values that go out.
-        let values: Record<string, unknown> = {}, no: string | null | undefined;
-        try { values = sentValues(action, params, catalog.baseUrl); no = question.refuse?.(values, now()); } catch (e) { no = (e as Error).message.slice(0, 300); }
+        const no = unbuilt ?? question.refuse?.(values, now());
         const said = no ? { refuse: no } : !requiresConfirmation ? null : ticket ? await question.again?.(values, read, now(), ticket.shown as Brief) ?? null : await question.ask(values, read, now());
-        if (said && "remark" in said) remark = said.remark; else brief = said;
+        if (said && "remark" in said) remark = said.remark;
+        else if (said && "noNeed" in said) { asks = false; call.reason = null; call.strict = true; if (!dry_run) ticket = sends.take(call, confirm); if (ticket) taken.push(ticket); }
+        else brief = said;
         if (brief?.refuse !== undefined) {
           ticket?.giveBack();
           const structuredContent = buildExecuteStructured({ action: summarizeAction(action, risk), status: "error", ok: false, error: [brief.refuse, "Nothing was sent.", lostAt && `${lostAt} Look first: ${lookFor(action, params, catalog.actions)}.`].filter(Boolean).join(" ") });
@@ -671,16 +686,16 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           const status = dry_run ? "dry_run" : "confirmation_required";
           const lost = before?.lost;
           const note = [
-            requiresConfirmation && `Confirmation required before execution. ${brief?.says ?? risk.notes[0]}`,
+            asks && `Confirmation required before execution. ${brief?.says ?? [risk.notes[0], brief?.adds, holds(action, values)].filter(Boolean).join(" ")}`,
             lost && `${lostAt} ${before.key ? "It carries the same key again, so GHL gives the first result and does not do it twice." : `Look first: ${lookFor(action, params, catalog.actions)}.`}`,
-            before?.done && requiresConfirmation && `The same call was ${did} at ${clock(before.at)}. A yes now does it once more.`,
-            requiresConfirmation && confirm && !dry_run && !lost && !brief?.changed && "confirm=true came before the question was shown for this call, so nothing was sent.",
-            requiresConfirmation && !call.strict && "One yes covers this command in this sub-account for 30 minutes, so name all such calls that you plan, and send confirm=true with each.",
-            requiresConfirmation ? "Ask the user. Only after their yes, call execute_action again with the same action_id and params plus confirm=true."
+            before?.done && asks && `The same call was ${did} at ${clock(before.at)}. ${before.sameKey ? "It carries the same key again, so GHL gives the first result and does nothing new. To do it once more, leave the key out." : "A yes now does it once more."}`,
+            asks && confirm && !dry_run && !lost && !brief?.changed && "confirm=true came before the question was shown for this call, so nothing was sent.",
+            asks && !call.strict && "One yes covers this command in this sub-account for 30 minutes, so name all such calls that you plan, and send confirm=true with each.",
+            asks ? "Ask the user. Only after their yes, call execute_action again with the same action_id and params plus confirm=true."
               : lost ? "Only when it is not done, call execute_action again with the same action_id and params plus confirm=true."
               : "Dry run only. No request was sent to GHL.",
           ].filter(Boolean).join(" ");
-          if (writes) sends.ask(call, brief);
+          if (writes) sends.ask(call, brief ?? undefined);
           const structuredContent = buildExecuteStructured({
             action: summarizeAction(action, risk),
             status,
@@ -754,7 +769,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           : ticket ? await sends.send(call, ticket, key, signal, () => executeAction(action, outgoing, apiToken, catalog.baseUrl, { ...opts, timeoutMs: WRITE_TIMEOUT_MS }))
           : { result: await executeAction(action, params, apiToken, catalog.baseUrl, opts), unknown: false };
         const rateLimit = result.rateLimit;
-        const again = kept ? `Already sent at ${clock(kept.at)}: the client had stopped waiting for this answer. Nothing was sent again.` : undefined;
+        const again = kept?.running ? `The same call was on its way since ${clock(kept.at)}. This is its answer, and nothing was sent twice.` : kept ? `Already sent at ${clock(kept.at)}: the client had stopped waiting for this answer. Nothing was sent again.` : undefined;
         if (unknown) {
           const sentKey = sends.before(call)?.key;
           const structuredContent = buildExecuteStructured({ rateLimit, action: summarizeAction(action, risk), status: "unknown", ok: false, data: result.data,
@@ -885,7 +900,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           ],
         };
       }
-    }
+    })
   );
 }
 

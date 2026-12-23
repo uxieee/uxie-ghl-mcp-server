@@ -31,7 +31,7 @@ function rulingFor(action: CatalogAction, params: Record<string, unknown> = {}):
   // A read is a GET, or a search sent as POST. "read" on anything else is a mistake, so it counts as not read.
   if (!c || (c.class === "read" && !["GET", "POST"].includes(action.method.toUpperCase()))) return null;
   if (c.unless && params[c.unless.param] === c.unless.value) return { class: "write", confirm: false, why: `With ${c.unless.param}: ${JSON.stringify(c.unless.value)} it is an ordinary write.` };
-  const more = c.when && Object.entries(c.when.params).some(([name, harmless]) => params[name] !== undefined && !(harmless as unknown[]).includes(params[name]));
+  const more = present(c.when?.params, params).length > 0;
   return more ? { class: c.when!.class, confirm: true, why: c.when!.why } : c;
 }
 
@@ -211,9 +211,20 @@ export function inferCallRisk(action: CatalogAction, params: Record<string, unkn
   };
 }
 
+type Params = Record<string, unknown>;
+/** The parameters of the call with which it does more: those of the list that are there and do not have a harmless value. */
+const present = (list: Record<string, (string | number | boolean)[]> | undefined, params: Params) => Object.entries(list ?? {}).filter(([name, harmless]) => params[name] !== undefined && !(harmless as unknown[]).includes(params[name])).map(([name]) => name);
+const twinsOf = (action: CatalogAction, all: CatalogAction[]) => [action, ...all.filter((a) => a.id !== action.id && a.method === action.method && a.path === action.path)];
+
 /** One yes for one call (sends.ts). A write that nobody has read counts as such, and so does the twin of a strict one. */
-export function needsOwnYes(action: CatalogAction, all: CatalogAction[] = []): boolean {
-  return [action, ...all.filter((a) => a.id !== action.id && a.method === action.method && a.path === action.path)].some((a) => a.classed?.strict === true || (!a.classed && a.method.toUpperCase() !== "GET"));
+export function needsOwnYes(action: CatalogAction, params: Params, all: CatalogAction[] = []): boolean {
+  return twinsOf(action, all).some((a) => a.classed?.strict === true || present(a.classed?.strictWith, params).length > 0 || (!a.classed && a.method.toUpperCase() !== "GET"));
+}
+
+/** What a light yes covers besides the command: its sentence, the parameters that made it ask, and the values that make another act. */
+export function reachOf(action: CatalogAction, params: Params, risk: ActionRisk, all: CatalogAction[] = []): string {
+  const rules = twinsOf(action, all).flatMap((a) => (a.classed ? [a.classed] : [])), sorted = (names: string[]) => [...new Set(names)].sort();
+  return JSON.stringify([risk.notes[0], sorted(rules.flatMap((c) => present(c.when?.params, params))), sorted(rules.flatMap((c) => c.per ?? [])).map((name) => [name, params[name] ?? null])]);
 }
 
 export function requiresActionConfirmation(risk: ActionRisk): boolean {

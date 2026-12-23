@@ -17,7 +17,7 @@ export interface CatalogAction {
   /** A write that data/classed-writes.json does not name: nobody has read it, so it asks. risk.ts asks for every write without `classed`, marked or not. */
   unclassed?: true;
   /** What a person read the op to do, copied in from data/classed-writes.json by the build. */
-  classed?: Pick<ClassedWrite, "class" | "confirm" | "strict" | "why" | "look" | "unless" | "when">;
+  classed?: Pick<ClassedWrite, "class" | "confirm" | "strict" | "strictWith" | "per" | "why" | "look" | "unless" | "when">;
   /** GHL's docs accept an agency token for it, so the token alone does not hold the call inside one sub-account. */
   agencyToken?: true;
   /** Old path-placeholder name → the name GHL's live docs use now; the executor accepts either. */
@@ -69,6 +69,10 @@ export interface ClassedWrite {
   by: string; date: string;
   /** One yes covers one call: it reaches people, posts, charges, deletes something for good or changes much at once (sends.ts). */
   strict?: true;
+  /** For a write under a light yes that itself sends or publishes with one of these parameters: strict then. Each has its harmless values. */
+  strictWith?: Record<string, (string | number | boolean)[]>;
+  /** A light yes covers only calls with the same value here: another workflow or another role is another act. */
+  per?: string[];
   /** The command that shows whether it was done, when no answer came: `with` are the parameters both take, `then` ends the sentence. */
   look?: { action: string; with?: string[]; then?: string };
   /** For a read that also starts or creates something small: what. The build adds it to the description. */

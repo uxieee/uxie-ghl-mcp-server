@@ -519,7 +519,7 @@ test("execute_action sends the body of a DELETE whose spec declares one, and war
     result_offset: 0,
   })) as DryRun;
   assert.deepEqual(withoutBody.structuredContent.data.body, {});
-  assert.match((withoutBody.structuredContent.data.warnings ?? []).join(" "), /Not sent: stray/);
+  assert.match((withoutBody.structuredContent.data.warnings ?? []).join(" "), /Not sent: "stray"/);
 });
 
 test("execute_action requires confirmation for externally visible sends", async () => {

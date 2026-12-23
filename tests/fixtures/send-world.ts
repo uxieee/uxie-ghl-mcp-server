@@ -17,6 +17,7 @@ export function world(replies: Record<string, Reply | ((s: Sent) => Reply)> = {}
   const base: typeof replies = {
     "POST /emails/locations/loc1/campaigns/recipients/estimate": (s) => ({ body: { type: s.body.type, count: s.body.type === "all" ? 1245 : 1240 } }),
     "POST /emails/locations/loc1/campaigns/emails/cmp1/validate": { body: { ready: true, errors: [], warnings: [] } },
+    "GET /contacts/ct1": { body: { contact: { id: "ct1", firstName: "Ana", lastName: "Ruiz", email: "ana@x.test" } } },
     "GET /locations/loc1": { body: { location: { id: "loc1", timezone: "Europe/Berlin" } } },
     "GET /social-media-posting/loc1/accounts": { body: { results: { accounts: [
       { id: "acc_fb", name: "Bella Bistro", platform: "facebook", type: "page", isExpired: false, active: true }, { id: "acc_ig", name: "bella.bistro", platform: "instagram", type: "profile", isExpired: true, active: true }], groups: [] } } },
@@ -37,14 +38,18 @@ export function world(replies: Record<string, Reply | ((s: Sent) => Reply)> = {}
     catalog: c, searchIndex: index, actionById: byId, categorySummary: "", getToken: () => "pit-test",
     rateLimiter: { check: () => true } as never, actionTips: {}, now: () => clock.now, newKey: () => `key-${++n}`,
   } as never);
-  const call = async (action_id: string, params: object, more: object = {}, extra: object = {}) => {
-    const real = globalThis.fetch; globalThis.fetch = fetchImpl;
-    try { return (await tools.get("execute_action")({ action_id, params: structuredClone(params), result_offset: 0, ...more }, extra)).structuredContent; } finally { globalThis.fetch = real; }
-  };
+  const once = async (action_id: string, params: object, more: object = {}, extra: object = {}) => (await tools.get("execute_action")({ action_id, params: structuredClone(params), result_offset: 0, ...more }, extra)).structuredContent;
+  const served = async <T>(work: () => Promise<T>): Promise<T> => { const real = globalThis.fetch; globalThis.fetch = fetchImpl; try { return await work(); } finally { globalThis.fetch = real; } };
+  /** One call after the other: two seconds pass before each, as when somebody reads what came back. */
+  const call = async (action_id: string, params: object, more: object = {}, extra: object = {}) => { clock.now += 2_000; return served(() => once(action_id, params, more, extra)); };
+  /** Calls that an agent sends in one message: they arrive together. */
+  const together = async (calls: [action_id: string, params: object, more?: object][]) => { clock.now += 2_000; return served(() => Promise.all(calls.map(([id, params, more]) => once(id, params, more)))); };
   /** What an agent does with the user's yes: the question first, then the same call with confirm=true. */
   const go = async (id: string, params: object) => { const q = await call(id, params); return q.status === "confirmation_required" ? call(id, params, { confirm: true }) : q; };
   const writes = (part: string) => sent.filter((s) => s.method !== "GET" && s.path.endsWith(part));
-  return { sent, clock, call, go, writes, texts };
+  /** What reached GHL and changed something there: no read before a question. */
+  const acts = () => sent.filter((s) => s.method !== "GET");
+  return { sent, acts, clock, call, together, go, writes, texts };
 }
 /** The commands whose question is read from GHL first, so that they need more than ids in a test. */
 export const READS_FIRST = /^\/emails\/.*\/campaigns\/.*\/(schedule|resume)$|^\/social-media-posting\/(\{locationId\}\/(posts(\/\{id\})?|set-accounts|csv\/\{id\})|category\/queues\/\{queueId\}(\/edit\/save|\/create\/item|\/items\/\{itemId\})?)$/;

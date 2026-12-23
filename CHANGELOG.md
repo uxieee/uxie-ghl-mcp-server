@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.6 — not released
+## 1.0.6 — Unreleased
 
 - **The form of a request is complete.** 259 fields of 136 commands were shown as text with one example, although GHL takes an
   object there: who gets a campaign (`recipients`), its times (`scheduleConfig`), the details of each social network, the
@@ -16,10 +16,16 @@
 - **`confirm=true` counts only after the question was shown.** Until now nobody checked it: an agent could send
   `confirm=true` at once, and in our own records most did. Now such a call sends nothing and returns the question. This
   changes how a call runs, for every command that asks:
-  - One yes for one call: messages, posts, campaigns, invoices, charges, deletes, and calls that change much at once. The yes
-    holds for exactly these parameters, once, within 30 minutes.
-  - All others that ask, for example adding tags: one yes covers the command in that sub-account for 30 minutes. 50 tags cost
-    one question.
+  - One yes for one call: sending a message, a campaign, an invoice, an estimate or a document; a social post or a published blog
+    post; a booking that tells the contact; a charge; deleting an object, such as a contact, an invoice or a workflow; and calls
+    that change much at once. The yes holds for exactly these parameters, once, within 30 minutes.
+  - All others that ask: one yes covers the command in that sub-account for 30 minutes. 50 tags cost one question. Also here:
+    creating or changing an invoice without sending it, removing tags or followers, and deleting a folder whose content stays. A stronger act of
+    the same command is another question: another workflow, another role or a password of a user, do-not-disturb after tags, real
+    payments after test payments.
+  - The yes counts for a call that arrives 2 seconds or more after the question. Calls that an agent sends together with
+    `confirm=true` all get the question.
+  - Several questions can be collected and answered with one yes of the user. They stay open side by side.
   - What the server created itself since it started, it may delete under one yes per command.
   - A restart of the server forgets every yes.
 - **A lost answer is not an error any more.** A write that gets no answer, or a 5xx, has the status `unknown`. The note names
@@ -28,12 +34,17 @@
   that nothing was sent.
 - **One key per send.** On the 25 operations whose page names `Idempotency-Key`, the server sets one, shows it, and uses it again
   after a lost answer, so that GHL gives the first result. Your own key wins. On a command whose page names no key, a key is
-  refused: it would land in the request body.
+  refused: it would land in the request body. A key that went out with another call is refused too: GHL would give the answer of
+  that one.
+- **The same call twice at the same time goes out once.** While the first one is on its way, the second one waits and gets the same
+  answer. This holds for every write.
+- **A question names what the call is about.** It shows the ids, names and texts of the call. Before a message, an invoice, a test
+  mail, a workflow or a Facebook campaign goes live, the server reads the name behind the id once: "GHL knows the contact as …".
 - **Before an email campaign is scheduled, the question says how many people get it.** The server reads the number from GHL, with
   the recipients of the call, and the size of the whole account next to it: "at most 1,240 of 1,245 people". The question also names
   the sender, the time in both zones, and what GHL's own check of the content finds.
-  - No number, no send. Also refused: an empty group, a time in the past, two smart lists (GHL uses only the first), and an A/B
-    test in groups (GHL sends it all at once).
+  - No number, no send. Also refused: an empty group, a time in the past, two smart lists (GHL uses only the first), an A/B test in
+    groups, and groups with another kind of sending than `batch` (GHL sends all at once).
   - After the yes the server counts once more. It asks again when the group has grown by more than 2 percent, rounded down: on a
     list of 40 one more person asks again. When it is smaller, the answer to the send says the number.
   - Every text that GHL or the caller wrote stands in quotes, on one line and cut, so that it cannot pass for the question.
@@ -42,7 +53,8 @@
   each one with its network, and says when a connection has expired. The time is in the zone of the sub-account. The same holds for a
   changed post, an import from a file, and a queue: how many posts it has, when the next one goes out, and that it begins again at
   its end.
-  - A post with `status: "draft"` goes on without a question. Until now it asked.
+  - A post with `status: "draft"` goes on without a question, and so does a change to a draft that stays a draft. Until now they
+    asked.
   - Refused: an account that the sub-account does not have, a missing status (GHL does not say what happens then), a time without
     its zone or in the past, and a post that says that it is approved: only a person approves.
   - One text for several networks is cut to the strictest limit among them. The question says so when it happens.

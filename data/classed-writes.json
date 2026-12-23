@@ -30,6 +30,9 @@
   "ad-manager__fb-create-page-lead-form": {
     "class": "send",
     "confirm": true,
+    "per": [
+      "isDraft"
+    ],
     "why": "Publishes a lead form to Facebook, unless `isDraft` is true.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -412,6 +415,9 @@
   "ad-manager__google-upsert-campaign": {
     "class": "money",
     "confirm": true,
+    "per": [
+      "publishingStatus"
+    ],
     "why": "Creates or changes a whole Google campaign, its budget included.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -477,6 +483,9 @@
   "ad-manager__li-upsert-campaign-group": {
     "class": "money",
     "confirm": true,
+    "per": [
+      "publishingStatus"
+    ],
     "why": "Creates or changes a LinkedIn campaign, its budget included.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -512,6 +521,9 @@
   "ad-publishing-v3__fb-create-page-lead-form": {
     "class": "send",
     "confirm": true,
+    "per": [
+      "isDraft"
+    ],
     "why": "Publishes a lead form to Facebook, unless `isDraft` is true.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -880,6 +892,9 @@
   "ad-publishing-v3__google-upsert-campaign": {
     "class": "money",
     "confirm": true,
+    "per": [
+      "publishingStatus"
+    ],
     "why": "Creates or changes a whole Google campaign, its budget included.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -945,6 +960,9 @@
   "ad-publishing-v3__li-upsert-campaign-group": {
     "class": "money",
     "confirm": true,
+    "per": [
+      "publishingStatus"
+    ],
     "why": "Creates or changes a LinkedIn campaign, its budget included.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1044,6 +1062,7 @@
   "affiliate-manager-v3__move-affiliate-campaign": {
     "class": "send",
     "confirm": true,
+    "strict": true,
     "why": "Enrols the affiliate in another campaign and can send them a welcome email (`sendWelcomeEmail`).",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1212,6 +1231,7 @@
   "affiliate-manager__move-affiliate-campaign": {
     "class": "send",
     "confirm": true,
+    "strict": true,
     "why": "Enrols the affiliate in another campaign and can send them a welcome email (`sendWelcomeEmail`).",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1530,6 +1550,12 @@
   "blogs-v3__create-blog-post": {
     "class": "send",
     "confirm": true,
+    "strictWith": {
+      "status": [
+        "DRAFT",
+        "ARCHIVED"
+      ]
+    },
     "why": "Creates a blog post; with the status published it is public at once.",
     "look": {
       "action": "blogs-v3__get-blog-post",
@@ -1544,6 +1570,12 @@
   "blogs-v3__update-blog-post": {
     "class": "send",
     "confirm": true,
+    "strictWith": {
+      "status": [
+        "DRAFT",
+        "ARCHIVED"
+      ]
+    },
     "why": "Changes a blog post; on a published post visitors see it at once.",
     "look": {
       "action": "blogs-v3__get-blog-post-by-id",
@@ -1558,6 +1590,12 @@
   "blogs__create-blog-post": {
     "class": "send",
     "confirm": true,
+    "strictWith": {
+      "status": [
+        "DRAFT",
+        "ARCHIVED"
+      ]
+    },
     "why": "Creates a blog post; with the status published it is public at once.",
     "look": {
       "action": "blogs-v3__get-blog-post",
@@ -1572,6 +1610,12 @@
   "blogs__update-blog-post": {
     "class": "send",
     "confirm": true,
+    "strictWith": {
+      "status": [
+        "DRAFT",
+        "ARCHIVED"
+      ]
+    },
     "why": "Changes a blog post; on a published post visitors see it at once.",
     "look": {
       "action": "blogs-v3__get-blog-post-by-id",
@@ -1768,6 +1812,7 @@
   "calendars-v3__create-appointment": {
     "class": "send",
     "confirm": true,
+    "strict": true,
     "why": "Runs the sub-account's appointment automations, which can message the client.",
     "look": {
       "action": "contacts-v3__get-appointments-for-contact",
@@ -1989,6 +2034,7 @@
   "calendars-v3__edit-appointment": {
     "class": "send",
     "confirm": true,
+    "strict": true,
     "why": "Runs the sub-account's appointment automations, which can message the client.",
     "sideEffect": "it runs the sub-account's appointment automations, which can message the client. With toNotify: false they do not run, and the call does not ask.",
     "unless": {
@@ -2107,6 +2153,7 @@
   "calendars__create-appointment": {
     "class": "send",
     "confirm": true,
+    "strict": true,
     "why": "Runs the sub-account's appointment automations, which can message the client.",
     "look": {
       "action": "contacts-v3__get-appointments-for-contact",
@@ -2328,6 +2375,7 @@
   "calendars__edit-appointment": {
     "class": "send",
     "confirm": true,
+    "strict": true,
     "why": "Runs the sub-account's appointment automations, which can message the client.",
     "sideEffect": "it runs the sub-account's appointment automations, which can message the client. With toNotify: false they do not run, and the call does not ask.",
     "unless": {
@@ -2637,6 +2685,7 @@
   "clientportal-ai-v3__promote-project-to-production": {
     "class": "send",
     "confirm": true,
+    "strict": true,
     "why": "Publishes the app on its public address and on every domain attached to it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2679,6 +2728,9 @@
   "contacts-v3__add-contact-to-campaign": {
     "class": "send",
     "confirm": true,
+    "per": [
+      "campaignId"
+    ],
     "why": "Puts the contact in a campaign, which can start messages to them.",
     "by": "read from GHL's doc page",
     "date": "2026-12-23"
@@ -2686,6 +2738,9 @@
   "contacts-v3__add-contact-to-workflow": {
     "class": "send",
     "confirm": true,
+    "per": [
+      "workflowId"
+    ],
     "why": "Starts the workflow for this contact: its next steps can text or email them.",
     "look": {
       "action": "workflows-v3__get-workflow-logs",
@@ -2781,6 +2836,9 @@
   "contacts-v3__delete-contact-from-workflow": {
     "class": "send",
     "confirm": true,
+    "per": [
+      "workflowId"
+    ],
     "why": "Takes the contact out of a workflow: its next steps do not reach them.",
     "look": {
       "action": "workflows-v3__get-workflow-logs",
@@ -2811,6 +2869,9 @@
   "contacts-v3__remove-contact-from-campaign": {
     "class": "send",
     "confirm": true,
+    "per": [
+      "campaignId"
+    ],
     "why": "Takes the contact out of a campaign.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2846,6 +2907,11 @@
   "contacts-v3__update-contact": {
     "class": "write",
     "confirm": false,
+    "per": [
+      "dnd",
+      "dndSettings",
+      "inboundDndSettings"
+    ],
     "why": "Changes the fields of one contact.",
     "sideEffect": "an automation of the sub-account that starts on this change starts, and it can message the contact.",
     "when": {
@@ -2887,6 +2953,11 @@
   "contacts-v3__upsert-contact": {
     "class": "send",
     "confirm": true,
+    "per": [
+      "dnd",
+      "dndSettings",
+      "inboundDndSettings"
+    ],
     "why": "Creates a contact or overwrites the one with the same email or phone; tags can start automations.",
     "look": {
       "action": "contacts-v3__get-duplicate-contact",
@@ -2902,6 +2973,9 @@
   "contacts__add-contact-to-campaign": {
     "class": "send",
     "confirm": true,
+    "per": [
+      "campaignId"
+    ],
     "why": "Puts the contact in a campaign, which can start messages to them.",
     "by": "read from GHL's doc page",
     "date": "2026-12-23"
@@ -2909,6 +2983,9 @@
   "contacts__add-contact-to-workflow": {
     "class": "send",
     "confirm": true,
+    "per": [
+      "workflowId"
+    ],
     "why": "Starts the workflow for this contact: its next steps can text or email them.",
     "look": {
       "action": "workflows-v3__get-workflow-logs",
@@ -3004,6 +3081,9 @@
   "contacts__delete-contact-from-workflow": {
     "class": "send",
     "confirm": true,
+    "per": [
+      "workflowId"
+    ],
     "why": "Takes the contact out of a workflow: its next steps do not reach them.",
     "look": {
       "action": "workflows-v3__get-workflow-logs",
@@ -3034,6 +3114,9 @@
   "contacts__remove-contact-from-campaign": {
     "class": "send",
     "confirm": true,
+    "per": [
+      "campaignId"
+    ],
     "why": "Takes the contact out of a campaign.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3069,6 +3152,11 @@
   "contacts__update-contact": {
     "class": "write",
     "confirm": false,
+    "per": [
+      "dnd",
+      "dndSettings",
+      "inboundDndSettings"
+    ],
     "why": "Changes the fields of one contact.",
     "sideEffect": "an automation of the sub-account that starts on this change starts, and it can message the contact.",
     "when": {
@@ -3110,6 +3198,11 @@
   "contacts__upsert-contact": {
     "class": "send",
     "confirm": true,
+    "per": [
+      "dnd",
+      "dndSettings",
+      "inboundDndSettings"
+    ],
     "why": "Creates a contact or overwrites the one with the same email or phone; tags can start automations.",
     "look": {
       "action": "contacts-v3__get-duplicate-contact",
@@ -3703,6 +3796,9 @@
   "courses-v3__create-offer": {
     "class": "money",
     "confirm": true,
+    "per": [
+      "isLivePaymentMode"
+    ],
     "why": "Creates an offer that sells courses at a price, or gives them away.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3846,6 +3942,9 @@
   "courses-v3__update-offer": {
     "class": "money",
     "confirm": true,
+    "per": [
+      "isLivePaymentMode"
+    ],
     "why": "Changes an offer: its price, or what buyers get.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4633,6 +4732,9 @@
   "invoices-v3__create-invoice": {
     "class": "money",
     "confirm": true,
+    "per": [
+      "liveMode"
+    ],
     "why": "Creates an invoice for a customer.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4647,6 +4749,9 @@
   "invoices-v3__create-invoice-schedule": {
     "class": "money",
     "confirm": true,
+    "per": [
+      "liveMode"
+    ],
     "why": "Creates invoices that repeat for a customer.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4661,6 +4766,12 @@
   "invoices-v3__create-new-estimate": {
     "class": "money",
     "confirm": true,
+    "strictWith": {
+      "sendEstimateDetails": []
+    },
+    "per": [
+      "liveMode"
+    ],
     "why": "Creates an offer with prices for a customer. With `sendEstimateDetails` it goes to them at once; with `autoInvoice` an accepted one becomes an invoice.",
     "look": {
       "action": "invoices-v3__list-estimates",
@@ -4783,6 +4894,12 @@
   "invoices-v3__update-estimate": {
     "class": "money",
     "confirm": true,
+    "strictWith": {
+      "sendEstimateDetails": []
+    },
+    "per": [
+      "liveMode"
+    ],
     "why": "Changes an offer with prices, also one that the customer has. With `sendEstimateDetails` it goes to them at once.",
     "look": {
       "action": "invoices-v3__list-estimates",
@@ -4811,6 +4928,9 @@
   "invoices-v3__update-invoice": {
     "class": "money",
     "confirm": true,
+    "per": [
+      "liveMode"
+    ],
     "why": "Changes an invoice: what the customer has to pay.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4839,6 +4959,9 @@
   "invoices-v3__update-invoice-schedule": {
     "class": "money",
     "confirm": true,
+    "per": [
+      "liveMode"
+    ],
     "why": "Changes repeating invoices of a customer.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4890,6 +5013,9 @@
   "invoices__create-invoice": {
     "class": "money",
     "confirm": true,
+    "per": [
+      "liveMode"
+    ],
     "why": "Creates an invoice for a customer.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4904,6 +5030,9 @@
   "invoices__create-invoice-schedule": {
     "class": "money",
     "confirm": true,
+    "per": [
+      "liveMode"
+    ],
     "why": "Creates invoices that repeat for a customer.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -4918,6 +5047,12 @@
   "invoices__create-new-estimate": {
     "class": "money",
     "confirm": true,
+    "strictWith": {
+      "sendEstimateDetails": []
+    },
+    "per": [
+      "liveMode"
+    ],
     "why": "Creates an offer with prices for a customer. With `sendEstimateDetails` it goes to them at once; with `autoInvoice` an accepted one becomes an invoice.",
     "look": {
       "action": "invoices-v3__list-estimates",
@@ -5040,6 +5175,12 @@
   "invoices__update-estimate": {
     "class": "money",
     "confirm": true,
+    "strictWith": {
+      "sendEstimateDetails": []
+    },
+    "per": [
+      "liveMode"
+    ],
     "why": "Changes an offer with prices, also one that the customer has. With `sendEstimateDetails` it goes to them at once.",
     "look": {
       "action": "invoices-v3__list-estimates",
@@ -5068,6 +5209,9 @@
   "invoices__update-invoice": {
     "class": "money",
     "confirm": true,
+    "per": [
+      "liveMode"
+    ],
     "why": "Changes an invoice: what the customer has to pay.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5096,6 +5240,9 @@
   "invoices__update-invoice-schedule": {
     "class": "money",
     "confirm": true,
+    "per": [
+      "liveMode"
+    ],
     "why": "Changes repeating invoices of a customer.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -6684,6 +6831,11 @@
   "payments-v3__create-order-fulfillment": {
     "class": "send",
     "confirm": true,
+    "strictWith": {
+      "notifyCustomer": [
+        false
+      ]
+    },
     "why": "Marks an order as shipped and can tell the customer (`notifyCustomer`).",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -6786,6 +6938,11 @@
   "payments__create-order-fulfillment": {
     "class": "send",
     "confirm": true,
+    "strictWith": {
+      "notifyCustomer": [
+        false
+      ]
+    },
     "why": "Marks an order as shipped and can tell the customer (`notifyCustomer`).",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -9272,6 +9429,14 @@
   "users-v3__create-user": {
     "class": "access",
     "confirm": true,
+    "per": [
+      "role",
+      "type",
+      "permissions",
+      "scopes",
+      "scopesAssignedToOnly",
+      "locationIds"
+    ],
     "why": "Gives a person a sign-in with a role, permissions and the sub-accounts they may enter.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -9294,6 +9459,15 @@
   "users-v3__update-user": {
     "class": "access",
     "confirm": true,
+    "per": [
+      "role",
+      "type",
+      "permissions",
+      "scopes",
+      "scopesAssignedToOnly",
+      "password",
+      "locationIds"
+    ],
     "why": "Can change a person's role, permissions, password and the sub-accounts they may enter.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -9301,6 +9475,14 @@
   "users__create-user": {
     "class": "access",
     "confirm": true,
+    "per": [
+      "role",
+      "type",
+      "permissions",
+      "scopes",
+      "scopesAssignedToOnly",
+      "locationIds"
+    ],
     "why": "Gives a person a sign-in with a role, permissions and the sub-accounts they may enter.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -9323,6 +9505,15 @@
   "users__update-user": {
     "class": "access",
     "confirm": true,
+    "per": [
+      "role",
+      "type",
+      "permissions",
+      "scopes",
+      "scopesAssignedToOnly",
+      "password",
+      "locationIds"
+    ],
     "why": "Can change a person's role, permissions, password and the sub-accounts they may enter.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"

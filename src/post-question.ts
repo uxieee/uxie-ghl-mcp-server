@@ -3,7 +3,7 @@
  * wrong page is public before anybody sees it.
  */
 import type { CatalogAction } from "./types.js";
-import { COUNT, FORM, IDS, NAME, TEXT, YES_NO, Zones, among, day, hour, num, obj, ok, oneOf, quote, text, wrong, type Brief, type Params, type Question, type Read } from "./question.js";
+import { COUNT, FORM, IDS, NAME, TEXT, YES_NO, Zones, among, day, hour, num, obj, ok, oneOf, quote, text, wrong, type Brief, type NoNeed, type Params, type Question, type Read } from "./question.js";
 
 const S = "/social-media-posting";
 const STATUSES = ["draft", "scheduled", "in_review", "published"];
@@ -11,6 +11,8 @@ const STATUSES = ["draft", "scheduled", "in_review", "published"];
 const LIMIT: Record<string, number> = { facebook: 63_206, linkedin: 3_000, instagram: 2_200, tiktok: 2_200, google: 1_500, pinterest: 800, threads: 500, bluesky: 300 };
 /** One word, such as a network or the kind of a page. Anything longer is somebody's text. */
 const word = (v: unknown) => (/^[\w-]{1,24}$/.test(text(v)) ? text(v) : text(v) ? quote(v, 40) : "");
+/** The fields in which GHL's page takes details for one network, with our word for it. */
+const DETAILS: Record<string, string> = { facebookPostDetails: "facebook", instagramPostDetails: "instagram", linkedinPostDetails: "linkedin", gmbPostDetails: "google", tiktokPostDetails: "tiktok", pinterestPostDetails: "pinterest", youtubePostDetails: "youtube", communityPostDetails: "community" };
 const QUEUE = { active: "active", paused: "paused", draft: "a draft" };
 const ids = (all: string[]) => all.slice(0, 20).map((id) => quote(id)).join(", ") + (all.length > 20 ? ` and ${all.length - 20} more` : "");
 /** The accounts that GHL has stored; none when it is not a plain list. The accounts of a call go through `IDS`. */
@@ -59,7 +61,9 @@ function refusePost(params: Params, now: number, edit: boolean): string | null {
   const first = wrongPost("", params) ?? wrong("", params, { status: among(...STATUSES) }, ["status"]);
   if (first) return first;
   if (status === "draft") return null;
-  const formats = Object.keys(params).filter((k) => k.endsWith("PostDetails"));
+  // A name that the caller made up is not repeated: it could be a sentence of its own.
+  if (Object.keys(params).some((k) => /postdetails\W*$/i.test(k) && !Object.hasOwn(DETAILS, k))) return `The call has details for a network that GHL's page does not name. It names ${Object.keys(DETAILS).join(", ")}.`;
+  const formats = Object.keys(DETAILS).filter((k) => params[k] !== undefined);
   const more = wrong("", params, { accountIds: IDS, summary: TEXT, type: among("post", "story", "reel"), followUpComment: TEXT, selectedBestTime: TEXT, ...Object.fromEntries(formats.map((k) => [k, FORM])) }, edit ? [] : ["accountIds"])
     ?? wrong("communityPostDetails.", obj(params.communityPostDetails), { notifyAllGroupMembers: YES_NO })
     ?? formats.map((k) => wrong(`${k}.`, obj(params[k]), { type: among("post", "story", "reel", "video", "short") })).find(Boolean);
@@ -72,9 +76,12 @@ function refusePost(params: Params, now: number, edit: boolean): string | null {
 
 const post = (zones: Zones, edit: boolean): Question => ({
   refuse: (params, now) => refusePost(params, now, edit),
-  async ask(params, read): Promise<Brief> {
+  async ask(params, read): Promise<Brief | NoNeed> {
     const { locationId, status, type } = params;
-    if (status === "draft") return { says: "Turns the post into a draft: it does not go out until somebody schedules it." };
+    if (status === "draft") {
+      const now = obj(obj(obj((await read("social-planner-v3__get-post", { locationId, id: params.id })).data).results).post).status;
+      return now === "draft" ? { noNeed: true } : { says: `Turns ${now === "scheduled" || now === "published" || now === "in_review" ? `a post with the status ${now}` : "the post"} into a draft: it does not go out until somebody schedules it.` };
+    }
     let to = params.accountIds as string[] | undefined, said = params.summary as string | undefined;
     // What the call does not have stays as it is stored. What it has goes out, an empty text too.
     if (edit && (to === undefined || said === undefined)) {
@@ -87,7 +94,7 @@ const post = (zones: Zones, edit: boolean): Question => ({
     const when = status === "published" ? "at once" : `on ${at(moment(params.scheduleDate)!, zone)}`;
     const strictest = accounts.networks.map((n) => LIMIT[n]).filter(Boolean).sort((a, b) => a - b)[0];
     const what = `the ${type ?? "post"} ${said ? quote(said) : said === "" ? "with an empty text" : "without a text in the call"}`;
-    const formats = Object.keys(params).filter((k) => k.endsWith("PostDetails") && obj(params[k]).type !== undefined && obj(params[k]).type !== type).map((k) => `${k.replace("PostDetails", "")} as ${obj(params[k]).type}`);
+    const formats = Object.keys(DETAILS).filter((k) => obj(params[k]).type !== undefined && obj(params[k]).type !== type).map((k) => `${DETAILS[k]} as ${obj(params[k]).type}`);
     return { says: [
       status === "in_review" ? `Asks for approval of ${what} for ${accounts.said}, planned ${when}.` : `Publishes ${what} on ${accounts.said}, ${when}.`,
       approval(params) || (status === "in_review" && "The call does not say who approves."),

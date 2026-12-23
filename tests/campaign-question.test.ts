@@ -40,6 +40,12 @@ test("a smaller group is named also when the answer to the send is lost", async 
 test("the old schedule command gets the same count, and names the new one", async () => {
   const w = world(); const r = await w.call("emails__schedule-campaign-v-2", campaign()); assert.match(r.note, /1,240/); assert.match(r.note, /emails-v3__schedule-campaign/);
 });
+test("groups with another kind of sending: refused, because GHL would send to all at once", async () => {
+  const batch = { batchSize: 100, interval: 2, intervalUnit: "hours" };
+  for (const over of [{ scheduleType: "scheduled", scheduleConfig: { sendAt: "2027-01-05 09:00 AM", batch } }, { scheduleType: "smart_send", scheduleConfig: { sendAt: "2027-01-05 09:00 AM", batch } }, { scheduleType: "immediate", scheduleConfig: { batch } }, { scheduleType: "rss", scheduleConfig: { batch }, rssConfig: { rssFeedURL: "https://x.test", repeatAfter: "every_day", repeatAfterTime: "09:00 AM" } }]) {
+    const w = world(), r = await w.call(CAMPAIGN, campaign(over), { confirm: true }); assert.match(r.error, /asks for groups.*all would go out at once.*Nothing was sent/, over.scheduleType); assert.equal(w.sent.length, 0);
+  }
+});
 test("the other kinds of sending are named: at once, in groups, for a feed", async () => {
   for (const [over, says] of [[{ scheduleType: "immediate", scheduleConfig: {} }, /people, at once\. What has gone out/], [{ scheduleType: "batch", scheduleConfig: { sendAt: "2027-01-05 09:00 AM", batch: { batchSize: 100, interval: 2, intervalUnit: "hours" } } }, /in groups of 100 every 2 hours, from Tuesday 5 January 2027 at 09:00/],
     [{ scheduleType: "rss", scheduleConfig: undefined, rssConfig: { name: "n", rssFeedURL: "https://x.test/feed", repeatAfter: "every_week", startAtDay: "Monday", repeatAfterTime: "09:00 AM" } }, /for new entries of the feed "https:\/\/x\.test\/feed", every week from a Monday at 09:00 AM in America\/New_York, until somebody stops it/],

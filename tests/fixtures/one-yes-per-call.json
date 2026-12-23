@@ -8,6 +8,9 @@
   "POST /ad-publishing/facebook/campaigns/{}/resume",
   "POST /ad-publishing/google/ads/{}/publish",
   "POST /ad-publishing/linkedin/ads/{}/publish",
+  "POST /affiliate-manager/affiliate-campaign/{}/affiliate/{}/move-campaign",
+  "POST /ai-builder-api/projects/{}/infra/promote-to-production",
+  "POST /calendars/events/appointments",
   "POST /contacts/bulk/tags/update/{}",
   "POST /conversations/messages",
   "POST /conversations/messages/review-reply",
@@ -48,6 +51,7 @@
   "POST /social-media-posting/{}/posts/bulk-delete",
   "POST /social-media-posting/{}/set-accounts",
   "POST /wallet/balance/complimentary-credits",
+  "PUT /calendars/events/appointments/{}",
   "PUT /medias/delete-files",
   "PUT /opportunities/pipelines/{}",
   "PUT /social-media-posting/category/queues/{}",
@@ -57,6 +61,105 @@
   "PUT /workflows/{}/definition",
   "PUT /workflows/{}/status"
  ],
+ "strict with a field": {
+  "POST /blogs/posts": {
+   "status": [
+    "DRAFT",
+    "ARCHIVED"
+   ]
+  },
+  "PUT /blogs/posts/{}": {
+   "status": [
+    "DRAFT",
+    "ARCHIVED"
+   ]
+  },
+  "POST /invoices/estimate": {
+   "sendEstimateDetails": []
+  },
+  "PUT /invoices/estimate/{}": {
+   "sendEstimateDetails": []
+  },
+  "POST /payments/orders/{}/fulfillments": {
+   "notifyCustomer": [
+    false
+   ]
+  }
+ },
+ "a yes for one value": {
+  "POST /ad-publishing/facebook/page/{}/forms": [
+   "isDraft"
+  ],
+  "PUT /ad-publishing/google/ads": [
+   "publishingStatus"
+  ],
+  "PUT /ad-publishing/linkedin/ads": [
+   "publishingStatus"
+  ],
+  "POST /contacts/{}/campaigns/{}": [
+   "campaignId"
+  ],
+  "POST /contacts/{}/workflow/{}": [
+   "workflowId"
+  ],
+  "DELETE /contacts/{}/workflow/{}": [
+   "workflowId"
+  ],
+  "DELETE /contacts/{}/campaigns/{}": [
+   "campaignId"
+  ],
+  "PUT /contacts/{}": [
+   "dnd",
+   "dndSettings",
+   "inboundDndSettings"
+  ],
+  "POST /contacts/upsert": [
+   "dnd",
+   "dndSettings",
+   "inboundDndSettings"
+  ],
+  "POST /courses/offers": [
+   "isLivePaymentMode"
+  ],
+  "PUT /courses/offers/{}": [
+   "isLivePaymentMode"
+  ],
+  "POST /invoices": [
+   "liveMode"
+  ],
+  "POST /invoices/schedule": [
+   "liveMode"
+  ],
+  "POST /invoices/estimate": [
+   "liveMode"
+  ],
+  "PUT /invoices/estimate/{}": [
+   "liveMode"
+  ],
+  "PUT /invoices/{}": [
+   "liveMode"
+  ],
+  "PUT /invoices/schedule/{}": [
+   "liveMode"
+  ],
+  "POST /users": [
+   "role",
+   "type",
+   "permissions",
+   "scopes",
+   "scopesAssignedToOnly",
+   "locationIds"
+  ],
+  "PUT /users/{}": [
+   "role",
+   "type",
+   "permissions",
+   "scopes",
+   "scopesAssignedToOnly",
+   "password",
+   "locationIds"
+  ]
+ },
  "deletes under a light ticket": [
   "DELETE /ad-publishing/facebook/ad-accounts/{}",
   "DELETE /ad-publishing/facebook/custom-audience/{}/member",

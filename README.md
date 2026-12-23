@@ -257,9 +257,10 @@ Top-level arguments on `execute_action`, **not** inside `params`:
   **path** parameter is fatal, because it cannot be turned into a URL.
 - **Keeps GHL's real error text.** Validation failures arrive as an array of per-field messages;
   they are preserved rather than flattened, because that is what an agent needs to fix its call.
-- **Checks that the question was shown.** `confirm=true` without it sends nothing and returns the question. A yes to a
-  message, a post, a charge or a delete covers that one call, for 30 minutes. For the other commands that ask, adding tags for
-  example, it covers the command in that sub-account for 30 minutes, so 50 tags cost one question. A restart forgets it.
+- **Checks that the question was shown.** `confirm=true` without it, or together with it, sends nothing and returns the question. A
+  yes to a message, a post, a charge or the delete of an object covers that one call, for 30 minutes. For the other commands that
+  ask, adding tags for example, it covers the command in that sub-account for 30 minutes, so 50 tags cost one question. Several
+  questions can be collected and answered with one yes. A restart forgets them.
 - **Counts before a campaign.** The question for an email campaign says how many people get it, from GHL's own count. Without a
   number nothing is sent.
 - **Names the accounts before a post.** The question for a social post, an import or a queue says on which pages and profiles it goes

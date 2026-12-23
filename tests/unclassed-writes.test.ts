@@ -125,7 +125,7 @@ test("the shipped catalogue carries every class in data/classed-writes.json, and
     const a = byId.get(id);
     assert.ok(a, `${id} is in the catalogue`);
     assert.equal(a.unclassed, undefined, id);
-    assert.deepEqual(a.classed, { class: w.class, confirm: w.confirm, ...(w.strict && { strict: true }), why: w.why, ...(w.look && { look: w.look }), ...(w.unless && { unless: w.unless }), ...(w.when && { when: w.when }) }, id);
+    assert.deepEqual(a.classed, { class: w.class, confirm: w.confirm, ...(w.strict && { strict: true }), ...(w.strictWith && { strictWith: w.strictWith }), ...(w.per && { per: w.per }), why: w.why, ...(w.look && { look: w.look }), ...(w.unless && { unless: w.unless }), ...(w.when && { when: w.when }) }, id);
     assert.ok(w.why && w.by && /^\d{4}-\d\d-\d\d$/.test(w.date), `${id} says why, by whom and when`);
     assert.equal(inferActionRisk(a, c.actions).requiresConfirmation, w.confirm, id);
   }
@@ -142,7 +142,7 @@ test("the shipped catalogue carries every class in data/classed-writes.json, and
 test("every write that asks, called without confirm, sends nothing and answers confirmation_required", async () => {
   const c = shipped(); const tools = new Map<string, any>(); let sent = 0;
   const realFetch = globalThis.fetch;
-  globalThis.fetch = (async () => { sent++; return new Response("{}", { status: 200, headers: { "content-type": "application/json" } }); }) as typeof fetch;
+  globalThis.fetch = (async (_u: string, i: RequestInit) => { if (i.method !== "GET") sent++; return new Response("{}", { status: 200, headers: { "content-type": "application/json" } }); }) as typeof fetch;
   try {
     registerTools({ registerTool: (n: string, _m: unknown, h: any) => tools.set(n, h) } as never, {
       catalog: c, searchIndex: buildSearchIndex(c.actions, {}), actionById: new Map(c.actions.map((a) => [a.id, a])),

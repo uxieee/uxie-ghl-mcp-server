@@ -8,11 +8,15 @@
  * A question opens a ticket for 30 minutes and one account.
  *  - Strict (`strict` in data/classed-writes.json: sends to people, posts, charges, deletes): for exactly these parameters, one use.
  *  - Light (all others that ask): for this command and this reason, so that 50 tags cost one question.
+ * It counts only for a call that arrives 2 seconds or more after the question went back. Calls that an agent sends together
+ * all arrive before anybody could have read the first question, so each of them gets the question.
  */
 import type { CatalogAction } from "./types.js";
 
 const MINUTE = 60_000;
 export const TICKET_MS = 30 * MINUTE;
+/** Nobody reads a question and says yes in less. */
+export const READ_MS = 2_000;
 /** So long after a lost answer the same call asks first. */
 export const LOOK_FIRST_MS = 10 * MINUTE;
 /** GHL's pages name 24 hours for most keys, and no page names less. */
@@ -24,17 +28,22 @@ export class NoAnswer extends Error {}
 type Params = Record<string, unknown>;
 export interface Answer { status: number; data: unknown; rateLimit?: unknown }
 export interface Outcome { result: Answer; unknown: boolean }
-/** One call, as a person would tell it apart from another. `reason` is the sentence its question shows; null when it does not ask. */
-export interface Call { route: string; account: string; params: Params; reason: string | null; strict: boolean; keyHeader?: string; ownKey?: string }
+/**
+ * One call, as a person would tell it apart from another. `reason` is what a light yes covers besides the command: the sentence of
+ * its question and what makes the act a stronger one (risk.ts, reachOf). It is null when the call does not ask.
+ */
+export interface Call { arrived: number; route: string; account: string; params: Params; reason: string | null; strict: boolean; keyHeader?: string; ownKey?: string }
 /** `shown` is what its question said, for a question that was read from GHL (question.ts). */
-export interface Ticket { giveBack(): void; shown?: unknown; askedAt?: number }
-interface Past { at: number; state: "running" | "unknown" | "known"; status?: number; key?: string; params: Params; asked?: boolean; kept?: Promise<Outcome> }
+export interface Ticket { giveBack(): void; release(): void; shown?: unknown; askedAt?: number }
+interface Past { at: number; state: "running" | "unknown" | "known"; status?: number; key?: string; params: Params; askedAt?: number; work?: Promise<Outcome>; kept?: true }
 
 /** The same for a v2 id and its v3 twin, whatever they call their parameters. */
 export const routeOf = (a: Pick<CatalogAction, "method" | "path">) => `${a.method.toUpperCase()} ${pathOf(a)}`;
 const pathOf = (a: Pick<CatalogAction, "path">) => a.path.replace(/\{[^}]*\}/g, "{}").replace(/\/$/, "");
 
 const isKeyName = (name: string) => name.toLowerCase().replace(/[-_]/g, "") === "idempotencykey";
+/** An answer to a call that another call waits for too, or whose client had left. */
+export interface Shared { at: number; running: boolean; outcome: Promise<Outcome> }
 /** The header under which this command takes a key, as its page writes it. */
 export const keyHeaderOf = (a: CatalogAction) => a.parameters.find((p) => p.in === "header" && isKeyName(p.name))?.name;
 /** A key in the call that would land in the body, where GHL does not look for it. */
@@ -63,41 +72,63 @@ function idsIn(data: unknown): string[] {
 /** Where an object that is created at one address is deleted at another. */
 const HOME: Record<string, string> = { "/calendars/events/appointments": "/calendars/events", "/calendars/events/block-slots": "/calendars/events" };
 /** Nobody knows whether these answer with an object that was there before. */
-const NOT_SURELY_NEW = new Set(["/conversations"]);
+const NOT_SURELY_NEW = new Set(["/conversations", "/calendars/{}/notifications"]);
 
 export class Sends {
-  private readonly questions = new Map<string, { until: number; shown?: unknown }>();
+  private readonly questions = new Map<string, { readAt: number; until: number; shown?: unknown }>();
   private readonly past = new Map<string, Past>();
   private readonly keys = new Map<string, { key: string; until: number }>();
+  /** Which call a key went out with. */
+  private readonly keyUsed = new Map<string, { id: string; at: number }>();
   private readonly made = new Set<string>();
+  /** Calls between their yes and their send: the server may still read something. The same call waits here to see what comes of it. */
+  private readonly claims = new Map<string, Promise<void>>();
 
   constructor(private readonly now: () => number = Date.now, private readonly newKey: () => string = () => crypto.randomUUID()) {}
 
   /** The question for this call was shown. */
   ask(c: Call, shown?: unknown): void {
     this.forget();
-    this.questions.set(ticketOf(c), { until: this.now() + TICKET_MS, shown });
-    const p = this.past.get(exact(c));
-    if (p) p.asked = true;
+    const id = ticketOf(c), t = this.now(), q = this.questions.get(id), p = this.past.get(exact(c));
+    // The same words again do not start the 2 seconds anew.
+    const same = q && q.until >= t && JSON.stringify(q.shown) === JSON.stringify(shown);
+    this.questions.set(id, { readAt: same ? q.readAt : t + READ_MS, until: t + TICKET_MS, shown });
+    if (p?.state === "unknown") p.askedAt ??= t;
   }
 
   /** May this call go out? Null means: show the question. A strict ticket is used up here; `giveBack` when nothing was sent. */
   take(c: Call, confirmed: boolean): Ticket | null {
     const p = this.past.get(exact(c));
     const lost = p?.state === "unknown" && !repeats(c, p) && this.now() - p.at < LOOK_FIRST_MS;
-    if (lost && !(confirmed && p.asked)) return null;
-    if (c.reason === null) return { giveBack() {} };
+    if (lost && !(confirmed && p.askedAt !== undefined && c.arrived >= p.askedAt + READ_MS)) return null;
+    if (c.reason === null) return { giveBack() {}, release: this.claim(c) };
     const id = ticketOf(c), q = this.questions.get(id);
-    if (!confirmed || !q || q.until < this.now()) return null;
+    if (!confirmed || !q || q.until < this.now() || c.arrived < q.readAt) return null;
     if (c.strict) this.questions.delete(id);
-    return { giveBack: () => { this.questions.set(id, q); }, shown: q.shown, askedAt: q.until - TICKET_MS };
+    return { giveBack: () => { this.questions.set(id, q); }, release: this.claim(c), shown: q.shown, askedAt: q.until - TICKET_MS };
   }
 
+  private claim(c: Call): () => void {
+    const id = exact(c); let open!: () => void;
+    const claim = new Promise<void>((done) => { open = done; });
+    this.claims.set(id, claim);
+    return () => { if (this.claims.get(id) === claim) this.claims.delete(id); open(); };
+  }
+
+  /** While the same call stands between its yes and its send: what to wait for. */
+  claimed(c: Call): Promise<void> | undefined { return this.claims.get(exact(c)); }
+
   /** What is known about the same call before this one, for its question. */
-  before(c: Call): { at: number; lost: boolean; done: boolean; key?: string } | null {
+  before(c: Call): { at: number; lost: boolean; done: boolean; key?: string; sameKey: boolean } | null {
     const p = this.past.get(exact(c));
     if (!p || this.now() - p.at >= (p.state === "unknown" ? KEY_MS : TICKET_MS)) return null;
-    return { at: p.at, lost: p.state === "unknown", done: p.state === "known" && p.status! < 300, ...(repeats(c, p) && { key: p.key }) };
+    return { at: p.at, lost: p.state === "unknown", done: p.state === "known" && p.status! < 300, ...(repeats(c, p) && { key: p.key }), sameKey: c.ownKey !== undefined && c.ownKey === p.key };
+  }
+
+  /** When the agent's key went out with another call: GHL would give that call's answer, or refuse this one. */
+  keyOfAnother(c: Call): number | null {
+    const u = c.ownKey === undefined ? undefined : this.keyUsed.get(c.ownKey);
+    return u && u.id !== exact(c) && this.now() - u.at < KEY_MS ? u.at : null;
   }
 
   /** The key for this call: the agent's own, the one from its question or its lost send, or a new one. */
@@ -112,24 +143,30 @@ export class Sends {
   /** A repeat with the same key must carry the same bytes, so it carries the parameters in their first order. */
   paramsFor(c: Call): Params { const p = this.past.get(exact(c)); return repeats(c, p) ? p!.params : c.params; }
 
-  /** The answer to a send whose client had stopped waiting. It is handed over once, and nothing is sent. */
-  kept(c: Call, signal?: AbortSignal): { at: number; outcome: Promise<Outcome> } | null {
-    const p = this.past.get(exact(c));
-    if (!p?.kept || this.now() - p.at > TICKET_MS) return null;
-    const work = p.kept;
+  /**
+   * The answer to the same call when it is still on its way, for both; or when its client had stopped waiting, then once. Nothing
+   * is sent for it.
+   */
+  shared(c: Call, signal?: AbortSignal): Shared | null {
+    const p = this.past.get(exact(c)), running = p?.state === "running";
+    if (!p?.work || !(running || p.kept) || this.now() - p.at > TICKET_MS || (c.ownKey !== undefined && c.ownKey !== p.key)) return null;
+    const work = p.work;
     delete p.kept;
-    return { at: p.at, outcome: this.wait(p, work, signal) };
+    if (!running) delete p.work;
+    return { at: p.at, running, outcome: this.wait(p, work, signal) };
   }
 
   /** Sends once. A client that stops waiting does not stop it. */
   send(c: Call, ticket: Ticket, key: string | undefined, signal: AbortSignal | undefined, run: () => Promise<Answer>): Promise<Outcome> {
     const id = exact(c), earlier = this.past.get(id);
+    if (key) this.keyUsed.set(key, { id, at: this.now() });
     const p: Past = { at: this.now(), state: "running", params: this.paramsFor(c), ...(key && { key }) };
     this.past.set(id, p);
     const work = run().catch((e: unknown): Answer => {
       if (e instanceof NoAnswer) return { status: 0, data: e.message };
       // Nothing left this machine.
       if (earlier) this.past.set(id, earlier); else this.past.delete(id);
+      if (key && !earlier) this.keyUsed.delete(key);
       ticket.giveBack();
       throw e;
     }).then((result): Outcome => {
@@ -137,12 +174,15 @@ export class Sends {
       const unknown = result.status === 0 || result.status >= 500 || (!!key && earlier?.state === "unknown" && earlier.key === key && result.status === 409);
       p.state = unknown ? "unknown" : "known";
       p.status = result.status;
+      if (!p.kept) delete p.work; // else it waits here for the client that left
       if (key && unknown) { this.keys.set(id, { key, until: this.now() + KEY_MS }); ticket.giveBack(); }
       if (!unknown) this.keys.delete(id); // "cancel, then schedule again" with an old key would only get the old answer
       const [method, path] = c.route.split(" ");
       if (method === "POST" && result.status < 300 && !unknown && !NOT_SURELY_NEW.has(path)) for (const made of idsIn(result.data)) this.made.add(`${HOME[path] ?? path} ${made}`);
       return { result, unknown };
     });
+    p.work = work;
+    ticket.release();
     return this.wait(p, work, signal);
   }
 
@@ -153,7 +193,7 @@ export class Sends {
   }
 
   private async wait(p: Past, work: Promise<Outcome>, signal?: AbortSignal): Promise<Outcome> {
-    const keep = () => { p.kept = work; };
+    const keep = () => { p.kept = true; };
     if (signal?.aborted) keep(); else signal?.addEventListener("abort", keep, { once: true });
     try { return await work; } finally { signal?.removeEventListener("abort", keep); }
   }
@@ -162,6 +202,7 @@ export class Sends {
     const t = this.now();
     for (const [k, q] of this.questions) if (q.until < t) this.questions.delete(k);
     for (const [k, v] of this.keys) if (v.until < t) this.keys.delete(k);
+    for (const [k, v] of this.keyUsed) if (t - v.at > KEY_MS) this.keyUsed.delete(k);
     for (const [k, p] of this.past) if (p.state !== "running" && t - p.at > KEY_MS) this.past.delete(k);
   }
 }

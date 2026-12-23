@@ -784,6 +784,9 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "isDraft"
+        ],
         "why": "Publishes a lead form to Facebook, unless `isDraft` is true."
       }
     },
@@ -7287,6 +7290,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "publishingStatus"
+        ],
         "why": "Creates or changes a whole Google campaign, its budget included."
       }
     },
@@ -9903,6 +9909,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "publishingStatus"
+        ],
         "why": "Creates or changes a LinkedIn campaign, its budget included."
       }
     },
@@ -11452,6 +11461,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strict": true,
         "why": "Enrols the affiliate in another campaign and can send them a welcome email (`sendWelcomeEmail`)."
       }
     },
@@ -14108,6 +14118,12 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strictWith": {
+          "status": [
+            "DRAFT",
+            "ARCHIVED"
+          ]
+        },
         "why": "Creates a blog post; with the status published it is public at once.",
         "look": {
           "action": "blogs-v3__get-blog-post",
@@ -14569,6 +14585,12 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strictWith": {
+          "status": [
+            "DRAFT",
+            "ARCHIVED"
+          ]
+        },
         "why": "Changes a blog post; on a published post visitors see it at once.",
         "look": {
           "action": "blogs-v3__get-blog-post-by-id",
@@ -15936,6 +15958,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strict": true,
         "why": "Runs the sub-account's appointment automations, which can message the client.",
         "look": {
           "action": "contacts-v3__get-appointments-for-contact",
@@ -18624,6 +18647,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strict": true,
         "why": "Runs the sub-account's appointment automations, which can message the client.",
         "unless": {
           "param": "toNotify",
@@ -25789,6 +25813,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strict": true,
         "why": "Publishes the app on its public address and on every domain attached to it."
       }
     },
@@ -26339,6 +26364,9 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "campaignId"
+        ],
         "why": "Puts the contact in a campaign, which can start messages to them."
       }
     },
@@ -26387,6 +26415,9 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "workflowId"
+        ],
         "why": "Starts the workflow for this contact: its next steps can text or email them.",
         "look": {
           "action": "workflows-v3__get-workflow-logs",
@@ -27713,6 +27744,9 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "workflowId"
+        ],
         "why": "Takes the contact out of a workflow: its next steps do not reach them.",
         "look": {
           "action": "workflows-v3__get-workflow-logs",
@@ -28141,6 +28175,9 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "campaignId"
+        ],
         "why": "Takes the contact out of a campaign."
       }
     },
@@ -29366,6 +29403,11 @@
       "classed": {
         "class": "write",
         "confirm": false,
+        "per": [
+          "dnd",
+          "dndSettings",
+          "inboundDndSettings"
+        ],
         "why": "Changes the fields of one contact.",
         "when": {
           "params": {
@@ -30325,6 +30367,11 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "dnd",
+          "dndSettings",
+          "inboundDndSettings"
+        ],
         "why": "Creates a contact or overwrites the one with the same email or phone; tags can start automations.",
         "look": {
           "action": "contacts-v3__get-duplicate-contact",
@@ -37649,6 +37696,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "isLivePaymentMode"
+        ],
         "why": "Creates an offer that sells courses at a price, or gives them away."
       }
     },
@@ -39808,6 +39858,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "isLivePaymentMode"
+        ],
         "why": "Changes an offer: its price, or what buyers get."
       }
     },
@@ -51706,6 +51759,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "liveMode"
+        ],
         "why": "Creates an invoice for a customer."
       }
     },
@@ -52523,6 +52579,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "liveMode"
+        ],
         "why": "Creates invoices that repeat for a customer."
       }
     },
@@ -53881,6 +53940,12 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "strictWith": {
+          "sendEstimateDetails": []
+        },
+        "per": [
+          "liveMode"
+        ],
         "why": "Creates an offer with prices for a customer. With `sendEstimateDetails` it goes to them at once; with `autoInvoice` an accepted one becomes an invoice.",
         "look": {
           "action": "invoices-v3__list-estimates",
@@ -57125,6 +57190,12 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "strictWith": {
+          "sendEstimateDetails": []
+        },
+        "per": [
+          "liveMode"
+        ],
         "why": "Changes an offer with prices, also one that the customer has. With `sendEstimateDetails` it goes to them at once.",
         "look": {
           "action": "invoices-v3__list-estimates",
@@ -58148,6 +58219,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "liveMode"
+        ],
         "why": "Changes an invoice: what the customer has to pay."
       }
     },
@@ -59008,6 +59082,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "liveMode"
+        ],
         "why": "Changes repeating invoices of a customer."
       }
     },
@@ -69903,6 +69980,11 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strictWith": {
+          "notifyCustomer": [
+            false
+          ]
+        },
         "why": "Marks an order as shipped and can tell the customer (`notifyCustomer`)."
       }
     },
@@ -98198,6 +98280,14 @@
       "classed": {
         "class": "access",
         "confirm": true,
+        "per": [
+          "role",
+          "type",
+          "permissions",
+          "scopes",
+          "scopesAssignedToOnly",
+          "locationIds"
+        ],
         "why": "Gives a person a sign-in with a role, permissions and the sub-accounts they may enter."
       }
     },
@@ -99194,6 +99284,15 @@
       "classed": {
         "class": "access",
         "confirm": true,
+        "per": [
+          "role",
+          "type",
+          "permissions",
+          "scopes",
+          "scopesAssignedToOnly",
+          "password",
+          "locationIds"
+        ],
         "why": "Can change a person's role, permissions, password and the sub-accounts they may enter."
       }
     },
@@ -107524,6 +107623,9 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "isDraft"
+        ],
         "why": "Publishes a lead form to Facebook, unless `isDraft` is true."
       }
     },
@@ -113906,6 +114008,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "publishingStatus"
+        ],
         "why": "Creates or changes a whole Google campaign, its budget included."
       }
     },
@@ -116473,6 +116578,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "publishingStatus"
+        ],
         "why": "Creates or changes a LinkedIn campaign, its budget included."
       }
     },
@@ -118022,6 +118130,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strict": true,
         "why": "Enrols the affiliate in another campaign and can send them a welcome email (`sendWelcomeEmail`)."
       }
     },
@@ -120270,6 +120379,12 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strictWith": {
+          "status": [
+            "DRAFT",
+            "ARCHIVED"
+          ]
+        },
         "why": "Creates a blog post; with the status published it is public at once.",
         "look": {
           "action": "blogs-v3__get-blog-post",
@@ -120731,6 +120846,12 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strictWith": {
+          "status": [
+            "DRAFT",
+            "ARCHIVED"
+          ]
+        },
         "why": "Changes a blog post; on a published post visitors see it at once.",
         "look": {
           "action": "blogs-v3__get-blog-post-by-id",
@@ -123305,6 +123426,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strict": true,
         "why": "Runs the sub-account's appointment automations, which can message the client.",
         "look": {
           "action": "contacts-v3__get-appointments-for-contact",
@@ -125928,6 +126050,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strict": true,
         "why": "Runs the sub-account's appointment automations, which can message the client.",
         "unless": {
           "param": "toNotify",
@@ -132391,6 +132514,9 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "campaignId"
+        ],
         "why": "Puts the contact in a campaign, which can start messages to them."
       }
     },
@@ -132439,6 +132565,9 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "workflowId"
+        ],
         "why": "Starts the workflow for this contact: its next steps can text or email them.",
         "look": {
           "action": "workflows-v3__get-workflow-logs",
@@ -133765,6 +133894,9 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "workflowId"
+        ],
         "why": "Takes the contact out of a workflow: its next steps do not reach them.",
         "look": {
           "action": "workflows-v3__get-workflow-logs",
@@ -134196,6 +134328,9 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "campaignId"
+        ],
         "why": "Takes the contact out of a campaign."
       }
     },
@@ -135424,6 +135559,11 @@
       "classed": {
         "class": "write",
         "confirm": false,
+        "per": [
+          "dnd",
+          "dndSettings",
+          "inboundDndSettings"
+        ],
         "why": "Changes the fields of one contact.",
         "when": {
           "params": {
@@ -136383,6 +136523,11 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "dnd",
+          "dndSettings",
+          "inboundDndSettings"
+        ],
         "why": "Creates a contact or overwrites the one with the same email or phone; tags can start automations.",
         "look": {
           "action": "contacts-v3__get-duplicate-contact",
@@ -149945,6 +150090,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "liveMode"
+        ],
         "why": "Creates an invoice for a customer."
       }
     },
@@ -150762,6 +150910,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "liveMode"
+        ],
         "why": "Creates invoices that repeat for a customer."
       }
     },
@@ -152120,6 +152271,12 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "strictWith": {
+          "sendEstimateDetails": []
+        },
+        "per": [
+          "liveMode"
+        ],
         "why": "Creates an offer with prices for a customer. With `sendEstimateDetails` it goes to them at once; with `autoInvoice` an accepted one becomes an invoice.",
         "look": {
           "action": "invoices-v3__list-estimates",
@@ -155364,6 +155521,12 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "strictWith": {
+          "sendEstimateDetails": []
+        },
+        "per": [
+          "liveMode"
+        ],
         "why": "Changes an offer with prices, also one that the customer has. With `sendEstimateDetails` it goes to them at once.",
         "look": {
           "action": "invoices-v3__list-estimates",
@@ -156387,6 +156550,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "liveMode"
+        ],
         "why": "Changes an invoice: what the customer has to pay."
       }
     },
@@ -157247,6 +157413,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "liveMode"
+        ],
         "why": "Changes repeating invoices of a customer."
       }
     },
@@ -167106,6 +167275,11 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strictWith": {
+          "notifyCustomer": [
+            false
+          ]
+        },
         "why": "Marks an order as shipped and can tell the customer (`notifyCustomer`)."
       }
     },
@@ -191080,6 +191254,14 @@
       "classed": {
         "class": "access",
         "confirm": true,
+        "per": [
+          "role",
+          "type",
+          "permissions",
+          "scopes",
+          "scopesAssignedToOnly",
+          "locationIds"
+        ],
         "why": "Gives a person a sign-in with a role, permissions and the sub-accounts they may enter."
       }
     },
@@ -192102,6 +192284,15 @@
       "classed": {
         "class": "access",
         "confirm": true,
+        "per": [
+          "role",
+          "type",
+          "permissions",
+          "scopes",
+          "scopesAssignedToOnly",
+          "password",
+          "locationIds"
+        ],
         "why": "Can change a person's role, permissions, password and the sub-accounts they may enter."
       }
     },
@@ -198731,5 +198922,5 @@
       }
     }
   ],
-  "rulesId": "148a2d2f17c6621d"
+  "rulesId": "f647a8c559a2893a"
 }

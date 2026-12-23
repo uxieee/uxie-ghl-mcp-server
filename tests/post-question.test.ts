@@ -50,6 +50,12 @@ test("a changed post without accounts in the call gets them from the post", asyn
   assert.match((await world({ "GET /social-media-posting/loc1/posts/p1": { status: 404 } }).call(EDIT, p)).note, /On which accounts it goes out could not be read/);
   assert.match((await world().call(EDIT, { ...p, status: "draft" })).note, /Turns the post into a draft/); assert.equal((await world().call(EDIT, { ...p, status: undefined })).status, "error");
 });
+test("a draft that stays a draft needs no question; a post that becomes one does", async () => {
+  const EDIT = "social-planner-v3__edit-post", p = post({ id: "p1", status: "draft", scheduleDate: undefined }), now = (status: string) => ({ "GET /social-media-posting/loc1/posts/p1": { body: { results: { post: { status } } } } });
+  for (const confirm of [false, true]) { const w = world(now("draft")); assert.equal((await w.call(EDIT, p, { confirm })).ok, true); assert.equal(w.sent.length, 2, "one read, one change"); }
+  for (const status of ["scheduled", "published", "in_review"]) { const w = world(now(status)), r = await w.call(EDIT, p); assert.equal(r.status, "confirmation_required"); assert.match(r.note, new RegExp(`Turns a post with the status ${status} into a draft`)); }
+  assert.equal((await world({ "GET /social-media-posting/loc1/posts/p1": { status: 404 } }).call(EDIT, p)).status, "confirmation_required"); assert.equal((await world(now("draft")).call(EDIT, p, { dry_run: true })).status, "dry_run");
+});
 test("an import: the chosen accounts by name, and how many posts it schedules", async () => {
   const csv = { "GET /social-media-posting/loc1/csv/c1": { body: { results: { csv: { fileName: "jan.csv", accountIds: ["acc_fb"], count: 5 }, count: 6 } } } };
   assert.match((await world().call("social-planner-v3__set-accounts", { locationId: "loc1", accountIds: ["acc_fb"], fileName: "jan.csv", rowsCount: 6, filePath: "x", userId: "u1" })).note, /every post of the import "jan\.csv" goes out: facebook page "Bella Bistro"\. The call names 6 rows/);

@@ -19,6 +19,7 @@
  * What this cannot see: whose object an id belongs to. For three invoice calls that name no account, owner-check.ts reads it.
  */
 import { needsOwnerCheck } from "./owner-check.js";
+import { quote } from "./question.js";
 import type { CatalogAction } from "./types.js";
 
 export interface SentParts { path: string; query: Record<string, unknown>; headers?: Record<string, unknown>; body: Record<string, unknown> }
@@ -59,6 +60,9 @@ const OWNER_UNKNOWN = /^\/(users|custom-menus)\/\{[^}]+\}\/?$/;
 const AGENCY_PATH = /^\/(companies|custom-menus|saas|saas-api|snapshots|users)(\/|$)|^\/locations\/(search)?$|^\/oauth\/|^\/wallet\/usage/;
 const forTheAgency = (action: CatalogAction) => action.agencyToken === true || AGENCY_PATH.test(action.path);
 
+/** A name or an id that the caller wrote stands in quotes, so that it cannot speak for the server. */
+const asWritten = (word: string) => (word === TOO_DEEP ? word : quote(word, 64));
+const TOO_DEEP = "a value nested too deep";
 /** Nothing said: missing, null, blank text, or a list of such. */
 export const isAbsent = (v: unknown): boolean => v === undefined || v === null || (typeof v === "string" && v.trim() === "") || (Array.isArray(v) && v.every(isAbsent));
 
@@ -194,13 +198,13 @@ function otherThanSelected(action: CatalogAction, params: Record<string, unknown
 function beyondTheList(action: CatalogAction, params: Record<string, unknown>): string | null {
   if (action.method === "POST" && /^\/custom-menus\/?$/.test(action.path)) {
     for (const name of ["showOnCompany", "showToAllLocations"]) if (params[name] !== false) return `${name} must be false`;
-    for (const { key, k, value } of everyKey(params)) if ((k === "showoncompany" || /all(locations?|subaccounts?)$/.test(k)) && value !== false) return `${key} must be false`;
+    for (const { key, k, value } of everyKey(params)) if ((k === "showoncompany" || /all(locations?|subaccounts?)$/.test(k)) && value !== false) return `${asWritten(key)} must be false`;
   }
   if (/^\/snapshots\/share\/link$/.test(action.path)) {
     if (params.share_type !== "location_link") return `share_type must be "location_link"`;
     for (const { key, k, value } of everyKey(params)) {
-      if (k === "sharetype" && value !== "location_link") return `${key} must be "location_link"`;
-      if (k.includes("relationship") && !isAbsent(value)) return `${key} would share it with another agency`;
+      if (k === "sharetype" && value !== "location_link") return `${asWritten(key)} must be "location_link"`;
+      if (k.includes("relationship") && !isAbsent(value)) return `${asWritten(key)} would share it with another agency`;
     }
   }
   return null;
@@ -222,7 +226,7 @@ export function accountLimitProblem({ action, params, sent, selectedId, pinned, 
   const selectors = selectorsOf(action);
   if (selectedId) {
     const key = allowed ? otherThanSelected(action, params, selectors, selectedId) : pinned && params.locationId !== selectedId ? "locationId" : null;
-    if (key) return `Conflicting locations: "${selectedId}" selects the token, but ${key} names something else. Refusing rather than letting one pick the credential and the other pick the target.`;
+    if (key) return `Conflicting locations: "${selectedId}" selects the token, but ${asWritten(key)} names something else. Refusing rather than letting one pick the credential and the other pick the target.`;
   }
   if (!allowed) return null;
 
@@ -262,9 +266,9 @@ export function accountLimitProblem({ action, params, sent, selectedId, pinned, 
     if (!map || typeof map !== "object" || Array.isArray(map)) unreadable.add(key); else Object.keys(map).filter((id) => !allowed.has(id)).forEach((id) => others.add(id));
   }
 
-  if (others.size) return `${limit}, and the call names other(s): ${[...others].join(", ")}.`;
-  if (data.tooDeep) unreadable.add("a value nested too deep");
-  if (unreadable.size) return `${limit}, and ${[...unreadable].join(", ")} does not say plainly which it means. Send plain ids.`;
+  if (others.size) return `${limit}, and the call names other(s): ${[...others].map(asWritten).join(", ")}.`;
+  if (data.tooDeep) unreadable.add(TOO_DEEP);
+  if (unreadable.size) return `${limit}, and ${[...unreadable].map(asWritten).join(", ")} does not say plainly which it means. Send plain ids.`;
   if (OWNER_UNKNOWN.test(action.path)) return `${limit}, and ${ownerUnknown(action)}`;
 
   const company = Object.entries(params).some(([key, value]) => /(compan(y|ies)|agenc(y|ies))ids?$/.test(plainKey(key)) && !isAbsent(value));

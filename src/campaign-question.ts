@@ -47,10 +47,12 @@ function refuse(params: Params, now: number): string | null {
     const subject = ab.testType === "subjectLine" && versions.map((v, i) => wrong(`abTestConfig.variations[${i}].`, obj(v), { subject: TEXT }, ["subject"])).find(Boolean);
     if (subject) return subject;
   }
+  if (type === "rss" && config.batch !== undefined) return "scheduleConfig.batch asks for groups, but GHL does not use scheduleConfig for a feed: all would go out at once. Leave it out.";
   if (type === "rss") {
     const rss = obj(params.rssConfig);
     return wrong("rssConfig.", rss, { rssFeedURL: NAME, repeatAfter: among(...Object.keys(RHYTHM)), repeatAfterTime: CLOCK, startAtDay: among(...WEEKDAYS), startAtMonthDay: like(/^([1-9]|[12]\d|3[01])$/, `a day of the month such as "15"`), firstExecutionDate: NAME }, ["rssFeedURL", "repeatAfter", "repeatAfterTime", ...(rss.repeatAfter === "every_week" ? ["startAtDay"] : rss.repeatAfter === "every_month" ? ["startAtMonthDay"] : [])]);
   }
+  if (type !== "batch" && config.batch !== undefined) return `scheduleConfig.batch asks for groups, but GHL uses it only with scheduleType batch. With ${type} all would go out at once. Use batch, or leave scheduleConfig.batch out.`;
   if (params.scheduleConfig !== undefined && (typeof params.scheduleConfig !== "object" || !params.scheduleConfig || Array.isArray(params.scheduleConfig))) return "scheduleConfig must be an object with fields, exactly.";
   const more = wrong("scheduleConfig.", config, { resend: FORM, ...(type === "batch" && { batch: FORM }) }, type === "batch" ? ["batch"] : [])
     ?? wrong("scheduleConfig.resend.", obj(config.resend), { enabled: YES_NO, ...(obj(config.resend).enabled === true && { waitHours: COUNT, subject: TEXT }) }, obj(config.resend).enabled === true ? ["waitHours"] : config.resend ? ["enabled"] : [])
@@ -83,9 +85,7 @@ function time(params: Params, zone: string | null): string {
 }
 
 function schedule(zones: Zones, old: boolean): Question {
-  return {
-    refuse,
-    async ask(params, read) {
+  const ask = async (params: Params, read: Read): Promise<Brief> => {
       const meta = obj(params.emailMeta), recipients = obj(params.recipients), everybody = recipients.type === "all";
       const [n, all, check, zone] = await Promise.all([
         count(params, recipients, read), everybody ? null : count(params, { type: "all" }, read),
@@ -107,15 +107,17 @@ function schedule(zones: Zones, old: boolean): Question {
         faults.length ? `GHL's check of the content found ${faults.length === 1 ? "1 point" : `${faults.length} points`}: ${quote(faults.join(" / "), FAULTS_MOST)}.` : !ok(check) && "GHL's check of the content could not be read.",
         old && "This is GHL's older command. emails-v3__schedule-campaign does the same and takes a key, so that a repeat does not send twice.",
       ].filter(Boolean).join(" ") };
-    },
-    async again(params, read, now, shown) {
+  };
+  return {
+    refuse, ask,
+    async again(params, read, _now, shown) {
       const n = await count(params, params.recipients, read, RECOUNT_MS);
       if (typeof n === "string") return uncounted(n);
       const was = shown.refuse === undefined ? shown.count ?? 0 : 0;
       if (n === 0) return NOBODY;
       // More people than the person said yes to: 2 percent, rounded down, so on a list of 40 one more asks again. Fewer do not.
       if (n - was <= Math.floor(was * 0.02)) return n === was ? null : { remark: `At the send ${num(n)} people were in the group; the question said ${num(was)}.` };
-      const next = await this.ask(params, read, now);
+      const next = await ask(params, read);
       return next.refuse === undefined ? { ...next, changed: true, says: `The number has changed since the question: it was ${num(was)}. ${next.says}` } : next;
     },
   };

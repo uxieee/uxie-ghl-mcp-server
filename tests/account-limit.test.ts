@@ -18,11 +18,12 @@ const searchIndex = buildSearchIndex(catalog.actions, {}); const actionById = ne
 
 type Mode = "limited" | "one token, limited" | "no limit";
 type Sent = { method: string; url: string; body: any; headers: Record<string, string> };
+let clock = Date.now();
 async function call(mode: Mode, id: string, params: Record<string, unknown>, more: Record<string, unknown> = {}, answer: (url: URL) => unknown = () => ({}), allowed = [A, B]) {
   assert.ok(actionById.has(id), `${id} is in the catalogue`);
   const tools = new Map<string, any>(); const sent: Sent[] = [];
   registerTools({ registerTool: (n: string, _m: unknown, h: any) => tools.set(n, h) } as never, {
-    catalog, searchIndex, actionById, categorySummary: "", getToken: () => "pit-test", rateLimiter: { check: () => true } as never, actionTips: {},
+    catalog, searchIndex, actionById, categorySummary: "", getToken: () => "pit-test", rateLimiter: { check: () => true } as never, actionTips: {}, now: () => (clock += 3_000), // time to read the question
     ...(mode === "one token, limited" ? { allowedLocations: allowed } : { accounts: new AccountsRegistry(file, mode === "limited" ? allowed : undefined) }),
   });
   const real = globalThis.fetch;

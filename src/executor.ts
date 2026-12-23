@@ -1,5 +1,6 @@
 import type { CatalogAction } from "./types.js";
 import type { RateBudget, RateLimitInfo } from "./rate-budget.js";
+import { quote } from "./question.js";
 import { NoAnswer } from "./sends.js";
 
 const GHL_BASE_URL = "https://services.leadconnectorhq.com";
@@ -379,7 +380,7 @@ function buildGhlRequest(
     }
   } else if (leftover.length > 0) {
     warnings.push(
-      `Not sent: ${leftover.map(([key]) => key).join(", ")}. A ${method} to this route has no body and these are not path or query parameters.`
+      `Not sent: ${leftover.map(([key]) => quote(key, 40)).join(", ")}. A ${method} to this route has no body and these are not path or query parameters.`
     );
   }
 
