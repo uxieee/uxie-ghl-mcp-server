@@ -156,6 +156,11 @@ test("every write names a place to look, and that command exists", () => {
   assert.ok(plain <= 54, `${plain} of ${all.length} have no read that we know`);
 });
 
+test("the place to look carries the id under the name that this read uses", () => {
+  assert.equal(lookFor(byId.get("conversations-v3__cancel-scheduled-message")!, { messageId: "m1" }, c.actions), 'conversations-v3__get-message with id "m1"');
+  assert.match(lookFor(byId.get("social-planner-v3__deleteCurrentActivePostAndScheduleNext")!, { postId: "p1", locationId: "loc1" }, c.actions), /^social-planner-v3__get-posts with locationId "loc1"/);
+});
+
 // ---- one key ----
 test("after a lost answer the campaign goes out again with the same key; a known answer ends the key", async () => {
   let n = 0; const w = world({ "POST /emails/locations/loc1/campaigns/emails/cmp1/schedule": () => (++n === 1 ? { lost: true } : { status: 201, body: { campaignId: "cmp1" } }) });

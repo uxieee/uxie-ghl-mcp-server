@@ -637,9 +637,12 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       // The selected account's token when multi-account is configured; otherwise the single connection token.
       const apiToken = selectedAccount?.token ?? getToken();
       const opts = rateBudget ? { budget: rateBudget, key: selectedAccount?.id ?? "single" } : {};
-      // What only GHL can say: how many people, which accounts (question.ts). A repeat with its key was asked about before.
-      const question = kept || before?.key ? undefined : questionFor(action);
-      let brief: Brief | null = null;
+      // What only GHL can say: how many people, which accounts (question.ts). A repeat of a lost send with its key goes on without
+      // it for as long as the ticket of that first send holds. A yes to a later question is checked like any other.
+      const repeat = !!before?.key && !!ticket && ticket.askedAt! <= before.at;
+      const question = kept || repeat ? undefined : questionFor(action);
+      let brief: Brief | null = null, remark: string | undefined;
+      const lostAt = before?.lost ? `The same call went out at ${clock(before.at)} and its answer was lost, so it may be ${did} already.` : "";
       if (question) {
         const read: Read = async (id, p, timeoutMs) => {
           const a = actionById.get(id);
@@ -647,10 +650,11 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           try { return await executeAction(a, p, apiToken, catalog.baseUrl, { ...opts, ...(timeoutMs && { timeoutMs }) }); } catch (e) { return { status: 0, data: (e as Error).message }; }
         };
         const no = question.refuse?.(params, now());
-        brief = no ? { refuse: no } : !requiresConfirmation ? null : ticket ? await question.again?.(params, read, now(), ticket.shown as Brief) ?? null : await question.ask(params, read, now());
+        const said = no ? { refuse: no } : !requiresConfirmation ? null : ticket ? await question.again?.(params, read, now(), ticket.shown as Brief) ?? null : await question.ask(params, read, now());
+        if (said && "remark" in said) remark = said.remark; else brief = said;
         if (brief?.refuse !== undefined) {
           ticket?.giveBack();
-          const structuredContent = buildExecuteStructured({ action: summarizeAction(action, risk), status: "error", ok: false, error: `${brief.refuse} Nothing was sent.` });
+          const structuredContent = buildExecuteStructured({ action: summarizeAction(action, risk), status: "error", ok: false, error: [brief.refuse, "Nothing was sent.", lostAt && `${lostAt} Look first: ${lookFor(action, params, catalog.actions)}.`].filter(Boolean).join(" ") });
           return { isError: true, structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent, null, 2) }] };
         }
         if (brief) ticket = null; // asked again
@@ -663,7 +667,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           const lost = before?.lost;
           const note = [
             requiresConfirmation && `Confirmation required before execution. ${brief?.says ?? risk.notes[0]}`,
-            lost && `The same call went out at ${clock(before.at)} and its answer was lost, so it may be ${did} already. ${before.key ? "It carries the same key again, so GHL gives the first result and does not do it twice." : `Look first: ${lookFor(action, params, catalog.actions)}.`}`,
+            lost && `${lostAt} ${before.key ? "It carries the same key again, so GHL gives the first result and does not do it twice." : `Look first: ${lookFor(action, params, catalog.actions)}.`}`,
             before?.done && requiresConfirmation && `The same call was ${did} at ${clock(before.at)}. A yes now does it once more.`,
             requiresConfirmation && confirm && !dry_run && !lost && !brief?.changed && "confirm=true came before the question was shown for this call, so nothing was sent.",
             requiresConfirmation && !call.strict && "One yes covers this command in this sub-account for 30 minutes, so name all such calls that you plan, and send confirm=true with each.",
@@ -749,7 +753,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         if (unknown) {
           const sentKey = sends.before(call)?.key;
           const structuredContent = buildExecuteStructured({ rateLimit, action: summarizeAction(action, risk), status: "unknown", ok: false, data: result.data,
-            note: [again, `Nobody knows if it was ${did}.`, sentKey
+            note: [again, remark, `Nobody knows if it was ${did}.`, sentKey
               ? `Send the same call again${requiresConfirmation ? " with confirm=true" : ""}: it carries the same key (${keyHeader}: ${sentKey}), so GHL gives the first result and does not do it twice.`
               : `Look first: ${lookFor(action, params, catalog.actions)}. A list can show it late: wait a moment and look twice. Send again only when it is not there.`].filter(Boolean).join(" ") });
           return { structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent, null, 2) }] };
@@ -758,7 +762,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         let data = result.data;
         let filter: { term: string; matched: number; total: number } | null = null;
         let pagination: { offset: number; showing: number; total: number } | null = null;
-        const actionNote = [again, actionTips[action.id]?.note].filter(Boolean).join(" ") || undefined;
+        const actionNote = [again, remark, actionTips[action.id]?.note].filter(Boolean).join(" ") || undefined;
 
         // Apply result_filter to narrow array responses
         if (result_filter && typeof data === "object" && data !== null) {

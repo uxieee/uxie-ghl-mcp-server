@@ -27,7 +27,7 @@ export interface Outcome { result: Answer; unknown: boolean }
 /** One call, as a person would tell it apart from another. `reason` is the sentence its question shows; null when it does not ask. */
 export interface Call { route: string; account: string; params: Params; reason: string | null; strict: boolean; ownKey?: string }
 /** `shown` is what its question said, for a question that was read from GHL (question.ts). */
-export interface Ticket { giveBack(): void; shown?: unknown }
+export interface Ticket { giveBack(): void; shown?: unknown; askedAt?: number }
 interface Past { at: number; state: "running" | "unknown" | "known"; status?: number; key?: string; params: Params; asked?: boolean; kept?: Promise<Outcome> }
 
 /** The same for a v2 id and its v3 twin, whatever they call their parameters. */
@@ -90,7 +90,7 @@ export class Sends {
     const id = ticketOf(c), q = this.questions.get(id);
     if (!confirmed || !q || q.until < this.now()) return null;
     if (c.strict) this.questions.delete(id);
-    return { giveBack: () => { this.questions.set(id, q); }, shown: q.shown };
+    return { giveBack: () => { this.questions.set(id, q); }, shown: q.shown, askedAt: q.until - TICKET_MS };
   }
 
   /** What is known about the same call before this one, for its question. */

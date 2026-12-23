@@ -21,8 +21,8 @@ export function lookFor(action: CatalogAction, params: Record<string, unknown>, 
     const same = reads.filter((a) => folder(a.path) === at), current = same.filter((a) => !a.deprecated);
     const here = current.length ? current : same;
     const read = here.find((a) => a.category === action.category) ?? here.find((a) => a.versionHeader === "v3") ?? here[0];
-    // The call names its ids; the read at the same address may call them something else.
-    if (read) { const names = placeholders(action.path); return `${read.id}${shown(names.slice(0, placeholders(read.path).length), params)}`; }
+    // The read at the same address may have another name for the same id, and the agent needs that one.
+    if (read) { const own = placeholders(action.path), its = placeholders(read.path); return `${read.id}${shown(its, Object.fromEntries(its.map((name, i) => [name, params[own[i]]])))}`; }
   }
   return "read the object that this call works on, or the list it belongs to";
 }

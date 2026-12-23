@@ -1460,6 +1460,13 @@
     "class": "delete",
     "confirm": true,
     "why": "Deletes the link between two records.",
+    "look": {
+      "action": "associations-v3__get-relations-by-record-id",
+      "with": [
+        "locationId"
+      ],
+      "then": "with recordId: one of the two records"
+    },
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
   },
@@ -1503,6 +1510,13 @@
     "class": "delete",
     "confirm": true,
     "why": "Deletes the link between two records.",
+    "look": {
+      "action": "associations-v3__get-relations-by-record-id",
+      "with": [
+        "locationId"
+      ],
+      "then": "with recordId: one of the two records"
+    },
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
   },
@@ -8321,6 +8335,13 @@
     "confirm": true,
     "strict": true,
     "why": "Deletes the planned post and plans the next one of the queue, which then goes out.",
+    "look": {
+      "action": "social-planner-v3__get-posts",
+      "with": [
+        "locationId"
+      ],
+      "then": "for the post and the next one of its queue"
+    },
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
   },
@@ -8721,6 +8742,13 @@
     "confirm": true,
     "strict": true,
     "why": "Deletes the planned post and plans the next one of the queue, which then goes out.",
+    "look": {
+      "action": "social-planner-v3__get-posts",
+      "with": [
+        "locationId"
+      ],
+      "then": "for the post and the next one of its queue"
+    },
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
   },

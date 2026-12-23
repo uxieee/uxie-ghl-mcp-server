@@ -32,8 +32,11 @@
 - **Before an email campaign is scheduled, the question says how many people get it.** The server reads the number from GHL, with
   the recipients of the call, and the size of the whole account next to it: "at most 1,240 of 1,245 people". The question also names
   the sender, the time in both zones, and what GHL's own check of the content finds.
-  - No number, no send. Also refused: an empty group, a time in the past, and two smart lists (GHL uses only the first).
-  - After the yes the server counts once more, and asks again when the number has moved by more than 2 percent and 5 people.
+  - No number, no send. Also refused: an empty group, a time in the past, two smart lists (GHL uses only the first), and an A/B
+    test in groups (GHL sends it all at once).
+  - After the yes the server counts once more. It asks again when the group has grown by more than 2 percent, rounded down: on a
+    list of 40 one more person asks again. When it is smaller, the answer to the send says the number.
+  - Every text that GHL or the caller wrote stands in quotes, on one line and cut, so that it cannot pass for the question.
   - This costs three reads for the question, four the first time, and one at the yes. A preview (`dry_run`) reads too.
 - **A write waits 45 seconds for GHL, a read 15 as before.** It was 15 for both, and a slow answer to a write is worth waiting for.
   - A client that stops waiting earlier does not stop the send. When it tells the server, the server keeps the answer for 30

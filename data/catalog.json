@@ -13687,7 +13687,14 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "why": "Deletes the link between two records."
+        "why": "Deletes the link between two records.",
+        "look": {
+          "action": "associations-v3__get-relations-by-record-id",
+          "with": [
+            "locationId"
+          ],
+          "then": "with recordId: one of the two records"
+        }
       }
     },
     {
@@ -85807,7 +85814,14 @@
         "class": "send",
         "confirm": true,
         "strict": true,
-        "why": "Deletes the planned post and plans the next one of the queue, which then goes out."
+        "why": "Deletes the planned post and plans the next one of the queue, which then goes out.",
+        "look": {
+          "action": "social-planner-v3__get-posts",
+          "with": [
+            "locationId"
+          ],
+          "then": "for the post and the next one of its queue"
+        }
       }
     },
     {
@@ -119830,7 +119844,14 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "why": "Deletes the link between two records."
+        "why": "Deletes the link between two records.",
+        "look": {
+          "action": "associations-v3__get-relations-by-record-id",
+          "with": [
+            "locationId"
+          ],
+          "then": "with recordId: one of the two records"
+        }
       }
     },
     {
@@ -179917,7 +179938,14 @@
         "class": "send",
         "confirm": true,
         "strict": true,
-        "why": "Deletes the planned post and plans the next one of the queue, which then goes out."
+        "why": "Deletes the planned post and plans the next one of the queue, which then goes out.",
+        "look": {
+          "action": "social-planner-v3__get-posts",
+          "with": [
+            "locationId"
+          ],
+          "then": "for the post and the next one of its queue"
+        }
       }
     },
     {
@@ -198693,5 +198721,5 @@
       }
     }
   ],
-  "rulesId": "7bcccb22c5ba205a"
+  "rulesId": "028028d9f1bc3cad"
 }
