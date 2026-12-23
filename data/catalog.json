@@ -14439,7 +14439,7 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "why": "Changes a calendar. WITHOUT `openHours` in the call its bookable hours are EMPTIED: read them first and send them along. Other keys that you leave out stay. It can also switch the calendar or its messages on or off."
+        "why": "Changes a calendar: read it first. Opening hours that you leave out are emptied. Send the slot fields along too; on a class calendar they were reset once. It can also switch the calendar or its messages on or off."
       }
     },
     {
@@ -41560,7 +41560,7 @@
             "status": []
           },
           "class": "send",
-          "why": "Moves the opportunity to another stage, pipeline or status. A published automation that starts on it starts at once and can message the contact."
+          "why": "Moves the opportunity to another stage, pipeline or status. A published automation that starts on it starts at once and can message the contact. Leave status and stage out when they do not change."
         }
       }
     },
@@ -41953,7 +41953,7 @@
       "method": "POST",
       "path": "/opportunities/upsert",
       "summary": "Upsert Opportunity",
-      "description": "Create or update an opportunity. If `id` is sent, that opportunity is updated; an `id` that does not exist creates a new opportunity instead. Without `id`, `pipelineId` is required: when `contactId` is also sent, the most recent opportunity for that contact in that pipeline is updated; otherwise (no match, or no `contactId`) a new opportunity is created. A new opportunity without a contact needs `name`. Always returns 201: `new` is `true` when an opportunity was created and `false` when one was updated. [Side effect: an automation of the sub-account that starts on this change starts, and it can message the contact.] [Asks first when it carries: pipelineId, pipelineStageId, status.]",
+      "description": "Create or update an opportunity. If `id` is sent, that opportunity is updated; an `id` that does not exist creates a new opportunity instead. Without `id`, `pipelineId` is required: when `contactId` is also sent, the most recent opportunity for that contact in that pipeline is updated; otherwise (no match, or no `contactId`) a new opportunity is created. A new opportunity without a contact needs `name`. Always returns 201: `new` is `true` when an opportunity was created and `false` when one was updated. [Asks first: review the preview before you send it.]",
       "tags": [],
       "scopes": [
         "opportunities.write"
@@ -42070,18 +42070,9 @@
       },
       "versionHeader": "v3",
       "classed": {
-        "class": "write",
-        "confirm": false,
-        "why": "Changes an opportunity that exists.",
-        "when": {
-          "params": {
-            "pipelineId": [],
-            "pipelineStageId": [],
-            "status": []
-          },
-          "class": "send",
-          "why": "Creates an opportunity, or moves it to another stage, pipeline or status. A published automation that starts on it starts at once and can message the contact."
-        }
+        "class": "send",
+        "confirm": true,
+        "why": "Creates an opportunity, or changes the one that exists. A published automation that starts on it starts at once and can message the contact. Leave status and stage out when they do not change."
       }
     },
     {
@@ -77309,7 +77300,7 @@
       "classed": {
         "class": "delete",
         "confirm": true,
-        "why": "Changes a calendar. WITHOUT `openHours` in the call its bookable hours are EMPTIED: read them first and send them along. Other keys that you leave out stay. It can also switch the calendar or its messages on or off."
+        "why": "Changes a calendar: read it first. Opening hours that you leave out are emptied. Send the slot fields along too; on a class calendar they were reset once. It can also switch the calendar or its messages on or off."
       }
     },
     {
@@ -96877,7 +96868,7 @@
             "status": []
           },
           "class": "send",
-          "why": "Moves the opportunity to another stage, pipeline or status. A published automation that starts on it starts at once and can message the contact."
+          "why": "Moves the opportunity to another stage, pipeline or status. A published automation that starts on it starts at once and can message the contact. Leave status and stage out when they do not change."
         }
       }
     },
@@ -97145,7 +97136,7 @@
       "method": "POST",
       "path": "/opportunities/upsert",
       "summary": "Upsert Opportunity",
-      "description": "Create or update an opportunity. If `id` is sent, that opportunity is updated; an `id` that does not exist creates a new opportunity instead. Without `id`, `pipelineId` is required: when `contactId` is also sent, the most recent opportunity for that contact in that pipeline is updated; otherwise (no match, or no `contactId`) a new opportunity is created. A new opportunity without a contact needs `name`. Always returns 201: `new` is `true` when an opportunity was created and `false` when one was updated. [Side effect: an automation of the sub-account that starts on this change starts, and it can message the contact.] [Asks first when it carries: pipelineId, pipelineStageId, status.]",
+      "description": "Create or update an opportunity. If `id` is sent, that opportunity is updated; an `id` that does not exist creates a new opportunity instead. Without `id`, `pipelineId` is required: when `contactId` is also sent, the most recent opportunity for that contact in that pipeline is updated; otherwise (no match, or no `contactId`) a new opportunity is created. A new opportunity without a contact needs `name`. Always returns 201: `new` is `true` when an opportunity was created and `false` when one was updated. [Asks first: review the preview before you send it.]",
       "tags": [],
       "scopes": [
         "opportunities.write"
@@ -97252,18 +97243,9 @@
       },
       "versionHeader": "2021-07-28",
       "classed": {
-        "class": "write",
-        "confirm": false,
-        "why": "Changes an opportunity that exists.",
-        "when": {
-          "params": {
-            "pipelineId": [],
-            "pipelineStageId": [],
-            "status": []
-          },
-          "class": "send",
-          "why": "Creates an opportunity, or moves it to another stage, pipeline or status. A published automation that starts on it starts at once and can message the contact."
-        }
+        "class": "send",
+        "confirm": true,
+        "why": "Creates an opportunity, or changes the one that exists. A published automation that starts on it starts at once and can message the contact. Leave status and stage out when they do not change."
       }
     },
     {

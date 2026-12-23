@@ -31,26 +31,28 @@
   whether a write asks. Some calls that act on people or money do not have such a word. Example: three calls that start or
   change a queue of social posts (`updateQueue`, `saveEditSession`, `updateQueueItem`). An active queue publishes posts by
   itself, again and again.
-  - **1.0.4, the version on npm until now, has this fault.** Of its 705 writes, 164 ran without a question that ask now. Among
-    them: the three queue calls under their v3 ids; adding a contact to a workflow or a campaign; adding tags; buying a phone
-    number under its dated id; creating or changing Facebook, Google and LinkedIn campaigns under their v3 ids; changing
-    prices; moving an opportunity to another stage; changing users and connected accounts. If you use 1.0.4, update.
+  - **1.0.4, the version on npm until now, has this fault.** Of its 705 writes, 166 ran without a question that ask now, and
+    23 more that ask now with certain fields. Among them: the three queue calls under their v3 ids; adding a contact to a
+    workflow or a campaign; adding tags; buying a phone number under its dated id; creating or changing Facebook, Google and
+    LinkedIn campaigns under their v3 ids; changing prices; moving an opportunity to another stage; changing users and
+    connected accounts. If you use 1.0.4, update.
   - **All 1,084 writes are read now**, one by one, and each has a class and a sentence in `data/classed-writes.json`. The
     question shows the sentence: what the call does to people, to money or to the account.
   - **A write without a class asks.** It does not matter what its description says. The tests fail until somebody has read it.
-  - **Asks now, and did not in the builds before this one: 106 ids, 54 operations.** Social queues; tags on a contact; a new
-    opportunity and its status; service bookings; estimates, which can go to the customer as they are saved, their templates,
-    and the mark that the customer looked at one; prices, stock and reviews of the store; shipping prices; redirects; where a
-    trigger link goes; a chat widget on a website; a Conversation AI agent, its hours, its follow-ups and its answers (FAQ); a
-    version of an agent; repeating tasks; a course import; commissions of affiliates; a change of a custom value under its old
-    path, or of a template in the old email builder.
-  - **An update of a calendar always asks.** Measured on 2026-12-23: without `openHours` in the call, the bookable hours are
-    emptied. Every other key that is left out stays. GHL's page does not say so; the question does.
-  - **Asks only when the call carries more: 34 ids, 20 operations.** `tags` on a new or changed contact; taking do-not-disturb
+  - **Asks now, and did not in the builds before this one: 108 ids, 55 operations.** Social queues; tags on a contact; a new
+    opportunity, its status, and an upsert of one, which can create it; service bookings; estimates, which can go to the
+    customer as they are saved, their templates, and the mark that the customer looked at one; prices, stock and reviews of
+    the store; shipping prices; redirects; where a trigger link goes; a chat widget on a website; a Conversation AI agent,
+    its hours, its follow-ups and its answers (FAQ); a version of an agent; repeating tasks; a course import; commissions of
+    affiliates; a change of a custom value under its old path, or of a template in the old email builder.
+  - **An update of a calendar always asks.** Opening hours that you leave out are emptied. Send the slot fields along too; on
+    a class calendar they were reset once. GHL's page does not say so; the question does.
+  - **Asks only when the call carries more: 32 ids, 19 operations.** `tags` on a new or changed contact; taking do-not-disturb
     away; the stage, pipeline or status of an opportunity; the price of a service, also inside its `variations`; `visibility`
     of a chapter or lesson; `isActive` and the messages of a new calendar; a product that goes in the store, its prices and
-    taxes; a new name for a tag; a ticket status or priority that becomes the standard one. The description names these
-    parameters.
+    taxes; the emails of the store to buyers; a new name for a tag; a ticket status or priority that becomes the standard one;
+    the `status` of an Agent Studio agent; a new chat widget that becomes the standard one; a website crawl with `autoTrain`,
+    which teaches the agent every page. The description names these parameters.
   - **The old and the new address of one act have the same class,** and so have an estimate and an invoice. The class comes
     from what the act does.
   - **Does not ask any more: 19 ids that only read**, but are sent as POST: wallet transactions, task search, comments, slots
@@ -67,7 +69,10 @@
     - a contact and a record of a custom object or a company: creating them and changing their fields; also the other fields
       of an opportunity (name, value, owner, custom fields). An automation of the sub-account can start on them; their
       descriptions say so;
+    - the fields of the sub-account, such as its name, phone number and time zone; not the keys of its mail or phone provider,
+      nor a snapshot;
     - when people can book: working hours, availability schedules, blocked times, and which calendar uses which hours;
+    - the details of a service without its price, places, rooms and equipment; the countries of a shipping zone;
     - the texts, pictures and order of courses, chapters, lessons and products, also of those that are live;
     - notes, tasks, followers, comments for the team, companies, links between records, projects;
     - new fields, folders, tags, trigger links, pipelines, brand boards, countdown timers, and files;

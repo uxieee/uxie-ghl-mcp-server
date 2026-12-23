@@ -237,7 +237,7 @@ test("a calendar that is made with a payment mode asks; an update asks always an
     const a = c.actions.find((x) => x.id === id)!;
     const plain = inferCallRisk(a, { name: "n" }, c.actions);
     assert.equal(plain.requiresConfirmation, id.endsWith("update-calendar"), id);
-    if (id.endsWith("update-calendar")) assert.match(plain.notes[0], /WITHOUT `openHours` .* EMPTIED/);
+    if (id.endsWith("update-calendar")) assert.match(plain.notes[0], /Opening hours that you leave out are emptied\. Send the slot fields along too/);
     for (const v of [true, false]) { const r = inferCallRisk(a, { isLivePaymentMode: v }, c.actions); assert.equal(r.requiresConfirmation, true, id); assert.ok(r.kinds.includes("billing"), id); }
   }
 });
@@ -279,7 +279,7 @@ test("an ordinary write asks when the call carries more: tags, an opt-in, a pric
     ["contacts__add-tags", { tags: ["vip"] }, true],
     ["opportunities__update-opportunity", { name: "n", monetaryValue: 5, assignedTo: "u" }, false], ["opportunities__update-opportunity", { pipelineStageId: "s" }, true], ["opportunities-v3__update-opportunity", { pipelineId: "p" }, true],
     ["opportunities-v3__update-opportunity", { status: "won" }, true], ["opportunities__update-opportunity-status", { status: "won" }, true], ["opportunities__create-opportunity", { pipelineId: "p", name: "n" }, true],
-    ["opportunities__Upsert-opportunity", { id: "o", monetaryValue: 5 }, false], ["opportunities__Upsert-opportunity", { pipelineId: "p", contactId: "c" }, true],
+    ["opportunities__Upsert-opportunity", { id: "o", monetaryValue: 5 }, true], ["opportunities__Upsert-opportunity", { pipelineId: "p", contactId: "c" }, true],
     ["calendars-v3__create-calendar", { googleInvitationEmails: false, isActive: false }, false], ["calendars-v3__create-calendar", { isActive: true }, true],
     ["calendars-v3__create-service-catalog", { name: "n" }, false], ["calendars-v3__create-service-catalog", { variations: [{ payment: { amount: 5 } }] }, true], ["calendars__update-service-catalog", { variations: [] }, true],
     ["knowledge-base__create", { question: "q", answer: "a" }, true],

@@ -1592,7 +1592,7 @@
   "calendars-v3__update-calendar": {
     "class": "delete",
     "confirm": true,
-    "why": "Changes a calendar. WITHOUT `openHours` in the call its bookable hours are EMPTIED: read them first and send them along. Other keys that you leave out stay. It can also switch the calendar or its messages on or off.",
+    "why": "Changes a calendar: read it first. Opening hours that you leave out are emptied. Send the slot fields along too; on a class calendar they were reset once. It can also switch the calendar or its messages on or off.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
   },
@@ -1902,7 +1902,7 @@
   "calendars__update-calendar": {
     "class": "delete",
     "confirm": true,
-    "why": "Changes a calendar. WITHOUT `openHours` in the call its bookable hours are EMPTIED: read them first and send them along. Other keys that you leave out stay. It can also switch the calendar or its messages on or off.",
+    "why": "Changes a calendar: read it first. Opening hours that you leave out are emptied. Send the slot fields along too; on a class calendar they were reset once. It can also switch the calendar or its messages on or off.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
   },
@@ -5208,21 +5208,11 @@
     "sideEffect": "an automation of the sub-account that starts on this change starts, and it can message the contact."
   },
   "opportunities-v3__Upsert-opportunity": {
-    "class": "write",
-    "confirm": false,
-    "why": "Changes an opportunity that exists.",
+    "class": "send",
+    "confirm": true,
+    "why": "Creates an opportunity, or changes the one that exists. A published automation that starts on it starts at once and can message the contact. Leave status and stage out when they do not change.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
-    "date": "2026-12-23",
-    "sideEffect": "an automation of the sub-account that starts on this change starts, and it can message the contact.",
-    "when": {
-      "params": {
-        "pipelineId": [],
-        "pipelineStageId": [],
-        "status": []
-      },
-      "class": "send",
-      "why": "Creates an opportunity, or moves it to another stage, pipeline or status. A published automation that starts on it starts at once and can message the contact."
-    }
+    "date": "2026-12-23"
   },
   "opportunities-v3__add-followers-opportunity": {
     "class": "write",
@@ -5385,7 +5375,7 @@
         "status": []
       },
       "class": "send",
-      "why": "Moves the opportunity to another stage, pipeline or status. A published automation that starts on it starts at once and can message the contact."
+      "why": "Moves the opportunity to another stage, pipeline or status. A published automation that starts on it starts at once and can message the contact. Leave status and stage out when they do not change."
     }
   },
   "opportunities-v3__update-opportunity-status": {
@@ -5424,21 +5414,11 @@
     "date": "2026-12-22"
   },
   "opportunities__Upsert-opportunity": {
-    "class": "write",
-    "confirm": false,
-    "why": "Changes an opportunity that exists.",
+    "class": "send",
+    "confirm": true,
+    "why": "Creates an opportunity, or changes the one that exists. A published automation that starts on it starts at once and can message the contact. Leave status and stage out when they do not change.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
-    "date": "2026-12-23",
-    "sideEffect": "an automation of the sub-account that starts on this change starts, and it can message the contact.",
-    "when": {
-      "params": {
-        "pipelineId": [],
-        "pipelineStageId": [],
-        "status": []
-      },
-      "class": "send",
-      "why": "Creates an opportunity, or moves it to another stage, pipeline or status. A published automation that starts on it starts at once and can message the contact."
-    }
+    "date": "2026-12-23"
   },
   "opportunities__add-followers-opportunity": {
     "class": "write",
@@ -5545,7 +5525,7 @@
         "status": []
       },
       "class": "send",
-      "why": "Moves the opportunity to another stage, pipeline or status. A published automation that starts on it starts at once and can message the contact."
+      "why": "Moves the opportunity to another stage, pipeline or status. A published automation that starts on it starts at once and can message the contact. Leave status and stage out when they do not change."
     }
   },
   "opportunities__update-opportunity-status": {
