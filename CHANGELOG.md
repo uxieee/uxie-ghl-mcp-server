@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.5 — 2026-12-23
+## 1.0.5 — 2026-12-24
 
 **The catalogue is built from GHL's live API docs**, not the GitHub docs repo, which stopped moving in June.
 
