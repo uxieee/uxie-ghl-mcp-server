@@ -1038,28 +1038,6 @@
   "affiliate-manager-v3__update-affiliate": {
     "class": "delete",
     "confirm": true,
-    "light": {
-      "why": "Correcting the details of a list of affiliates; campaign, tier and parent must stay the same.",
-      "may": [
-        "affiliateId",
-        "affiliateFirstName",
-        "affiliateLastName",
-        "affiliateEmail",
-        "phoneNumber",
-        "websiteUrl",
-        "companyName",
-        "companyPhoneNumber",
-        "vatId",
-        "country",
-        "address",
-        "avatar",
-        "facebookUrl",
-        "twitterUrl",
-        "youtubeUrl",
-        "linkedInUrl",
-        "instagramUrl"
-      ]
-    },
     "why": "Replaces the whole affiliate: a field you leave out is cleared.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -1229,28 +1207,6 @@
   "affiliate-manager__update-affiliate": {
     "class": "delete",
     "confirm": true,
-    "light": {
-      "why": "Correcting the details of a list of affiliates; campaign, tier and parent must stay the same.",
-      "may": [
-        "affiliateId",
-        "affiliateFirstName",
-        "affiliateLastName",
-        "affiliateEmail",
-        "phoneNumber",
-        "websiteUrl",
-        "companyName",
-        "companyPhoneNumber",
-        "vatId",
-        "country",
-        "address",
-        "avatar",
-        "facebookUrl",
-        "twitterUrl",
-        "youtubeUrl",
-        "linkedInUrl",
-        "instagramUrl"
-      ]
-    },
     "why": "Replaces the whole affiliate: a field you leave out is cleared.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2058,12 +2014,6 @@
   "calendars-v3__update-calendar": {
     "class": "delete",
     "confirm": true,
-    "light": {
-      "why": "The same change for a list of calendars is one act.",
-      "may": [
-        "calendarId"
-      ]
-    },
     "why": "Changes a calendar: read it first. Opening hours that you leave out are emptied. Send the slot fields along too; on a class calendar they were reset once. It can also switch the calendar or its messages on or off.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2399,12 +2349,6 @@
   "calendars__update-calendar": {
     "class": "delete",
     "confirm": true,
-    "light": {
-      "why": "The same change for a list of calendars is one act.",
-      "may": [
-        "calendarId"
-      ]
-    },
     "why": "Changes a calendar: read it first. Opening hours that you leave out are emptied. Send the slot fields along too; on a class calendar they were reset once. It can also switch the calendar or its messages on or off.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2532,12 +2476,6 @@
   "chat-widget-v3__updateChatWidget": {
     "class": "delete",
     "confirm": true,
-    "light": {
-      "why": "The same change for a list of widgets is one act.",
-      "may": [
-        "id"
-      ]
-    },
     "why": "Replaces the whole chat widget on the website; a setting you leave out is lost.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2601,12 +2539,6 @@
   "chat-widget__update-chat-widget": {
     "class": "delete",
     "confirm": true,
-    "light": {
-      "why": "The same change for a list of widgets is one act.",
-      "may": [
-        "id"
-      ]
-    },
     "why": "Replaces the whole chat widget on the website; a setting you leave out is lost.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -2965,7 +2897,7 @@
     "class": "write",
     "confirm": false,
     "light": {
-      "why": "Giving the same tags or the same do-not-disturb to a list of contacts is one act.",
+      "why": "Giving the same do-not-disturb to a list of contacts is one act. Tags, more mail addresses and more numbers replace what is there, so with them it is none.",
       "may": [
         "contactId",
         "firstName",
@@ -2984,9 +2916,12 @@
         "dateOfBirth",
         "source",
         "customFields",
-        "additionalEmails",
-        "additionalPhones",
         "assignedTo"
+      ],
+      "notWith": [
+        "tags",
+        "additionalEmails",
+        "additionalPhones"
       ]
     },
     "why": "Changes the fields of one contact.",
@@ -3031,7 +2966,7 @@
     "class": "send",
     "confirm": true,
     "light": {
-      "why": "An import of contacts with the same tags is one act; tags and do-not-disturb must stay the same.",
+      "why": "An import of contacts with the same do-not-disturb is one act. Tags replace all tags of a contact that is there, so with them it is none.",
       "may": [
         "firstName",
         "lastName",
@@ -3051,6 +2986,9 @@
         "source",
         "customFields",
         "assignedTo"
+      ],
+      "notWith": [
+        "tags"
       ]
     },
     "why": "Creates a contact or overwrites the one with the same email or phone; tags can start automations.",
@@ -3307,7 +3245,7 @@
     "class": "write",
     "confirm": false,
     "light": {
-      "why": "Giving the same tags or the same do-not-disturb to a list of contacts is one act.",
+      "why": "Giving the same do-not-disturb to a list of contacts is one act. Tags, more mail addresses and more numbers replace what is there, so with them it is none.",
       "may": [
         "contactId",
         "firstName",
@@ -3326,9 +3264,12 @@
         "dateOfBirth",
         "source",
         "customFields",
-        "additionalEmails",
-        "additionalPhones",
         "assignedTo"
+      ],
+      "notWith": [
+        "tags",
+        "additionalEmails",
+        "additionalPhones"
       ]
     },
     "why": "Changes the fields of one contact.",
@@ -3373,7 +3314,7 @@
     "class": "send",
     "confirm": true,
     "light": {
-      "why": "An import of contacts with the same tags is one act; tags and do-not-disturb must stay the same.",
+      "why": "An import of contacts with the same do-not-disturb is one act. Tags replace all tags of a contact that is there, so with them it is none.",
       "may": [
         "firstName",
         "lastName",
@@ -3393,6 +3334,9 @@
         "source",
         "customFields",
         "assignedTo"
+      ],
+      "notWith": [
+        "tags"
       ]
     },
     "why": "Creates a contact or overwrites the one with the same email or phone; tags can start automations.",
@@ -4118,17 +4062,6 @@
   "courses-v3__update-category": {
     "class": "write",
     "confirm": false,
-    "light": {
-      "why": "Publishing the chapters of one course is one act.",
-      "may": [
-        "categoryId",
-        "title",
-        "description",
-        "posterImage",
-        "sequenceNo",
-        "metadata"
-      ]
-    },
     "why": "Changes a chapter of a course.",
     "when": {
       "params": {
@@ -4846,14 +4779,6 @@
   "events-management-v3__update-sponsor-tier": {
     "class": "delete",
     "confirm": true,
-    "light": {
-      "why": "The names and the order of the tiers of one event; the sponsors must stay the same.",
-      "may": [
-        "sponsorTierId",
-        "title",
-        "sortOrder"
-      ]
-    },
     "why": "A sent sponsor list replaces the old one: sponsors left out are removed.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -7379,12 +7304,6 @@
   "performance-ai-v3__prompt-optimizer-replace-scenarios": {
     "class": "delete",
     "confirm": true,
-    "light": {
-      "why": "The same test suite for a list of agents is one act.",
-      "may": [
-        "evaluationAgentId"
-      ]
-    },
     "why": "Replaces the whole test suite: a scenario left out is deleted.",
     "by": "read from GHL's doc page",
     "date": "2026-12-22"
@@ -7897,12 +7816,6 @@
   "projects-v3__upsert-projects-space-statuses": {
     "class": "delete",
     "confirm": true,
-    "light": {
-      "why": "The same statuses for a list of spaces are one act.",
-      "may": [
-        "spaceId"
-      ]
-    },
     "why": "Replaces every status of the space: one that you leave out is removed.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -8105,12 +8018,6 @@
   "projects__upsert-projects-space-statuses": {
     "class": "delete",
     "confirm": true,
-    "light": {
-      "why": "The same statuses for a list of spaces are one act.",
-      "may": [
-        "spaceId"
-      ]
-    },
     "why": "Replaces every status of the space: one that you leave out is removed.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"

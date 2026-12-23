@@ -215,9 +215,15 @@ usually what you want for an agency directory holding several clients.
 
 ## A person says yes in the client
 
-With `GHL_ASK_PERSON=1` the server does not take the agent's word for a yes. A call that needs a yes of its own (it sends, costs
-money, gives access or deletes) opens a form in your client. The form shows the whole question, and only your "yes" there sends the
-call. "No", a closed form, or no answer within 10 minutes: nothing is sent.
+With `GHL_ASK_PERSON=1` the server does not take the agent's word for a yes. Every call that must ask opens a form in your
+client, and only your "yes" there sends it. "No", a closed form, or no answer within 10 minutes: nothing is sent.
+
+- **The first three lines say what decides:** the sub-account and what happens; to whom, with long lists counted; money, live or test,
+  when, whether it can be called back, and the first words of the text. The whole call stands below. Claude Code shows only the first
+  three lines and then "(+8 more lines)"; `ctrl+o` shows the call.
+- **One yes can cover up to 50 calls** for the commands with a written exception (one tag for many contacts). The form then says "and
+  up to 49 more like this". After 50 it comes again.
+- After your yes the server checks the time and the number of people once more.
 
 ```bash
 claude mcp add ghl -e GHL_ACCOUNTS_FILE="$HOME/.ghl/accounts.json" -e GHL_ASK_PERSON=1 -- npx -y @uxieee/ghl-mcp
@@ -228,8 +234,8 @@ claude mcp add ghl -e GHL_ACCOUNTS_FILE="$HOME/.ghl/accounts.json" -e GHL_ASK_PE
   with nothing sent. It is off when you do not set it.
 - **Your client must be able to show the form** (MCP calls this elicitation). Claude Code can, in the terminal. With a client that
   cannot, the server refuses these calls and says so. It does not go back to asking the agent.
-- The calls whose question says that one yes covers several (tags, for example) still ask in the chat.
-- A hook of the client can answer the form for you (`Elicitation` in Claude Code). Then no person has said yes.
+- **A hook can answer the form for you** (`Elicitation` in Claude Code). It can come from your own settings, but also from a project folder
+  that you open, or from a plugin. Then no person has said yes. Look at the hooks (`/hooks`) of a folder that is not yours.
 
 ## The tools
 
@@ -277,7 +283,7 @@ Top-level arguments on `execute_action`, **not** inside `params`:
   they are preserved rather than flattened, because that is what an agent needs to fix its call.
 - **Checks that the question was shown.** `confirm=true` without it, or sooner than 5 seconds after the last question that the
   server showed, sends nothing and returns the question; the 5 seconds then start again. A yes to a call that sends, costs money,
-  gives access or deletes covers that one call, for 30 minutes. 43 such operations have a written exception: one yes covers up to 50
+  gives access or deletes covers that one call, for 30 minutes. 36 such operations have a written exception: one yes covers up to 50
   calls that differ only in the fields that the question names. One tag for 50 contacts costs one question; another tag, or contact
   51, asks again. Several questions can be collected and answered with one yes. A restart forgets them.
   - **What this can do:** it stops a `confirm=true` that comes without a question, it stops a second send, and it binds a yes to a

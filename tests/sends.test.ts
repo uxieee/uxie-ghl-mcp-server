@@ -96,7 +96,7 @@ test("fifty tags cost one question", async () => {
   const w = world(); let questions = 0;
   for (let n = 1; n <= 50; n++) if ((await w.call(TAGS, tag(n), { confirm: true })).status === "confirmation_required") { questions++; n--; }
   assert.deepEqual([questions, w.sent.length], [1, 50]);
-  assert.match((await w.call(TAGS, tag(1))).note, /One yes covers up to 50 calls of this command in this sub-account for 30 minutes\. Only contactId may differ between them\./); assert.doesNotMatch((await w.call(MESSAGE, message)).note, /One yes covers/);
+  assert.match((await w.call(TAGS, tag(1))).note, /One yes covers up to 50 calls of this command in this sub-account for 30 minutes\. Only contactId may differ between them, so show the user this for every call that you plan, all of them\./); assert.doesNotMatch((await w.call(MESSAGE, message)).note, /One yes covers/);
 });
 test("the light ticket ends after 30 minutes, and holds for one account, one command and one reason", async () => {
   const w = world(); await w.go(TAGS, tag(1));
@@ -116,7 +116,7 @@ test("a light yes covers only calls that differ in the fields its exception name
   for (const [id, first, next, ...others] of [
     [TAGS, tag(1), tag(2), { ...tag(3), tags: ["start-sms-blast"] }, { ...tag(3), notifyAll: true }],
     ["contacts-v3__add-contact-to-workflow", { contactId: "ct1", workflowId: "w1" }, { contactId: "ct2", workflowId: "w1" }, { contactId: "ct2", workflowId: "w2" }],
-    ["contacts-v3__update-contact", { contactId: "ct1", tags: ["a"], firstName: "A" }, { contactId: "ct2", tags: ["a"], firstName: "B" }, { contactId: "ct2", tags: ["a"], dnd: false }, { contactId: "ct2", tags: ["b"] }],
+    ["contacts-v3__update-contact", { contactId: "ct1", dnd: false, firstName: "A" }, { contactId: "ct2", dnd: false, firstName: "B" }, { contactId: "ct2", dnd: false, dndSettings: {} }],
     ["contacts-v3__upsert-contact", { locationId: "loc1", email: "a@x.test" }, { locationId: "loc1", email: "b@x.test" }, { locationId: "loc1", email: "b@x.test", dndSettings: {} }, { locationId: "loc1", email: "b@x.test", createNewIfDuplicateAllowed: true }],
     ["opportunities-v3__create-opportunity", { ...deal, name: "A", contactId: "ct1", monetaryValue: 5 }, { ...deal, name: "B", contactId: "ct2", monetaryValue: 9 }, { ...deal, status: "won", name: "B" }, { ...deal, pipelineStageId: "s2", name: "B" }],
     ["opportunities-v3__update-opportunity-status", { id: "o1", status: "won" }, { id: "o2", status: "won" }, { id: "o2", status: "lost" }], ["courses-v3__create-enrollment", { locationId: "loc1", contactId: "ct1", offerId: "o1" }, { locationId: "loc1", contactId: "ct2", offerId: "o1" }, { locationId: "loc1", contactId: "ct2", offerId: "o2" }],
@@ -124,6 +124,22 @@ test("a light yes covers only calls that differ in the fields its exception name
     ["knowledge-base-v3__create", { locationId: "loc1", knowledgeBaseId: "k1", question: "a", answer: "b" }, { locationId: "loc1", knowledgeBaseId: "k1", question: "c", answer: "d" }, { locationId: "loc1", knowledgeBaseId: "k2", question: "c", answer: "d" }]] as const) {
     assert.ok(byId.has(id), id); const w = world(); assert.equal(await ask(w, id, first), true, id); assert.equal(await ask(w, id, first), false, id); assert.equal(await ask(w, id, next), false, `${id}: ${JSON.stringify(next)}`); for (const other of others) assert.equal(await ask(w, id, other), true, `${id}: ${JSON.stringify(other)}`);
   }
+});
+test("a command that clears what the call leaves out has no exception", async () => {
+  for (const [id, one, two] of [["affiliate-manager-v3__update-affiliate", { locationId: "loc1", affiliateId: "a1", affiliateFirstName: "A" }, { affiliateId: "a2" }], ["calendars-v3__update-calendar", { calendarId: "c1", name: "A" }, { calendarId: "c2" }], ["chat-widget-v3__updateChatWidget", { id: "w1", locationId: "loc1", version: "1" }, { id: "w2" }], ["projects-v3__upsert-projects-space-statuses", { spaceId: "s1", locationId: "loc1", groups: [] }, { spaceId: "s2" }],
+    ["contacts-v3__update-contact", { contactId: "ct1", tags: ["a"] }, { contactId: "ct2" }], ["contacts-v3__upsert-contact", { locationId: "loc1", email: "a@x.test", tags: ["a"] }, { email: "b@x.test" }]] as const) { assert.ok(byId.has(id), id); const w = world(); assert.equal((await w.go(id, one)).ok, true, id); assert.equal((await w.call(id, { ...one, ...two }, { confirm: true })).status, "confirmation_required", id); }
+  for (const a of c.actions) if (a.classed?.light && a.classed.class === "delete") assert.ok(a.method === "DELETE" || a.method === "POST", a.id);
+});
+test("the question of an exception asks the agent to show the user what differs, for all of them", async () => {
+  assert.match((await world().call("knowledge-base-v3__create", { locationId: "loc1", knowledgeBaseId: "k1", question: "a", answer: "b" })).note, /Only question, answer may differ between them, so show the user these for every call that you plan, all of them\. Then send confirm=true with each\./);
+});
+test("a blog post that is a draft and stays one needs no question; whatever may bring it out asks", async () => {
+  const U = "blogs-v3__update-blog-post", C = "blogs-v3__create-blog-post", stored = (status: string) => ({ "GET /blogs/posts/post/p1": { body: { data: { blogPost: { _id: "p1", status, title: "Old" } } } } }), up = (over: object = {}) => ({ postId: "p1", locationId: "loc1", title: "New", ...over }), asks = async (w: ReturnType<typeof world>, id: string, p: object) => (await w.call(id, p)).status === "confirmation_required";
+  for (const p of [up(), up({ status: "DRAFT" })]) assert.equal(await asks(world(stored("DRAFT")), U, p), false); assert.equal(await asks(world(), C, { locationId: "loc1", title: "A", status: "DRAFT" }), false); assert.equal(await asks(world(), "blogs__create-blog-post", { locationId: "loc1", title: "A", status: "DRAFT" }), false);
+  for (const [status, p] of [["DRAFT", up({ status: "PUBLISHED" })], ["DRAFT", up({ scheduledAt: "2027-01-01" })], ["DRAFT", up({ status: "draft" })], ["PUBLISHED", up()], ["PUBLISHED", up({ status: "DRAFT" })], ["SCHEDULED", up()]] as const) assert.equal(await asks(world(stored(status)), U, p), true, `${status} ${JSON.stringify(p)}`);
+  for (const p of [{ status: "PUBLISHED" }, {}, { status: "DRAFT", publishedAt: "2027-01-01" }]) assert.equal(await asks(world(), C, { locationId: "loc1", title: "A", ...p }), true, JSON.stringify(p));
+  const w = world({ "GET /blogs/posts/post/p1": { status: 500, body: {} } }), r = await w.call(U, up()); assert.equal(r.status, "confirmation_required"); assert.match(r.note, /Whether the post is live now could not be read\./); assert.match((await world(stored("PUBLISHED")).call(U, up())).note, /GHL knows the post as "Old", now published\./);
+  const other = world({ "GET /blogs/posts/post/p1": { body: { data: { blogPost: { _id: "p9", status: "DRAFT" } } } } }); assert.equal(await asks(other, U, up()), true, "the answer is about another post");
 });
 test("one light yes covers 50 calls; then the question comes again and says so", async () => {
   const w = world(); await w.call(TAGS, tag(0)); for (let n = 1; n <= 50; n++) assert.equal((await w.call(TAGS, tag(n), { confirm: true })).ok, true, String(n));

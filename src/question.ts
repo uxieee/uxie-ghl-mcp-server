@@ -12,10 +12,12 @@ import type { Answer } from "./sends.js";
 export type Params = Record<string, unknown>;
 /** One read of GHL. It never throws; status 0 means that no answer came. */
 export type Read = (actionId: string, params: Params, timeoutMs?: number) => Promise<Answer>;
+/** What the first lines of the form say in few words (form-head.ts), where the call alone does not show it. */
+export interface Head { what?: string; who?: string; when?: string; text?: string }
 /** What the question says, and what the confirmed call is measured against; or why the call is refused. */
-export type Brief = { says: string; /** What of the call the sentence has said, by place: `emailMeta.subject`. The rest is named behind it. */ spoken?: string[]; count?: number; changed?: true; refuse?: undefined; adds?: undefined } | { refuse: string; says?: undefined; spoken?: undefined; changed?: undefined; adds?: undefined };
+export type Brief = { says: string; head?: Head; known?: undefined; named?: undefined; /** What of the call the sentence has said, by place: `emailMeta.subject`. The rest is named behind it. */ spoken?: string[]; /** A text that is stored at GHL and that the sentence cuts. */ stored?: string; count?: number; changed?: true; refuse?: undefined; adds?: undefined; total?: undefined } | { refuse: string; head?: undefined; known?: undefined; named?: undefined; says?: undefined; spoken?: undefined; stored?: undefined; changed?: undefined; adds?: undefined; total?: undefined };
 /** What a read adds to the sentence of the command. */
-export type Adds = { adds: string; says?: undefined; spoken?: undefined; changed?: undefined; refuse?: undefined };
+export type Adds = { adds: string; head?: undefined; /** The names that the read shows, the most telling first, each in quotes. */ known?: string[]; /** The fields of the call whose names these are. */ named?: string[]; stored?: undefined; /** The amount that the read shows, for the line about money in the form. */ total?: string; says?: undefined; spoken?: undefined; changed?: undefined; refuse?: undefined };
 /** The read shows that the call does nothing that needs a yes. */
 export type NoNeed = { noNeed: true; refuse?: undefined };
 /** After the yes, when no new question is needed: what the answer to the send must say all the same. */

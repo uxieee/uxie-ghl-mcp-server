@@ -10,7 +10,7 @@ import { obj, type Params } from "./question.js";
 
 const list = (words: string) => words.split(" ");
 const WHO = list("cc bcc to forward recipient recipients emails audience notify notification notifications send sends invite invitation invitations share transfer locations role permissions scopes password unsubscribed subscribed redirect collaborators");
-const COST = list("amount price prices pricing budget bid bidding cpc cpm cpa spend cost fee fees charge charges currency discount tax taxes taxable total qty quantity credits rate rates percentage commission deposit payment payments pay payout tip tips coupon coupons units trial billing rebilling subscription");
+const COST = list("amount price prices pricing budget bid bidding cpc cpm cpa spend cost fee fees charge charges currency discount tax taxes taxable total qty quantity credits rate rates percentage commission bank iban paypal deposit payment payments pay payout tip tips coupon coupons units trial billing rebilling subscription");
 const LIVE = list("live active enable enabled disabled status visibility visible publish published publishing draft mode archived deleted default schedule scheduled paused suspended available auto trigger triggers");
 const WORDS = [new Set(WHO), new Set(COST), new Set(LIVE)];
 /** The client's own content: a design or a custom field may call anything "status". */
@@ -18,7 +18,7 @@ const CONTENT = new Set(["editorContent", "dnd", "customFields", "definition", "
 
 const wordsOf = (name: string) => name.replace(/live_?chat/gi, "").replace(/([a-z\d])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2").toLowerCase().split(/[^a-z\d]+/);
 /** `assignedTo` is a member of the team, not one who gets something. */
-const kindOf = (name: string) => (/^assigned/i.test(name) ? -1 : WORDS.findIndex((words) => wordsOf(name).some((w) => words.has(w))));
+export const kindOf = (name: string) => (/^assigned/i.test(name) ? -1 : WORDS.findIndex((words) => wordsOf(name).some((w) => words.has(w))));
 export const weighs = (name: string) => kindOf(name) >= 0;
 
 const names = new WeakMap<CatalogAction, Set<string>>();

@@ -12,6 +12,16 @@ const shown = (names: string[], params: Record<string, unknown>) => {
   return known.length ? ` with ${known.map((n) => `${n} ${quote(String(params[n]))}`).join(", ")}` : "";
 };
 
+/** The read that shows the object of this call: its address is the one of the call, up to the last id. With the id under the name that the read uses. */
+export function readOf(action: CatalogAction, params: Record<string, unknown>, all: CatalogAction[]): { read: CatalogAction; with: Record<string, unknown>; id: string } | null {
+  const own = placeholders(action.path), last = own[own.length - 1], at = folder(action.path.slice(0, action.path.lastIndexOf("}") + 1));
+  if (!last || ["locationId", "companyId"].includes(last)) return null;
+  const here = all.filter((a) => a.method === "GET" && (!a.classed || a.classed.class === "read") && folder(a.path) === at), read = here.find((a) => a.category === action.category && !a.deprecated) ?? here.find((a) => !a.deprecated) ?? here[0];
+  if (!read || own.some((n) => params[n] === undefined)) return null;
+  const places = Object.fromEntries(read.parameters.filter((p) => p.in === "query" && ["locationId", "altId", "altType"].includes(p.name)).map((p) => [p.name, params[p.name]]));
+  return { read, with: { ...places, ...Object.fromEntries(placeholders(read.path).map((name, i) => [name, params[own[i]]])) }, id: String(params[last]) };
+}
+
 /** One phrase: "<command> with <values>, …". */
 export function lookFor(action: CatalogAction, params: Record<string, unknown>, all: CatalogAction[]): string {
   const look = action.classed?.look;

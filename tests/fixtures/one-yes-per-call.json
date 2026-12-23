@@ -46,11 +46,6 @@
   "DELETE /social-media-posting/comments/{}/{}/like": [
    "id"
   ],
-  "PATCH /events-management/events/{}/sponsor-tiers/{}": [
-   "sponsorTierId",
-   "title",
-   "sortOrder"
-  ],
   "POST /contacts": [
    "firstName",
    "lastName",
@@ -186,31 +181,6 @@
   "POST /social-media-posting/comments/{}/{}/like": [
    "id"
   ],
-  "PUT /affiliate-manager/{}/affiliates/{}": [
-   "affiliateId",
-   "affiliateFirstName",
-   "affiliateLastName",
-   "affiliateEmail",
-   "phoneNumber",
-   "websiteUrl",
-   "companyName",
-   "companyPhoneNumber",
-   "vatId",
-   "country",
-   "address",
-   "avatar",
-   "facebookUrl",
-   "twitterUrl",
-   "youtubeUrl",
-   "linkedInUrl",
-   "instagramUrl"
-  ],
-  "PUT /calendars/{}": [
-   "calendarId"
-  ],
-  "PUT /chat-widget/data/{}/{}": [
-   "id"
-  ],
   "PUT /contacts/{}": [
    "contactId",
    "firstName",
@@ -229,17 +199,7 @@
    "dateOfBirth",
    "source",
    "customFields",
-   "additionalEmails",
-   "additionalPhones",
    "assignedTo"
-  ],
-  "PUT /courses/products/{}/categories/{}": [
-   "categoryId",
-   "title",
-   "description",
-   "posterImage",
-   "sequenceNo",
-   "metadata"
   ],
   "PUT /courses/products/{}/lessons/{}": [
    "lessonId",
@@ -263,12 +223,6 @@
   ],
   "PUT /opportunities/{}/status": [
    "id"
-  ],
-  "PUT /performance-ai/prompt-optimizer/evaluation-agents/{}/scenarios": [
-   "evaluationAgentId"
-  ],
-  "PUT /projects/spaces/{}/statuses": [
-   "spaceId"
   ]
  },
  "an ordinary write that needs a yes for each call": [

@@ -5,7 +5,8 @@
  * covers, the server reads the name behind the id from GHL once.
  */
 import type { CatalogAction } from "./types.js";
-import { num, obj, ok, quote, type Brief, type Ours, type Params, type Question, type Read } from "./question.js";
+import { readOf } from "./look.js";
+import { num, obj, ok, quote, type Adds, type Brief, type Ours, type Params, type Question, type Read } from "./question.js";
 import { pageNames, weighedIn } from "./weighs.js";
 
 /** The fields that tell one object or person from another, or are what somebody gets. */
@@ -69,12 +70,12 @@ export function holds(action: CatalogAction, values: Params): string {
 }
 
 /** `account` is the sub-account that the answer names. It has none where the read itself asks for the object inside one account. */
-interface Named { read: string; takes: string[]; account?(data: Params): unknown; say(data: Params): (string | false | undefined)[] }
+interface Named { read: string; takes: string[]; account?(data: Params): unknown; total?(data: Params): string | undefined; /** The names for the second line of the form: who comes first. */ who?(data: Params): (string | false | undefined)[]; say(data: Params): (string | false | undefined)[] }
 const text = (v: unknown, label = "") => (typeof v === "string" && v.trim() ? `${label}${quote(v, 80)}` : undefined);
 const contact: Named = { read: "contacts-v3__get-contact", takes: ["contactId"], account: (d) => obj(d.contact).locationId, say: (d) => { const c = obj(d.contact), full = [c.firstName, c.lastName].filter((x) => typeof x === "string" && x).join(" "); return ["the contact", text(c.name) ?? text(full), text(c.email), text(c.phone)]; } };
 const money = (d: Params) => (typeof d.total === "number" ? `total ${num(d.total)}${typeof d.currency === "string" && /^[A-Z]{3}$/.test(d.currency) ? ` ${d.currency}` : ""}` : undefined);
-const invoice: Named = { read: "invoices-v3__get-invoice", takes: ["invoiceId", "altId", "altType"], account: (d) => d.altId, say: (d) => ["the invoice", ["string", "number"].includes(typeof d.invoiceNumber) && `number ${quote(String(d.invoiceNumber), 40)}`, text(d.name), text(obj(d.contactDetails).name, "for "), text(obj(d.contactDetails).email), money(d)] };
-const plan: Named = { read: "invoices-v3__get-invoice-schedule", takes: ["scheduleId", "altId", "altType"], account: (d) => d.altId, say: (d) => ["the invoice schedule", text(d.name), text(obj(d.contactDetails).name, "for "), text(obj(d.contactDetails).email), money(d)] };
+const invoice: Named = { read: "invoices-v3__get-invoice", takes: ["invoiceId", "altId", "altType"], total: money, who: (d) => [text(obj(d.contactDetails).name), text(obj(d.contactDetails).email), ["string", "number"].includes(typeof d.invoiceNumber) && `invoice ${quote(String(d.invoiceNumber), 20)}`, text(d.name)], account: (d) => d.altId, say: (d) => ["the invoice", ["string", "number"].includes(typeof d.invoiceNumber) && `number ${quote(String(d.invoiceNumber), 40)}`, text(d.name), text(obj(d.contactDetails).name, "for "), text(obj(d.contactDetails).email), money(d)] };
+const plan: Named = { read: "invoices-v3__get-invoice-schedule", takes: ["scheduleId", "altId", "altType"], total: money, who: (d) => [text(obj(d.contactDetails).name), text(obj(d.contactDetails).email), text(d.name, "schedule ")], account: (d) => d.altId, say: (d) => ["the invoice schedule", text(d.name), text(obj(d.contactDetails).name, "for "), text(obj(d.contactDetails).email), money(d)] };
 const advert: Named = { read: "ad-publishing-v3__fb-get-campaign", takes: ["campaignId", "locationId"], account: (d) => d.locationId, say: (d) => ["the advert campaign", text(d.name)] };
 const NAMED: Record<string, Named> = {
   "POST /conversations/messages": contact, "POST /calendars/events/appointments": contact,
@@ -88,7 +89,9 @@ const NAMED: Record<string, Named> = {
 /** For a strict send: the name behind the id, from one read. The yes needs no read. */
 export function nameQuestion(action: CatalogAction): Question | undefined {
   const n = NAMED[`${action.method} ${action.path}`];
-  return n && { async ask(params: Params, read: Read, _now: number, ours: Ours): Promise<Brief | { adds: string }> {
+  return n && { ask: (params: Params, read: Read, _now: number, ours: Ours) => nameOf(n, params, read, ours) };
+}
+async function nameOf(n: Named, params: Params, read: Read, ours: Ours): Promise<Brief | Adds> {
     if (n.takes.some((k) => params[k] === undefined)) return { adds: "" }; // the call does not hold what the read needs
     const a = await read(n.read, Object.fromEntries(n.takes.map((k) => [k, params[k]])));
     const [what, ...said] = ok(a) ? n.say(obj(a.data)) : n.say({}), names = ok(a) ? said.filter(Boolean) : [];
@@ -97,6 +100,31 @@ export function nameQuestion(action: CatalogAction): Question | undefined {
       if (typeof account === "string" && !ours(account)) return { refuse: `${String(what).replace(/^t/, "T")} belongs to another sub-account than the one of this call.` };
       if (typeof account !== "string" && !ours("")) return { adds: `GHL does not say to which sub-account ${what} belongs, so its name is not shown here.` };
     }
-    return { adds: names.length ? `GHL knows ${what} as ${names.join(", ")}.` : `The name of ${what} could not be read.` };
-  } };
+    return { adds: names.length ? `GHL knows ${what} as ${names.join(", ")}.` : `The name of ${what} could not be read.`, ...(ok(a) && { total: n.total?.(obj(a.data)), known: (n.who?.(obj(a.data)) ?? said).filter((x): x is string => !!x), named: n.takes }) };
 }
+
+/**
+ * For the form of GHL_ASK_PERSON: the name of whatever the call works on, for every other command. A person cannot see from
+ * "contact id ct1" whom they delete. One read, at the address of the object.
+ */
+export const objectQuestion = (action: CatalogAction, all: CatalogAction[], here: string | undefined): Question => ({ async ask(params, read, _now, ours): Promise<Brief | Adds> {
+  // Whom it is about comes before what: a contact in a workflow is a person first.
+  if (/^\/contacts\/\{contactId\}/.test(action.path) && params.contactId !== undefined) {
+    const c = await nameOf(contact, params, read, ours), w = params.workflowId === undefined || c.refuse !== undefined ? undefined : await read("workflows-v3__get-workflow-definition", { workflowId: params.workflowId, locationId: params.locationId ?? here });
+    if (c.adds === undefined || !w) return c;
+    const name = ok(w) ? text(obj(obj(w.data).definition).name) : undefined;
+    return { ...c, adds: `${c.adds} ${name ? `The workflow is ${name}.` : "The name of the workflow could not be read."}`, ...(name && c.known?.length && { known: [`${c.known[0]}, workflow ${name}`, ...c.known.slice(1)], named: ["contactId", "workflowId"] }) };
+  }
+  const place = { locationId: here, altId: here, altType: "location" }, look = readOf(action, { ...place, ...params }, all);
+  if (!look) return { adds: /\{(?!locationId|companyId)[^}]+\}/.test(action.path) ? "This server has no read for its name." : "" };
+  const a = await read(look.read.id, Object.fromEntries(Object.entries(look.with).filter(([, v]) => v !== undefined)));
+  if (!ok(a)) return { adds: "Its name could not be read." };
+  // The object itself, or the one form in the answer that holds it: `{ contact: { id, … } }`.
+  const data = obj(a.data), forms = [data, ...Object.values(data).map(obj), ...Object.values(obj(data.results)).map(obj)], one = forms.find((f) => f.id === look.id || f._id === look.id) ?? forms.find((f) => ["name", "title", "firstName", "email"].some((k) => typeof f[k] === "string")) ?? {};
+  const account = one.locationId ?? one.altId ?? data.locationId ?? data.altId, full = [one.firstName, one.lastName].filter((x) => typeof x === "string" && x).join(" ");
+  const theirs = obj(one.roles).locationIds, member = Array.isArray(theirs) && theirs.some((id) => typeof id === "string" && ours(id)); // a user belongs to several
+  if (typeof account === "string" && !ours(account)) return { refuse: "The object of this call belongs to another sub-account than the one of this call." };
+  if (typeof account !== "string" && !member && !ours("") && !look.read.parameters.some((p) => ["locationId", "altId"].includes(p.name))) return { adds: "GHL does not say to which sub-account it belongs, so its name is not shown here." };
+  const names = [text(one.name) ?? text(one.title) ?? text(full), text(one.subject, "subject "), text(one.email), text(one.phone)].filter((x): x is string => !!x);
+  return { adds: names.length ? `GHL knows it as ${names.join(", ")}.` : "GHL gives no name for it.", known: names, named: action.parameters.filter((p) => p.in === "path").map((p) => p.name).slice(-1) };
+} });

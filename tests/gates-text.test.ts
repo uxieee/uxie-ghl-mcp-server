@@ -35,6 +35,10 @@ test("the instructions count operations and missing v3 headers from the catalogu
   else assert.doesNotMatch(text, /lack it/, "no '0 lack it' claim (W3 review)");
 });
 
+test("the instructions send a business question to the plugin's guide first, and only when the plugin is there", () => {
+  assert.match(serverInstructions(shipped()), /\nIf skills of the plugin uxie-ghl-factory are available to you, open ghl-orientation first for a business question, a report, or when you do not know which command fits\. These commands are the second step\.\n/);
+});
+
 test("every text about the Workflows API says that access depends on the sub-account and names the Labs switch behind the 403", () => {
   for (const f of ["src/instructions.ts", "src/action-tips.ts", "src/tools.ts", "src/types.ts", "scripts/build-live.ts", "README.md", "docs/api-v3/05-v3-adoption.md"])
     assert.doesNotMatch(read(f), /private beta|allow-list/i, f);

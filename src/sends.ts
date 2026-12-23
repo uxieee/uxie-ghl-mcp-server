@@ -82,7 +82,7 @@ const HOME: Record<string, string> = { "/calendars/events/appointments": "/calen
 const NOT_SURELY_NEW = new Set(["/conversations", "/calendars/{}/notifications"]);
 
 export class Sends {
-  private readonly questions = new Map<string, { until: number; shown?: unknown; sent: number; read?: true }>();
+  private readonly questions = new Map<string, { until: number; shown?: unknown; sent: number; read?: true; }>();
   /** When the last question went back, for any call. */
   private lastAsked = -Infinity;
   private readonly past = new Map<string, Past>();
@@ -125,8 +125,24 @@ export class Sends {
     return { giveBack: () => { if (c.strict) this.questions.set(id, q); else q.sent--; }, release: this.claim(c), shown: q.shown, askedAt: q.until - TICKET_MS };
   }
 
-  /** The person said yes in their own client, to this call (ask-person.ts). The call is claimed before they are asked. */
+  /** With GHL_ASK_PERSON (ask-person.ts): the call is claimed before the person is asked. */
   byPerson(c: Call): Ticket { return { giveBack() {}, release: this.claim(c) }; }
+  /** The person said yes in the form. A light yes covers more calls like this one, 50 in all. */
+  granted(c: Call, t: Ticket, shown?: unknown): Ticket {
+    if (c.strict) return t;
+    const q = { until: this.now() + TICKET_MS, shown, sent: 1, read: true as const };
+    this.questions.set(ticketOf(c), q);
+    return { ...t, giveBack() { q.sent--; } };
+  }
+  /** A light yes that a person gave before, when it still covers this call; with GHL_ASK_PERSON only a form gives one. After a lost answer the same call asks again. */
+  openYes(c: Call): Ticket | null {
+    const q = c.strict || c.reason === null ? undefined : this.questions.get(ticketOf(c)), p = this.past.get(exact(c));
+    if (!q || q.until < this.now() || q.sent >= MOST_PER_YES || (p?.state === "unknown" && !repeats(c, p) && this.now() - p.at < LOOK_FIRST_MS)) return null;
+    q.sent++;
+    return { giveBack() { q.sent--; }, release: this.claim(c), shown: q.shown };
+  }
+  /** Calls that one light yes would cover; while a form for one of them is open, the others wait for its answer. */
+  groupOf(c: Call): string { return ticketOf(c); }
 
   /** So many calls have gone out under the light yes for this one that it has ended. */
   usedUp(c: Call): number { const q = c.strict || c.reason === null ? undefined : this.questions.get(ticketOf(c)); return q && q.until >= this.now() && q.sent >= MOST_PER_YES ? q.sent : 0; }

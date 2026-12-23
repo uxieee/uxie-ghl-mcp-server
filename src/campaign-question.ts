@@ -3,7 +3,8 @@
  * GHL's page asks for the same: "call Estimate Recipients and confirm that count with the user".
  */
 import type { CatalogAction } from "./types.js";
-import { COUNT, FORM, NAME, TEXT, YES_NO, ZONE, Zones, among, day, hour, like, listOf, momentIn, num, obj, ok, oneOf, quote, text, wrong, type Brief, type Params, type Question, type Read } from "./question.js";
+import { city, shortTime } from "./form-head.js";
+import { COUNT, FORM, NAME, TEXT, YES_NO, ZONE, Zones, among, day, hour, like, listOf, momentIn, num, obj, ok, oneOf, quote, text, wrong, type Brief, type Head, type Params, type Question, type Read } from "./question.js";
 
 const NEW = "/emails/locations/{locationId}/campaigns/emails/{campaignId}/schedule";
 const OLD = "/emails/public/v2/locations/{locationId}/campaigns/{campaignId}/schedule";
@@ -95,6 +96,15 @@ function time(params: Params, zone: string | null): string {
   return type === "batch" ? `in groups of ${num(batch.batchSize as number)} every ${num(batch.interval as number)} ${batch.intervalUnit}${batch.windowStart ? `, not before ${batch.windowStart}` : ""}${batch.windowEnd ? `, not after ${batch.windowEnd}` : ""}${batch.skipDays ? `, not on ${(batch.skipDays as string[]).join(", ")}` : ""}${only}, from ${clock}` : `${type === "smart_send" ? "by smart send from" : "on"} ${clock}`;
 }
 
+/** The same in few words, for the first lines of the form. */
+function shortly(params: Params, zone: string | null, n: number, all: number | string | null): Head {
+  const type = params.scheduleType, own = params.timeZone as string, meta = obj(params.emailMeta), recipients = obj(params.recipients), at = sendAt(params);
+  const ids = Object.entries(recipients).filter(([k]) => k !== "type" && k !== "freezeList").flatMap(([, v]) => (Array.isArray(v) ? v : [v])).filter((v): v is string => typeof v === "string");
+  const when = type === "immediate" ? "at once" : type === "rss" ? "for each new entry of a feed, until it is stopped" : `${type === "batch" ? "in groups, from " : type === "smart_send" ? "from " : ""}${shortTime(at!, own)}${zone && zone !== own ? ` (${hour(at!, zone)} ${city(zone)})` : ""}`;
+  return { what: "Sends an email campaign.", when, text: `${quote(meta.subject, 36)} from ${quote(meta.fromName, 20)}, ${quote(meta.fromEmail, 30)}`,
+    who: `at most ${num(n)}${typeof all === "number" ? ` of ${num(all)}` : ""} people (${recipients.type === "all" ? "everybody" : `${String(recipients.type).replace("_", " ")}${ids.length === 1 ? ` ${quote(ids[0], 24)}` : ids.length ? `, ${num(ids.length)} ids` : ""}`})` };
+}
+
 function schedule(zones: Zones, old: boolean): Question {
   const ask = async (params: Params, read: Read): Promise<Brief> => {
       const meta = obj(params.emailMeta), recipients = obj(params.recipients), everybody = recipients.type === "all";
@@ -108,7 +118,7 @@ function schedule(zones: Zones, old: boolean): Question {
       const type = params.scheduleType, resend = type === "rss" ? {} : obj(obj(params.scheduleConfig).resend), ab = obj(params.abTestConfig);
       const faults = ["errors", "warnings"].flatMap((k) => { const v = obj(check.data)[k]; return Array.isArray(v) ? v : []; }).map((f) => [text(obj(f).message), text(obj(f).detail)].filter(Boolean).join(" ")).filter(Boolean);
       const subjects = ab.testType === "subjectLine" ? (ab.variations as unknown[]).map((v) => quote(obj(v).subject, 80)) : [];
-      return { count: n, spoken: SPOKEN, says: [
+      return { count: n, spoken: SPOKEN, head: shortly(params, zone, n, all), says: [
         `Sends ${quote(meta.subject)} from ${quote(meta.fromName)}, ${quote(meta.fromEmail)}, to at most ${num(n)}${typeof all === "number" ? ` of ${num(all)}` : ""} people, ${time(params, zone)}.`,
         group(recipients), meta.replyToAddress !== undefined && `Answers go to ${quote(meta.replyToAddress)}.`,
         "What has gone out cannot be called back.",
@@ -130,7 +140,7 @@ function schedule(zones: Zones, old: boolean): Question {
       // More people than the person said yes to: 2 percent, rounded down, so on a list of 40 one more asks again. Fewer do not.
       if (n - was <= Math.floor(was * 0.02)) return n === was ? null : { remark: `At the send ${num(n)} people were in the group; the question said ${num(was)}.` };
       const next = await ask(params, read);
-      return next.refuse === undefined ? { ...next, changed: true, says: `The number has changed since the question: it was ${num(was)}. ${next.says}` } : next;
+      return next.refuse === undefined ? { ...next, head: { ...next.head, who: `now ${num(n)} people, no longer ${num(was)}` }, changed: true, says: `The number has changed since the question: it was ${num(was)}. ${next.says}` } : next;
     },
   };
 }

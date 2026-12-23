@@ -104,6 +104,7 @@ test("classing fails closed: an unknown id, or a class that has a consequence wi
   assert.throws(() => both({ class: "access" }), /access has no exception/); assert.throws(() => both({ class: "access", light: { ...light, later: "x__send" } }), /access has no exception/); assert.throws(() => both({ class: "write" }), /"light"/);
   for (const [over, send] of [[{ light }, {}], [{ light: { ...light, later: "x__typo" } }, {}], [{ light: { ...light, later: "x__send" } }, { class: "write" }], [{ light: { ...light, later: "x__send" } }, { class: "send", light }]] as const) assert.throws(() => both({ class: "money", ...over }, send), /moves money/, JSON.stringify([over, send]));
   for (const odd of [{ ...light, may: ["contactid"] }, { ...light, notWith: ["sendNow"] }]) assert.throws(() => both({ class: "send", light: odd }), /which the command does not have/); for (const odd of [{ ...light, why: "" }, { ...light, may: [] }]) assert.throws(() => both({ class: "send", light: odd }), /without a reason, or without the fields/);
+  assert.throws(() => classWrites([{ ...p, method: "PUT" }], { [p.id]: classed({ class: "delete", light } as never) }), /clears what the call leaves out/);
   assert.throws(() => classWrites([a], { [a.id]: classed({ class: "send", per: ["x"] }) }), /ordinary write/);
   assert.throws(() => classWrites([a], { [a.id]: classed({ class: "send", look: { action: "events-v3__typo" } }) }), /look with events-v3__typo/);
   for (const c of ["send", "money", "delete", "access"] as const)

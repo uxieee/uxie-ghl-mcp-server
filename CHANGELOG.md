@@ -2,6 +2,16 @@
 
 ## 1.0.6 — Unreleased
 
+In short:
+
+- You are asked before each send, charge, change of access or delete. Until now an agent could skip the question.
+- One yes covers up to 50 equal calls where that makes sense: one tag for many contacts, for example.
+- When GHL gives no answer, the status is "unknown", not an error. Look first, then send again.
+- The question for an email campaign says how many people get it. Without a number nothing is sent.
+- If you like, the question comes as a form to you and not to the agent: `GHL_ASK_PERSON=1`. It is off by default.
+
+The details:
+
 - **The form of a request is complete.** 259 fields of 136 commands were shown as text with one example, although GHL takes an
   object there: who gets a campaign (`recipients`), its times (`scheduleConfig`), the details of each social network, the
   settings of a phone agent's action. An agent had to guess. The build now follows references, joined parts, lists and
@@ -20,7 +30,7 @@
   - One yes for one call: every command that sends or publishes, costs money or sets a price, gives or takes access, or
     deletes. The yes holds for exactly these parameters, once, within 30 minutes. The kind of the command decides, not a list
     of commands, so a new one counts too.
-  - 43 operations have a written exception, with a reason, in `data/classed-writes.json`: one yes covers up to 50 calls that
+  - 36 operations have a written exception, with a reason, in `data/classed-writes.json`: one yes covers up to 50 calls that
     differ only in the fields it names. One tag for 50 contacts costs one question; another tag, an unknown field, or contact
     51 asks again. Also here: opportunities put in the same stage, one workflow or course offer for many contacts, the lessons
     of one course, questions and answers for one knowledge base, and new invoices and estimates, which are drafts until a
@@ -37,10 +47,13 @@
   - Several questions can be collected and answered with one yes of the user. They stay open side by side.
   - What the server created itself since it started, it may delete under one yes per command.
   - A restart of the server forgets every yes.
-- **New setting `GHL_ASK_PERSON=1`: a person says yes in the client.** A call that needs its own yes opens a form (MCP
-  elicitation) with the whole question, and only a yes there sends it. No, a closed form or no answer: nothing is sent (status
-  `declined` or `not_answered`). A client that cannot show a form gets a refusal that says how to switch it off. Off by
-  default: scheduled runs and `claude -p` have nobody to answer.
+- **New setting `GHL_ASK_PERSON=1`: a person says yes in the client.** Every call that must ask opens a form (MCP
+  elicitation), and only a yes there sends it. No, a closed form or no answer: nothing is sent (status `declined` or
+  `not_answered`). A client that cannot show a form gets a refusal that says how to switch it off. Off by default: scheduled
+  runs and `claude -p` have nobody to answer.
+  - The first three lines of the form say in which sub-account, what happens, to whom, money, live or test, when, whether it
+    can be called back, and the first words. The whole call stands below; a text that is too long is named with its length.
+  - Where one yes covers several calls, the form says "and up to 49 more like this", and comes again after 50.
 - **A lost answer is not an error any more.** A write that gets no answer, or a 5xx, has the status `unknown`. The note names
   the command that shows whether it was done. The same call within ten minutes asks first and says when the first one went
   out. After a lost answer the server never sends again by itself. When no connection stood at all, the answer is an error and
@@ -51,10 +64,10 @@
   answer of that one.
 - **The same call twice at the same time goes out once.** While the first one is on its way, the second one waits and gets the
   same answer. This holds for every write.
-- **A question names what the call is about.** First every value about who gets it (also `emailCc`, `emailBcc`, `forward`),
-  then what it costs, then whether it is live; then ids, names, texts and times; then everything else in the call. Long texts
-  are cut, a password is not shown, and when there is no more room the rest is only named. Fields that GHL's page does not
-  know are counted.
+- **A question names what the call is about.** First the sub-account, by its name; then every value about who gets it (also
+  `emailCc`, `emailBcc`, `forward`), then what it costs, then whether it is live; then ids, names, texts and times; then
+  everything else in the call. Long texts are cut, a password is not shown, and when there is no more room the rest is only
+  named. Fields that GHL's page does not know are counted.
   - Before a message, an appointment, an invoice, a test mail, a workflow or a Facebook campaign goes out or live, the server
     reads the name behind the id once: "GHL knows the contact as …". When the read shows that a contact, an invoice, its
     schedule or a campaign belongs to another sub-account than the one of the call, the call is refused, without the name.
@@ -72,6 +85,7 @@
   names each one with its network, and says when a connection has expired. The time is in the zone of the sub-account. The
   same holds for a changed post, an import from a file, and a queue: how many posts it has, when the next one goes out, and
   that it begins again at its end.
+  - The same holds for a blog post: a draft that stays a draft needs no question.
   - A post with `status: "draft"` goes on without a question, and so does a change to a draft that stays a draft. Until now
     they asked.
   - Refused: an account that the sub-account does not have, a missing status (GHL does not say what happens then), a time

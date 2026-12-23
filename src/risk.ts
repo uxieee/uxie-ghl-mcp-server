@@ -222,7 +222,7 @@ const twinsOf = (action: CatalogAction, all: CatalogAction[]) => [action, ...all
 
 /** These reach people, cost, open access or destroy: one yes covers one call, unless the class file writes an exception (`light`). */
 const OWN_YES = new Set<WriteClass | undefined>(["send", "money", "access", "delete"]);
-const classIn = ({ classed: c }: CatalogAction, params: Params) => (present(c?.when?.params, params).length ? c!.when!.class : c?.class);
+export const classIn = ({ classed: c }: CatalogAction, params: Params) => (present(c?.when?.params, params).length ? c!.when!.class : c?.class);
 
 /**
  * One yes for one call (sends.ts). The class decides, not a list of commands or fields: a list misses one. A write that nobody has
