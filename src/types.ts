@@ -14,10 +14,10 @@ export interface CatalogAction {
   deprecated?: { replacement: string | null };
   /** Facts an agent should see with the op: what a 403 means, documented only under one tree, undocumented since … */
   notes?: string[];
-  /** A write a rebuild added that nobody has read yet: it asks for confirmation until data/classed-writes.json names it. */
+  /** A write that data/classed-writes.json does not name: nobody has read it, so it asks. risk.ts asks for every write without `classed`, marked or not. */
   unclassed?: true;
   /** What a person read the op to do, copied in from data/classed-writes.json by the build. */
-  classed?: Pick<ClassedWrite, "class" | "confirm" | "unless">;
+  classed?: Pick<ClassedWrite, "class" | "confirm" | "why" | "unless" | "when">;
   /** GHL's docs accept an agency token for it, so the token alone does not hold the call inside one sub-account. */
   agencyToken?: true;
   /** Old path-placeholder name → the name GHL's live docs use now; the executor accepts either. */
@@ -63,11 +63,19 @@ export type WriteClass = "read" | "write" | "send" | "money" | "delete" | "acces
 
 /** One entry of data/classed-writes.json, keyed by action id. */
 export interface ClassedWrite {
-  class: WriteClass; confirm: boolean; why: string; by: string; date: string;
+  class: WriteClass; confirm: boolean;
+  /** What the call does to a person, to money or to the account, in one plain sentence. The question shows it. */
+  why: string;
+  by: string; date: string;
   /** For a read that also starts or creates something small: what. The build adds it to the description. */
   sideEffect?: string;
   /** The one parameter value with which the write does not do it, so the call then runs without asking. */
   unless?: { param: string; value: string | number | boolean };
+  /**
+   * The parameters with which an ordinary write does more, so the call then asks: tags on a new contact start automations.
+   * Each has the values that do NOT do it (a lesson with visibility "draft"); an empty list means that every value asks.
+   */
+  when?: { params: Record<string, (string | number | boolean)[]>; class: WriteClass; why: string };
 }
 
 /** What a call TOUCHES — the basis for confirmation gating. See risk.ts. */

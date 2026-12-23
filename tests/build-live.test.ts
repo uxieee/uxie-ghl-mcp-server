@@ -121,13 +121,13 @@ test("v3 workflows ops say that access depends on the sub-account and name the L
   assert.equal(get(world(), "workflows-v3__get-workflow").notes, undefined, "the plain list is open to every sub-account");
 });
 
-test("the unclassed mark goes on new writes only, survives a second rebuild, and a classed id loses it", () => {
+test("the unclassed mark goes on every write without a class, old ones too, survives a rebuild, and a classed id loses it", () => {
   const read = { confirm: false, class: "read", why: "x", by: "t", date: "2026-10-29" } as const;
   const gen1 = world();
   assert.equal(get(gen1, "ad-publishing-v3__fb-new-thing").unclassed, true, "a new POST");
   assert.equal(get(gen1, "users-v3__update-user").unclassed, true, "a new PUT");
   assert.equal(get(gen1, "users-v3__update-user").description, `d ${ASKS_FIRST}`, "and an older build reads it in the description");
-  assert.equal(get(gen1, "contacts-v3__update-contact").unclassed, undefined, "a write the previous catalogue had");
+  assert.equal(get(gen1, "contacts-v3__update-contact").unclassed, true, "a write the previous catalogue had");
   assert.equal(get(gen1, "ad-publishing-v3__fb-get-pages").unclassed, undefined, "a GET");
   const gen2 = world({ previous: gen1.catalog!.actions });
   assert.deepEqual(gen2.report.newIds, []);
@@ -135,7 +135,7 @@ test("the unclassed mark goes on new writes only, survives a second rebuild, and
   const gen3 = world({ previous: gen2.catalog!.actions, classed: { "ad-publishing-v3__fb-new-thing": read, "users-v3__update-user": { ...read, confirm: true, class: "access" } } });
   assert.equal(get(gen3, "ad-publishing-v3__fb-new-thing").unclassed, undefined);
   assert.equal(get(gen3, "users-v3__update-user").unclassed, undefined);
-  assert.deepEqual(get(gen3, "users-v3__update-user").classed, { class: "access", confirm: true });
+  assert.deepEqual(get(gen3, "users-v3__update-user").classed, { class: "access", confirm: true, why: "x" });
   const gen4 = world({ previous: gen3.catalog!.actions, classed: {} });
   for (const id of ["users-v3__update-user", "ad-publishing-v3__fb-new-thing"]) {
     assert.equal(get(gen4, id).unclassed, true, `${id}: a class taken back asks again`);

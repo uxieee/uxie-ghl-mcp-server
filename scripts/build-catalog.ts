@@ -199,7 +199,7 @@ function writeCatalog(catalog: object) {
 async function main() {
   if (process.argv.includes("--reclass")) {
     const catalog = readJSON("catalog.json", null as any);
-    const actions = classWrites(catalog.actions, readJSON<Record<string, ClassedWrite>>("classed-writes.json", {}), new Set());
+    const actions = classWrites(catalog.actions, readJSON<Record<string, ClassedWrite>>("classed-writes.json", {}));
     writeCatalog({ ...catalog, actions });
     console.log(`Classes applied; ${actions.filter((a) => a.unclassed).length} writes are unclassed and ask first`);
     return;

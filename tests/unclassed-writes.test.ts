@@ -1,11 +1,11 @@
-// 2026-12-22: a rebuild adds writes nobody has read yet. Gating them by their description words let a billing write
-// through once (wallet-v3__add-complimentary-credits). So a new non-GET operation is marked `unclassed` and asks for
-// confirmation until data/classed-writes.json names it; the class a person gave it is what gates it after that.
+// A person reads every write and says what it does: data/classed-writes.json. A write without a class asks, and the first test
+// of the catalogue below fails until somebody has read it. Words let a write through twice: a wallet credit in November,
+// and in December three calls that start or change a live queue of social posts.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { applyCatalogOverrides } from "../src/catalog-overrides.js";
-import { ASKS_FIRST, inferActionRisk, inferCallRisk } from "../src/risk.js";
+import { ASKS_FIRST, inferActionRisk, inferCallRisk, ownDescription } from "../src/risk.js";
 import { buildSearchIndex } from "../src/search.js";
 import { registerTools } from "../src/tools.js";
 import { classWrites } from "../scripts/build-live.js";
@@ -16,18 +16,10 @@ const action = (o: Partial<CatalogAction> & Pick<CatalogAction, "id" | "method">
   category: o.id.split("__")[0], path: "/x", summary: "", description: "", tags: [], scopes: [], parameters: [], requestBody: null, versionHeader: "v3", ...o,
 });
 const classed = (o: Partial<ClassedWrite> & Pick<ClassedWrite, "class">): ClassedWrite => ({ confirm: true, why: "read it", by: "t", date: "2026-12-22", ...o });
-// The rulings, pinned. POST searches and checks that save nothing:
-const READS_SENT_AS_POST = [
-  "emails-v3__estimate-recipients", "emails-v3__preview-email-campaign", "emails-v3__preview-email-template", "emails-v3__validate-email-campaign",
-  "opportunities-v3__get-forecast-slippage", "opportunities-v3__get-forecast-summary", "opportunities-v3__search-opportunities-advanced",
-  "opportunities__search-opportunities-advanced",
-];
-// Ordinary writes that never asked; GHL's longer descriptions of December 2026 would have gated them:
-const ORDINARY_WRITES = [
-  "calendars-v3__update-calendar", "calendars__update-calendar",
-  "contacts-v3__update-contact", "contacts__update-contact", "locations-v3__create-custom-value", "locations-v3__update-custom-value",
-  "locations__create-custom-value", "locations__update-custom-value",
-];
+// Every operation that runs without a question, pinned by method and path: searches sent as POST, ordinary writes, and
+// ordinary writes that ask when the call carries one of the named parameters. A change here is seen in review.
+const FREE: { reads: string[]; writes: string[]; writesUnlessTheyCarry: Record<string, string[]>; getsWhoseWordsSpeakOfAnAct: string[] } = JSON.parse(readFileSync(new URL("./fixtures/runs-without-asking.json", import.meta.url), "utf8"));
+const route = (a: Pick<CatalogAction, "method" | "path">) => `${a.method} ${a.path.replace(/\{[^}]+\}/g, "{}").replace(/\/$/, "")}`;
 // GETs that also start or create something small; the description says so:
 const READS_WITH_A_SIDE_EFFECT = [
   "social-listening-v3__get-topic", "social-listening-v3__list-topic-posts", "ticketing-v3__list-ticket-categories", "ticketing-v3__list-ticket-priorities",
@@ -37,25 +29,32 @@ const readJSON = (f: string) => JSON.parse(readFileSync(new URL(`../data/${f}`, 
 const shipped = (): Catalog => applyCatalogOverrides(readJSON("catalog.json"));
 const shippedClasses = (): Record<string, ClassedWrite> => (existsSync(new URL("../data/classed-writes.json", import.meta.url)) ? readJSON("classed-writes.json") : {});
 
-test("a new write that nobody classed asks for confirmation, even with a mild description", () => {
-  const mild = { id: "events-v3__update-session", method: "PUT", description: "Update a session" };
-  assert.equal(inferActionRisk(action(mild)).requiresConfirmation, false, "its words alone gate nothing");
-  const risk = inferActionRisk(action({ ...mild, unclassed: true }));
-  assert.equal(risk.requiresConfirmation, true);
-  assert.equal(risk.level, "high");
-  assert.match(risk.notes.join(" "), /nobody has classed/i);
+test("every write of the catalogue has a class and a sentence: a new one makes this fail until somebody reads it", () => {
+  const classes = shippedClasses();
+  const missing = shipped().actions.filter((a) => a.method !== "GET" && !classes[a.id]).map((a) => `${a.id} (${a.method} ${a.path})`);
+  assert.deepEqual(missing, [], "read each on GHL's page, name it in data/classed-writes.json, then npm run build-catalog -- --reclass");
+  for (const [id, c] of Object.entries(classes)) for (const why of [c.why, ...(c.when ? [c.when.why] : [])]) assert.match(why, /^[A-Z].{10,240}\.$/, `${id}: one plain sentence`);
+});
+
+test("a write that nobody classed asks, marked or not, whatever its words say", () => {
+  for (const method of ["POST", "PUT", "PATCH", "DELETE"]) for (const mark of [{ unclassed: true as const }, {}]) {
+    const risk = inferActionRisk(action({ id: "events-v3__update-session", method, description: "Update a session", ...mark }));
+    assert.deepEqual([risk.requiresConfirmation, risk.level], [true, "high"], method);
+    assert.match(risk.notes[0], /^Nobody has read yet/);
+  }
+  assert.equal(inferActionRisk(action({ id: "events-v3__get-session", method: "GET", description: "Send, publish, delete" })).requiresConfirmation, false, "a GET is a read");
 });
 
 test("a search sent as POST is no exception until it is classed", () => {
   const search = action({ id: "events-v3__search-sessions", method: "POST", description: "Search sessions", unclassed: true });
   assert.equal(inferActionRisk(search).requiresConfirmation, true);
-  const [read] = classWrites([search], { [search.id]: classed({ class: "read", confirm: false }) }, new Set());
+  const [read] = classWrites([search], { [search.id]: classed({ class: "read", confirm: false }) });
   assert.equal(read.unclassed, undefined);
   assert.equal(inferActionRisk(read).requiresConfirmation, false);
 });
 
 const open = (c: ClassedWrite["class"]) => classed({ class: c, confirm: false });
-const ruled = (a: CatalogAction, c: ClassedWrite["class"]) => classWrites([a], { [a.id]: open(c) }, new Set())[0];
+const ruled = (a: CatalogAction, c: ClassedWrite["class"]) => classWrites([a], { [a.id]: open(c) })[0];
 
 test("a POST classed as a read is a read: it never asks, whatever its description says", () => {
   const risk = inferActionRisk(ruled(action({ id: "events-v3__search", method: "POST", description: "Search. The call is refused above the limit. Send `filters`; lists each payment.", unclassed: true }), "read"));
@@ -69,7 +68,6 @@ test("the read class does not open a DELETE, a PUT or a PATCH", () => {
 
 test("an ordinary write a person cleared is not gated by its description, but still by what its method and path do", () => {
   const plain = action({ id: "contacts__update-contact", method: "PUT", path: "/contacts/{contactId}", description: "Send `null` to remove an email." });
-  assert.equal(inferActionRisk(plain).requiresConfirmation, true, "its words gate it");
   assert.deepEqual(inferActionRisk(ruled(plain, "write")).kinds, ["write"]);
   assert.equal(inferActionRisk(ruled(plain, "write")).requiresConfirmation, false);
   for (const a of [action({ id: "x__a", method: "DELETE" }), action({ id: "x__b", method: "POST", path: "/wallet/credits" }), action({ id: "x__c", method: "POST", path: "/x/{id}/publish" }),
@@ -81,7 +79,7 @@ test("a class that asks gates the write by what it does, whatever its descriptio
   const kind = { send: "external_send", money: "billing", delete: "delete" } as const;
   for (const c of ["send", "money", "delete", "access", "write"] as const) {
     const a = action({ id: `events-v3__${c}`, method: "POST", description: "Update a session", unclassed: true });
-    const [out] = classWrites([a], { [a.id]: classed({ class: c }) }, new Set());
+    const [out] = classWrites([a], { [a.id]: classed({ class: c }) });
     const risk = inferActionRisk(out);
     assert.equal(risk.requiresConfirmation, true, c);
     if (c in kind) assert.ok(risk.kinds.includes(kind[c as keyof typeof kind]), c);
@@ -90,15 +88,15 @@ test("a class that asks gates the write by what it does, whatever its descriptio
 
 test("a class can gate a GET that changes something", () => {
   const a = action({ id: "events-v3__start", method: "GET", description: "Get a thing" });
-  const [out] = classWrites([a], { [a.id]: classed({ class: "send" }) }, new Set());
+  const [out] = classWrites([a], { [a.id]: classed({ class: "send" }) });
   assert.equal(inferActionRisk(out).requiresConfirmation, true);
 });
 
 test("classing fails closed: an unknown id, or a class that has a consequence with confirm:false, is refused", () => {
   const a = action({ id: "events-v3__a", method: "POST" });
-  assert.throws(() => classWrites([a], { "events-v3__typo": classed({ class: "read", confirm: false }) }, new Set()), /events-v3__typo/);
+  assert.throws(() => classWrites([a], { "events-v3__typo": classed({ class: "read", confirm: false }) }), /events-v3__typo/);
   for (const c of ["send", "money", "delete", "access"] as const)
-    assert.throws(() => classWrites([a], { [a.id]: classed({ class: c, confirm: false }) }, new Set()), /confirm:false/, c);
+    assert.throws(() => classWrites([a], { [a.id]: classed({ class: c, confirm: false }) }), /confirm:false/, c);
 });
 
 test("an unclassed write gates its twin at the same method and path too", () => {
@@ -107,24 +105,15 @@ test("an unclassed write gates its twin at the same method and path too", () => 
   assert.equal(inferActionRisk(dated, [v3, dated]).requiresConfirmation, true);
 });
 
-test("gate-diff counts the new writes that ask, and names the ones a person let through", () => {
+test("gate-diff names the new writes that a class lets through, and those nobody has read", () => {
   const cat = (actions: CatalogAction[]): Catalog => ({ generatedAt: "", baseUrl: "", totalActions: actions.length, categories: [], actions });
   const d = gateDiff(cat([]), cat([
     action({ id: "x-v3__new", method: "PUT", path: "/a", unclassed: true }),
-    action({ id: "x-v3__search", method: "POST", path: "/b" }),
+    ruled(action({ id: "x-v3__search", method: "POST", path: "/b" }), "read"),
     action({ id: "x-v3__loose", method: "POST", path: "/c" }),
-  ]), { "x-v3__search": classed({ class: "read", confirm: false }) });
-  assert.deepEqual(d.newWrites.map((w) => w.id), ["x-v3__loose"]);
-  assert.deepEqual(d.classedOpen.map((w) => w.id), ["x-v3__search"]);
+  ]));
+  assert.deepEqual(d.open.map((w) => [w.id, w.why]), [["x-v3__search", "read it"]]);
   assert.deepEqual(d.unclassed, ["x-v3__new"]);
-});
-
-test("on the shipped catalogue no write is unclassed and ungated", () => {
-  const c = shipped();
-  for (const a of c.actions.filter((x) => x.unclassed)) {
-    assert.notEqual(a.method, "GET", a.id);
-    assert.equal(inferActionRisk(a, c.actions).requiresConfirmation, true, a.id);
-  }
 });
 
 test("the shipped catalogue carries every class in data/classed-writes.json, and only the pinned ids go without asking", () => {
@@ -133,20 +122,21 @@ test("the shipped catalogue carries every class in data/classed-writes.json, and
     const a = byId.get(id);
     assert.ok(a, `${id} is in the catalogue`);
     assert.equal(a.unclassed, undefined, id);
-    assert.deepEqual(a.classed, { class: w.class, confirm: w.confirm, ...(w.unless && { unless: w.unless }) }, id);
+    assert.deepEqual(a.classed, { class: w.class, confirm: w.confirm, why: w.why, ...(w.unless && { unless: w.unless }), ...(w.when && { when: w.when }) }, id);
     assert.ok(w.why && w.by && /^\d{4}-\d\d-\d\d$/.test(w.date), `${id} says why, by whom and when`);
     assert.equal(inferActionRisk(a, c.actions).requiresConfirmation, w.confirm, id);
   }
-  // Each list is the ruling itself: an id joins it only by a change here, seen in review.
   const cleared = (test: (a: CatalogAction, w: ClassedWrite) => boolean) => Object.entries(classes).filter(([id, w]) => !w.confirm && test(byId.get(id)!, w)).map(([id]) => id).sort();
-  assert.deepEqual(cleared((a, w) => w.class === "read" && a.method === "POST"), READS_SENT_AS_POST);
-  assert.deepEqual(cleared((_a, w) => w.class === "write"), ORDINARY_WRITES);
+  const routes = (test: (a: CatalogAction, w: ClassedWrite) => boolean) => [...new Set(cleared(test).map((id) => route(byId.get(id)!)))].sort();
+  assert.deepEqual(routes((a, w) => w.class === "read" && a.method === "POST"), FREE.reads);
+  assert.deepEqual(routes((_a, w) => w.class === "write" && !w.when), FREE.writes);
+  assert.deepEqual(Object.fromEntries(routes((_a, w) => Boolean(w.when)).map((r) => [r, Object.keys(classes[c.actions.find((a) => route(a) === r)!.id].when!.params)])), FREE.writesUnlessTheyCarry);
   assert.deepEqual(cleared((a, w) => w.class === "read" && a.method !== "POST"), READS_WITH_A_SIDE_EFFECT);
   for (const id of READS_WITH_A_SIDE_EFFECT) assert.match(byId.get(id)!.description, /\[Side effect: [^\]]+\]$/, id);
   for (const a of c.actions) if (a.classed) assert.ok(classes[a.id], `${a.id} has a class with no entry`);
 });
 
-test("every new write, called without confirm, sends nothing and answers confirmation_required", async () => {
+test("every write that asks, called without confirm, sends nothing and answers confirmation_required", async () => {
   const c = shipped(); const tools = new Map<string, any>(); let sent = 0;
   const realFetch = globalThis.fetch;
   globalThis.fetch = (async () => { sent++; return new Response("{}", { status: 200, headers: { "content-type": "application/json" } }); }) as typeof fetch;
@@ -156,11 +146,12 @@ test("every new write, called without confirm, sends nothing and answers confirm
       categorySummary: "", getToken: () => "pit-test", rateLimiter: { check: () => true } as never, actionTips: {},
     });
     const writes = c.actions.filter((a) => a.unclassed || a.classed?.confirm);
-    assert.ok(writes.length >= 122, String(writes.length));
+    assert.ok(writes.length >= 780, String(writes.length));
     for (const a of writes) {
       const params = Object.fromEntries(a.parameters.filter((p) => p.in === "path").map((p) => [p.name, "x1"]));
       const r = await tools.get("execute_action")({ action_id: a.id, params, result_offset: 0 });
       assert.equal(r.structuredContent.status, "confirmation_required", a.id);
+      assert.ok(r.structuredContent.note.includes(a.classed!.why), `${a.id}: the question says what the call does`);
     }
     assert.equal(sent, 0);
   } finally { globalThis.fetch = realFetch; }
@@ -203,20 +194,20 @@ test("a GET that changes a setting asks and is shown as a write", async () => {
 test("the side effect of a read stays in its description once, however often the classes are applied", () => {
   const a = action({ id: "events-v3__get", method: "GET", description: "Get a thing." });
   const entry = { [a.id]: classed({ class: "read", confirm: false, sideEffect: "starts a refresh" }) };
-  const once = classWrites([a], entry, new Set());
+  const once = classWrites([a], entry);
   assert.equal(once[0].description, "Get a thing. [Side effect: starts a refresh]");
-  const asks = classWrites([a], { [a.id]: classed({ class: "send", sideEffect: "it texts" }) }, new Set());
+  const asks = classWrites([a], { [a.id]: classed({ class: "send", sideEffect: "it texts" }) });
   assert.equal(asks[0].description, `Get a thing. [Side effect: it texts] ${ASKS_FIRST}`);
-  assert.deepEqual(classWrites(asks, { [a.id]: classed({ class: "send", sideEffect: "it texts" }) }, new Set()), asks);
-  assert.equal(classWrites(asks, {}, new Set())[0].description, "Get a thing.");
-  assert.deepEqual(classWrites(once, entry, new Set()), once);
-  assert.equal(classWrites(once, {}, new Set())[0].description, "Get a thing.");
+  assert.deepEqual(classWrites(asks, { [a.id]: classed({ class: "send", sideEffect: "it texts" }) }), asks);
+  assert.equal(classWrites(asks, {})[0].description, "Get a thing.");
+  assert.deepEqual(classWrites(once, entry), once);
+  assert.equal(classWrites(once, {})[0].description, "Get a thing.");
 });
 
 test("gate-diff lists the old writes that ask now, so that nobody finds out by accident", () => {
   const cat = (actions: CatalogAction[]): Catalog => ({ generatedAt: "", baseUrl: "", totalActions: actions.length, categories: [], actions });
-  const old = action({ id: "contacts__update", method: "PUT", description: "Update" });
-  assert.deepEqual(gateDiff(cat([old]), cat([{ ...old, description: "Send only the fields to change" }])).tightened.map((t) => t.id), [old.id]);
+  const old = ruled(action({ id: "contacts__update", method: "PUT", description: "Update" }), "write");
+  assert.deepEqual(gateDiff(cat([old]), cat([{ ...old, classed: { class: "send", confirm: true, why: "Texts them." } }])).tightened.map((t) => t.id), [old.id]);
 });
 
 test("the old voice agent writes that callers meet at once are ruled to ask", () => {
@@ -240,11 +231,13 @@ test("an appointment asks unless toNotify is exactly false, and its description 
   }
 });
 
-test("a calendar that is made or updated with a payment mode asks", () => {
+test("a calendar that is made with a payment mode asks; an update asks always and warns of the empty hours", () => {
   const c = shipped();
   for (const id of ["calendars__update-calendar", "calendars-v3__update-calendar", "calendars__create-calendar", "calendars-v3__create-calendar"]) {
     const a = c.actions.find((x) => x.id === id)!;
-    assert.equal(inferCallRisk(a, { name: "n" }, c.actions).requiresConfirmation, false, id);
+    const plain = inferCallRisk(a, { name: "n" }, c.actions);
+    assert.equal(plain.requiresConfirmation, id.endsWith("update-calendar"), id);
+    if (id.endsWith("update-calendar")) assert.match(plain.notes[0], /Opening hours that you leave out are emptied\. Send the slot fields along too/);
     for (const v of [true, false]) { const r = inferCallRisk(a, { isLivePaymentMode: v }, c.actions); assert.equal(r.requiresConfirmation, true, id); assert.ok(r.kinds.includes("billing"), id); }
   }
 });
@@ -260,4 +253,113 @@ test("old operations that start messages or make a phone agent ask, in every tre
 
 test("a list that drops what is left out is classed as a delete", () => {
   for (const id of ["events-management-v3__update-sponsor-tier", "performance-ai-v3__prompt-optimizer-replace-scenarios"]) assert.equal(shippedClasses()[id].class, "delete", id);
+});
+
+test("a call that starts or changes a live queue of social posts asks, in both trees, and says so", () => {
+  const c = shipped(); const Q = "/social-media-posting/category/queues/{queueId}";
+  const must: [string, string, Record<string, unknown>, RegExp][] = [
+    ["PUT", Q, { status: "active" }, /publishes posts by itself/], ["PUT", Q, { status: "deleted" }, /deletes a queue/], ["PUT", Q, { timeSlots: [] }, /times/], ["PUT", Q, {}, /./],
+    ["POST", `${Q}/edit/save`, { sessionId: "s" }, /STARTS to publish/], ["POST", `${Q}/edit/save`, { sessionId: "s", keepInDraft: true }, /./],
+    ["PUT", `${Q}/items/{itemId}`, { modifiedPostPayload: { summary: "x" } }, /goes out/],
+  ];
+  for (const [m, p, params, says] of must) {
+    const hits = c.actions.filter((a) => a.method === m && a.path === p);
+    assert.equal(hits.length, 2, `${m} ${p}`);
+    for (const a of hits) { const r = inferCallRisk(a, params, c.actions); assert.equal(r.requiresConfirmation, true, a.id); assert.match(r.notes[0], says, a.id); }
+  }
+});
+
+test("an ordinary write asks when the call carries more: tags, an opt-in, a price, a publish", () => {
+  const c = shipped();
+  const cases: [string, Record<string, unknown>, boolean][] = [
+    ["contacts__create-contact", { firstName: "A" }, false], ["contacts__create-contact", { firstName: "A", tags: ["vip"] }, true],
+    ["contacts-v3__update-contact", { firstName: "A" }, false], ["contacts-v3__update-contact", { tags: [] }, true], ["contacts-v3__update-contact", { tags: null }, true],
+    ["contacts-v3__update-contact", { dnd: true }, false], ["contacts-v3__update-contact", { dnd: false }, true], ["contacts-v3__update-contact", { dnd: "true" }, true],
+    ["contacts-v3__update-contact", { dndSettings: { sms: { status: "inactive" } } }, true],
+    ["contacts__add-tags", { tags: ["vip"] }, true],
+    ["opportunities__update-opportunity", { name: "n", monetaryValue: 5, assignedTo: "u" }, false], ["opportunities__update-opportunity", { pipelineStageId: "s" }, true], ["opportunities-v3__update-opportunity", { pipelineId: "p" }, true],
+    ["opportunities-v3__update-opportunity", { status: "won" }, true], ["opportunities__update-opportunity-status", { status: "won" }, true], ["opportunities__create-opportunity", { pipelineId: "p", name: "n" }, true],
+    ["opportunities__Upsert-opportunity", { id: "o", monetaryValue: 5 }, true], ["opportunities__Upsert-opportunity", { pipelineId: "p", contactId: "c" }, true],
+    ["calendars-v3__create-calendar", { googleInvitationEmails: false, isActive: false }, false], ["calendars-v3__create-calendar", { isActive: true }, true],
+    ["calendars-v3__create-service-catalog", { name: "n" }, false], ["calendars-v3__create-service-catalog", { variations: [{ payment: { amount: 5 } }] }, true], ["calendars__update-service-catalog", { variations: [] }, true],
+    ["knowledge-base__create", { question: "q", answer: "a" }, true],
+    ["ticketing-v3__create-ticket-status", { name: "n" }, false], ["ticketing-v3__create-ticket-status", { name: "n", isDefault: true }, true], ["ticketing-v3__create-ticket-priority", { isDefault: false }, false],
+    // Their pages leave something open: customers see a new category, and nobody says what happens to an address or to the people.
+    ["ticketing-v3__create-ticket-category", { name: "n" }, true], ["links__move-trigger-links-to-folder", { linkIds: ["l"] }, true], ["emails-v3__duplicate-email-campaign", {}, true],
+    ["emails__create-template", { title: "t" }, false], ["emails-v3__create-email-template", { name: "n" }, false], ["locations__create-custom-value", { name: "n" }, false], ["locations-v3__create-custom-value-v-3", { name: "n" }, false],
+    ["courses-v3__create-lesson", { title: "t" }, false], ["courses-v3__create-lesson", { title: "t", visibility: "draft" }, false], ["courses-v3__create-lesson", { title: "t", visibility: "published" }, true],
+    ["products__update-product-by-id", { name: "n" }, false], ["products__update-product-by-id", { prices: [] }, true], ["products__create-product", { availableInStore: true }, true],
+    ["invoices-v3__create-new-estimate", {}, true], ["invoices-v3__create-estimate-template", { name: "n" }, true], ["invoices__update-estimate-last-visited-at", { estimateId: "e" }, true], ["invoices__update-invoice-last-visited-at", { invoiceId: "i" }, true],
+    ["agent-studio-v3__updateAgentMetadata", { name: "n" }, false], ["agent-studio-v3__updateAgentMetadata", { status: "active" }, true],
+    ["knowledge-base-v3__discoverWebsite", { url: "u", autoTrain: true }, true], ["locations__update-tag", { color: "#fff" }, false], ["locations__update-tag", { name: "n" }, true],
+  ];
+  for (const [id, params, asks] of cases) {
+    const a = c.actions.find((x) => x.id === id); assert.ok(a, id);
+    const r = inferCallRisk(a, params, c.actions);
+    assert.equal(r.requiresConfirmation, asks, `${id} ${JSON.stringify(params)}`);
+    if (asks) assert.equal(r.notes[0], a.classed!.confirm ? a.classed!.why : a.classed!.when!.why, id);
+  }
+});
+
+test("every parameter that a class watches is one that GHL documents for the call", () => {
+  const byId = new Map(shipped().actions.map((a) => [a.id, a]));
+  for (const [id, w] of Object.entries(shippedClasses())) {
+    const a = byId.get(id)!; const known = new Set([...a.parameters.map((p) => p.name), ...Object.keys((a.requestBody?.schema?.properties ?? {}) as object)]);
+    for (const name of [...Object.keys(w.when?.params ?? {}), ...(w.unless ? [w.unless.param] : [])]) assert.ok(known.has(name), `${id}: ${name}`);
+    if (w.when) assert.ok(a.description.includes(`[Asks first when it carries: ${Object.keys(w.when.params).join(", ")}.]`), `${id}: a search shows it`);
+  }
+});
+
+test("a condition belongs to a write that does not ask by itself", () => {
+  const a = action({ id: "events-v3__a", method: "POST" }); const when = { params: { tags: [] }, class: "send" as const, why: "x" };
+  for (const c of [classed({ class: "send", when }), classed({ class: "read", confirm: false, when })]) assert.throws(() => classWrites([a], { [a.id]: c }), /when/);
+  const [out] = classWrites([a], { [a.id]: classed({ class: "write", confirm: false, sideEffect: "it texts", when }) });
+  assert.equal(out.description, "[Side effect: it texts] [Asks first when it carries: tags.]");
+  assert.equal(classWrites([out], {})[0].description, ASKS_FIRST, "and goes away with the class");
+});
+
+test("the old and the new address of one act have the same class", () => {
+  const c = shipped(); const byRoute = new Map<string, CatalogAction>();
+  for (const a of c.actions) byRoute.set(route(a), a);
+  const says = (a: CatalogAction) => JSON.stringify([a.classed!.class, a.classed!.confirm, a.classed!.unless, Object.keys(a.classed!.when?.params ?? {})]);
+  const pairs: [string, string][] = [];
+  // What GHL names as the replacement, and addresses that differ only in capitals, "-" and "_".
+  for (const a of c.actions) { const to = a.deprecated?.replacement?.match(/^(\w+) (\S+)/); if (to && a.method !== "GET") { const key = route({ method: to[1], path: to[2] }); if (byRoute.has(key)) pairs.push([route(a), key]); } }
+  const plain = new Map<string, string>();
+  for (const r of byRoute.keys()) { const k = r.replace(/[-_]/g, "").toLowerCase(); if (plain.has(k) && !r.startsWith("GET")) pairs.push([plain.get(k)!, r]); plain.set(k, r); }
+  // Addresses that GHL marks as old without naming the new one, matched by hand. SaaS: the same path behind another prefix.
+  for (const r of byRoute.keys()) if (!r.startsWith("GET") && r.includes("/saas-api/public-api/")) pairs.push([r, r.replace("/saas-api/public-api/", "/saas/")]);
+  const V2 = "/emails/public/v2/locations/{}", V3 = "/emails/locations/{}";
+  pairs.push(
+    ["POST /emails/builder", `POST ${V3}/templates`], ["PATCH /emails/builder/{}", `PATCH ${V3}/templates/{}`], ["POST /emails/builder/data", `PATCH ${V3}/templates/{}`], ["DELETE /emails/builder/{}/{}", `DELETE ${V3}/templates/{}`],
+    [`POST ${V2}/templates`, `POST ${V3}/templates`], [`PATCH ${V2}/templates/{}`, `PATCH ${V3}/templates/{}`], [`DELETE ${V2}/templates/{}`, `DELETE ${V3}/templates/{}`],
+    [`POST ${V2}/templates/import`, `POST ${V3}/templates/import`], [`POST ${V2}/templates/folders`, `POST ${V3}/templates/folders`],
+    [`POST ${V2}/campaigns/email-campaign`, `POST ${V3}/campaigns/emails`], [`PATCH ${V2}/campaigns/{}`, `PATCH ${V3}/campaigns/emails/{}`], [`DELETE ${V2}/campaigns/{}`, `DELETE ${V3}/campaigns/emails/{}`],
+    [`POST ${V2}/campaigns/{}/schedule`, `POST ${V3}/campaigns/emails/{}/schedule`],
+    ["POST /contacts/{}/notes", "POST /notes"], ["PUT /contacts/{}/notes/{}", "PUT /notes/{}"], ["DELETE /contacts/{}/notes/{}", "DELETE /notes/{}"],
+    ["POST /brand-boards", "POST /brand-boards/locations/{}/design-kits"], ["PATCH /brand-boards/{}/{}", "PATCH /brand-boards/locations/{}/design-kits/{}"], ["DELETE /brand-boards/{}/{}", "DELETE /brand-boards/locations/{}/design-kits/{}"],
+    ["POST /brand-boards/public/v1/locations/{}/voices", "POST /brand-boards/locations/{}/brand-voices"], ["PATCH /brand-boards/public/v1/locations/{}/voices/{}", "PATCH /brand-boards/locations/{}/brand-voices/{}"],
+    ["DELETE /brand-boards/public/v1/locations/{}/voices/{}", "DELETE /brand-boards/locations/{}/brand-voices/{}"], ["POST /brand-boards/public/v1/locations/{}/voices/{}/default", "POST /brand-boards/locations/{}/brand-voices/{}/default"],
+    ["POST /agent-studio/public-api/agents/{}/execute", "POST /agent-studio/agent/{}/execute"],
+    ["POST /locations/{}/customFields", "POST /custom-fields"], ["PUT /locations/{}/customFields/{}", "PUT /custom-fields/{}"], ["DELETE /locations/{}/customFields/{}", "DELETE /custom-fields/{}"],
+    ["POST /locations/{}/recurring-tasks", "POST /projects/recurring-tasks"], ["PUT /locations/{}/recurring-tasks/{}", "PUT /projects/recurring-tasks/{}"],
+    // The same act on an estimate and on an invoice.
+    ["POST /invoices/estimate/template", "POST /invoices/template"], ["PUT /invoices/estimate/template/{}", "PUT /invoices/template/{}"], ["PATCH /invoices/estimate/stats/last-visited-at", "PATCH /invoices/stats/last-visited-at"],
+    ["POST /invoices/estimate", "POST /invoices"], ["PUT /invoices/estimate/{}", "PUT /invoices/{}"],
+  );
+  assert.ok(pairs.length > 50, String(pairs.length));
+  for (const [old, now] of pairs) {
+    assert.ok(byRoute.has(old) && byRoute.has(now), `${old} / ${now} are in the catalogue`);
+    assert.equal(says(byRoute.get(old)!), says(byRoute.get(now)!), `${old} / ${now}`);
+  }
+});
+
+test("a GET whose words speak of an act is read by a person: a new one makes this fail", () => {
+  // GHL has GETs that do more than read. This finds only those that say so. Read the page: give it a class in
+  // data/classed-writes.json when it does something, or add it to the list when it only names another call.
+  const speaks = /\b(sends?|sending|notify|notifies|publish(es)?|starts?|triggers?|enroll?s?|charges?|bills?|creates?|deletes?|removes?|activates?|turns?|resets?|refresh(es)?)\b/i;
+  const words = (a: CatalogAction) => `${a.id.split("__")[1].replace(/-/g, " ")} . ${a.summary} . ${ownDescription(a.description)}`.replaceAll("Send Version: v3", "");
+  assert.match(words(action({ id: "x-v3__get-reminder", method: "GET", description: "Sends the reminder and returns it." })), speaks);
+  const found = [...new Set(shipped().actions.filter((a) => a.method === "GET" && !a.classed && speaks.test(words(a))).map(route))].sort();
+  assert.deepEqual(found, FREE.getsWhoseWordsSpeakOfAnAct);
 });

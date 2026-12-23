@@ -422,6 +422,7 @@ test("execute_action dry_run previews non-GET routing without calling fetch", as
     method: "POST",
     path: "/contacts/",
     summary: "Create Contact",
+    classed: { class: "write", confirm: false, why: "Creates a contact." },
     parameters: [
       { name: "locationId", in: "query", required: true, description: "", type: "string" },
     ],
@@ -1388,9 +1389,9 @@ const isAd = (a: CatalogAction) => /^(ad-manager|ad-publishing)/.test(a.category
 const SHIPPED = shippedActions();
 const gated = (a: CatalogAction) => requiresActionConfirmation(inferActionRisk(a, SHIPPED));
 
-test("every non-GET ad action requires confirmation, under every id", () => {
+test("every non-GET ad action requires confirmation, under every id, except the keyword ideas, a read sent as POST", () => {
   const offenders = shippedActions().filter((a) => isAd(a) && a.method !== "GET" && !gated(a)).map((a) => a.id);
-  assert.deepEqual(offenders, [], `ungated ad writes: ${offenders.join(", ")}`);
+  assert.deepEqual(offenders.sort(), ["ad-manager__google-get-keyword-ideas", "ad-publishing-v3__google-get-keyword-ideas"]);
 });
 
 test("ad GETs stay ungated", () => {
@@ -1462,14 +1463,16 @@ for (const id of CONVAI_AGENT_WRITES) {
     });
   }
 
+  // An update that leaves the mode out changes an agent that may be on: the next customer gets the new answers. A new
+  // agent without a mode is off.
   for (const [label, extra] of [["mode:\"off\"", { mode: "off" }], ["no mode", {}]] as const) {
-    test(`${id} with ${label} keeps its static classification`, async () => {
+    const asks = id.endsWith("update-agent") && !("mode" in extra);
+    test(`${id} with ${label} ${asks ? "asks, because the agent may be on" : "does not ask"}`, async () => {
       const { result, called } = await runConvai(id, extra);
-      const staticRisk = inferActionRisk(convaiAction(id), SHIPPED);
-      assert.equal(staticRisk.requiresConfirmation, false, "precondition: the static rule leaves this id ungated");
-      assert.equal(called, true, "an unarmed write should be sent without confirm");
-      assert.notEqual(result.structuredContent.status, "confirmation_required");
-      assert.deepEqual(result.structuredContent.action.risk, staticRisk);
+      assert.equal(called, !asks);
+      assert.equal(result.structuredContent.status === "confirmation_required", asks);
+      assert.equal(result.structuredContent.action.risk.requiresConfirmation, asks);
+      if (!asks) assert.deepEqual(result.structuredContent.action.risk.kinds, ["write"]);
     });
   }
 }
