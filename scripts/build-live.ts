@@ -63,7 +63,8 @@ export function classWrites(actions: CatalogAction[], classed: Record<string, Cl
   for (const [id, c] of Object.entries(classed)) {
     if (!ids.has(id)) throw new Error(`data/classed-writes.json names ${id}, which is not in the catalogue`);
     if (!c.confirm && c.class !== "read" && c.class !== "write") throw new Error(`data/classed-writes.json: ${id} is classed ${c.class} with confirm:false`);
-    if ((c.strictWith || c.per) && (c.strict || !(c.confirm || c.when))) throw new Error(`data/classed-writes.json: ${id} has "strictWith" or "per", which are for a write that asks under a light yes`);
+    if ((c.strictWith || c.strictUnless) && (c.strict || !c.confirm)) throw new Error(`data/classed-writes.json: ${id} has "strictWith" or "strictUnless", which are for a write that asks under a light yes`);
+    if (c.per && !(c.confirm || c.when)) throw new Error(`data/classed-writes.json: ${id} has "per", which is for a write that asks`);
     if (c.strict && !c.confirm) throw new Error(`data/classed-writes.json: ${id} is strict, which is for a write that asks`);
     if (c.look && !ids.has(c.look.action)) throw new Error(`data/classed-writes.json: ${id} says to look with ${c.look.action}, which is not in the catalogue`);
     if (c.when && (c.confirm || c.class !== "write")) throw new Error(`data/classed-writes.json: ${id} has "when", which is for a write that does not ask by itself`);
@@ -73,7 +74,7 @@ export function classWrites(actions: CatalogAction[], classed: Record<string, Cl
     const open = !c && a.method !== "GET";
     // Taken off first, so that applying the classes twice does not write it twice.
     a.description = [ownDescription(a.description), c?.sideEffect && `[Side effect: ${c.sideEffect}]`, c?.when && asksWhen(c.when), (c?.confirm || open) && ASKS_FIRST].filter(Boolean).join(" ");
-    if (c) return { ...a, classed: { class: c.class, confirm: c.confirm, ...(c.strict && { strict: true as const }), ...(c.strictWith && { strictWith: c.strictWith }), ...(c.per && { per: c.per }), why: c.why, ...(c.look && { look: c.look }), ...(c.unless && { unless: c.unless }), ...(c.when && { when: c.when }) } };
+    if (c) return { ...a, classed: { class: c.class, confirm: c.confirm, ...(c.strict && { strict: true as const }), ...(c.strictWith && { strictWith: c.strictWith }), ...(c.strictUnless && { strictUnless: c.strictUnless }), ...(c.per && { per: c.per }), why: c.why, ...(c.look && { look: c.look }), ...(c.unless && { unless: c.unless }), ...(c.when && { when: c.when }) } };
     return open ? { ...a, unclassed: true as const } : a;
   });
 }

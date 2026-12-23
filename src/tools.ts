@@ -5,7 +5,7 @@ import { executeAction, previewActionRequest, sentValues, WRITE_TIMEOUT_MS } fro
 import { lookFor } from "./look.js";
 import { Sends, keyHeaderOf, routeOf, strayKey, type Call, type Ticket } from "./sends.js";
 import { Zones, quote, type Adds, type Brief, type Read } from "./question.js";
-import { holds, nameQuestion } from "./name-question.js";
+import { alsoHolds, holds, nameQuestion } from "./name-question.js";
 import { campaignQuestions } from "./campaign-question.js";
 import { postQuestions } from "./post-question.js";
 import { PER_HIT, WHOLE, partAt, partNames, shorten, type Form } from "./forms.js";
@@ -668,10 +668,10 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           try { return await executeAction(a, p, apiToken, catalog.baseUrl, { ...opts, ...(timeoutMs && { timeoutMs }) }); } catch (e) { return { status: 0, data: (e as Error).message }; }
         };
         const no = unbuilt ?? question.refuse?.(values, now());
-        const said = no ? { refuse: no } : !requiresConfirmation ? null : ticket ? await question.again?.(values, read, now(), ticket.shown as Brief) ?? null : await question.ask(values, read, now());
+        const said = no ? { refuse: no } : !requiresConfirmation ? null : ticket ? await question.again?.(values, read, now(), ticket.shown as Brief) ?? null : await question.ask(values, read, now(), (id) => (selectedId ? id === selectedId : !allowed || allowed.has(id)));
         if (said && "remark" in said) remark = said.remark;
         else if (said && "noNeed" in said) { asks = false; call.reason = null; call.strict = true; if (!dry_run) ticket = sends.take(call, confirm); if (ticket) taken.push(ticket); }
-        else brief = said;
+        else brief = said as Brief | Adds | null;
         if (brief?.refuse !== undefined) {
           ticket?.giveBack();
           const structuredContent = buildExecuteStructured({ action: summarizeAction(action, risk), status: "error", ok: false, error: [brief.refuse, "Nothing was sent.", lostAt && `${lostAt} Look first: ${lookFor(action, params, catalog.actions)}.`].filter(Boolean).join(" ") });
@@ -686,11 +686,11 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           const status = dry_run ? "dry_run" : "confirmation_required";
           const lost = before?.lost;
           const note = [
-            asks && `Confirmation required before execution. ${brief?.says ?? [risk.notes[0], brief?.adds, holds(action, values)].filter(Boolean).join(" ")}`,
+            asks && `Confirmation required before execution. ${(brief?.says ? [brief.says, alsoHolds(action, values, brief.spoken ?? [])] : [risk.notes[0], brief?.adds, holds(action, values)]).filter(Boolean).join(" ")}`,
             lost && `${lostAt} ${before.key ? "It carries the same key again, so GHL gives the first result and does not do it twice." : `Look first: ${lookFor(action, params, catalog.actions)}.`}`,
             before?.done && asks && `The same call was ${did} at ${clock(before.at)}. ${before.sameKey ? "It carries the same key again, so GHL gives the first result and does nothing new. To do it once more, leave the key out." : "A yes now does it once more."}`,
-            asks && confirm && !dry_run && !lost && !brief?.changed && "confirm=true came before the question was shown for this call, so nothing was sent.",
-            asks && !call.strict && "One yes covers this command in this sub-account for 30 minutes, so name all such calls that you plan, and send confirm=true with each.",
+            asks && confirm && !dry_run && !lost && !brief?.changed && "confirm=true came before anybody can have read this question, so nothing was sent.",
+            asks && !call.strict && "One yes covers this command in this sub-account for 30 minutes, for other objects too, while the values about people, money and being live (tags too) stay the same. So name all such calls that you plan, and send confirm=true with each.",
             asks ? "Ask the user. Only after their yes, call execute_action again with the same action_id and params plus confirm=true."
               : lost ? "Only when it is not done, call execute_action again with the same action_id and params plus confirm=true."
               : "Dry run only. No request was sent to GHL.",

@@ -2,13 +2,24 @@
  "strict, apart from DELETE": [
   "PATCH /ad-publishing/linkedin/{}/status",
   "PATCH /social-media-posting/{}/csv/{}",
+  "POST /ad-publishing/facebook/ads/{}/duplicate",
   "POST /ad-publishing/facebook/ads/{}/resume",
+  "POST /ad-publishing/facebook/adsets/{}/duplicate",
   "POST /ad-publishing/facebook/adsets/{}/resume",
+  "POST /ad-publishing/facebook/campaigns/{}/duplicate",
   "POST /ad-publishing/facebook/campaigns/{}/publish",
   "POST /ad-publishing/facebook/campaigns/{}/resume",
   "POST /ad-publishing/google/ads/{}/publish",
   "POST /ad-publishing/linkedin/ads/{}/publish",
   "POST /affiliate-manager/affiliate-campaign/{}/affiliate/{}/move-campaign",
+  "POST /agent-studio/agent/versions/{}/publish",
+  "POST /agent-studio/agent/{}/execute",
+  "POST /agent-studio/managed-agents/{}/execute",
+  "POST /agent-studio/managed-agents/{}/publish",
+  "POST /agent-studio/managed-agents/{}/unpublish",
+  "POST /agent-studio/public-api/agents/{}/execute",
+  "POST /ai-builder-api/projects/{}/app-config/publish",
+  "POST /ai-builder-api/projects/{}/changes/apply",
   "POST /ai-builder-api/projects/{}/infra/promote-to-production",
   "POST /calendars/events/appointments",
   "POST /contacts/bulk/tags/update/{}",
@@ -19,6 +30,9 @@
   "POST /emails/locations/{}/campaigns/emails/{}/test",
   "POST /emails/locations/{}/templates/{}/test",
   "POST /emails/public/v2/locations/{}/campaigns/{}/schedule",
+  "POST /events-management/events/{}/attendees/{}/cancel",
+  "POST /events-management/events/{}/publish",
+  "POST /events-management/events/{}/unpublish",
   "POST /invoices/estimate/{}/send",
   "POST /invoices/schedule/{}/auto-payment",
   "POST /invoices/schedule/{}/schedule",
@@ -42,6 +56,7 @@
   "POST /saas/bulk-enable-saas/{}",
   "POST /saas/companies/{}/locations/{}/wallet-balance/complimentary-credits",
   "POST /self-healing/{}/agents/{}/expectation-generations",
+  "POST /self-healing/{}/agents/{}/recommendations/{}/apply",
   "POST /self-healing/{}/agents/{}/runs",
   "POST /social-media-posting/category/queues/{}/create/item",
   "POST /social-media-posting/category/queues/{}/edit/save",
@@ -50,7 +65,15 @@
   "POST /social-media-posting/{}/posts",
   "POST /social-media-posting/{}/posts/bulk-delete",
   "POST /social-media-posting/{}/set-accounts",
+  "POST /voice-ai/agents/{}/versions/draft/publish",
+  "POST /voice-ai/agents/{}/versions/{}/make-live",
   "POST /wallet/balance/complimentary-credits",
+  "PUT /ad-publishing/facebook/ads",
+  "PUT /ad-publishing/facebook/ads-v2",
+  "PUT /ad-publishing/facebook/adsets",
+  "PUT /ad-publishing/facebook/campaigns",
+  "PUT /ad-publishing/google/ads",
+  "PUT /ad-publishing/linkedin/ads",
   "PUT /calendars/events/appointments/{}",
   "PUT /medias/delete-files",
   "PUT /opportunities/pipelines/{}",
@@ -62,6 +85,14 @@
   "PUT /workflows/{}/status"
  ],
  "strict with a field": {
+  "POST /invoices/estimate": [
+   "sendEstimateDetails"
+  ],
+  "PUT /invoices/estimate/{}": [
+   "sendEstimateDetails"
+  ]
+ },
+ "strict unless a field is calm": {
   "POST /blogs/posts": {
    "status": [
     "DRAFT",
@@ -74,12 +105,6 @@
     "ARCHIVED"
    ]
   },
-  "POST /invoices/estimate": {
-   "sendEstimateDetails": []
-  },
-  "PUT /invoices/estimate/{}": {
-   "sendEstimateDetails": []
-  },
   "POST /payments/orders/{}/fulfillments": {
    "notifyCustomer": [
     false
@@ -87,14 +112,42 @@
   }
  },
  "a yes for one value": {
-  "POST /ad-publishing/facebook/page/{}/forms": [
-   "isDraft"
+  "PUT /ad-publishing/facebook/custom-audience/{}/member/batch": [
+   "operationType",
+   "smartlistIds"
   ],
-  "PUT /ad-publishing/google/ads": [
-   "publishingStatus"
+  "POST /ad-publishing/google/segments/offline-user-list-job": [
+   "smartListIds",
+   "userListId"
   ],
-  "PUT /ad-publishing/linkedin/ads": [
-   "publishingStatus"
+  "POST /ad-publishing/linkedin/{}/form": [
+   "state"
+  ],
+  "POST /affiliate-manager/{}/affiliates": [
+   "campaignId",
+   "tier",
+   "parentAffiliateId"
+  ],
+  "POST /affiliate-manager/{}/affiliate/{}/payout-method": [
+   "paypalEmail"
+  ],
+  "PUT /affiliate-manager/{}/affiliates/{}": [
+   "campaignId",
+   "tier",
+   "parentAffiliateId"
+  ],
+  "PUT /affiliate-manager/{}/commission/{}/status": [
+   "action"
+  ],
+  "PUT /affiliate-manager/{}/affiliate/{}/payout-method/{}": [
+   "paypalEmail"
+  ],
+  "PUT /calendars/{}/notifications/{}": [
+   "receiverType",
+   "additionalEmailIds",
+   "additionalPhoneNumbers",
+   "selectedUsers",
+   "channel"
   ],
   "POST /contacts/{}/campaigns/{}": [
    "campaignId"
@@ -102,61 +155,181 @@
   "POST /contacts/{}/workflow/{}": [
    "workflowId"
   ],
+  "POST /contacts/{}/tags": [
+   "tags"
+  ],
+  "POST /contacts": [
+   "tags"
+  ],
   "DELETE /contacts/{}/workflow/{}": [
    "workflowId"
   ],
   "DELETE /contacts/{}/campaigns/{}": [
    "campaignId"
   ],
+  "DELETE /contacts/{}/tags": [
+   "tags"
+  ],
   "PUT /contacts/{}": [
+   "tags",
    "dnd",
    "dndSettings",
    "inboundDndSettings"
   ],
   "POST /contacts/upsert": [
+   "tags",
    "dnd",
    "dndSettings",
    "inboundDndSettings"
   ],
+  "PUT /conversation-ai/agents/{}": [
+   "channels",
+   "isPrimary"
+  ],
+  "POST /courses/enrollments": [
+   "offerId"
+  ],
   "POST /courses/offers": [
-   "isLivePaymentMode"
+   "type",
+   "interval",
+   "intervalCount"
+  ],
+  "DELETE /courses/enrollments": [
+   "offerId"
   ],
   "PUT /courses/offers/{}": [
-   "isLivePaymentMode"
+   "type",
+   "interval",
+   "intervalCount"
   ],
-  "POST /invoices": [
-   "liveMode"
+  "POST /custom-menus": [
+   "showOnCompany",
+   "showOnLocation"
   ],
-  "POST /invoices/schedule": [
-   "liveMode"
+  "PUT /custom-menus/{}": [
+   "showOnCompany",
+   "showOnLocation"
   ],
-  "POST /invoices/estimate": [
-   "liveMode"
+  "POST /funnels/lookup/redirect": [
+   "target",
+   "action"
   ],
-  "PUT /invoices/estimate/{}": [
-   "liveMode"
+  "PATCH /funnels/lookup/redirect/{}": [
+   "target",
+   "action"
   ],
-  "PUT /invoices/{}": [
-   "liveMode"
+  "PATCH /locations/{}/features": [
+   "disable"
   ],
-  "PUT /invoices/schedule/{}": [
-   "liveMode"
+  "POST /opportunities": [
+   "pipelineId",
+   "pipelineStageId"
+  ],
+  "POST /opportunities/pipelines/permissions": [
+   "overrides"
+  ],
+  "PUT /opportunities/{}": [
+   "pipelineId",
+   "pipelineStageId"
+  ],
+  "PUT /opportunities/pipelines/{}/permissions": [
+   "overrides"
+  ],
+  "POST /opportunities/upsert": [
+   "pipelineId",
+   "pipelineStageId"
+  ],
+  "POST /payments/coupon": [
+   "usageLimit",
+   "limitPerCustomer"
+  ],
+  "PUT /payments/coupon": [
+   "usageLimit",
+   "limitPerCustomer"
+  ],
+  "POST /products/{}/price": [
+   "recurring"
+  ],
+  "PUT /products/{}/price/{}": [
+   "recurring"
+  ],
+  "POST /products/store/{}": [
+   "action"
+  ],
+  "PATCH /projects/folders/{}": [
+   "isPrivate",
+   "userIds"
+  ],
+  "PATCH /projects/lists/{}": [
+   "isPrivate",
+   "userIds"
+  ],
+  "PATCH /projects/spaces/{}": [
+   "isPrivate",
+   "userIds"
+  ],
+  "POST /saas/enable-saas/{}": [
+   "saasPlanId"
+  ],
+  "POST /saas/update-rebilling/{}": [
+   "product",
+   "locationIds"
+  ],
+  "PATCH /self-healing/settings": [
+   "monitoringIntervalDays"
+  ],
+  "POST /snapshots/share/link": [
+   "relationship_number"
+  ],
+  "POST /social-listening/topics/{}/alerts": [
+   "cadence"
+  ],
+  "PATCH /social-listening/topics/{}/alerts/{}": [
+   "cadence"
+  ],
+  "POST /store/shipping-carrier": [
+   "callbackUrl",
+   "services"
+  ],
+  "POST /store/shipping-zone/{}/shipping-rate": [
+   "conditionType",
+   "minCondition",
+   "maxCondition"
+  ],
+  "PUT /store/shipping-carrier/{}": [
+   "callbackUrl",
+   "services"
+  ],
+  "PUT /store/shipping-zone/{}/shipping-rate/{}": [
+   "conditionType",
+   "minCondition",
+   "maxCondition"
   ],
   "POST /users": [
-   "role",
    "type",
-   "permissions",
-   "scopes",
-   "scopesAssignedToOnly",
    "locationIds"
   ],
   "PUT /users/{}": [
-   "role",
    "type",
-   "permissions",
-   "scopes",
-   "scopesAssignedToOnly",
-   "password",
+   "locationIds"
+  ],
+  "POST /voice-ai/actions": [
+   "actionType",
+   "actionParameters"
+  ],
+  "PATCH /voice-ai/actions/{}": [
+   "actionType",
+   "actionParameters"
+  ],
+  "PUT /voice-ai/actions/{}": [
+   "actionType",
+   "actionParameters"
+  ],
+  "POST /saas-api/public-api/enable-saas/{}": [
+   "saasPlanId"
+  ],
+  "POST /saas-api/public-api/update-rebilling/{}": [
+   "product",
    "locationIds"
   ]
  },

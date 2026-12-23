@@ -125,7 +125,7 @@ test("the shipped catalogue carries every class in data/classed-writes.json, and
     const a = byId.get(id);
     assert.ok(a, `${id} is in the catalogue`);
     assert.equal(a.unclassed, undefined, id);
-    assert.deepEqual(a.classed, { class: w.class, confirm: w.confirm, ...(w.strict && { strict: true }), ...(w.strictWith && { strictWith: w.strictWith }), ...(w.per && { per: w.per }), why: w.why, ...(w.look && { look: w.look }), ...(w.unless && { unless: w.unless }), ...(w.when && { when: w.when }) }, id);
+    assert.deepEqual(a.classed, { class: w.class, confirm: w.confirm, ...(w.strict && { strict: true }), ...(w.strictWith && { strictWith: w.strictWith }), ...(w.strictUnless && { strictUnless: w.strictUnless }), ...(w.per && { per: w.per }), why: w.why, ...(w.look && { look: w.look }), ...(w.unless && { unless: w.unless }), ...(w.when && { when: w.when }) }, id);
     assert.ok(w.why && w.by && /^\d{4}-\d\d-\d\d$/.test(w.date), `${id} says why, by whom and when`);
     assert.equal(inferActionRisk(a, c.actions).requiresConfirmation, w.confirm, id);
   }

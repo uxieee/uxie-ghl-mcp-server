@@ -209,7 +209,7 @@ export function extractActions(spec: any, category: string): CatalogAction[] {
 }
 
 /** The files that decide what asks and what is refused. Their hash ties a build to its catalogue. */
-const RULE_FILES = ["src/risk.ts", "src/account-limit.ts", "src/owner-check.ts", "src/sends.ts"];
+const RULE_FILES = ["src/risk.ts", "src/account-limit.ts", "src/owner-check.ts", "src/sends.ts", "src/weighs.ts"];
 export function rulesIdOf(): string {
   const h = createHash("sha256");
   for (const f of RULE_FILES) h.update(f).update(readFileSync(fileURLToPath(new URL(`../${f}`, import.meta.url)), "utf8").replace(/\r\n/g, "\n"));

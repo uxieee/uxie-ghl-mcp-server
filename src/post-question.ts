@@ -80,7 +80,7 @@ const post = (zones: Zones, edit: boolean): Question => ({
     const { locationId, status, type } = params;
     if (status === "draft") {
       const now = obj(obj(obj((await read("social-planner-v3__get-post", { locationId, id: params.id })).data).results).post).status;
-      return now === "draft" ? { noNeed: true } : { says: `Turns ${now === "scheduled" || now === "published" || now === "in_review" ? `a post with the status ${now}` : "the post"} into a draft: it does not go out until somebody schedules it.` };
+      return now === "draft" ? { noNeed: true } : { says: `Turns ${now === "scheduled" || now === "published" || now === "in_review" ? `a post with the status ${now}` : "the post"} into a draft: it does not go out until somebody schedules it.`, spoken: ["status"] };
     }
     let to = params.accountIds as string[] | undefined, said = params.summary as string | undefined;
     // What the call does not have stays as it is stored. What it has goes out, an empty text too.
@@ -95,7 +95,7 @@ const post = (zones: Zones, edit: boolean): Question => ({
     const strictest = accounts.networks.map((n) => LIMIT[n]).filter(Boolean).sort((a, b) => a - b)[0];
     const what = `the ${type ?? "post"} ${said ? quote(said) : said === "" ? "with an empty text" : "without a text in the call"}`;
     const formats = Object.keys(DETAILS).filter((k) => obj(params[k]).type !== undefined && obj(params[k]).type !== type).map((k) => `${DETAILS[k]} as ${obj(params[k]).type}`);
-    return { says: [
+    return { spoken: ["status", "accountIds", "summary", "scheduleDate", "type", "followUpComment", "selectedBestTime", "postApprovalDetails.approvalStatus", "postApprovalDetails.approver", "communityPostDetails.notifyAllGroupMembers", ...Object.keys(DETAILS).map((k) => `${k}.type`)], says: [
       status === "in_review" ? `Asks for approval of ${what} for ${accounts.said}, planned ${when}.` : `Publishes ${what} on ${accounts.said}, ${when}.`,
       approval(params) || (status === "in_review" && "The call does not say who approves."),
       edit && "It changes a post that exists.",
@@ -113,7 +113,7 @@ const accountsOfImport: Question = {
   async ask(params, read) {
     const accounts = await named(params.accountIds as string[], params.locationId, read);
     if ("refuse" in accounts) return accounts;
-    return { says: `Chooses where every post of the import ${quote(params.fileName)} goes out: ${accounts.said}. The call names ${num(params.rowsCount as number)} rows.` };
+    return { spoken: ["accountIds", "fileName", "rowsCount"], says: `Chooses where every post of the import ${quote(params.fileName)} goes out: ${accounts.said}. The call names ${num(params.rowsCount as number)} rows.` };
   },
 };
 
@@ -139,7 +139,7 @@ const queueItem = (edit: boolean): Question => ({
     if ("refuse" in accounts) return accounts;
     // Whatever stands in directToQueue, only `false` is known to keep the post out of the live queue.
     const live = (directToQueue !== undefined && directToQueue !== false) || (edit && sessionId === undefined);
-    return { says: [`${edit ? "Changes" : "Adds"} ${summary === undefined ? "a post, without a text in the call," : `the post ${quote(summary)}`} in a queue, for ${accounts.said}.`,
+    return { spoken: ["directToQueue", "sessionId", "variations", ...["accountIds", "summary", "postApprovalDetails.approvalStatus", "postApprovalDetails.approver"].map((k) => `modifiedPostPayload.${k}`)], says: [`${edit ? "Changes" : "Adds"} ${summary === undefined ? "a post, without a text in the call," : `the post ${quote(summary)}`} in a queue, for ${accounts.said}.`,
       approval(obj(params.modifiedPostPayload)),
       variations !== undefined && `Other versions of the text in the call: ${(variations as unknown[]).map((v) => quote(obj(v).content, 60)).join(", ")}.`,
       live ? "It is in the live queue at once, and an active queue publishes it by itself." : sessionId !== undefined ? `It waits in the edit session ${quote(sessionId)} until that is saved.` : "The call names no edit session and no directToQueue, so it is not known whether the post is live at once."].filter(Boolean).join(" ") };
@@ -159,11 +159,11 @@ const queue = (zones: Zones, save: boolean): Question => ({
     const rows = obj(obj(slots?.data).results).slots;
     const next = Array.isArray(rows) ? rows.map(obj).filter((r) => r.isSkipped !== true).map((r) => moment(r.scheduledDateTime)).filter((ms): ms is number => ms !== null).sort((x, y) => x - y)[0] : undefined;
     const runs = `${newTimes ? "When the next one goes out is not known, because the times change." : next === undefined ? "When the next one goes out could not be read." : `The next one goes out on ${at(next, zone)}.`} An active queue publishes by itself, and at its end it begins again.`;
-    if (status === "draft") return { says: `Puts your changes into ${which} and keeps it as a draft.` };
-    if (save) return { says: `Puts your changes into ${which}. A draft queue starts to publish with this. ${runs}` };
+    if (status === "draft") return { spoken: ["keepInDraft"], says: `Puts your changes into ${which} and keeps it as a draft.` };
+    if (save) return { spoken: ["keepInDraft"], says: `Puts your changes into ${which}. A draft queue starts to publish with this. ${runs}` };
     const changes = [newTimes && "times", newRules && "rules"].filter(Boolean).join(" and "), also = changes ? ` The call also changes its ${changes}.` : "";
-    if (status === "active") return { says: `Starts ${which}. ${runs}${also}` };
-    return { says: status === "paused" ? `Stops ${which} until somebody starts it again.${also}` : status === "deleted" ? `Deletes ${which}.` : `Changes the ${changes || "settings"} of ${which}.` };
+    if (status === "active") return { spoken: ["status"], says: `Starts ${which}. ${runs}${also}` };
+    return { spoken: ["status"], says: status === "paused" ? `Stops ${which} until somebody starts it again.${also}` : status === "deleted" ? `Deletes ${which}.` : `Changes the ${changes || "settings"} of ${which}.` };
   },
 });
 

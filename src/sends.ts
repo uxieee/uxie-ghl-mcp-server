@@ -8,15 +8,18 @@
  * A question opens a ticket for 30 minutes and one account.
  *  - Strict (`strict` in data/classed-writes.json: sends to people, posts, charges, deletes): for exactly these parameters, one use.
  *  - Light (all others that ask): for this command and this reason, so that 50 tags cost one question.
- * It counts only for a call that arrives 2 seconds or more after the question went back. Calls that an agent sends together
- * all arrive before anybody could have read the first question, so each of them gets the question.
+ * It counts only for a call that arrives 5 seconds or more after the last question that went back, for this call or another. A call
+ * that comes earlier gets its question again, and so starts the 5 seconds again. A client may run the calls of one message one
+ * after another (Claude Code: 1.3 to 2 seconds apart, measured on 2026-12-24): twelve calls with confirm=true, or four questions
+ * and then their four confirms, take longer than 5 seconds, and still nobody has read a question. Once a light yes has counted, the
+ * calls under it wait for no other question.
  */
 import type { CatalogAction } from "./types.js";
 
 const MINUTE = 60_000;
 export const TICKET_MS = 30 * MINUTE;
 /** Nobody reads a question and says yes in less. */
-export const READ_MS = 2_000;
+export const READ_MS = 5_000;
 /** So long after a lost answer the same call asks first. */
 export const LOOK_FIRST_MS = 10 * MINUTE;
 /** GHL's pages name 24 hours for most keys, and no page names less. */
@@ -35,7 +38,7 @@ export interface Outcome { result: Answer; unknown: boolean }
 export interface Call { arrived: number; route: string; account: string; params: Params; reason: string | null; strict: boolean; keyHeader?: string; ownKey?: string }
 /** `shown` is what its question said, for a question that was read from GHL (question.ts). */
 export interface Ticket { giveBack(): void; release(): void; shown?: unknown; askedAt?: number }
-interface Past { at: number; state: "running" | "unknown" | "known"; status?: number; key?: string; params: Params; askedAt?: number; work?: Promise<Outcome>; kept?: true }
+interface Past { at: number; state: "running" | "unknown" | "known"; status?: number; key?: string; params: Params; asked?: true; work?: Promise<Outcome>; kept?: true }
 
 /** The same for a v2 id and its v3 twin, whatever they call their parameters. */
 export const routeOf = (a: Pick<CatalogAction, "method" | "path">) => `${a.method.toUpperCase()} ${pathOf(a)}`;
@@ -75,7 +78,9 @@ const HOME: Record<string, string> = { "/calendars/events/appointments": "/calen
 const NOT_SURELY_NEW = new Set(["/conversations", "/calendars/{}/notifications"]);
 
 export class Sends {
-  private readonly questions = new Map<string, { readAt: number; until: number; shown?: unknown }>();
+  private readonly questions = new Map<string, { until: number; shown?: unknown; counted?: true }>();
+  /** When the last question went back, for any call. */
+  private lastAsked = -Infinity;
   private readonly past = new Map<string, Past>();
   private readonly keys = new Map<string, { key: string; until: number }>();
   /** Which call a key went out with. */
@@ -86,25 +91,24 @@ export class Sends {
 
   constructor(private readonly now: () => number = Date.now, private readonly newKey: () => string = () => crypto.randomUUID()) {}
 
-  /** The question for this call was shown. */
+  /** The question for this call was shown, or its preview. The wait starts now, also when it was shown before. */
   ask(c: Call, shown?: unknown): void {
     this.forget();
-    const id = ticketOf(c), t = this.now(), q = this.questions.get(id), p = this.past.get(exact(c));
-    // The same words again do not start the 2 seconds anew.
-    const same = q && q.until >= t && JSON.stringify(q.shown) === JSON.stringify(shown);
-    this.questions.set(id, { readAt: same ? q.readAt : t + READ_MS, until: t + TICKET_MS, shown });
-    if (p?.state === "unknown") p.askedAt ??= t;
+    const t = this.now(), p = this.past.get(exact(c));
+    if (c.reason !== null || p?.state === "unknown") this.lastAsked = t;
+    this.questions.set(ticketOf(c), { until: t + TICKET_MS, shown });
+    if (p?.state === "unknown") p.asked = true;
   }
 
   /** May this call go out? Null means: show the question. A strict ticket is used up here; `giveBack` when nothing was sent. */
   take(c: Call, confirmed: boolean): Ticket | null {
-    const p = this.past.get(exact(c));
+    const p = this.past.get(exact(c)), read = confirmed && c.arrived >= this.lastAsked + READ_MS;
     const lost = p?.state === "unknown" && !repeats(c, p) && this.now() - p.at < LOOK_FIRST_MS;
-    if (lost && !(confirmed && p.askedAt !== undefined && c.arrived >= p.askedAt + READ_MS)) return null;
+    if (lost && !(read && p.asked)) return null;
     if (c.reason === null) return { giveBack() {}, release: this.claim(c) };
     const id = ticketOf(c), q = this.questions.get(id);
-    if (!confirmed || !q || q.until < this.now() || c.arrived < q.readAt) return null;
-    if (c.strict) this.questions.delete(id);
+    if (!confirmed || !q || q.until < this.now() || !(read || q.counted)) return null;
+    if (c.strict) this.questions.delete(id); else q.counted = true;
     return { giveBack: () => { this.questions.set(id, q); }, release: this.claim(c), shown: q.shown, askedAt: q.until - TICKET_MS };
   }
 

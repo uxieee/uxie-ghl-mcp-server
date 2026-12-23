@@ -72,6 +72,17 @@ async function count(params: Params, recipients: unknown, read: Read, timeoutMs?
 const uncounted = (why: string): Brief => ({ refuse: `Nobody knows how many people get this: ${why}.` });
 const NOBODY: Brief = { refuse: "Nobody is in this group now." };
 
+/** What the sentence says of the call. */
+const SPOKEN = ["scheduleType", "timeZone", "sendDays", "recipients", "emailMeta.subject", "emailMeta.fromName", "emailMeta.fromEmail", "emailMeta.replyToAddress", "scheduleConfig.sendAt", "scheduleConfig.batch", "scheduleConfig.resend", "abTestConfig.testType", "abTestConfig.variationCount", "abTestConfig.variations", "abTestConfig.testSize",
+  ...["rssFeedURL", "repeatAfter", "repeatAfterTime", "startAtDay", "startAtMonthDay", "firstExecutionDate"].map((k) => `rssConfig.${k}`)];
+/** Who is in the group, by the ids that the call gives: the number alone does not show that it is the wrong list. */
+function group(recipients: Params): string {
+  const { type } = recipients, ids = { contact: "contactIds", tag: "tagIds", segment: "segment", smart_list: "smartListIds", custom_segment: "conditions", all: "" }[type as string] ?? "", v = recipients[ids];
+  if (!ids) return "";
+  const said = Array.isArray(v) && v.every((x) => typeof x === "string") ? `${v.slice(0, 10).map((x) => quote(x, 60)).join(", ")}${v.length > 10 ? ` and ${num(v.length - 10)} more` : ""}` : typeof v === "string" ? quote(v, 60) : v === undefined ? "nothing" : quote(JSON.stringify(v), 300);
+  return `The group is of the kind ${String(type)}, with ${ids} ${said}.`;
+}
+
 /** After `refuse`, so each value is what its rule says. */
 function time(params: Params, zone: string | null): string {
   const type = params.scheduleType, own = params.timeZone as string, config = obj(params.scheduleConfig), rss = obj(params.rssConfig);
@@ -97,13 +108,14 @@ function schedule(zones: Zones, old: boolean): Question {
       const type = params.scheduleType, resend = type === "rss" ? {} : obj(obj(params.scheduleConfig).resend), ab = obj(params.abTestConfig);
       const faults = ["errors", "warnings"].flatMap((k) => { const v = obj(check.data)[k]; return Array.isArray(v) ? v : []; }).map((f) => [text(obj(f).message), text(obj(f).detail)].filter(Boolean).join(" ")).filter(Boolean);
       const subjects = ab.testType === "subjectLine" ? (ab.variations as unknown[]).map((v) => quote(obj(v).subject, 80)) : [];
-      return { count: n, says: [
+      return { count: n, spoken: SPOKEN, says: [
         `Sends ${quote(meta.subject)} from ${quote(meta.fromName)}, ${quote(meta.fromEmail)}, to at most ${num(n)}${typeof all === "number" ? ` of ${num(all)}` : ""} people, ${time(params, zone)}.`,
+        group(recipients), meta.replyToAddress !== undefined && `Answers go to ${quote(meta.replyToAddress)}.`,
         "What has gone out cannot be called back.",
         everybody ? "That is everybody in this account." : n === all ? "That is everybody in this account: check that the group is the right one." : typeof all === "string" && "How many people the account has could not be read.",
         type !== "immediate" && (recipients.freezeList === false ? "The list stays open: who matches it later gets the mail too." : "The list is frozen now: who matches it later does not get the mail."),
         resend.enabled === true && `A second mail goes to those who do not open the first, after ${num(resend.waitHours as number)} hours${resend.subject === undefined ? "" : `, with the subject ${quote(resend.subject)}`}.`,
-        params.abTestConfig !== undefined && `It is an A/B test with ${num(ab.variationCount as number)} versions${subjects.length ? `, with the subjects ${subjects.join(", ")}` : " of the content"}.`,
+        params.abTestConfig !== undefined && `It is an A/B test with ${num(ab.variationCount as number)} versions${typeof ab.testSize === "number" ? `, sent first to ${num(ab.testSize)} percent of the group` : ""}${subjects.length ? `, with the subjects ${subjects.join(", ")}` : " of the content"}.`,
         faults.length ? `GHL's check of the content found ${faults.length === 1 ? "1 point" : `${faults.length} points`}: ${quote(faults.join(" / "), FAULTS_MOST)}.` : !ok(check) && "GHL's check of the content could not be read.",
         old && "This is GHL's older command. emails-v3__schedule-campaign does the same and takes a key, so that a repeat does not send twice.",
       ].filter(Boolean).join(" ") };

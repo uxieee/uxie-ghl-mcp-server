@@ -23,7 +23,7 @@ async function call(mode: Mode, id: string, params: Record<string, unknown>, mor
   assert.ok(actionById.has(id), `${id} is in the catalogue`);
   const tools = new Map<string, any>(); const sent: Sent[] = [];
   registerTools({ registerTool: (n: string, _m: unknown, h: any) => tools.set(n, h) } as never, {
-    catalog, searchIndex, actionById, categorySummary: "", getToken: () => "pit-test", rateLimiter: { check: () => true } as never, actionTips: {}, now: () => (clock += 3_000), // time to read the question
+    catalog, searchIndex, actionById, categorySummary: "", getToken: () => "pit-test", rateLimiter: { check: () => true } as never, actionTips: {}, now: () => (clock += 6_000), // time to read the question
     ...(mode === "one token, limited" ? { allowedLocations: allowed } : { accounts: new AccountsRegistry(file, mode === "limited" ? allowed : undefined) }),
   });
   const real = globalThis.fetch;

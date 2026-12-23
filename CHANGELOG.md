@@ -19,12 +19,16 @@
   - One yes for one call: sending a message, a campaign, an invoice, an estimate or a document; a social post or a published blog
     post; a booking that tells the contact; a charge; deleting an object, such as a contact, an invoice or a workflow; and calls
     that change much at once. The yes holds for exactly these parameters, once, within 30 minutes.
-  - All others that ask: one yes covers the command in that sub-account for 30 minutes. 50 tags cost one question. Also here:
-    creating or changing an invoice without sending it, removing tags or followers, and deleting a folder whose content stays. A stronger act of
-    the same command is another question: another workflow, another role or a password of a user, do-not-disturb after tags, real
-    payments after test payments.
-  - The yes counts for a call that arrives 2 seconds or more after the question. Calls that an agent sends together with
-    `confirm=true` all get the question.
+  - All others that ask: one yes covers the command in that sub-account for 30 minutes, for other objects too. One tag for 50
+    contacts costs one question. Also here: creating or changing an invoice without sending it, removing tags or followers, and
+    deleting a folder whose content stays. The yes ends where a value changes that says who gets something, what it costs or
+    whether it is live: another tag, another workflow, another role or a password of a user, another price, real payments after
+    test payments. The names of the fields decide that, on every level, also for a field that GHL's page does not name.
+  - The yes counts for a call that arrives 5 seconds or more after the last question that the server showed, for this call or another. A
+    call that comes sooner gets its question again, and the 5 seconds start again. So calls that an agent sends in one message all get the
+    question, also when the client runs them one after another, unless it needs more than 5 seconds from one to the next.
+  - It cannot know whether a person said yes. An agent that takes the question, waits and confirms on its own goes through. The
+    README says what this check can and cannot do.
   - Several questions can be collected and answered with one yes of the user. They stay open side by side.
   - What the server created itself since it started, it may delete under one yes per command.
   - A restart of the server forgets every yes.
@@ -38,8 +42,12 @@
   that one.
 - **The same call twice at the same time goes out once.** While the first one is on its way, the second one waits and gets the same
   answer. This holds for every write.
-- **A question names what the call is about.** It shows the ids, names and texts of the call. Before a message, an invoice, a test
-  mail, a workflow or a Facebook campaign goes live, the server reads the name behind the id once: "GHL knows the contact as …".
+- **A question names what the call is about.** First every value about who gets it (also `emailCc`, `emailBcc`, `forward`), then
+  what it costs, then whether it is live; then ids, names, texts and times. Long texts are cut, and a password is not shown. The other
+  fields of the call are named without their values, and fields that GHL's page does not know are counted.
+  - Before a message, an appointment, an invoice, a test mail, a workflow or a Facebook campaign goes out or live, the server reads the name
+    behind the id once: "GHL knows the contact as …". When the read shows that a contact, an invoice, its schedule or a campaign belongs to
+    another sub-account than the one of the call, the call is refused, without the name. When the read fails, the question says so.
 - **Before an email campaign is scheduled, the question says how many people get it.** The server reads the number from GHL, with
   the recipients of the call, and the size of the whole account next to it: "at most 1,240 of 1,245 people". The question also names
   the sender, the time in both zones, and what GHL's own check of the content finds.

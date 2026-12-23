@@ -40,16 +40,18 @@ export function world(replies: Record<string, Reply | ((s: Sent) => Reply)> = {}
   } as never);
   const once = async (action_id: string, params: object, more: object = {}, extra: object = {}) => (await tools.get("execute_action")({ action_id, params: structuredClone(params), result_offset: 0, ...more }, extra)).structuredContent;
   const served = async <T>(work: () => Promise<T>): Promise<T> => { const real = globalThis.fetch; globalThis.fetch = fetchImpl; try { return await work(); } finally { globalThis.fetch = real; } };
-  /** One call after the other: two seconds pass before each, as when somebody reads what came back. */
-  const call = async (action_id: string, params: object, more: object = {}, extra: object = {}) => { clock.now += 2_000; return served(() => once(action_id, params, more, extra)); };
+  /** One call after the other: five seconds pass before each, as when somebody reads what came back. */
+  const call = async (action_id: string, params: object, more: object = {}, extra: object = {}) => { clock.now += 5_000; return served(() => once(action_id, params, more, extra)); };
   /** Calls that an agent sends in one message: they arrive together. */
-  const together = async (calls: [action_id: string, params: object, more?: object][]) => { clock.now += 2_000; return served(() => Promise.all(calls.map(([id, params, more]) => once(id, params, more)))); };
+  const together = async (calls: [action_id: string, params: object, more?: object][]) => { clock.now += 5_000; return served(() => Promise.all(calls.map(([id, params, more]) => once(id, params, more)))); };
+  /** Calls of one message in a client that runs them one after another, `gap` milliseconds apart. */
+  const inRow = async (gap: number, calls: [action_id: string, params: object, more?: object][]) => { const all: any[] = []; for (const [id, params, more] of calls) { clock.now += gap; all.push(await served(() => once(id, params, more))); } return all; };
   /** What an agent does with the user's yes: the question first, then the same call with confirm=true. */
   const go = async (id: string, params: object) => { const q = await call(id, params); return q.status === "confirmation_required" ? call(id, params, { confirm: true }) : q; };
   const writes = (part: string) => sent.filter((s) => s.method !== "GET" && s.path.endsWith(part));
   /** What reached GHL and changed something there: no read before a question. */
   const acts = () => sent.filter((s) => s.method !== "GET");
-  return { sent, acts, clock, call, together, go, writes, texts };
+  return { sent, acts, clock, call, together, inRow, go, writes, texts };
 }
 /** The commands whose question is read from GHL first, so that they need more than ids in a test. */
 export const READS_FIRST = /^\/emails\/.*\/campaigns\/.*\/(schedule|resume)$|^\/social-media-posting\/(\{locationId\}\/(posts(\/\{id\})?|set-accounts|csv\/\{id\})|category\/queues\/\{queueId\}(\/edit\/save|\/create\/item|\/items\/\{itemId\})?)$/;

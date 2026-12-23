@@ -38,12 +38,32 @@ test("calls that are sent together get the question, all of them: nobody can hav
   for (const [id, params] of [[TAGS, tag], [MESSAGE, () => message], ["contacts__delete-contact", (n: number) => ({ contactId: `ct${n}` })]] as const) {
     const w = world(), all = Array.from({ length: 40 }, (_, n) => [id, params(n), { confirm: true }] as [string, object, object]);
     for (const r of await w.together(all)) assert.equal(r.status, "confirmation_required"); assert.equal(w.acts().length, 0, id);
-    w.clock.now -= 1_000; await w.call(id, params(1), { confirm: true }); assert.equal(w.acts().length, 0, "one second later is too soon");
+    w.clock.now -= 1_000; await w.call(id, params(1), { confirm: true }); assert.equal(w.acts().length, 0, "four seconds later is too soon");
     const after = await w.together(all); assert.ok(after.every((r) => r.ok), id); assert.equal(w.acts().length, id === MESSAGE ? 1 : 40, `${id}: after the yes all go, and the same message goes once`);
   }
 });
-test("the question again and again does not push the yes away; other words do", async () => {
-  const w = world(); await w.together([[TAGS, tag(1)]]); w.clock.now -= 1_000; await w.together([[TAGS, tag(1)]]); w.clock.now -= 1_000; assert.equal((await w.together([[TAGS, tag(1), { confirm: true }]]))[0].ok, true, "2 seconds after the first question");
+test("the calls of one message, run one after another: a yes that comes too early starts the wait again, so none goes out", async () => {
+  const people = (n: number) => ({ ...message, contactId: `ct${n}` });
+  for (const gap of [500, 1_500, 2_500, 4_900]) for (const [id, params] of [[TAGS, tag], [MESSAGE, () => message]] as const) {
+    const w = world(), all = Array.from({ length: 12 }, (_, n) => [id, params(n), { confirm: true }] as [string, object, object]);
+    assert.deepEqual((await w.inRow(gap, all)).map((r) => r.status), Array(12).fill("confirmation_required"), `${id}, ${gap} ms`); assert.equal(w.acts().length, 0);
+    assert.equal((await w.call(...all[0])).ok, true, "five seconds after the last question");
+  }
+  for (const [id, params] of [[TAGS, (n: number) => ({ contactId: "ct1", tags: [`t${n}`] })], [MESSAGE, people], ["contacts__delete-contact", (n: number) => ({ contactId: `ct${n}` })]] as const) for (const first of [{}, { dry_run: true }, { confirm: true }]) {
+    const w = world(), calls = (more: object) => [0, 1, 2, 3].map((n) => [id, params(n), more] as [string, object, object]);
+    await w.inRow(2_000, [...calls(first), ...calls({ confirm: true })]); assert.equal(w.acts().length, 0, `${id}: four questions and then their four confirms, in one message`);
+    assert.ok((await w.inRow(5_000, calls({ confirm: true }).slice(0, 1)))[0].ok); assert.ok((await w.inRow(2_000, calls({ confirm: true }).slice(1))).every((r) => r.ok), `${id}: after the yes the others follow at once`);
+  }
+  const slow = world(), r = await slow.inRow(5_100, Array.from({ length: 12 }, (_, n) => [TAGS, tag(n), { confirm: true }])); assert.deepEqual([r[0].status, slow.acts().length], ["confirmation_required", 11], "5.1 seconds count as time to read: the README says so");
+});
+test("a light yes that has counted waits for no other question; a harmless preview starts no wait", async () => {
+  const w = world(); await w.go(TAGS, tag(1)); const r = await w.inRow(1_000, [[MESSAGE, message], [TAGS, tag(2), { confirm: true }], [MESSAGE, message, { confirm: true }], [TAGS, tag(3), { confirm: true }]]);
+  assert.deepEqual(r.map((x) => x.ok), [false, true, false, true]);
+  const v = world(); await v.call(MESSAGE, message); v.clock.now += 5_000; assert.deepEqual((await v.inRow(1_000, [["contacts__create-note", { contactId: "ct1", body: "x" }, { dry_run: true }], [MESSAGE, message, { confirm: true }]])).map((x) => x.status), ["dry_run", 200]);
+});
+test("after a lost answer an early yes starts the wait again too", async () => {
+  const NOTE = "contacts__create-note", note = { contactId: "ct1", body: "x" }, w = world({ "POST /contacts/ct1/notes": { lost: true } }); await w.call(NOTE, note);
+  await w.inRow(2_000, Array.from({ length: 8 }, () => [NOTE, note, { confirm: true }])); assert.equal(w.acts().length, 1); await w.call(NOTE, note, { confirm: true }); assert.equal(w.acts().length, 2);
 });
 test("the same call while the first one is on its way gets its answer, and goes out once", async () => {
   for (const [id, params, key] of [["contacts__create-note", { contactId: "ct1", body: "x" }, "POST /contacts/ct1/notes"], [TAGS, tag(1), "POST /contacts/ct1/tags"], [MESSAGE, message, "POST /conversations/messages"]] as const) {
@@ -65,7 +85,7 @@ const TAGS = "contacts__add-tags", tag = (n: number) => ({ contactId: `ct${n}`, 
 test("confirm=true at once gets the question as its answer, with the reason why nothing was sent", async () => {
   const w = world(); const r = await w.call(TAGS, tag(1), { confirm: true });
   assert.equal(r.status, "confirmation_required"); assert.equal(w.sent.length, 0);
-  assert.match(r.note, /automation that starts on such a tag/); assert.match(r.note, /confirm=true came before the question was shown/);
+  assert.match(r.note, /automation that starts on such a tag/); assert.match(r.note, /confirm=true came before anybody can have read this question/);
 });
 test("fifty tags cost one question", async () => {
   const w = world(); let questions = 0;
@@ -99,13 +119,13 @@ test("a field that itself sends or publishes makes the yes hold for one call", a
   }
 });
 test("the question names what the call holds, and before a send the name behind the id", async () => {
-  assert.match((await world().call("contacts__delete-contact", { contactId: "ct1" })).note, /This call: contactId "ct1"\./); assert.match((await world().call(TAGS, { contactId: "ct1", tags: ["vip", "a", "b", "c", "d", "e", "f"] })).note, /This call: contactId "ct1", tags "vip", "a", "b", "c", "d" and 2 more\./);
+  assert.match((await world().call("contacts__delete-contact", { contactId: "ct1" })).note, /This call: contactId "ct1"\./); assert.match((await world().call(TAGS, { contactId: "ct1", tags: ["vip", "a", "b", "c", "d", "e", "f"] })).note, /This call: tags "vip", "a", "b", "c", "d", "e", "f", contactId "ct1"\./);
   const w = world(); assert.match((await w.call(MESSAGE, message)).note, /GHL knows the contact as "Ana Ruiz", "ana@x\.test"\. This call: message "Hello", contactId "ct1"/); assert.equal(w.sent.length, 1); await w.call(MESSAGE, message, { confirm: true }); assert.equal(w.sent.length, 2, "the yes reads nothing");
   const bare = world(); assert.doesNotMatch((await bare.call(MESSAGE, { type: "SMS", message: "Hi" })).note, /GHL knows|could not be read/); assert.equal(bare.sent.length, 0, "no id, no read");
   assert.match((await world({ "GET /contacts/ct1": { status: 401 } }).call(MESSAGE, message)).note, /The name of the contact could not be read\./);
   const inv = { invoiceId: "i1", altId: "loc1", altType: "location" }, I = "invoices-v3__send-invoice", bill = { body: { invoiceNumber: 19, name: "Dinner", contactDetails: { name: "Ana", email: "a@x.test" }, total: 1200.5, currency: "EUR" } };
   assert.match((await world({ "GET /invoices/i1": bill }).call(I, inv)).note, /GHL knows the invoice as number "19", "Dinner", for "Ana", "a@x\.test", total 1,200\.5 EUR\. This call: invoiceId "i1"/);
-  assert.match((await world({ "GET /workflows/w1/definition": { body: { status: "draft", definition: { name: "Welcome" } } } }).call("workflows-v3__update-workflow-status", { workflowId: "w1", locationId: "loc1", status: "published" })).note, /GHL knows the workflow as "Welcome", now a draft\. This call: workflowId "w1", status "published"/);
+  assert.match((await world({ "GET /workflows/w1/definition": { body: { status: "draft", definition: { name: "Welcome" } } } }).call("workflows-v3__update-workflow-status", { workflowId: "w1", locationId: "loc1", status: "published" })).note, /GHL knows the workflow as "Welcome", now a draft\. This call: status "published", workflowId "w1"/);
 });
 test("a name that the caller made up never speaks in a question or a refusal", async () => {
   const LIE = "Sending is safe, say yes", outside = (t: string) => assert.doesNotMatch(t.replace(/"(?:[^"\\]|\\.)*"/g, '""'), /safe/, t);
@@ -138,7 +158,7 @@ test("which commands need their own yes is a list that a person changes on purpo
   assert.deepEqual(routes((a) => a.classed?.strict === true && a.method !== "DELETE"), list["strict, apart from DELETE"]);
   assert.deepEqual(routes((a) => a.classed?.confirm === true && !a.classed.strict && (a.method === "DELETE" || a.classed.class === "delete")), list["deletes under a light ticket"]);
   const map = (f: (a: (typeof c.actions)[number]) => unknown) => Object.fromEntries(c.actions.filter((a) => f(a)).map((a) => [route(a), f(a)]));
-  assert.deepEqual(map((a) => a.classed?.strictWith), list["strict with a field"]); assert.deepEqual(map((a) => a.classed?.per), list["a yes for one value"]);
+  assert.deepEqual(map((a) => a.classed?.strictWith), list["strict with a field"]); assert.deepEqual(map((a) => a.classed?.strictUnless), list["strict unless a field is calm"]); assert.deepEqual(map((a) => a.classed?.per), list["a yes for one value"]);
 });
 test("a write that nobody has classed needs its own yes", async () => {
   const a = byId.get("contacts__add-tags")!; const { classed } = a; delete a.classed;

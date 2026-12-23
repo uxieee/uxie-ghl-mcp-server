@@ -13,17 +13,19 @@ export type Params = Record<string, unknown>;
 /** One read of GHL. It never throws; status 0 means that no answer came. */
 export type Read = (actionId: string, params: Params, timeoutMs?: number) => Promise<Answer>;
 /** What the question says, and what the confirmed call is measured against; or why the call is refused. */
-export type Brief = { says: string; count?: number; changed?: true; refuse?: undefined; adds?: undefined } | { refuse: string; says?: undefined; changed?: undefined; adds?: undefined };
+export type Brief = { says: string; /** What of the call the sentence has said, by place: `emailMeta.subject`. The rest is named behind it. */ spoken?: string[]; count?: number; changed?: true; refuse?: undefined; adds?: undefined } | { refuse: string; says?: undefined; spoken?: undefined; changed?: undefined; adds?: undefined };
 /** What a read adds to the sentence of the command. */
-export type Adds = { adds: string; says?: undefined; changed?: undefined; refuse?: undefined };
+export type Adds = { adds: string; says?: undefined; spoken?: undefined; changed?: undefined; refuse?: undefined };
 /** The read shows that the call does nothing that needs a yes. */
 export type NoNeed = { noNeed: true; refuse?: undefined };
 /** After the yes, when no new question is needed: what the answer to the send must say all the same. */
 export type GoOn = { remark: string; refuse?: undefined };
+/** Whether an account that a read names is the one of this call. Without a choice and without a limit every one is. */
+export type Ours = (accountId: string) => boolean;
 export interface Question {
   /** From the call alone, for every call of this command, also for one that does not ask. */
   refuse?(params: Params, now: number): string | null;
-  ask(params: Params, read: Read, now: number): Promise<Brief | Adds | NoNeed>;
+  ask(params: Params, read: Read, now: number, ours: Ours): Promise<Brief | Adds | NoNeed>;
   /** After the yes: a new question when the world has changed since, a refusal, a remark, or null to go on. */
   again?(params: Params, read: Read, now: number, shown: Brief): Promise<Brief | GoOn | null>;
 }

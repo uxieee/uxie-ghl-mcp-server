@@ -19,7 +19,7 @@ for (const entry of [join(root, "src", "stdio.ts"), ...(existsSync(built) && exi
     const send = (calls: [string, object][]) => Promise.all(calls.map(async ([action_id, params]) => ((await client.callTool({ name: "execute_action", arguments: { action_id, params, confirm: true } })) as any).structuredContent.status));
     const tags = Array.from({ length: 40 }, (_, n): [string, object] => ["contacts__add-tags", { contactId: `ct${n}`, tags: ["vip"] }]), message = Array.from({ length: 4 }, (): [string, object] => ["conversations-v3__send-a-new-message", { type: "SMS", contactId: "ct1", message: "Hi" }]);
     assert.deepEqual(new Set(await send([...tags, ...message])), new Set(["confirmation_required"])); assert.deepEqual(sent(), []);
-    await wait(2_600); assert.deepEqual(new Set(await send([...tags, ...message])), new Set([200]));
+    await wait(5_600); assert.deepEqual(new Set(await send([...tags, ...message])), new Set([200]));
     assert.equal(sent().filter((l) => l.endsWith("/tags")).length, 40); assert.equal(sent().filter((l) => l.endsWith("/messages")).length, 1, "the same message goes once, for all four");
   } finally { await client.close(); rmSync(dir, { recursive: true, force: true }); }
 });

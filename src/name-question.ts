@@ -1,42 +1,76 @@
 /**
  * Whom and what a call is about. "Sends the invoice to the customer" names no invoice and no customer, so nobody can see that it is
- * the wrong one. The question names what the call itself holds; before a send that one yes covers, it reads the name from GHL once.
+ * the wrong one. The question shows, in this order: what changes who gets it, what it costs or whether it is live (weighs.ts), all of
+ * it; what tells one object or person from another; and the names of everything else in the call. Before a send that one yes
+ * covers, the server reads the name behind the id from GHL once.
  */
 import type { CatalogAction } from "./types.js";
-import { num, obj, ok, quote, type Params, type Question, type Read } from "./question.js";
+import { num, obj, ok, quote, type Brief, type Ours, type Params, type Question, type Read } from "./question.js";
+import { pageNames, weighedIn } from "./weighs.js";
 
-/** The fields that tell one object or person from another. Their names come from here and from GHL's page, never from the call. */
-const TELLING = ["name", "title", "firstName", "lastName", "companyName", "documentName", "subject", "message", "content", "email", "emails", "emailTo", "phone", "phoneNumber", "toNumber", "contactId", "contactIds", "invoiceNumber",
-  "amount", "complimentaryCreditsAmount", "price", "currency", "status", "action", "tags", "urlSlug", "role", "postIds", "ids", "productIds", "contacts", "filesToBeDeleted", "description"];
+/** The fields that tell one object or person from another, or are what somebody gets. */
+const TELLING = ["name", "title", "firstName", "lastName", "companyName", "documentName", "subject", "message", "html", "body", "attachments", "templateId", "email", "phone", "phoneNumber", "contactId", "contactIds", "contacts", "invoiceNumber",
+  "complimentaryCreditsAmount", "action", "tags", "urlSlug", "postIds", "ids", "productIds", "filesToBeDeleted", "url", "scheduledTimestamp", "calendarId", "startTime", "endTime", "documentId", "medium", "replyMessageId"];
 /** They say in which account, not what. */
 const PLACES = new Set(["locationId", "companyId", "altId", "altType"]);
-const MOST = 6;
+const SECRET = /password|secret|token|api_?key|credential/i;
+/** So much of the weighing values in one question; more than this is counted. */
+const MOST = 2_000;
 
-/** A value as it goes out; null when it cannot be shown in a few words. */
-function show(v: unknown): string | null {
-  if (typeof v === "string") return quote(v, 80);
-  if (typeof v === "number" || typeof v === "boolean") return String(v);
-  if (!Array.isArray(v) || !v.length || !v.every((x) => typeof x === "string" || typeof x === "number")) return null;
-  return `${v.slice(0, 5).map((x) => quote(String(x), 60)).join(", ")}${v.length > 5 ? ` and ${num(v.length - 5)} more` : ""}`;
+/** A value as it goes out, or how long it is when it is cut. */
+function show(name: string, v: unknown): string {
+  if (SECRET.test(name)) return "(given, not shown)";
+  if (typeof v === "string") return `${quote(v, 160)}${v.length > 160 ? ` (${num(v.length)} characters)` : ""}`;
+  if (Array.isArray(v) && v.length && v.every((x) => ["string", "number"].includes(typeof x))) return `${v.slice(0, 20).map((x) => quote(String(x), 80)).join(", ")}${v.length > 20 ? ` and ${num(v.length - 20)} more` : ""}`;
+  if (v && typeof v === "object") { const all = JSON.stringify(v, (k, x) => (SECRET.test(k) ? "(given, not shown)" : x)); return `${quote(all, 600)}${all.length > 600 ? ` (${num(all.length)} characters)` : ""}`; }
+  return String(v);
 }
 
-/** "This call: contactId "ct1", tags "vip"." or nothing. */
+/** What of the call the sentence of a question has not said: names for texts and forms, the value for a number or a switch. */
+function rest(action: CatalogAction, values: Params, said: Set<string>): string {
+  const known = pageNames(action), left: string[] = []; let strange = 0;
+  const add = (at: string, names: string[], v: unknown) => { if (!names.every((n) => known.has(n))) strange++; else left.push(["number", "boolean"].includes(typeof v) && !SECRET.test(at) ? `${at} ${String(v)}` : at); };
+  for (const [name, v] of Object.entries(values)) {
+    if (PLACES.has(name) || said.has(name)) continue;
+    const inside = [...said].some((s) => s.startsWith(`${name}.`) || s.startsWith(`${name}[`));
+    if (inside && v && typeof v === "object" && !Array.isArray(v)) { for (const [k, x] of Object.entries(v)) if (!said.has(`${name}.${k}`) && ![...said].some((s) => s.startsWith(`${name}.${k}.`) || s.startsWith(`${name}.${k}[`))) add(`${name}.${k}`, [name, k], x); }
+    else add(name, [name], v);
+  }
+  if (!left.length && !strange) return "";
+  return `Also in the call: ${[...left, ...(strange ? [`${num(strange)} ${strange === 1 ? "field" : "fields"} that GHL's page does not name`] : [])].join(", ")}.`;
+}
+
+/** The rest of a question whose own sentence has said `spoken`. */
+export function alsoHolds(action: CatalogAction, values: Params, spoken: string[]): string {
+  const path = action.parameters.filter((p) => p.in === "path" && !PLACES.has(p.name)).map((p) => p.name);
+  return [path.length ? `This call: ${path.map((name) => `${name} ${show(name, values[name])}`).join(", ")}.` : "", rest(action, values, new Set([...spoken, ...path]))].filter(Boolean).join(" ");
+}
+
 export function holds(action: CatalogAction, values: Params): string {
-  const path = action.parameters.filter((p) => p.in === "path").map((p) => p.name), form = obj(action.requestBody?.schema?.properties);
-  const known = new Set([...action.parameters.filter((p) => p.in === "query").map((p) => p.name), ...Object.keys(form)]);
-  const person = "contactDetails" in form ? obj(values.contactDetails) : {};
-  const all = [...path.filter((name) => !PLACES.has(name)), ...TELLING.filter((name) => known.has(name) && !path.includes(name))].map((name) => [name, values[name]] as const);
-  const said = [...all, ["contactDetails.name", person.name] as const, ["contactDetails.email", person.email] as const].flatMap(([name, v]) => { const s = show(v); return s === null ? [] : [`${name} ${s}`]; });
-  return said.length ? `This call: ${said.slice(0, MOST).join(", ")}${said.length > MOST ? ` and ${said.length - MOST} other fields` : ""}.` : "";
+  const known = pageNames(action), said = new Set<string>(), parts: string[] = []; let size = 0, more = 0, strange = 0;
+  for (const { at, value, named } of weighedIn(action, values)) {
+    if (PLACES.has(at)) continue;
+    const text = `${at} ${show(at, value)}`;
+    if (!named) { strange++; continue; } // counted below, never repeated
+    if (size + text.length > MOST) { more++; said.add(at); continue; }
+    size += text.length; said.add(at); parts.push(text);
+  }
+  if (more) parts.push(`${num(more)} more of this kind, in the preview`);
+  const path = action.parameters.filter((p) => p.in === "path").map((p) => p.name);
+  for (const name of [...path, ...TELLING.filter((n) => known.has(n))]) if (values[name] !== undefined && !PLACES.has(name) && !said.has(name)) { said.add(name); parts.push(`${name} ${show(name, values[name])}`); }
+  const person = obj(values.contactDetails);
+  if (known.has("contactDetails")) for (const k of ["name", "email", "phoneNo"]) if (person[k] !== undefined) { said.add(`contactDetails.${k}`); parts.push(`contactDetails.${k} ${show(k, person[k])}`); }
+  return [parts.length ? `This call: ${parts.join(", ")}.` : "", strange ? `${num(strange)} ${strange === 1 ? "value" : "values"} about who, money or being live ${strange === 1 ? "stands" : "stand"} under a name that GHL's page does not know.` : "", rest(action, values, said)].filter(Boolean).join(" ");
 }
 
-interface Named { read: string; takes: string[]; say(data: Params): (string | false | undefined)[] }
+/** `account` is the sub-account that the answer names. It has none where the read itself asks for the object inside one account. */
+interface Named { read: string; takes: string[]; account?(data: Params): unknown; say(data: Params): (string | false | undefined)[] }
 const text = (v: unknown, label = "") => (typeof v === "string" && v.trim() ? `${label}${quote(v, 80)}` : undefined);
-const contact: Named = { read: "contacts-v3__get-contact", takes: ["contactId"], say: (d) => { const c = obj(d.contact), full = [c.firstName, c.lastName].filter((x) => typeof x === "string" && x).join(" "); return ["the contact", text(c.name) ?? text(full), text(c.email), text(c.phone)]; } };
+const contact: Named = { read: "contacts-v3__get-contact", takes: ["contactId"], account: (d) => obj(d.contact).locationId, say: (d) => { const c = obj(d.contact), full = [c.firstName, c.lastName].filter((x) => typeof x === "string" && x).join(" "); return ["the contact", text(c.name) ?? text(full), text(c.email), text(c.phone)]; } };
 const money = (d: Params) => (typeof d.total === "number" ? `total ${num(d.total)}${typeof d.currency === "string" && /^[A-Z]{3}$/.test(d.currency) ? ` ${d.currency}` : ""}` : undefined);
-const invoice: Named = { read: "invoices-v3__get-invoice", takes: ["invoiceId", "altId", "altType"], say: (d) => ["the invoice", ["string", "number"].includes(typeof d.invoiceNumber) && `number ${quote(String(d.invoiceNumber), 40)}`, text(d.name), text(obj(d.contactDetails).name, "for "), text(obj(d.contactDetails).email), money(d)] };
-const plan: Named = { read: "invoices-v3__get-invoice-schedule", takes: ["scheduleId", "altId", "altType"], say: (d) => ["the invoice schedule", text(d.name), text(obj(d.contactDetails).name, "for "), text(obj(d.contactDetails).email), money(d)] };
-const advert: Named = { read: "ad-publishing-v3__fb-get-campaign", takes: ["campaignId", "locationId"], say: (d) => ["the advert campaign", text(d.name)] };
+const invoice: Named = { read: "invoices-v3__get-invoice", takes: ["invoiceId", "altId", "altType"], account: (d) => d.altId, say: (d) => ["the invoice", ["string", "number"].includes(typeof d.invoiceNumber) && `number ${quote(String(d.invoiceNumber), 40)}`, text(d.name), text(obj(d.contactDetails).name, "for "), text(obj(d.contactDetails).email), money(d)] };
+const plan: Named = { read: "invoices-v3__get-invoice-schedule", takes: ["scheduleId", "altId", "altType"], account: (d) => d.altId, say: (d) => ["the invoice schedule", text(d.name), text(obj(d.contactDetails).name, "for "), text(obj(d.contactDetails).email), money(d)] };
+const advert: Named = { read: "ad-publishing-v3__fb-get-campaign", takes: ["campaignId", "locationId"], account: (d) => d.locationId, say: (d) => ["the advert campaign", text(d.name)] };
 const NAMED: Record<string, Named> = {
   "POST /conversations/messages": contact, "POST /calendars/events/appointments": contact,
   "POST /invoices/{invoiceId}/send": invoice, "POST /invoices/schedule/{scheduleId}/schedule": plan, "POST /invoices/schedule/{scheduleId}/auto-payment": plan,
@@ -49,10 +83,15 @@ const NAMED: Record<string, Named> = {
 /** For a strict send: the name behind the id, from one read. The yes needs no read. */
 export function nameQuestion(action: CatalogAction): Question | undefined {
   const n = NAMED[`${action.method} ${action.path}`];
-  return n && { async ask(params: Params, read: Read) {
+  return n && { async ask(params: Params, read: Read, _now: number, ours: Ours): Promise<Brief | { adds: string }> {
     if (n.takes.some((k) => params[k] === undefined)) return { adds: "" }; // the call does not hold what the read needs
     const a = await read(n.read, Object.fromEntries(n.takes.map((k) => [k, params[k]])));
     const [what, ...said] = ok(a) ? n.say(obj(a.data)) : n.say({}), names = ok(a) ? said.filter(Boolean) : [];
+    if (ok(a) && n.account) {
+      const account = n.account(obj(a.data));
+      if (typeof account === "string" && !ours(account)) return { refuse: `${String(what).replace(/^t/, "T")} belongs to another sub-account than the one of this call.` };
+      if (typeof account !== "string" && !ours("")) return { adds: `GHL does not say to which sub-account ${what} belongs, so its name is not shown here.` };
+    }
     return { adds: names.length ? `GHL knows ${what} as ${names.join(", ")}.` : `The name of ${what} could not be read.` };
   } };
 }

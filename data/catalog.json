@@ -244,6 +244,10 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "operationType",
+          "smartlistIds"
+        ],
         "why": "Adds or removes many contacts of a Facebook advert audience; their details go to Meta."
       }
     },
@@ -784,9 +788,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "isDraft"
-        ],
         "why": "Publishes a lead form to Facebook, unless `isDraft` is true."
       }
     },
@@ -1151,6 +1152,7 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "strict": true,
         "why": "Copies a Facebook advert; a copy that runs spends money.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -1202,6 +1204,7 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "strict": true,
         "why": "Copies a Facebook ad set with its budget; a copy that runs spends money.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -1253,6 +1256,7 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "strict": true,
         "why": "Copies a Facebook campaign with its budget; a copy that runs spends money.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -2994,6 +2998,7 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "strict": true,
         "why": "Creates or changes a Facebook advert, also one that is running.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -3490,6 +3495,7 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "strict": true,
         "why": "Creates or changes a Facebook ad set: its budget, times and audience.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -3648,6 +3654,7 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "strict": true,
         "why": "Creates or changes a Facebook campaign, also one that is running.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -3826,6 +3833,10 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "smartListIds",
+          "userListId"
+        ],
         "why": "Uploads people's details to a Google advert list."
       }
     },
@@ -7290,9 +7301,7 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "publishingStatus"
-        ],
+        "strict": true,
         "why": "Creates or changes a whole Google campaign, its budget included."
       }
     },
@@ -8621,6 +8630,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "state"
+        ],
         "why": "Creates a lead form in the LinkedIn advert account."
       }
     },
@@ -9909,9 +9921,7 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "publishingStatus"
-        ],
+        "strict": true,
         "why": "Creates or changes a LinkedIn campaign, its budget included."
       }
     },
@@ -10048,6 +10058,11 @@
       "classed": {
         "class": "write",
         "confirm": true,
+        "per": [
+          "campaignId",
+          "tier",
+          "parentAffiliateId"
+        ],
         "why": "Creates an affiliate, or changes the one with the same email. The page does not say whether they get an email."
       }
     },
@@ -10531,6 +10546,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "paypalEmail"
+        ],
         "why": "Stores where an affiliate is paid: a PayPal address or a bank account."
       }
     },
@@ -11605,6 +11623,11 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "per": [
+          "campaignId",
+          "tier",
+          "parentAffiliateId"
+        ],
         "why": "Replaces the whole affiliate: a field you leave out is cleared."
       }
     },
@@ -11889,6 +11912,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "action"
+        ],
         "why": "Changes a commission and its payout, for example to approved or paid.",
         "look": {
           "action": "affiliate-manager-v3__list-commissions",
@@ -12114,6 +12140,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "paypalEmail"
+        ],
         "why": "Changes the account to which an affiliate is paid."
       }
     },
@@ -12524,6 +12553,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strict": true,
         "why": "Runs a live agent: it can act on contacts and use paid AI."
       }
     },
@@ -12637,6 +12667,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strict": true,
         "why": "Runs a live agent: it can act on contacts and use paid AI."
       }
     },
@@ -12720,6 +12751,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strict": true,
         "why": "Runs a live Managed Agent for one turn: it can act on contacts and use paid AI."
       }
     },
@@ -13065,6 +13097,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strict": true,
         "why": "Puts a draft version of an agent live."
       }
     },
@@ -13116,6 +13149,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strict": true,
         "why": "Puts the agent live: its triggers and reply channels start to act on contacts."
       }
     },
@@ -13272,6 +13306,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strict": true,
         "why": "Takes a live agent down: its triggers stop and scheduled runs are cancelled."
       }
     },
@@ -14118,7 +14153,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strictWith": {
+        "strictUnless": {
           "status": [
             "DRAFT",
             "ARCHIVED"
@@ -14585,7 +14620,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strictWith": {
+        "strictUnless": {
           "status": [
             "DRAFT",
             "ARCHIVED"
@@ -20913,6 +20948,13 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "receiverType",
+          "additionalEmailIds",
+          "additionalPhoneNumbers",
+          "selectedUsers",
+          "channel"
+        ],
         "why": "Changes a message that the calendar sends by itself, or switches it on or off."
       }
     },
@@ -24802,6 +24844,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strict": true,
         "why": "Carries out the planned change in the app and in the sub-account."
       }
     },
@@ -25869,6 +25912,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strict": true,
         "why": "Publishes the app's settings and screens to the people who have it installed."
       }
     },
@@ -26581,6 +26625,9 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "tags"
+        ],
         "why": "Adds tags. Every published automation that starts on such a tag starts at once and can text or email the contact."
       }
     },
@@ -27519,6 +27566,9 @@
       "classed": {
         "class": "write",
         "confirm": false,
+        "per": [
+          "tags"
+        ],
         "why": "Creates a contact.",
         "look": {
           "action": "contacts-v3__get-duplicate-contact",
@@ -28306,6 +28356,9 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "per": [
+          "tags"
+        ],
         "why": "Removes tags; lists and automations that use them then treat the contact differently."
       }
     },
@@ -29404,6 +29457,7 @@
         "class": "write",
         "confirm": false,
         "per": [
+          "tags",
           "dnd",
           "dndSettings",
           "inboundDndSettings"
@@ -30368,6 +30422,7 @@
         "class": "send",
         "confirm": true,
         "per": [
+          "tags",
           "dnd",
           "dndSettings",
           "inboundDndSettings"
@@ -33183,6 +33238,10 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "channels",
+          "isPrimary"
+        ],
         "why": "Changes a chat agent. If it is on, the next customer gets the new answers.",
         "unless": {
           "param": "mode",
@@ -37271,6 +37330,9 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "offerId"
+        ],
         "why": "Gives a contact access to a paid or free offer; automations can start on it.",
         "look": {
           "action": "courses-v3__list-enrollments",
@@ -37697,7 +37759,9 @@
         "class": "money",
         "confirm": true,
         "per": [
-          "isLivePaymentMode"
+          "type",
+          "interval",
+          "intervalCount"
         ],
         "why": "Creates an offer that sells courses at a price, or gives them away."
       }
@@ -37871,6 +37935,9 @@
       "classed": {
         "class": "access",
         "confirm": true,
+        "per": [
+          "offerId"
+        ],
         "why": "Takes a member's access to an offer away, and to every course in it.",
         "look": {
           "action": "courses-v3__list-enrollments",
@@ -39859,7 +39926,9 @@
         "class": "money",
         "confirm": true,
         "per": [
-          "isLivePaymentMode"
+          "type",
+          "interval",
+          "intervalCount"
         ],
         "why": "Changes an offer: its price, or what buyers get."
       }
@@ -40669,6 +40738,10 @@
       "classed": {
         "class": "write",
         "confirm": true,
+        "per": [
+          "showOnCompany",
+          "showOnLocation"
+        ],
         "why": "Shows a menu link in other sub-accounts, all of them with `showToAllLocations`."
       }
     },
@@ -40899,6 +40972,10 @@
       "classed": {
         "class": "write",
         "confirm": true,
+        "per": [
+          "showOnCompany",
+          "showOnLocation"
+        ],
         "why": "Shows a menu link in other sub-accounts, all of them with `showToAllLocations`."
       }
     },
@@ -46349,6 +46426,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strict": true,
         "why": "Cancels every seat of the registration, stops its QR passes and notifies the buyer."
       }
     },
@@ -48694,6 +48772,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strict": true,
         "why": "Opens the event page and registration to the public."
       }
     },
@@ -48729,6 +48808,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strict": true,
         "why": "Takes a public event back to draft."
       }
     },
@@ -50137,6 +50217,10 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "target",
+          "action"
+        ],
         "why": "Sends visitors of a public address to another page at once.",
         "look": {
           "action": "funnels-v3__fetch-redirects-list",
@@ -50435,6 +50519,10 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "target",
+          "action"
+        ],
         "why": "Changes where visitors of a public address are sent, at once.",
         "look": {
           "action": "funnels-v3__fetch-redirects-list",
@@ -51759,9 +51847,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "liveMode"
-        ],
         "why": "Creates an invoice for a customer."
       }
     },
@@ -52579,9 +52664,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "liveMode"
-        ],
         "why": "Creates invoices that repeat for a customer."
       }
     },
@@ -53940,11 +54022,8 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strictWith": {
-          "sendEstimateDetails": []
-        },
-        "per": [
-          "liveMode"
+        "strictWith": [
+          "sendEstimateDetails"
         ],
         "why": "Creates an offer with prices for a customer. With `sendEstimateDetails` it goes to them at once; with `autoInvoice` an accepted one becomes an invoice.",
         "look": {
@@ -57190,11 +57269,8 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strictWith": {
-          "sendEstimateDetails": []
-        },
-        "per": [
-          "liveMode"
+        "strictWith": [
+          "sendEstimateDetails"
         ],
         "why": "Changes an offer with prices, also one that the customer has. With `sendEstimateDetails` it goes to them at once.",
         "look": {
@@ -58219,9 +58295,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "liveMode"
-        ],
         "why": "Changes an invoice: what the customer has to pay."
       }
     },
@@ -59082,9 +59155,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "liveMode"
-        ],
         "why": "Changes repeating invoices of a customer."
       }
     },
@@ -62810,6 +62880,9 @@
       "classed": {
         "class": "access",
         "confirm": true,
+        "per": [
+          "disable"
+        ],
         "why": "Switches features of the sub-account on or off."
       }
     },
@@ -66721,6 +66794,10 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "pipelineId",
+          "pipelineStageId"
+        ],
         "why": "Puts an opportunity in a stage of a pipeline. A published automation that starts on it starts at once and can message the contact.",
         "look": {
           "action": "opportunities-v3__search-opportunity",
@@ -66925,6 +67002,9 @@
       "classed": {
         "class": "access",
         "confirm": true,
+        "per": [
+          "overrides"
+        ],
         "why": "Sets which users can see and edit a pipeline."
       }
     },
@@ -68735,6 +68815,10 @@
       "classed": {
         "class": "write",
         "confirm": false,
+        "per": [
+          "pipelineId",
+          "pipelineStageId"
+        ],
         "why": "Changes an opportunity.",
         "when": {
           "params": {
@@ -69009,6 +69093,9 @@
       "classed": {
         "class": "access",
         "confirm": true,
+        "per": [
+          "overrides"
+        ],
         "why": "Changes which users can see and edit a pipeline."
       }
     },
@@ -69448,6 +69535,10 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "pipelineId",
+          "pipelineStageId"
+        ],
         "why": "Creates an opportunity, or changes the one that exists. A published automation that starts on it starts at once and can message the contact. Leave status and stage out when they do not change.",
         "look": {
           "action": "opportunities-v3__search-opportunity",
@@ -69712,6 +69803,10 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "usageLimit",
+          "limitPerCustomer"
+        ],
         "why": "Creates a discount that customers can use."
       }
     },
@@ -69980,7 +70075,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strictWith": {
+        "strictUnless": {
           "notifyCustomer": [
             false
           ]
@@ -71197,6 +71292,10 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "usageLimit",
+          "limitPerCustomer"
+        ],
         "why": "Changes a discount that customers can use."
       }
     },
@@ -73003,6 +73102,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "recurring"
+        ],
         "why": "Adds a price that buyers can pay."
       }
     },
@@ -74606,6 +74708,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "recurring"
+        ],
         "why": "Changes the price that buyers pay."
       }
     },
@@ -75189,6 +75294,9 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "action"
+        ],
         "why": "Puts products in the public store or takes them out."
       }
     },
@@ -77447,6 +77555,10 @@
       "classed": {
         "class": "access",
         "confirm": true,
+        "per": [
+          "isPrivate",
+          "userIds"
+        ],
         "why": "Changes a folder and who can see it."
       }
     },
@@ -77534,6 +77646,10 @@
       "classed": {
         "class": "access",
         "confirm": true,
+        "per": [
+          "isPrivate",
+          "userIds"
+        ],
         "why": "Changes a list and who can see it."
       }
     },
@@ -77793,6 +77909,10 @@
       "classed": {
         "class": "access",
         "confirm": true,
+        "per": [
+          "isPrivate",
+          "userIds"
+        ],
         "why": "Changes a space and who can see it."
       }
     },
@@ -79189,6 +79309,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "saasPlanId"
+        ],
         "why": "Puts the sub-account on a paid plan.",
         "look": {
           "action": "saas-v3__get-location-subscription",
@@ -79912,6 +80035,10 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "product",
+          "locationIds"
+        ],
         "why": "Changes the prices at which the agency bills many sub-accounts again."
       }
     },
@@ -79991,6 +80118,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strict": true,
         "why": "Replaces the live prompt of an agent that talks to customers."
       }
     },
@@ -80879,6 +81007,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "monitoringIntervalDays"
+        ],
         "why": "Sets the monthly AI budget and schedule for every agent of the sub-account."
       }
     },
@@ -80944,6 +81075,9 @@
       "classed": {
         "class": "access",
         "confirm": true,
+        "per": [
+          "relationship_number"
+        ],
         "why": "Makes a link with which another agency or sub-account can load the snapshot."
       }
     },
@@ -81388,6 +81522,9 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "cadence"
+        ],
         "why": "Emails a digest to the listed addresses every day or week."
       }
     },
@@ -82548,6 +82685,9 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "cadence"
+        ],
         "why": "Changes who gets the emails, or starts them again."
       }
     },
@@ -90228,6 +90368,10 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "callbackUrl",
+          "services"
+        ],
         "why": "Adds a carrier whose address answers with the shipping price that buyers pay."
       }
     },
@@ -90362,6 +90506,11 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "conditionType",
+          "minCondition",
+          "maxCondition"
+        ],
         "why": "Adds a shipping price that buyers pay."
       }
     },
@@ -94910,6 +95059,10 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "callbackUrl",
+          "services"
+        ],
         "why": "Changes a carrier whose address answers with the shipping price that buyers pay."
       }
     },
@@ -95040,6 +95193,11 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "conditionType",
+          "minCondition",
+          "maxCondition"
+        ],
         "why": "Changes the shipping price that buyers pay."
       }
     },
@@ -98281,11 +98439,7 @@
         "class": "access",
         "confirm": true,
         "per": [
-          "role",
           "type",
-          "permissions",
-          "scopes",
-          "scopesAssignedToOnly",
           "locationIds"
         ],
         "why": "Gives a person a sign-in with a role, permissions and the sub-accounts they may enter."
@@ -99285,12 +99439,7 @@
         "class": "access",
         "confirm": true,
         "per": [
-          "role",
           "type",
-          "permissions",
-          "scopes",
-          "scopesAssignedToOnly",
-          "password",
           "locationIds"
         ],
         "why": "Can change a person's role, permissions, password and the sub-accounts they may enter."
@@ -100220,6 +100369,10 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "actionType",
+          "actionParameters"
+        ],
         "why": "Adds what a phone agent may do on a call: transfer it, send an SMS, start a workflow."
       }
     },
@@ -102221,6 +102374,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strict": true,
         "why": "Every new call runs the chosen version from then on."
       }
     },
@@ -102310,6 +102464,10 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "actionType",
+          "actionParameters"
+        ],
         "why": "Changes what a live phone agent does, for example the number it transfers to."
       }
     },
@@ -103487,6 +103645,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strict": true,
         "why": "Every new call runs the draft from then on."
       }
     },
@@ -104422,6 +104581,10 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "actionType",
+          "actionParameters"
+        ],
         "why": "Changes what a live phone agent does, for example the number it transfers to. The same change as patch-action."
       }
     },
@@ -107083,6 +107246,10 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "operationType",
+          "smartlistIds"
+        ],
         "why": "Adds or removes many contacts of a Facebook advert audience; their details go to Meta."
       }
     },
@@ -107623,9 +107790,6 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "per": [
-          "isDraft"
-        ],
         "why": "Publishes a lead form to Facebook, unless `isDraft` is true."
       }
     },
@@ -107986,6 +108150,7 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "strict": true,
         "why": "Copies a Facebook advert; a copy that runs spends money.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -108040,6 +108205,7 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "strict": true,
         "why": "Copies a Facebook ad set with its budget; a copy that runs spends money.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -108091,6 +108257,7 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "strict": true,
         "why": "Copies a Facebook campaign with its budget; a copy that runs spends money.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -109782,6 +109949,7 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "strict": true,
         "why": "Creates or changes a Facebook advert, also one that is running.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -110278,6 +110446,7 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "strict": true,
         "why": "Creates or changes a Facebook ad set: its budget, times and audience.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -110436,6 +110605,7 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "strict": true,
         "why": "Creates or changes a Facebook campaign, also one that is running.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -110614,6 +110784,10 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "smartListIds",
+          "userListId"
+        ],
         "why": "Uploads people's details to a Google advert list."
       }
     },
@@ -114008,9 +114182,7 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "publishingStatus"
-        ],
+        "strict": true,
         "why": "Creates or changes a whole Google campaign, its budget included."
       }
     },
@@ -115332,6 +115504,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "state"
+        ],
         "why": "Creates a lead form in the LinkedIn advert account."
       }
     },
@@ -116578,9 +116753,7 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "publishingStatus"
-        ],
+        "strict": true,
         "why": "Creates or changes a LinkedIn campaign, its budget included."
       }
     },
@@ -116717,6 +116890,11 @@
       "classed": {
         "class": "write",
         "confirm": true,
+        "per": [
+          "campaignId",
+          "tier",
+          "parentAffiliateId"
+        ],
         "why": "Creates an affiliate, or changes the one with the same email. The page does not say whether they get an email."
       }
     },
@@ -117200,6 +117378,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "paypalEmail"
+        ],
         "why": "Stores where an affiliate is paid: a PayPal address or a bank account."
       }
     },
@@ -118274,6 +118455,11 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "per": [
+          "campaignId",
+          "tier",
+          "parentAffiliateId"
+        ],
         "why": "Replaces the whole affiliate: a field you leave out is cleared."
       }
     },
@@ -118558,6 +118744,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "action"
+        ],
         "why": "Changes a commission and its payout, for example to approved or paid.",
         "look": {
           "action": "affiliate-manager-v3__list-commissions",
@@ -118783,6 +118972,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "paypalEmail"
+        ],
         "why": "Changes the account to which an affiliate is paid."
       }
     },
@@ -119186,6 +119378,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strict": true,
         "why": "Runs a live agent: it can act on contacts and use paid AI."
       }
     },
@@ -119292,6 +119485,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strict": true,
         "why": "Runs a live agent: it can act on contacts and use paid AI."
       }
     },
@@ -119533,6 +119727,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "strict": true,
         "why": "Puts a draft version of an agent live."
       }
     },
@@ -120379,7 +120574,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strictWith": {
+        "strictUnless": {
           "status": [
             "DRAFT",
             "ARCHIVED"
@@ -120846,7 +121041,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strictWith": {
+        "strictUnless": {
           "status": [
             "DRAFT",
             "ARCHIVED"
@@ -128252,6 +128447,13 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "receiverType",
+          "additionalEmailIds",
+          "additionalPhoneNumbers",
+          "selectedUsers",
+          "channel"
+        ],
         "why": "Changes a message that the calendar sends by itself, or switches it on or off."
       }
     },
@@ -132731,6 +132933,9 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "tags"
+        ],
         "why": "Adds tags. Every published automation that starts on such a tag starts at once and can text or email the contact."
       }
     },
@@ -133669,6 +133874,9 @@
       "classed": {
         "class": "write",
         "confirm": false,
+        "per": [
+          "tags"
+        ],
         "why": "Creates a contact.",
         "look": {
           "action": "contacts-v3__get-duplicate-contact",
@@ -134462,6 +134670,9 @@
       "classed": {
         "class": "delete",
         "confirm": true,
+        "per": [
+          "tags"
+        ],
         "why": "Removes tags; lists and automations that use them then treat the contact differently."
       }
     },
@@ -135560,6 +135771,7 @@
         "class": "write",
         "confirm": false,
         "per": [
+          "tags",
           "dnd",
           "dndSettings",
           "inboundDndSettings"
@@ -136524,6 +136736,7 @@
         "class": "send",
         "confirm": true,
         "per": [
+          "tags",
           "dnd",
           "dndSettings",
           "inboundDndSettings"
@@ -139339,6 +139552,10 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "channels",
+          "isPrimary"
+        ],
         "why": "Changes a chat agent. If it is on, the next customer gets the new answers.",
         "unless": {
           "param": "mode",
@@ -143043,6 +143260,10 @@
       "classed": {
         "class": "write",
         "confirm": true,
+        "per": [
+          "showOnCompany",
+          "showOnLocation"
+        ],
         "why": "Shows a menu link in other sub-accounts, all of them with `showToAllLocations`."
       }
     },
@@ -143273,6 +143494,10 @@
       "classed": {
         "class": "write",
         "confirm": true,
+        "per": [
+          "showOnCompany",
+          "showOnLocation"
+        ],
         "why": "Shows a menu link in other sub-accounts, all of them with `showToAllLocations`."
       }
     },
@@ -148468,6 +148693,10 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "target",
+          "action"
+        ],
         "why": "Sends visitors of a public address to another page at once.",
         "look": {
           "action": "funnels-v3__fetch-redirects-list",
@@ -148766,6 +148995,10 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "target",
+          "action"
+        ],
         "why": "Changes where visitors of a public address are sent, at once.",
         "look": {
           "action": "funnels-v3__fetch-redirects-list",
@@ -150090,9 +150323,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "liveMode"
-        ],
         "why": "Creates an invoice for a customer."
       }
     },
@@ -150910,9 +151140,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "liveMode"
-        ],
         "why": "Creates invoices that repeat for a customer."
       }
     },
@@ -152271,11 +152498,8 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strictWith": {
-          "sendEstimateDetails": []
-        },
-        "per": [
-          "liveMode"
+        "strictWith": [
+          "sendEstimateDetails"
         ],
         "why": "Creates an offer with prices for a customer. With `sendEstimateDetails` it goes to them at once; with `autoInvoice` an accepted one becomes an invoice.",
         "look": {
@@ -155521,11 +155745,8 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "strictWith": {
-          "sendEstimateDetails": []
-        },
-        "per": [
-          "liveMode"
+        "strictWith": [
+          "sendEstimateDetails"
         ],
         "why": "Changes an offer with prices, also one that the customer has. With `sendEstimateDetails` it goes to them at once.",
         "look": {
@@ -156550,9 +156771,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "liveMode"
-        ],
         "why": "Changes an invoice: what the customer has to pay."
       }
     },
@@ -157413,9 +157631,6 @@
       "classed": {
         "class": "money",
         "confirm": true,
-        "per": [
-          "liveMode"
-        ],
         "why": "Changes repeating invoices of a customer."
       }
     },
@@ -164911,6 +165126,10 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "pipelineId",
+          "pipelineStageId"
+        ],
         "why": "Puts an opportunity in a stage of a pipeline. A published automation that starts on it starts at once and can message the contact.",
         "look": {
           "action": "opportunities-v3__search-opportunity",
@@ -166269,6 +166488,10 @@
       "classed": {
         "class": "write",
         "confirm": false,
+        "per": [
+          "pipelineId",
+          "pipelineStageId"
+        ],
         "why": "Changes an opportunity.",
         "when": {
           "params": {
@@ -166743,6 +166966,10 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "pipelineId",
+          "pipelineStageId"
+        ],
         "why": "Creates an opportunity, or changes the one that exists. A published automation that starts on it starts at once and can message the contact. Leave status and stage out when they do not change.",
         "look": {
           "action": "opportunities-v3__search-opportunity",
@@ -167007,6 +167234,10 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "usageLimit",
+          "limitPerCustomer"
+        ],
         "why": "Creates a discount that customers can use."
       }
     },
@@ -167275,7 +167506,7 @@
       "classed": {
         "class": "send",
         "confirm": true,
-        "strictWith": {
+        "strictUnless": {
           "notifyCustomer": [
             false
           ]
@@ -168492,6 +168723,10 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "usageLimit",
+          "limitPerCustomer"
+        ],
         "why": "Changes a discount that customers can use."
       }
     },
@@ -169656,6 +169891,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "recurring"
+        ],
         "why": "Adds a price that buyers can pay."
       }
     },
@@ -171259,6 +171497,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "recurring"
+        ],
         "why": "Changes the price that buyers pay."
       }
     },
@@ -171842,6 +172083,9 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "action"
+        ],
         "why": "Puts products in the public store or takes them out."
       }
     },
@@ -174068,6 +174312,10 @@
       "classed": {
         "class": "access",
         "confirm": true,
+        "per": [
+          "isPrivate",
+          "userIds"
+        ],
         "why": "Changes a folder and who can see it."
       }
     },
@@ -174155,6 +174403,10 @@
       "classed": {
         "class": "access",
         "confirm": true,
+        "per": [
+          "isPrivate",
+          "userIds"
+        ],
         "why": "Changes a list and who can see it."
       }
     },
@@ -174404,6 +174656,10 @@
       "classed": {
         "class": "access",
         "confirm": true,
+        "per": [
+          "isPrivate",
+          "userIds"
+        ],
         "why": "Changes a space and who can see it."
       }
     },
@@ -175659,6 +175915,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "saasPlanId"
+        ],
         "why": "Puts the sub-account on a paid plan.",
         "look": {
           "action": "saas-v3__get-location-subscription",
@@ -175761,6 +176020,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "saasPlanId"
+        ],
         "why": "Puts the sub-account on a paid plan.",
         "look": {
           "action": "saas-v3__get-location-subscription",
@@ -176491,6 +176753,10 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "product",
+          "locationIds"
+        ],
         "why": "Changes the prices at which the agency bills many sub-accounts again."
       }
     },
@@ -176589,6 +176855,10 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "product",
+          "locationIds"
+        ],
         "why": "Changes the prices at which the agency bills many sub-accounts again."
       }
     },
@@ -176654,6 +176924,9 @@
       "classed": {
         "class": "access",
         "confirm": true,
+        "per": [
+          "relationship_number"
+        ],
         "why": "Makes a link with which another agency or sub-account can load the snapshot."
       }
     },
@@ -184445,6 +184718,10 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "callbackUrl",
+          "services"
+        ],
         "why": "Adds a carrier whose address answers with the shipping price that buyers pay."
       }
     },
@@ -184579,6 +184856,11 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "conditionType",
+          "minCondition",
+          "maxCondition"
+        ],
         "why": "Adds a shipping price that buyers pay."
       }
     },
@@ -189127,6 +189409,10 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "callbackUrl",
+          "services"
+        ],
         "why": "Changes a carrier whose address answers with the shipping price that buyers pay."
       }
     },
@@ -189257,6 +189543,11 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "conditionType",
+          "minCondition",
+          "maxCondition"
+        ],
         "why": "Changes the shipping price that buyers pay."
       }
     },
@@ -191255,11 +191546,7 @@
         "class": "access",
         "confirm": true,
         "per": [
-          "role",
           "type",
-          "permissions",
-          "scopes",
-          "scopesAssignedToOnly",
           "locationIds"
         ],
         "why": "Gives a person a sign-in with a role, permissions and the sub-accounts they may enter."
@@ -192285,12 +192572,7 @@
         "class": "access",
         "confirm": true,
         "per": [
-          "role",
           "type",
-          "permissions",
-          "scopes",
-          "scopesAssignedToOnly",
-          "password",
           "locationIds"
         ],
         "why": "Can change a person's role, permissions, password and the sub-accounts they may enter."
@@ -192704,6 +192986,10 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "actionType",
+          "actionParameters"
+        ],
         "why": "Adds what a phone agent may do on a call: transfer it, send an SMS, start a workflow."
       }
     },
@@ -194034,6 +194320,10 @@
       "classed": {
         "class": "send",
         "confirm": true,
+        "per": [
+          "actionType",
+          "actionParameters"
+        ],
         "why": "Changes what a live phone agent does, for example the number it transfers to. The same change as patch-action."
       }
     },
@@ -194762,6 +195052,7 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "strict": true,
         "why": "Creates or changes a Facebook advert, also one that is running.",
         "look": {
           "action": "ad-publishing-v3__fb-get-entity",
@@ -198421,6 +198712,9 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "saasPlanId"
+        ],
         "why": "Puts the sub-account on a paid plan.",
         "look": {
           "action": "saas-v3__get-location-subscription",
@@ -198593,6 +198887,10 @@
       "classed": {
         "class": "money",
         "confirm": true,
+        "per": [
+          "product",
+          "locationIds"
+        ],
         "why": "Changes the prices at which the agency bills many sub-accounts again."
       }
     },
@@ -198922,5 +199220,5 @@
       }
     }
   ],
-  "rulesId": "f647a8c559a2893a"
+  "rulesId": "2d6993fe5d41dfe1"
 }

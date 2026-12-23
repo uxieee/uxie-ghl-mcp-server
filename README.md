@@ -257,10 +257,16 @@ Top-level arguments on `execute_action`, **not** inside `params`:
   **path** parameter is fatal, because it cannot be turned into a URL.
 - **Keeps GHL's real error text.** Validation failures arrive as an array of per-field messages;
   they are preserved rather than flattened, because that is what an agent needs to fix its call.
-- **Checks that the question was shown.** `confirm=true` without it, or together with it, sends nothing and returns the question. A
-  yes to a message, a post, a charge or the delete of an object covers that one call, for 30 minutes. For the other commands that
-  ask, adding tags for example, it covers the command in that sub-account for 30 minutes, so 50 tags cost one question. Several
-  questions can be collected and answered with one yes. A restart forgets them.
+- **Checks that the question was shown.** `confirm=true` without it, or sooner than 5 seconds after the last question that the
+  server showed, sends nothing and returns the question; the 5 seconds then start again. A yes to a message, a post, a charge or
+  the delete of an object covers that one call, for 30 minutes. For the other commands that ask, it covers the command in that
+  sub-account for 30 minutes, as long as the values about people, money and being live stay the same: one tag for 50 contacts
+  costs one question, another tag asks again. Several questions can be collected and answered with one yes. A restart forgets them.
+  - **What this can do:** it stops a `confirm=true` that comes without a question, it stops a second send, and it binds a yes to a
+    message, a post, a charge or a delete to that one call.
+  - **What it cannot do:** it does not know whether a person said yes. The server sees calls, not the conversation. An agent that
+    gets the question, waits 5 seconds and sends `confirm=true` on its own goes through. Only a question that your client itself
+    shows to you can stop that. So for calls that matter, keep the permission prompt of your client on for `execute_action`.
 - **Counts before a campaign.** The question for an email campaign says how many people get it, from GHL's own count. Without a
   number nothing is sent.
 - **Names the accounts before a post.** The question for a social post, an import or a queue says on which pages and profiles it goes
