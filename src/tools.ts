@@ -587,7 +587,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           const preview = previewActionRequest(action, params, catalog.baseUrl);
           const status = dry_run ? "dry_run" : "confirmation_required";
           const note = requiresConfirmation && !confirm
-            ? "Confirmation required before execution. Review the preview, then call execute_action again with the same action_id and params plus confirm=true."
+            ? `Confirmation required before execution. ${risk.notes[0]} Review the preview, then call execute_action again with the same action_id and params plus confirm=true.`
             : "Dry run only. No request was sent to GHL.";
           const structuredContent = buildExecuteStructured({
             action: summarizeAction(action, risk),

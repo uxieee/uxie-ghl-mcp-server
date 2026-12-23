@@ -244,7 +244,7 @@ Top-level arguments on `execute_action`, **not** inside `params`:
 | `result_fields` | comma-separated fields to keep — works on lists *and* single records |
 | `result_offset` / `result_limit` | paginate array responses; `result_limit=0` returns just a count |
 | `dry_run` | preview the routed request without calling GHL |
-| `confirm` | required for sends, publishes, deletes, cancels, billing, access and advertising mutations, and for writes GHL added lately |
+| `confirm` | required for every call that can send, publish, start, schedule, charge, enrol, delete or change access, and for a write nobody has read yet; the answer says in one sentence what the call does |
 | `locationId` | which sub-account to operate on |
 
 ### What the server does for you

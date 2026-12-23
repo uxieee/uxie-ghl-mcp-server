@@ -68,14 +68,14 @@ test("on the rebuilt catalogue, the new writes that touch money, run something l
   assert.equal(inferActionRisk(plan, c.actions).requiresConfirmation, false);
 });
 
-test("gate-diff lists weakened matched ids and new ungated writes", () => {
-  const act = (id: string, method: string, path: string, description: string): CatalogAction => ({ id, category: id.split("__")[0], method, path,
+test("gate-diff lists weakened matched ids and new writes that do not ask", () => {
+  const act = (id: string, method: string, path: string, description: string, classed?: CatalogAction["classed"]): CatalogAction => ({ ...(classed && { classed }), id, category: id.split("__")[0], method, path,
     summary: id, description, tags: [], scopes: [], parameters: [], requestBody: null, versionHeader: "v3" });
   const cat = (a: CatalogAction[]): Catalog => ({ generatedAt: "", baseUrl: "", totalActions: a.length, categories: [], actions: a });
-  const d = gateDiff(cat([act("x-v3__notify", "POST", "/x", "send an SMS")]),
-    cat([act("x-v3__notify", "POST", "/x", "update a record"), act("x-v3__new", "PUT", "/y", "update a thing")]));
+  const d = gateDiff(cat([act("x-v3__notify", "POST", "/x", "send an SMS", { class: "send", confirm: true, why: "Texts them." })]),
+    cat([act("x-v3__notify", "POST", "/x", "send an SMS", { class: "write", confirm: false, why: "Notes it." }), act("x-v3__new", "PUT", "/y", "update a thing", { class: "write", confirm: false, why: "Changes it." })]));
   assert.deepEqual(d.weakened.map((w) => w.id), ["x-v3__notify"]);
-  assert.deepEqual(d.newWrites.map((w) => w.id), ["x-v3__new"]);
+  assert.deepEqual(d.open.map((w) => [w.id, w.why]), [["x-v3__new", "Changes it."]]);
 });
 
 test("plural payouts/commissions and production promotion are gated on the shipped catalogue", () => {

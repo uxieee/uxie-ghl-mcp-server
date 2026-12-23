@@ -11,14 +11,14 @@
  *   and would rename everything).
  * - A previous action its family's tree no longer lists is carried over unchanged: "documented only under <tree>" when
  *   the other tree has it, else it must be on data/undocumented.json — or the build fails (acceptUndocumented appends it).
- * - A new op that is not a GET is marked `unclassed` and asks for confirmation (risk.ts) until data/classed-writes.json
- *   names it (classWrites).
+ * - An op that is not a GET and that data/classed-writes.json does not name is marked `unclassed`: it asks for confirmation
+ *   (risk.ts), and tests/unclassed-writes.test.ts fails until a person has read and named it (classWrites).
  * - Nothing is ever dropped. Any failure returns catalog: null, so a partial read can never ship as a smaller catalogue.
  */
 import { extractActions } from "./build-catalog.js";
 import { opKey, type ListedOp, type OpenAPIDoc, type Tree, DOCS } from "./live-docs.js";
 import { WORKFLOWS_ACCESS } from "../src/instructions.js";
-import { ASKS_FIRST, ownDescription } from "../src/risk.js";
+import { ASKS_FIRST, asksWhen, ownDescription } from "../src/risk.js";
 import type { Catalog, CatalogAction, ClassedWrite } from "../src/types.js";
 
 export interface UndocumentedEntry { id: string; opKey: string; since: string; note: string }
@@ -55,22 +55,22 @@ const placeholders = (path: string) => [...path.replace(/\\([{}])/g, "$1").match
 const WORKFLOWS_NOTE = `${WORKFLOWS_ACCESS} (ours, 2026-12-22)`;
 
 /**
- * Marks the writes. A `fresh` id (new in this build) that is not a GET gets `unclassed`; so does one whose entry was
- * taken out of data/classed-writes.json. A named id gets its class instead. Throws on an entry that would do nothing
- * (an id the catalogue lacks) or lie (a consequence with confirm:false).
+ * Gives every write its class from data/classed-writes.json; one that the file does not name is marked `unclassed`. Throws on
+ * an entry that would do nothing (an id the catalogue lacks) or lie (a consequence with confirm:false).
  */
-export function classWrites(actions: CatalogAction[], classed: Record<string, ClassedWrite>, fresh: Set<string>): CatalogAction[] {
+export function classWrites(actions: CatalogAction[], classed: Record<string, ClassedWrite>): CatalogAction[] {
   const ids = new Set(actions.map((a) => a.id));
   for (const [id, c] of Object.entries(classed)) {
     if (!ids.has(id)) throw new Error(`data/classed-writes.json names ${id}, which is not in the catalogue`);
     if (!c.confirm && c.class !== "read" && c.class !== "write") throw new Error(`data/classed-writes.json: ${id} is classed ${c.class} with confirm:false`);
+    if (c.when && (c.confirm || c.class !== "write")) throw new Error(`data/classed-writes.json: ${id} has "when", which is for a write that does not ask by itself`);
   }
-  return actions.map(({ unclassed, classed: was, ...a }) => {
+  return actions.map(({ unclassed: _u, classed: _c, ...a }) => {
     const c = classed[a.id];
+    const open = !c && a.method !== "GET";
     // Taken off first, so that applying the classes twice does not write it twice.
-    const open = !c && a.method !== "GET" && Boolean(unclassed || was || fresh.has(a.id));
-    a.description = [ownDescription(a.description), c?.sideEffect && `[Side effect: ${c.sideEffect}]`, (c?.confirm || open) && ASKS_FIRST].filter(Boolean).join(" ");
-    if (c) return { ...a, classed: { class: c.class, confirm: c.confirm, ...(c.unless && { unless: c.unless }) } };
+    a.description = [ownDescription(a.description), c?.sideEffect && `[Side effect: ${c.sideEffect}]`, c?.when && asksWhen(c.when), (c?.confirm || open) && ASKS_FIRST].filter(Boolean).join(" ");
+    if (c) return { ...a, classed: { class: c.class, confirm: c.confirm, why: c.why, ...(c.unless && { unless: c.unless }), ...(c.when && { when: c.when }) } };
     return open ? { ...a, unclassed: true as const } : a;
   });
 }
@@ -189,7 +189,7 @@ export function buildFromLive(input: BuildInput): { catalog: Catalog | null; rep
   for (const [id, n] of seen) if (n > 1) failures.push(`id collision: ${id} (${n} actions)`);
 
   let marked = out;
-  try { marked = classWrites(out, input.classed ?? {}, new Set(report.newIds)); } catch (e) { failures.push((e as Error).message); }
+  try { marked = classWrites(out, input.classed ?? {}); } catch (e) { failures.push((e as Error).message); }
 
   report.counts.actions = out.length;
   report.counts.unclassed = marked.filter((a) => a.unclassed).length;

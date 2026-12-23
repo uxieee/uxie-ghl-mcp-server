@@ -1,0 +1,220 @@
+{
+ "reads": [
+  "POST /ad-publishing/google/keyword-ideas",
+  "POST /ai-builder-api/cli/projects/{}/sandbox/search",
+  "POST /ai-builder-api/cli/projects/{}/sandbox/view",
+  "POST /ai-builder-api/projects/{}/changes/plan",
+  "POST /calendars/groups/validate-slug",
+  "POST /contacts/search",
+  "POST /contacts/search/count",
+  "POST /emails/locations/{}/campaigns/emails/{}/preview",
+  "POST /emails/locations/{}/campaigns/emails/{}/validate",
+  "POST /emails/locations/{}/campaigns/recipients/estimate",
+  "POST /emails/locations/{}/templates/{}/preview",
+  "POST /knowledge-bases/crawler/sitemap-preview",
+  "POST /locations/{}/tasks/search",
+  "POST /notes/search",
+  "POST /objects/{}/records/search",
+  "POST /opportunities/forecast/slippage",
+  "POST /opportunities/forecast/summary",
+  "POST /opportunities/search",
+  "POST /projects/tasks/batch",
+  "POST /projects/tasks/search",
+  "POST /saas/companies/{}/wallet-transactions",
+  "POST /saas/locations/{}/wallet-transactions",
+  "POST /social-media-posting/category/queues/list",
+  "POST /social-media-posting/category/queues/list/calendar",
+  "POST /social-media-posting/category/queues/{}/edit/calendar",
+  "POST /social-media-posting/category/queues/{}/items",
+  "POST /social-media-posting/category/queues/{}/slots",
+  "POST /social-media-posting/comments/{}/list",
+  "POST /social-media-posting/statistics",
+  "POST /social-media-posting/{}/posts/list",
+  "POST /social-media-posting/{}/tags/details",
+  "POST /store/shipping-zone/shipping-rates",
+  "POST /users/search/filter-by-email",
+  "POST /wallet/transactions",
+  "POST /workflows/definition/validate",
+  "POST /workflows/search"
+ ],
+ "writes": [
+  "PATCH /brand-boards/locations/{}/brand-voices/{}",
+  "PATCH /brand-boards/locations/{}/design-kits/{}",
+  "PATCH /brand-boards/public/v1/locations/{}/voices/{}",
+  "PATCH /brand-boards/{}/{}",
+  "PATCH /countdown-timer/timers/{}",
+  "PATCH /invoices/estimate/stats/last-visited-at",
+  "PATCH /notes/{}/attachments",
+  "PATCH /projects/tasks/{}",
+  "PATCH /projects/tasks/{}/comments/{}",
+  "POST /agent-studio/agent",
+  "POST /ai-builder-api/projects/{}/app-config/mobile-preview-token",
+  "POST /associations",
+  "POST /associations/relations",
+  "POST /brand-boards",
+  "POST /brand-boards/locations/{}/brand-voices",
+  "POST /brand-boards/locations/{}/brand-voices/{}/default",
+  "POST /brand-boards/locations/{}/design-kits",
+  "POST /brand-boards/locations/{}/design-kits/{}/default",
+  "POST /brand-boards/public/v1/locations/{}/voices",
+  "POST /brand-boards/public/v1/locations/{}/voices/{}/default",
+  "POST /businesses",
+  "POST /calendars/appointments/{}/notes",
+  "POST /calendars/events/block-slots",
+  "POST /calendars/groups",
+  "POST /calendars/resources/{}",
+  "POST /calendars/schedules",
+  "POST /calendars/schedules/event-calendar/{}",
+  "POST /calendars/services/locations",
+  "POST /chat-widget/clone",
+  "POST /contacts/{}/followers",
+  "POST /contacts/{}/notes",
+  "POST /contacts/{}/tasks",
+  "POST /conversation-ai/agents",
+  "POST /conversations",
+  "POST /conversations/preferences/custom-subtypes",
+  "POST /countdown-timer/timers",
+  "POST /courses/products",
+  "POST /custom-fields",
+  "POST /custom-fields/folder",
+  "POST /emails/builder",
+  "POST /emails/locations/{}/templates/folders",
+  "POST /emails/public/v2/locations/{}/templates/folders",
+  "POST /knowledge-bases",
+  "POST /knowledge-bases/faqs",
+  "POST /links",
+  "POST /locations/{}/customFields",
+  "POST /locations/{}/customFields/upload",
+  "POST /locations/{}/customValues",
+  "POST /locations/{}/tags",
+  "POST /medias/folder",
+  "POST /medias/upload-file",
+  "POST /medias/{}",
+  "POST /notes",
+  "POST /notes/{}/restore",
+  "POST /objects",
+  "POST /objects/{}/records",
+  "POST /opportunities",
+  "POST /opportunities/pipelines",
+  "POST /opportunities/upsert",
+  "POST /opportunities/{}/followers",
+  "POST /products/collections",
+  "POST /products/store/{}/priority",
+  "POST /projects/folders/{}/lists",
+  "POST /projects/lists/{}/tasks",
+  "POST /projects/spaces",
+  "POST /projects/spaces/{}/folders",
+  "POST /projects/spaces/{}/lists",
+  "POST /projects/tasks/{}/comments",
+  "POST /social-media-posting/category/queues",
+  "POST /social-media-posting/category/queues/{}/edit/start",
+  "POST /social-media-posting/{}/csv",
+  "POST /store/shipping-zone",
+  "PUT /affiliate-manager/{}/media/{}",
+  "PUT /associations/{}",
+  "PUT /businesses/{}",
+  "PUT /calendars/appointments/{}/notes/{}",
+  "PUT /calendars/events/block-slots/{}",
+  "PUT /calendars/groups/{}",
+  "PUT /calendars/resources/{}/{}",
+  "PUT /calendars/schedules/event-calendar/{}",
+  "PUT /calendars/schedules/{}",
+  "PUT /calendars/schedules/{}/associations/{}",
+  "PUT /calendars/services/locations/{}",
+  "PUT /contacts/{}/notes/{}",
+  "PUT /contacts/{}/tasks/{}",
+  "PUT /contacts/{}/tasks/{}/completed",
+  "PUT /conversations/{}",
+  "PUT /courses/products/{}",
+  "PUT /courses/products/{}/categories/sequence",
+  "PUT /courses/products/{}/categories/{}/lessons/sequence",
+  "PUT /custom-fields/folder/{}",
+  "PUT /custom-fields/{}",
+  "PUT /locations/{}",
+  "PUT /locations/{}/customFields/{}",
+  "PUT /locations/{}/customValues/{}",
+  "PUT /notes/{}",
+  "PUT /notes/{}/relations",
+  "PUT /objects/{}",
+  "PUT /objects/{}/records/{}",
+  "PUT /opportunities/{}",
+  "PUT /opportunities/{}/status",
+  "PUT /products/collections/{}",
+  "PUT /store/shipping-zone/{}"
+ ],
+ "writesUnlessTheyCarry": {
+  "PATCH /agent-studio/agent/{}": [
+   "status"
+  ],
+  "POST /calendars": [
+   "notifications",
+   "googleInvitationEmails",
+   "alertEmail",
+   "shouldSendAlertEmailsToAssignedMember"
+  ],
+  "POST /calendars/services/catalog": [
+   "payment"
+  ],
+  "POST /chat-widget": [
+   "default"
+  ],
+  "POST /contacts": [
+   "tags"
+  ],
+  "POST /courses/products/{}/categories": [
+   "visibility"
+  ],
+  "POST /courses/products/{}/lessons": [
+   "visibility"
+  ],
+  "POST /invoices/estimate/template": [
+   "sendEstimateDetails"
+  ],
+  "POST /knowledge-bases/crawler": [
+   "autoTrain"
+  ],
+  "POST /products": [
+   "availableInStore"
+  ],
+  "POST /store/store-setting": [
+   "storeOrderNotification",
+   "storeOrderFulfillmentNotification"
+  ],
+  "PUT /calendars/services/catalog/{}": [
+   "payment"
+  ],
+  "PUT /calendars/{}": [
+   "isActive",
+   "notifications",
+   "googleInvitationEmails",
+   "alertEmail",
+   "shouldSendAlertEmailsToAssignedMember"
+  ],
+  "PUT /contacts/{}": [
+   "tags",
+   "dnd",
+   "dndSettings",
+   "inboundDndSettings"
+  ],
+  "PUT /courses/products/{}/categories/{}": [
+   "visibility"
+  ],
+  "PUT /courses/products/{}/lessons/{}": [
+   "visibility"
+  ],
+  "PUT /invoices/estimate/template/{}": [
+   "sendEstimateDetails"
+  ],
+  "PUT /locations/{}/tags/{}": [
+   "name"
+  ],
+  "PUT /products/{}": [
+   "prices",
+   "availableInStore",
+   "isTaxesEnabled",
+   "taxes",
+   "taxInclusive",
+   "automaticTaxCategoryId"
+  ]
+ }
+}

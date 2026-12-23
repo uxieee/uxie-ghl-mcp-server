@@ -15,11 +15,12 @@ const shipped = (): Catalog => applyCatalogOverrides(JSON.parse(readFileSync(new
 const isWalletFamily = (a: CatalogAction): boolean =>
   /^wallet/.test(a.category) || (/^saas/.test(a.category) && /wallet/i.test(a.path)) || /\/wallet\//.test(a.path);
 
-test("every non-GET wallet-family operation requires confirmation, whatever its wording", () => {
+test("every wallet-family write requires confirmation, whatever its wording; the three lists sent as POST do not", () => {
   const c = shipped();
   const family = c.actions.filter((a) => a.method.toUpperCase() !== "GET" && isWalletFamily(a));
-  // Pinned, so a new wallet write is noticed here rather than gated silently. The three list reads are sent as POST and
-  // are gated too: the rule is the family, and an exception would need its own reviewed ruling.
+  // Pinned, so a new wallet write is noticed here rather than gated silently. The three lists have the class read since
+  // 2026-12-23: they move no money. Without that class the family still gates them.
+  const lists = ["saas-v3__list-agency-wallet-transactions", "saas-v3__list-location-wallet-transactions", "wallet-v3__list-wallet-transactions"];
   assert.deepEqual(family.map((a) => a.id).sort(), [
     "saas-api__update-location-wallet-balance",
     "saas-v3__list-agency-wallet-transactions",
@@ -31,8 +32,10 @@ test("every non-GET wallet-family operation requires confirmation, whatever its 
   ]);
   for (const a of family) {
     const risk = inferActionRisk(a, c.actions);
-    assert.equal(risk.requiresConfirmation, true, `${a.id} (${a.method} ${a.path})`);
-    assert.ok(risk.kinds.includes("billing"), `${a.id} is classed billing`);
+    assert.equal(risk.requiresConfirmation, !lists.includes(a.id), `${a.id} (${a.method} ${a.path})`);
+    if (!lists.includes(a.id)) assert.ok(risk.kinds.includes("billing"), `${a.id} is classed billing`);
+    const cleared = inferActionRisk({ ...a, classed: { class: "write", confirm: false, why: "a wrong class" } });
+    assert.equal(cleared.requiresConfirmation, true, `${a.id}: a wrong class does not open it`);
   }
 });
 

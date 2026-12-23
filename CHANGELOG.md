@@ -27,6 +27,29 @@
     account id.
   - What it still cannot see: whose object an id belongs to. With an agency token, HighLevel alone checks that. A token of one
     sub-account stays the safest choice for a client's folder.
+- **Security: calls that post, send or charge ran without a question.** Until now the words of GHL's description decided
+  whether a write asks. Some calls that act on people or money do not have such a word. Example: three calls that start or
+  change a queue of social posts (`updateQueue`, `saveEditSession`, `updateQueueItem`). An active queue publishes posts by
+  itself, again and again.
+  - **1.0.4, the version on npm until now, has this fault.** Of its 705 writes, 148 ran without a question that ask now. Among
+    them: the three queue calls under their v3 ids; adding a contact to a workflow or a campaign; adding tags; buying a phone
+    number under its dated id; creating or changing Facebook, Google and LinkedIn campaigns under their v3 ids; changing
+    prices; changing users and connected accounts. If you use 1.0.4, update.
+  - **All 1,084 writes are read now**, one by one, and each has a class and a sentence in `data/classed-writes.json`. The
+    question shows the sentence: what the call does to people, to money or to the account.
+  - **A write without a class asks.** It does not matter what its description says. The tests fail until somebody has read it.
+  - **Asks now, and did not in the builds before this one: 90 ids, 46 operations.** Social queues; tags on a contact; service
+    bookings; estimates, which can go to the customer as they are saved; prices, stock and reviews of the store; shipping
+    prices; redirects; where a trigger link goes; a chat widget on a website; a Conversation AI agent, its hours and its
+    follow-ups; a version of an agent; repeating tasks; a course import; commissions of affiliates; templates of the old email
+    builder.
+  - **Asks only when the call carries more: 34 ids, 19 operations.** For example `tags` on a new or changed contact, taking
+    do-not-disturb away, `visibility` of a lesson, `isActive` of a calendar, a new name for a tag. The description names these
+    parameters.
+  - **Does not ask any more: 19 ids that only read**, but are sent as POST: wallet transactions, task search, comments, slots
+    of a queue, keyword ideas, shipping prices, users by email.
+  - **What it does not ask for, on purpose:** changes of a contact, an opportunity or a record. An automation of the
+    sub-account can start on them, and their descriptions say so.
 - **A build and its catalogue belong together.** Both carry the id of the confirmation rules, and the server does not start
   when they differ. An older build asks for every new write. After a `git pull`, run `npm run build`.
 - **Rebuilt from the docs of 2026-12-22.** 1,822 actions (was 1,614). GHL's v3 docs list 1,002
@@ -36,10 +59,8 @@
     Self Healing (15), Performance AI prompt tests (14), Voice AI versions and actions (14), trigger-link folders (14),
     custom values at their new path and sub-account features (8), Managed Agent builds and publishing (4), reviews (3),
     webhook keys (2), trends (2). Links, opportunities, webhook keys and trends count both trees.
-  - **A new write asks first until somebody has read it.** The build marks it `unclassed`; `data/classed-writes.json` then
-    says what it does (read, write, send, money, delete or access), and that class gates it, whatever its description says.
-    All 128 are classed, and so are the old operations below. Example: starting a Performance AI test run is charged, and
-    its description does not say so.
+  - **All 128 new writes are classed.** Example: starting a Performance AI test run is charged, and its description does not
+    say so.
   - **Moved by GHL, 7.** In the v3 docs custom values went from `/customValues` to `/custom-values` and sub-account
     permissions from `/permissions` to `/features`. The old ids stay, marked deprecated with the replacement. GHL also marks
     the new `/custom-values` paths as deprecated ("scheduled for removal") and names nothing after them, so both custom-value
@@ -48,7 +69,7 @@
   - **Deprecated marks** now show the replacement when GHL writes it as a link or in backticks, and reach ids that only the
     other tree still documents.
   - **Workflows API:** access depends on each sub-account. The texts name the Labs switch behind the 403.
-  - **Asks for confirmation now, and did not before (44 ids):**
+  - **Asks for confirmation now, and did not before (44 ids, counted before the reading of all writes above):**
     - access: create and update a user, both access-token calls, the external-auth migration, connecting a social account
       (8 ids), the snapshot share link;
     - other sub-accounts: create and update a custom menu link, create a sub-account;
