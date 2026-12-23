@@ -24,10 +24,11 @@ function each(f: Form, at: string, see: (f: Form, at: string) => void) {
 }
 const everyForm = (see: (f: Form, at: string, a: CatalogAction) => void) => { for (const a of c.actions) if (a.requestBody) each(a.requestBody.schema as Form, a.id, (f, at) => see(f, at, a)); };
 
-test("no field with an object or a list as its example is shown as text", () => {
-  const wrong: string[] = [];
-  everyForm((f, at) => { if (f.example && typeof f.example === "object" && ["string", "number", "integer", "boolean"].includes(f.type as string)) wrong.push(at); });
-  assert.deepEqual(wrong, []);
+test("no field with an object or a list as its example is shown as text, except the one where GHL's page itself says text", () => {
+  const found: string[] = [];
+  everyForm((f, at) => { if (f.example && typeof f.example === "object" && ["string", "number", "integer", "boolean"].includes(f.type as string)) found.push(at); });
+  assert.deepEqual(found.sort(), ["payments-v3__create-integration provider.provider", "payments__create-integration provider.provider"]);
+  for (const at of found) assert.deepEqual(bodyOf(at.split(".")[0]).properties!.provider.enum, ["authorize-net", "nmi"]);
 });
 
 test("no form is left behind a reference, and nothing is a list of parts to put together", () => {
@@ -61,11 +62,11 @@ test("the builder follows references, joins parts, and keeps what the caller mus
   const f = build(ref("Body"), {
     Body: { type: "object", required: ["who"], properties: {
       who: { description: "Who gets it", example: { type: "tag" }, allOf: [ref("Who")] },
-      list: { type: "array", items: ref("Row") }, mode: { allOf: [ref("Mode")], default: "slow" }, either: { oneOf: [ref("Row"), { type: "string" }] }, map: { type: "object", additionalProperties: ref("Row") },
-      loose: { description: "No type named" }, label: { type: "string", example: { a: 1 } }, name: { type: "object", example: "student" }, when: { type: "string", format: "date-time", nullable: true, deprecated: true },
+      list: { type: "array", items: ref("Row") }, mode: { allOf: [ref("Mode")], default: "slow" }, either: { oneOf: [ref("Row"), { type: "string" }, { title: "Mine", type: "object", properties: { row: ref("Row") } }] }, map: { type: "object", additionalProperties: ref("Row") },
+      loose: { description: "No type named" }, any: { description: "By the kind of field", example: "Gold" }, label: { type: "string", example: { a: 1 } }, name: { type: "object", example: "student" }, when: { type: "string", format: "date-time", nullable: true, deprecated: true },
     } },
     Who: { type: "object", title: "WhoDto", required: ["type"], properties: { type: { type: "string", enum: ["tag", "all"] }, freeze: { type: "boolean", default: true } } },
-    Row: { type: "object", required: ["id"], properties: { id: { type: "string" }, deep: { type: "object", properties: { a: { type: "object", properties: { b: { type: "object", properties: { c: { type: "number", maximum: 5 } } } } } } } } },
+    Row: { type: "object", title: "RowDto", required: ["id"], properties: { id: { type: "string" }, deep: { type: "object", properties: { a: { type: "object", properties: { b: { type: "object", properties: { c: { type: "number", maximum: 5 } } } } } } } } },
     Mode: { type: "string", enum: ["slow", "fast"] },
   });
   const p = f.properties!;
@@ -73,12 +74,37 @@ test("the builder follows references, joins parts, and keeps what the caller mus
   assert.deepEqual(p.who, { type: "object", description: "Who gets it", example: { type: "tag" }, properties: { type: { type: "string", enum: ["tag", "all"] }, freeze: { type: "boolean", default: true } }, required: ["type"] });
   assert.deepEqual(p.mode, { type: "string", enum: ["slow", "fast"], default: "slow" });
   assert.equal(p.list.items!.properties!.deep.properties!.a.properties!.b.properties!.c.maximum, 5, "however deep");
-  assert.deepEqual([p.either.oneOf!.length, p.either.type, p.either.oneOf![1].type], [2, undefined, "string"]);
+  assert.deepEqual([p.either.type, ...p.either.oneOf!.map((x) => [x.title, x.type])], [undefined, ["RowDto", "object"], [undefined, "string"], ["Mine", "object"]], "the title tells alternatives apart");
+  assert.deepEqual([p.list.items!.title, p.either.oneOf![2].properties!.row.title], [undefined, undefined], "elsewhere it only names GHL's class");
   assert.deepEqual((p.map.additionalProperties as Form).required, ["id"]);
   assert.deepEqual(p.loose, { description: "No type named" }, "no invented type");
-  assert.equal(p.label.type, "object", "the example shows what GHL takes");
+  assert.deepEqual(p.any, { description: "By the kind of field", example: "Gold" }, "one example does not make a type");
+  assert.equal(p.label.type, "string", "the type that the page names");
   assert.deepEqual(p.name, { example: "student" }, "\"object\" would be wrong, and nobody says what is right");
   assert.deepEqual(p.when, { type: "string", format: "date-time", nullable: true, deprecated: true });
+});
+
+test("what the page says about the whole form is kept", () => {
+  assert.equal(build({ type: "object", description: "Give b when a is true.", example: { a: true }, properties: { a: { type: "boolean" } } }).description, "Give b when a is true.");
+  for (const id of ["projects-v3__create-projects-space", "projects__create-projects-space-list"]) assert.match(bodyOf(id).description!, /`isPrivate` is true, send a non-empty `userIds`/);
+  assert.equal(c.actions.filter((a) => (a.requestBody?.schema as Form | undefined)?.description).length, 19);
+});
+
+test("the value of a ticket's own field has no type: it depends on the field", () => {
+  const forms = c.actions.filter((a) => /^\/ticketing\/tickets(\/\{\w+\})?$/.test(a.path) && a.requestBody).map((a) => bodyOf(a.id).properties!.customFields.items!.properties!.value);
+  assert.equal(forms.length, 2);
+  for (const f of forms) assert.deepEqual([f.type, f.example], [undefined, "Gold"]);
+});
+
+test("a stage of a pipeline shows its colour and its charts, and our proven rules about it", () => {
+  const actions = c.actions.filter((a) => ["POST /opportunities/pipelines", "PUT /opportunities/pipelines/{pipelineId}"].includes(`${a.method} ${a.path}`));
+  assert.equal(actions.length, 4);
+  for (const a of actions) {
+    const stage = bodyOf(a.id).properties!.stages.items!;
+    assert.deepEqual([stage.properties!.color?.type, stage.properties!.showInFunnel?.type, stage.properties!.showInPieChart?.type], ["string", "boolean", "boolean"], a.id);
+    assert.match(stage.properties!.position.description!, /0-based/); assert.match(stage.properties!.stageWinProbability.description!, /EVERY stage/);
+    assert.deepEqual(stage.required, ["name", "position"]);
+  }
 });
 
 test("a form that contains itself ends", () => {
@@ -121,11 +147,16 @@ test("a short form is whole, and an unknown part is named as such", async () => 
     assert.match((await answer("describe_action", { action_id, field })).error, /no field/, field);
 });
 
-test("alternatives have numbers", async () => {
+test("alternatives have numbers and GHL's name for each", async () => {
   const id = "voice-ai-v3__create-action"; const all = bodyOf(id).properties!.actionParameters.oneOf!;
   assert.deepEqual((await answer("describe_action", { action_id: id, field: "actionParameters.7" })).form, all[6]);
   const said = (await answer("describe_action", { action_id: id })).requestBody;
   assert.equal(said.schema.properties.actionParameters.oneOf.length, all.length, "none is dropped");
+  const accounts = c.actions.filter((a) => a.path === "/social-media-posting/oauth/{locationId}/{platform}/accounts/{accountId}" && a.requestBody);
+  assert.ok(accounts.length);
+  for (const a of accounts) assert.deepEqual(bodyOf(a.id).oneOf!.map((f) => f.title).slice(0, 4), ["Facebook", "Instagram", "Linkedin", "Google Business Account"]);
+  const cut = shorten({ type: "object", properties: { actionParameters: { oneOf: all } } }, 1500).form.properties.actionParameters.alternatives;
+  assert.match(cut[6], /^7 CustomActionParameters: \w/); assert.equal(cut.length, all.length);
 });
 
 test("shortening never drops or renames a field, at any size, for any command", () => {

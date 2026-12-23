@@ -70,7 +70,7 @@ function resolveRef(spec: any, ref: string): any {
 }
 
 type Form = Record<string, any>;
-/** What a caller must know about a field. Titles, `readOnly`, `x-…` and the like are left out. */
+/** What a caller must know about a field. `readOnly`, `x-…` and the like are left out, and so are titles: see formOf. */
 const KEPT = ["description", "enum", "default", "example", "format", "nullable", "deprecated", "minimum", "exclusiveMinimum", "maximum", "minLength", "maxLength", "pattern", "minItems", "maxItems"];
 const SCALAR = ["string", "number", "integer", "boolean"];
 const kindOf = (v: unknown) => (v === null || v === undefined ? undefined : Array.isArray(v) ? "array" : typeof v);
@@ -102,19 +102,18 @@ function join(spec: any, raw: Form, seen: string[]): { form: Form; seen: string[
 /**
  * The form of a request as an agent needs it: every level, with references followed. GHL wraps a nested object in `allOf`, puts
  * the form of a list behind a `$ref` and offers alternatives with `oneOf`; until December 2026 those fields were shown as
- * "string", 259 of them (bl-1593).
+ * "string", 259 of them (bl-1593). A title is GHL's name for its class; it is kept where it tells alternatives apart.
  */
 function formOf(spec: any, raw: Form, above: string[] = []): Form {
   const { form: s, seen, again } = join(spec, raw, above);
   if (again) return { type: "object", description: `The same form as ${again} above, which contains itself.` };
-  const parts = Object.fromEntries(["oneOf", "anyOf"].filter((k) => s[k]).map((k) => [k, s[k].map((x: Form) => formOf(spec, x, seen))]));
+  const named = (x: Form) => { const { title } = join(spec, x, seen).form; return { ...(title && { title }), ...formOf(spec, x, seen) }; };
+  const parts = Object.fromEntries(["oneOf", "anyOf"].filter((k) => s[k]).map((k) => [k, s[k].map(named)]));
   const example = s.example ?? s.examples?.[0];
-  let type = s.type ?? (s.properties || s.additionalProperties ? "object" : s.items ? "array" : kindOf(s.enum?.[0]) ?? (Object.keys(parts).length ? undefined : kindOf(example)));
-  // GHL's type and GHL's example disagree on 45 fields. A text with an object as its example takes that object. "object" without
-  // fields and with a plain example stands for a value of several types, so no type is named and the example speaks.
-  const shown = kindOf(example);
-  if (SCALAR.includes(type) && (shown === "object" || shown === "array")) type = shown;
-  else if (type === "object" && !s.properties && SCALAR.includes(shown!)) type = undefined;
+  let type = s.type ?? (s.properties || s.additionalProperties ? "object" : s.items ? "array" : kindOf(s.enum?.[0]));
+  // "object" without fields and with a plain example, on 43 fields, stands for a value of several types: no type is named, and
+  // the example speaks.
+  if (type === "object" && !s.properties && SCALAR.includes(kindOf(example)!)) type = undefined;
   return {
     ...(type && { type }),
     ...Object.fromEntries(KEPT.filter((k) => s[k] !== undefined).map((k) => [k, s[k]])),
@@ -173,7 +172,7 @@ export function extractActions(spec: any, category: string): CatalogAction[] {
         const content = details.requestBody.content || {};
         const contentType = Object.keys(content)[0] || "application/json";
         const rawSchema = content[contentType]?.schema || {};
-        const { description: _whole, example: _all, ...schema } = formOf(spec, rawSchema);
+        const { example: _all, ...schema } = formOf(spec, rawSchema);
         requestBody = {
           required: details.requestBody.required || false,
           contentType,

@@ -9,7 +9,10 @@
   it is scheduled (`freezeList`, default `true`).
   - `describe_action` shows the whole form up to about 12,000 characters. In a longer one it names the largest nested parts
     with their fields; `field` returns such a part in full, for example `field: "instagramPostDetails"`.
-  - On 45 fields GHL's type and GHL's example disagree. The wrong type is not shown any more; the example is.
+  - Alternatives carry GHL's name for each: to attach a social account you choose between `Facebook`, `Instagram` and seven more.
+  - What the page says about the form as a whole is shown, on 19 commands. Example: a private space needs `userIds`.
+  - On 43 fields GHL says "object" and gives a plain text or number as the example. No type is shown there; the example is.
+  - A pipeline stage shows `color`, `showInFunnel` and `showInPieChart`. Our own rules about stages had hidden them.
 - **A rebuild from the saved pages changes only what the rules change.** The day on which a parameter left GHL's docs stays, and so
   does the date of the catalogue.
 

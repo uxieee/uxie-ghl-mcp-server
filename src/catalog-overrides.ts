@@ -40,7 +40,12 @@ function patchPipeline(action: CatalogAction, proven: CatalogAction): CatalogAct
   if (requestBody) {
     const schema = requestBody.schema as { properties?: Record<string, unknown>; required?: string[] };
     const properties = Object.fromEntries(Object.entries(schema.properties ?? {}).filter(([k]) => !movedToQuery.has(k)));
-    if (provenProps.stages) properties.stages = provenProps.stages;
+    if (provenProps.stages) {
+      // Our rules win; what the page alone knows about a stage (its colour, its place in the charts) stays.
+      const stages = provenProps.stages as typeof PIPELINE_STAGE_SCHEMA;
+      const documented = (properties.stages as { items?: { properties?: object } } | undefined)?.items?.properties;
+      properties.stages = { ...stages, items: { ...stages.items, properties: { ...documented, ...stages.items.properties } } };
+    }
     requestBody = { ...requestBody, schema: { ...schema, type: "object", properties,
       ...(schema.required ? { required: schema.required.filter((k) => !movedToQuery.has(k)) } : {}) } };
   }

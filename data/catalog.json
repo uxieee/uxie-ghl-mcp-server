@@ -4999,6 +4999,7 @@
               },
               "oneOf": [
                 {
+                  "title": "CallAssetPayloadDTO",
                   "type": "object",
                   "properties": {
                     "phoneNumber": {
@@ -5099,6 +5100,7 @@
                   ]
                 },
                 {
+                  "title": "SitelinkAssetPayloadDTO",
                   "type": "object",
                   "properties": {
                     "resourceName": {
@@ -26587,6 +26589,7 @@
               "items": {
                 "anyOf": [
                   {
+                    "title": "TextField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -26613,6 +26616,7 @@
                     }
                   },
                   {
+                    "title": "LargeTextField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -26639,6 +26643,7 @@
                     }
                   },
                   {
+                    "title": "SingleSelectField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -26665,6 +26670,7 @@
                     }
                   },
                   {
+                    "title": "RadioField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -26691,6 +26697,7 @@
                     }
                   },
                   {
+                    "title": "NumericField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -26731,6 +26738,7 @@
                     }
                   },
                   {
+                    "title": "MonetoryField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -26771,6 +26779,7 @@
                     }
                   },
                   {
+                    "title": "CheckboxField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -26809,6 +26818,7 @@
                     }
                   },
                   {
+                    "title": "MultiSelectField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -26847,6 +26857,7 @@
                     }
                   },
                   {
+                    "title": "FileField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -28438,6 +28449,7 @@
               "items": {
                 "anyOf": [
                   {
+                    "title": "TextField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -28464,6 +28476,7 @@
                     }
                   },
                   {
+                    "title": "LargeTextField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -28490,6 +28503,7 @@
                     }
                   },
                   {
+                    "title": "SingleSelectField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -28516,6 +28530,7 @@
                     }
                   },
                   {
+                    "title": "RadioField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -28542,6 +28557,7 @@
                     }
                   },
                   {
+                    "title": "NumericField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -28582,6 +28598,7 @@
                     }
                   },
                   {
+                    "title": "MonetoryField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -28622,6 +28639,7 @@
                     }
                   },
                   {
+                    "title": "CheckboxField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -28660,6 +28678,7 @@
                     }
                   },
                   {
+                    "title": "MultiSelectField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -28698,6 +28717,7 @@
                     }
                   },
                   {
+                    "title": "FileField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -29439,6 +29459,7 @@
               "items": {
                 "anyOf": [
                   {
+                    "title": "TextField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -29465,6 +29486,7 @@
                     }
                   },
                   {
+                    "title": "LargeTextField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -29491,6 +29513,7 @@
                     }
                   },
                   {
+                    "title": "SingleSelectField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -29517,6 +29540,7 @@
                     }
                   },
                   {
+                    "title": "RadioField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -29543,6 +29567,7 @@
                     }
                   },
                   {
+                    "title": "NumericField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -29583,6 +29608,7 @@
                     }
                   },
                   {
+                    "title": "MonetoryField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -29623,6 +29649,7 @@
                     }
                   },
                   {
+                    "title": "CheckboxField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -29661,6 +29688,7 @@
                     }
                   },
                   {
+                    "title": "MultiSelectField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -29699,6 +29727,7 @@
                     }
                   },
                   {
+                    "title": "FileField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -30080,6 +30109,7 @@
               },
               "oneOf": [
                 {
+                  "title": "triggerWorkflowDto",
                   "type": "object",
                   "properties": {
                     "workflowIds": {
@@ -30110,6 +30140,7 @@
                   ]
                 },
                 {
+                  "title": "updateContactFieldDto",
                   "type": "object",
                   "properties": {
                     "contactFieldId": {
@@ -30140,6 +30171,7 @@
                   ]
                 },
                 {
+                  "title": "appointmentBookingDto",
                   "type": "object",
                   "properties": {
                     "actionId": {
@@ -30226,6 +30258,7 @@
                   ]
                 },
                 {
+                  "title": "stopBotDto",
                   "type": "object",
                   "properties": {
                     "stopBotDetectionType": {
@@ -30306,6 +30339,7 @@
                   ]
                 },
                 {
+                  "title": "humanHandOverDto",
                   "type": "object",
                   "properties": {
                     "enabled": {
@@ -30402,6 +30436,7 @@
                   ]
                 },
                 {
+                  "title": "advancedFollowupDto",
                   "type": "object",
                   "properties": {
                     "enabled": {
@@ -30603,6 +30638,7 @@
                   ]
                 },
                 {
+                  "title": "transferBotDto",
                   "type": "object",
                   "properties": {
                     "transferBotType": {
@@ -30649,6 +30685,7 @@
                   ]
                 },
                 {
+                  "title": "CustomApiDetailsDTO",
                   "type": "object",
                   "properties": {
                     "triggerCondition": {
@@ -31914,6 +31951,7 @@
               },
               "oneOf": [
                 {
+                  "title": "triggerWorkflowDto",
                   "type": "object",
                   "properties": {
                     "workflowIds": {
@@ -31944,6 +31982,7 @@
                   ]
                 },
                 {
+                  "title": "updateContactFieldDto",
                   "type": "object",
                   "properties": {
                     "contactFieldId": {
@@ -31974,6 +32013,7 @@
                   ]
                 },
                 {
+                  "title": "appointmentBookingDto",
                   "type": "object",
                   "properties": {
                     "actionId": {
@@ -32060,6 +32100,7 @@
                   ]
                 },
                 {
+                  "title": "stopBotDto",
                   "type": "object",
                   "properties": {
                     "stopBotDetectionType": {
@@ -32140,6 +32181,7 @@
                   ]
                 },
                 {
+                  "title": "humanHandOverDto",
                   "type": "object",
                   "properties": {
                     "enabled": {
@@ -32236,6 +32278,7 @@
                   ]
                 },
                 {
+                  "title": "advancedFollowupDto",
                   "type": "object",
                   "properties": {
                     "enabled": {
@@ -32437,6 +32480,7 @@
                   ]
                 },
                 {
+                  "title": "transferBotDto",
                   "type": "object",
                   "properties": {
                     "transferBotType": {
@@ -32483,6 +32527,7 @@
                   ]
                 },
                 {
+                  "title": "CustomApiDetailsDTO",
                   "type": "object",
                   "properties": {
                     "triggerCondition": {
@@ -40633,6 +40678,7 @@
                   "type": "string"
                 },
                 {
+                  "title": "BuilderEditorContentPublicV2Dto",
                   "type": "object",
                   "properties": {
                     "elements": {
@@ -41269,6 +41315,7 @@
                   "type": "string"
                 },
                 {
+                  "title": "BuilderEditorContentPublicV2Dto",
                   "type": "object",
                   "properties": {
                     "elements": {
@@ -43897,6 +43944,7 @@
                   "type": "string"
                 },
                 {
+                  "title": "BuilderEditorContentPublicV2Dto",
                   "type": "object",
                   "properties": {
                     "elements": {
@@ -44538,6 +44586,7 @@
                   "type": "string"
                 },
                 {
+                  "title": "BuilderEditorContentPublicV2Dto",
                   "type": "object",
                   "properties": {
                     "elements": {
@@ -45208,6 +45257,7 @@
                   "type": "string"
                 },
                 {
+                  "title": "BuilderEditorContentPublicV2Dto",
                   "type": "object",
                   "properties": {
                     "elements": {
@@ -60633,6 +60683,7 @@
               "items": {
                 "anyOf": [
                   {
+                    "title": "textBoxListOptionsSchema",
                     "type": "object",
                     "properties": {
                       "label": {
@@ -60646,6 +60697,7 @@
                     }
                   },
                   {
+                    "title": "textBoxListOptionsSchema",
                     "type": "object",
                     "properties": {
                       "label": {
@@ -62944,6 +62996,7 @@
               "items": {
                 "anyOf": [
                   {
+                    "title": "textBoxListOptionsSchema",
                     "type": "object",
                     "properties": {
                       "label": {
@@ -62957,6 +63010,7 @@
                     }
                   },
                   {
+                    "title": "textBoxListOptionsSchema",
                     "type": "object",
                     "properties": {
                       "label": {
@@ -65986,6 +66040,7 @@
               "items": {
                 "anyOf": [
                   {
+                    "title": "customFieldsInputStringSchemaV3",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -66006,6 +66061,7 @@
                     }
                   },
                   {
+                    "title": "customFieldsInputArraySchemaV3",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -66032,6 +66088,7 @@
                     }
                   },
                   {
+                    "title": "customFieldsInputObjectSchemaV3",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -66117,6 +66174,21 @@
                   "stageWinProbability": {
                     "type": "number",
                     "description": "Win probability 0-100. Give EVERY stage one: if any stage omits it, GHL discards all of them and stores an even ramp ((i + 1) / (n + 1) * 100) whatever useOpportunityProbability says (measured live 2026-09-28: 11, missing, 33 was stored as 25, 50, 75)."
+                  },
+                  "showInFunnel": {
+                    "type": "boolean",
+                    "description": "Whether the stage is shown in the funnel view",
+                    "example": false
+                  },
+                  "showInPieChart": {
+                    "type": "boolean",
+                    "description": "Whether the stage is shown in the pie chart view",
+                    "example": true
+                  },
+                  "color": {
+                    "type": "string",
+                    "description": "Stage color as a 6-digit hex code (`#RRGGBB`), shown according to the pipeline's `colorRenderMode`. Any other format fails validation.",
+                    "example": "#FF0000"
                   }
                 }
               }
@@ -67977,6 +68049,7 @@
               "items": {
                 "anyOf": [
                   {
+                    "title": "customFieldsInputStringSchemaV3",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -67997,6 +68070,7 @@
                     }
                   },
                   {
+                    "title": "customFieldsInputArraySchemaV3",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -68023,6 +68097,7 @@
                     }
                   },
                   {
+                    "title": "customFieldsInputObjectSchemaV3",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -68171,21 +68246,36 @@
                   "position"
                 ],
                 "properties": {
-                  "position": {
-                    "type": "number",
-                    "description": "0-based display order. Required on every stage, as on create (the same route refuses a stage without it)."
-                  },
-                  "id": {
-                    "type": "string",
-                    "description": "Existing stage ID. Include it to preserve the stage (and its opportunities); omit for new stages."
-                  },
                   "name": {
                     "type": "string",
                     "description": "Stage name."
                   },
+                  "position": {
+                    "type": "number",
+                    "description": "0-based display order. Required on every stage, as on create (the same route refuses a stage without it)."
+                  },
                   "stageWinProbability": {
                     "type": "number",
                     "description": "Win probability 0-100. Give EVERY stage one: if any stage omits it, GHL discards all of them and stores an even ramp ((i + 1) / (n + 1) * 100) whatever useOpportunityProbability says (measured live 2026-09-28: 11, missing, 33 was stored as 25, 50, 75)."
+                  },
+                  "showInFunnel": {
+                    "type": "boolean",
+                    "description": "Whether the stage is shown in the funnel view",
+                    "example": false
+                  },
+                  "showInPieChart": {
+                    "type": "boolean",
+                    "description": "Whether the stage is shown in the pie chart view",
+                    "example": true
+                  },
+                  "color": {
+                    "type": "string",
+                    "description": "Stage color as a 6-digit hex code (`#RRGGBB`), shown according to the pipeline's `colorRenderMode`. Any other format fails validation.",
+                    "example": "#FF0000"
+                  },
+                  "id": {
+                    "type": "string",
+                    "description": "Existing stage ID. Include it to preserve the stage (and its opportunities); omit for new stages."
                   }
                 }
               }
@@ -68668,6 +68758,7 @@
               "items": {
                 "anyOf": [
                   {
+                    "title": "customFieldsInputStringSchemaV3",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -68688,6 +68779,7 @@
                     }
                   },
                   {
+                    "title": "customFieldsInputArraySchemaV3",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -68714,6 +68806,7 @@
                     }
                   },
                   {
+                    "title": "customFieldsInputObjectSchemaV3",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -69125,7 +69218,7 @@
               "example": "Title"
             },
             "provider": {
-              "type": "object",
+              "type": "string",
               "description": "The type of payment provider associated with the integration provider.",
               "enum": [
                 "authorize-net",
@@ -74573,6 +74666,7 @@
         "contentType": "application/json",
         "schema": {
           "type": "object",
+          "description": "Create body for a space, folder, or list. `name` is required. When `isPrivate` is true, send a non-empty `userIds` array (add-only grants). `icon` and `description` are not accepted on the public API.",
           "properties": {
             "name": {
               "type": "string",
@@ -74971,6 +75065,7 @@
         "contentType": "application/json",
         "schema": {
           "type": "object",
+          "description": "Create body for a space, folder, or list. `name` is required. When `isPrivate` is true, send a non-empty `userIds` array (add-only grants). `icon` and `description` are not accepted on the public API.",
           "properties": {
             "name": {
               "type": "string",
@@ -75060,6 +75155,7 @@
         "contentType": "application/json",
         "schema": {
           "type": "object",
+          "description": "Create body for a space, folder, or list. `name` is required. When `isPrivate` is true, send a non-empty `userIds` array (add-only grants). `icon` and `description` are not accepted on the public API.",
           "properties": {
             "name": {
               "type": "string",
@@ -75149,6 +75245,7 @@
         "contentType": "application/json",
         "schema": {
           "type": "object",
+          "description": "Create body for a space, folder, or list. `name` is required. When `isPrivate` is true, send a non-empty `userIds` array (add-only grants). `icon` and `description` are not accepted on the public API.",
           "properties": {
             "name": {
               "type": "string",
@@ -76363,6 +76460,7 @@
               "items": {
                 "oneOf": [
                   {
+                    "title": "ProjectsSearchFilterDto",
                     "type": "object",
                     "properties": {
                       "field": {
@@ -76455,6 +76553,7 @@
                     ]
                   },
                   {
+                    "title": "ProjectsSearchFilterGroupDto",
                     "type": "object",
                     "properties": {
                       "group": {
@@ -76639,6 +76738,7 @@
         "contentType": "application/json",
         "schema": {
           "type": "object",
+          "description": "Partial update body for a space, folder, or list (not tasks). All fields optional. When setting `isPrivate: true`, send a non-empty `userIds` array (add-only). Revoke with `DELETE .../users/{userId}`. Setting `isPrivate: false` makes the resource public; existing direct grants remain but no longer gate access while public. `icon` and `description` are not accepted on the public API.",
           "properties": {
             "name": {
               "type": "string",
@@ -76725,6 +76825,7 @@
         "contentType": "application/json",
         "schema": {
           "type": "object",
+          "description": "Partial update body for a space, folder, or list (not tasks). All fields optional. When setting `isPrivate: true`, send a non-empty `userIds` array (add-only). Revoke with `DELETE .../users/{userId}`. Setting `isPrivate: false` makes the resource public; existing direct grants remain but no longer gate access while public. `icon` and `description` are not accepted on the public API.",
           "properties": {
             "name": {
               "type": "string",
@@ -76983,6 +77084,7 @@
         "contentType": "application/json",
         "schema": {
           "type": "object",
+          "description": "Partial update body for a space, folder, or list (not tasks). All fields optional. When setting `isPrivate: true`, send a non-empty `userIds` array (add-only). Revoke with `DELETE .../users/{userId}`. Setting `isPrivate: false` makes the resource public; existing direct grants remain but no longer gate access while public. `icon` and `description` are not accepted on the public API.",
           "properties": {
             "name": {
               "type": "string",
@@ -81899,6 +82001,7 @@
         "schema": {
           "oneOf": [
             {
+              "title": "Facebook",
               "type": "object",
               "properties": {
                 "type": {
@@ -81931,6 +82034,7 @@
               }
             },
             {
+              "title": "Instagram",
               "type": "object",
               "properties": {
                 "originId": {
@@ -81959,6 +82063,7 @@
               ]
             },
             {
+              "title": "Linkedin",
               "type": "object",
               "properties": {
                 "type": {
@@ -81993,6 +82098,7 @@
               }
             },
             {
+              "title": "Google Business Account",
               "type": "object",
               "properties": {
                 "location": {
@@ -82113,6 +82219,7 @@
               }
             },
             {
+              "title": "Pinterest",
               "type": "object",
               "properties": {
                 "originId": {
@@ -82168,6 +82275,7 @@
               ]
             },
             {
+              "title": "Threads",
               "type": "object",
               "properties": {
                 "type": {
@@ -82196,6 +82304,7 @@
               }
             },
             {
+              "title": "Bluesky",
               "type": "object",
               "properties": {
                 "type": {
@@ -82229,6 +82338,7 @@
               }
             },
             {
+              "title": "Tiktok",
               "type": "object",
               "properties": {
                 "type": {
@@ -82278,6 +82388,7 @@
               }
             },
             {
+              "title": "YouTube",
               "type": "object",
               "properties": {
                 "type": {
@@ -95357,6 +95468,7 @@
         "contentType": "application/json",
         "schema": {
           "type": "object",
+          "description": "Fields beyond `subject` and `raisedById` become required when the location's ticket layout marks them required (Description, Priority, Category, Sub-category, Assignee, Due date, and any custom field); a missing one returns 400 with every message in `errors`.",
           "properties": {
             "locationId": {
               "type": "string",
@@ -95429,7 +95541,6 @@
                     "example": "x7Tq2LmN9pQrStUvWxK3"
                   },
                   "value": {
-                    "type": "string",
                     "description": "Value in the field's type: a string for text, email, phone, URL, date and single-option fields; a number for numeric fields; an array of strings for multi-option and checkbox fields; `{\"value\": number, \"currency\": string}` for monetary fields. Send `null` or an empty string to clear.",
                     "example": "Gold"
                   }
@@ -96182,6 +96293,7 @@
         "contentType": "application/json",
         "schema": {
           "type": "object",
+          "description": "Partial update: send `locationId` plus at least one updatable field. Other fields are ignored; a body with no updatable field returns 400.",
           "properties": {
             "locationId": {
               "type": "string",
@@ -96255,7 +96367,6 @@
                     "example": "x7Tq2LmN9pQrStUvWxK3"
                   },
                   "value": {
-                    "type": "string",
                     "description": "Value in the field's type: a string for text, email, phone, URL, date and single-option fields; a number for numeric fields; an array of strings for multi-option and checkbox fields; `{\"value\": number, \"currency\": string}` for monetary fields. Send `null` or an empty string to clear.",
                     "example": "Gold"
                   }
@@ -96303,6 +96414,7 @@
         "contentType": "application/json",
         "schema": {
           "type": "object",
+          "description": "Partial update: only the fields sent are changed. Unknown fields are ignored. `subEnabled` and `subCategories` must be sent together, and `subCategories` replaces the whole option list.",
           "properties": {
             "locationId": {
               "type": "string",
@@ -96435,6 +96547,7 @@
         "contentType": "application/json",
         "schema": {
           "type": "object",
+          "description": "Partial update: only the fields sent are changed. Unknown fields are ignored.",
           "properties": {
             "locationId": {
               "type": "string",
@@ -96516,6 +96629,7 @@
         "contentType": "application/json",
         "schema": {
           "type": "object",
+          "description": "Partial update: only the fields sent are changed. Unknown fields are ignored.",
           "properties": {
             "locationId": {
               "type": "string",
@@ -98414,6 +98528,7 @@
               },
               "oneOf": [
                 {
+                  "title": "CallTransferActionParameters",
                   "type": "object",
                   "properties": {
                     "triggerPrompt": {
@@ -98468,6 +98583,7 @@
                   ]
                 },
                 {
+                  "title": "DataExtractionActionParameters",
                   "type": "object",
                   "properties": {
                     "contactFieldId": {
@@ -98510,6 +98626,7 @@
                   ]
                 },
                 {
+                  "title": "InCallDataExtractionActionParameters",
                   "type": "object",
                   "properties": {
                     "contactFieldId": {
@@ -98552,6 +98669,7 @@
                   ]
                 },
                 {
+                  "title": "WorkflowTriggerParameters",
                   "type": "object",
                   "properties": {
                     "triggerPrompt": {
@@ -98586,6 +98704,7 @@
                   ]
                 },
                 {
+                  "title": "SMSParameters",
                   "type": "object",
                   "properties": {
                     "triggerPrompt": {
@@ -98620,6 +98739,7 @@
                   ]
                 },
                 {
+                  "title": "AppointmentBookingActionParameters",
                   "type": "object",
                   "properties": {
                     "calendarActionType": {
@@ -98870,6 +98990,7 @@
                   ]
                 },
                 {
+                  "title": "CustomActionParameters",
                   "type": "object",
                   "properties": {
                     "triggerPrompt": {
@@ -99017,6 +99138,7 @@
                   ]
                 },
                 {
+                  "title": "KnowledgeBaseParameters",
                   "type": "object",
                   "properties": {
                     "triggerPrompt": {
@@ -99036,6 +99158,7 @@
                   ]
                 },
                 {
+                  "title": "McpActionParameters",
                   "type": "object",
                   "properties": {
                     "mcpServerId": {
@@ -99089,10 +99212,12 @@
                   ]
                 },
                 {
+                  "title": "AgentTransferParentParameters",
                   "type": "object",
                   "properties": {}
                 },
                 {
+                  "title": "AgentTransferActionParameters",
                   "type": "object",
                   "properties": {
                     "parentActionId": {
@@ -99153,6 +99278,7 @@
                   ]
                 },
                 {
+                  "title": "CAPParameters",
                   "type": "object",
                   "properties": {
                     "capActionId": {
@@ -99227,6 +99353,7 @@
                   ]
                 },
                 {
+                  "title": "PressDigitParameters",
                   "type": "object",
                   "properties": {
                     "description": {
@@ -102599,6 +102726,7 @@
               },
               "oneOf": [
                 {
+                  "title": "CallTransferActionParameters",
                   "type": "object",
                   "properties": {
                     "triggerPrompt": {
@@ -102653,6 +102781,7 @@
                   ]
                 },
                 {
+                  "title": "DataExtractionActionParameters",
                   "type": "object",
                   "properties": {
                     "contactFieldId": {
@@ -102695,6 +102824,7 @@
                   ]
                 },
                 {
+                  "title": "InCallDataExtractionActionParameters",
                   "type": "object",
                   "properties": {
                     "contactFieldId": {
@@ -102737,6 +102867,7 @@
                   ]
                 },
                 {
+                  "title": "WorkflowTriggerParameters",
                   "type": "object",
                   "properties": {
                     "triggerPrompt": {
@@ -102771,6 +102902,7 @@
                   ]
                 },
                 {
+                  "title": "SMSParameters",
                   "type": "object",
                   "properties": {
                     "triggerPrompt": {
@@ -102805,6 +102937,7 @@
                   ]
                 },
                 {
+                  "title": "AppointmentBookingActionParameters",
                   "type": "object",
                   "properties": {
                     "calendarActionType": {
@@ -103055,6 +103188,7 @@
                   ]
                 },
                 {
+                  "title": "CustomActionParameters",
                   "type": "object",
                   "properties": {
                     "triggerPrompt": {
@@ -103202,6 +103336,7 @@
                   ]
                 },
                 {
+                  "title": "KnowledgeBaseParameters",
                   "type": "object",
                   "properties": {
                     "triggerPrompt": {
@@ -103221,6 +103356,7 @@
                   ]
                 },
                 {
+                  "title": "McpActionParameters",
                   "type": "object",
                   "properties": {
                     "mcpServerId": {
@@ -103274,10 +103410,12 @@
                   ]
                 },
                 {
+                  "title": "AgentTransferParentParameters",
                   "type": "object",
                   "properties": {}
                 },
                 {
+                  "title": "AgentTransferActionParameters",
                   "type": "object",
                   "properties": {
                     "parentActionId": {
@@ -103338,6 +103476,7 @@
                   ]
                 },
                 {
+                  "title": "CAPParameters",
                   "type": "object",
                   "properties": {
                     "capActionId": {
@@ -103412,6 +103551,7 @@
                   ]
                 },
                 {
+                  "title": "PressDigitParameters",
                   "type": "object",
                   "properties": {
                     "description": {
@@ -110711,6 +110851,7 @@
               },
               "oneOf": [
                 {
+                  "title": "CallAssetPayloadDTO",
                   "type": "object",
                   "properties": {
                     "phoneNumber": {
@@ -110811,6 +110952,7 @@
                   ]
                 },
                 {
+                  "title": "SitelinkAssetPayloadDTO",
                   "type": "object",
                   "properties": {
                     "resourceName": {
@@ -131951,6 +132093,7 @@
               "items": {
                 "anyOf": [
                   {
+                    "title": "TextField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -131977,6 +132120,7 @@
                     }
                   },
                   {
+                    "title": "LargeTextField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -132003,6 +132147,7 @@
                     }
                   },
                   {
+                    "title": "SingleSelectField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -132029,6 +132174,7 @@
                     }
                   },
                   {
+                    "title": "RadioField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -132055,6 +132201,7 @@
                     }
                   },
                   {
+                    "title": "NumericField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -132095,6 +132242,7 @@
                     }
                   },
                   {
+                    "title": "MonetoryField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -132135,6 +132283,7 @@
                     }
                   },
                   {
+                    "title": "CheckboxField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -132173,6 +132322,7 @@
                     }
                   },
                   {
+                    "title": "MultiSelectField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -132211,6 +132361,7 @@
                     }
                   },
                   {
+                    "title": "FileField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -133808,6 +133959,7 @@
               "items": {
                 "anyOf": [
                   {
+                    "title": "TextField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -133834,6 +133986,7 @@
                     }
                   },
                   {
+                    "title": "LargeTextField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -133860,6 +134013,7 @@
                     }
                   },
                   {
+                    "title": "SingleSelectField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -133886,6 +134040,7 @@
                     }
                   },
                   {
+                    "title": "RadioField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -133912,6 +134067,7 @@
                     }
                   },
                   {
+                    "title": "NumericField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -133952,6 +134108,7 @@
                     }
                   },
                   {
+                    "title": "MonetoryField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -133992,6 +134149,7 @@
                     }
                   },
                   {
+                    "title": "CheckboxField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -134030,6 +134188,7 @@
                     }
                   },
                   {
+                    "title": "MultiSelectField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -134068,6 +134227,7 @@
                     }
                   },
                   {
+                    "title": "FileField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -134809,6 +134969,7 @@
               "items": {
                 "anyOf": [
                   {
+                    "title": "TextField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -134835,6 +134996,7 @@
                     }
                   },
                   {
+                    "title": "LargeTextField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -134861,6 +135023,7 @@
                     }
                   },
                   {
+                    "title": "SingleSelectField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -134887,6 +135050,7 @@
                     }
                   },
                   {
+                    "title": "RadioField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -134913,6 +135077,7 @@
                     }
                   },
                   {
+                    "title": "NumericField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -134953,6 +135118,7 @@
                     }
                   },
                   {
+                    "title": "MonetoryField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -134993,6 +135159,7 @@
                     }
                   },
                   {
+                    "title": "CheckboxField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -135031,6 +135198,7 @@
                     }
                   },
                   {
+                    "title": "MultiSelectField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -135069,6 +135237,7 @@
                     }
                   },
                   {
+                    "title": "FileField",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -135231,6 +135400,7 @@
               },
               "oneOf": [
                 {
+                  "title": "triggerWorkflowDto",
                   "type": "object",
                   "properties": {
                     "workflowIds": {
@@ -135261,6 +135431,7 @@
                   ]
                 },
                 {
+                  "title": "updateContactFieldDto",
                   "type": "object",
                   "properties": {
                     "contactFieldId": {
@@ -135291,6 +135462,7 @@
                   ]
                 },
                 {
+                  "title": "appointmentBookingDto",
                   "type": "object",
                   "properties": {
                     "actionId": {
@@ -135377,6 +135549,7 @@
                   ]
                 },
                 {
+                  "title": "stopBotDto",
                   "type": "object",
                   "properties": {
                     "stopBotDetectionType": {
@@ -135457,6 +135630,7 @@
                   ]
                 },
                 {
+                  "title": "humanHandOverDto",
                   "type": "object",
                   "properties": {
                     "enabled": {
@@ -135553,6 +135727,7 @@
                   ]
                 },
                 {
+                  "title": "advancedFollowupDto",
                   "type": "object",
                   "properties": {
                     "enabled": {
@@ -135754,6 +135929,7 @@
                   ]
                 },
                 {
+                  "title": "transferBotDto",
                   "type": "object",
                   "properties": {
                     "transferBotType": {
@@ -135800,6 +135976,7 @@
                   ]
                 },
                 {
+                  "title": "CustomApiDetailsDTO",
                   "type": "object",
                   "properties": {
                     "triggerCondition": {
@@ -137065,6 +137242,7 @@
               },
               "oneOf": [
                 {
+                  "title": "triggerWorkflowDto",
                   "type": "object",
                   "properties": {
                     "workflowIds": {
@@ -137095,6 +137273,7 @@
                   ]
                 },
                 {
+                  "title": "updateContactFieldDto",
                   "type": "object",
                   "properties": {
                     "contactFieldId": {
@@ -137125,6 +137304,7 @@
                   ]
                 },
                 {
+                  "title": "appointmentBookingDto",
                   "type": "object",
                   "properties": {
                     "actionId": {
@@ -137211,6 +137391,7 @@
                   ]
                 },
                 {
+                  "title": "stopBotDto",
                   "type": "object",
                   "properties": {
                     "stopBotDetectionType": {
@@ -137291,6 +137472,7 @@
                   ]
                 },
                 {
+                  "title": "humanHandOverDto",
                   "type": "object",
                   "properties": {
                     "enabled": {
@@ -137387,6 +137569,7 @@
                   ]
                 },
                 {
+                  "title": "advancedFollowupDto",
                   "type": "object",
                   "properties": {
                     "enabled": {
@@ -137588,6 +137771,7 @@
                   ]
                 },
                 {
+                  "title": "transferBotDto",
                   "type": "object",
                   "properties": {
                     "transferBotType": {
@@ -137634,6 +137818,7 @@
                   ]
                 },
                 {
+                  "title": "CustomApiDetailsDTO",
                   "type": "object",
                   "properties": {
                     "triggerCondition": {
@@ -141952,6 +142137,7 @@
                   "type": "string"
                 },
                 {
+                  "title": "BuilderEditorContentPublicV2Dto",
                   "type": "object",
                   "properties": {
                     "elements": {
@@ -142584,6 +142770,7 @@
                   "type": "string"
                 },
                 {
+                  "title": "BuilderEditorContentPublicV2Dto",
                   "type": "object",
                   "properties": {
                     "elements": {
@@ -144700,6 +144887,7 @@
                   "example": "<html><body>Hello World</body></html>"
                 },
                 {
+                  "title": "IBuilderJsonMapper",
                   "type": "object",
                   "properties": {
                     "elements": {
@@ -145416,6 +145604,7 @@
                   "type": "string"
                 },
                 {
+                  "title": "BuilderEditorContentPublicV2Dto",
                   "type": "object",
                   "properties": {
                     "elements": {
@@ -146060,6 +146249,7 @@
                   "type": "string"
                 },
                 {
+                  "title": "BuilderEditorContentPublicV2Dto",
                   "type": "object",
                   "properties": {
                     "elements": {
@@ -157968,6 +158158,7 @@
               "items": {
                 "anyOf": [
                   {
+                    "title": "textBoxListOptionsSchema",
                     "type": "object",
                     "properties": {
                       "label": {
@@ -157981,6 +158172,7 @@
                     }
                   },
                   {
+                    "title": "textBoxListOptionsSchema",
                     "type": "object",
                     "properties": {
                       "label": {
@@ -160224,6 +160416,7 @@
               "items": {
                 "anyOf": [
                   {
+                    "title": "textBoxListOptionsSchema",
                     "type": "object",
                     "properties": {
                       "label": {
@@ -160237,6 +160430,7 @@
                     }
                   },
                   {
+                    "title": "textBoxListOptionsSchema",
                     "type": "object",
                     "properties": {
                       "label": {
@@ -163169,6 +163363,7 @@
               "items": {
                 "anyOf": [
                   {
+                    "title": "customFieldsInputStringSchema",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -163190,6 +163385,7 @@
                     }
                   },
                   {
+                    "title": "customFieldsInputArraySchema",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -163217,6 +163413,7 @@
                     }
                   },
                   {
+                    "title": "customFieldsInputObjectSchema",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -163311,6 +163508,21 @@
                   "stageWinProbability": {
                     "type": "number",
                     "description": "Win probability 0-100. Give EVERY stage one: if any stage omits it, GHL discards all of them and stores an even ramp ((i + 1) / (n + 1) * 100) whatever useOpportunityProbability says (measured live 2026-09-28: 11, missing, 33 was stored as 25, 50, 75)."
+                  },
+                  "showInFunnel": {
+                    "type": "boolean",
+                    "description": "Whether the stage is shown in the funnel view",
+                    "example": false
+                  },
+                  "showInPieChart": {
+                    "type": "boolean",
+                    "description": "Whether the stage is shown in the pie chart view",
+                    "example": true
+                  },
+                  "color": {
+                    "type": "string",
+                    "description": "Stage color as a 6-digit hex code (`#RRGGBB`), shown according to the pipeline's `colorRenderMode`. Any other format fails validation.",
+                    "example": "#FF0000"
                   }
                 }
               }
@@ -164510,6 +164722,7 @@
               "items": {
                 "anyOf": [
                   {
+                    "title": "customFieldsInputStringSchema",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -164531,6 +164744,7 @@
                     }
                   },
                   {
+                    "title": "customFieldsInputArraySchema",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -164558,6 +164772,7 @@
                     }
                   },
                   {
+                    "title": "customFieldsInputObjectSchema",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -164709,21 +164924,36 @@
                   "position"
                 ],
                 "properties": {
-                  "position": {
-                    "type": "number",
-                    "description": "0-based display order. Required on every stage, as on create (the same route refuses a stage without it)."
-                  },
-                  "id": {
-                    "type": "string",
-                    "description": "Existing stage ID. Include it to preserve the stage (and its opportunities); omit for new stages."
-                  },
                   "name": {
                     "type": "string",
                     "description": "Stage name."
                   },
+                  "position": {
+                    "type": "number",
+                    "description": "0-based display order. Required on every stage, as on create (the same route refuses a stage without it)."
+                  },
                   "stageWinProbability": {
                     "type": "number",
                     "description": "Win probability 0-100. Give EVERY stage one: if any stage omits it, GHL discards all of them and stores an even ramp ((i + 1) / (n + 1) * 100) whatever useOpportunityProbability says (measured live 2026-09-28: 11, missing, 33 was stored as 25, 50, 75)."
+                  },
+                  "showInFunnel": {
+                    "type": "boolean",
+                    "description": "Whether the stage is shown in the funnel view",
+                    "example": false
+                  },
+                  "showInPieChart": {
+                    "type": "boolean",
+                    "description": "Whether the stage is shown in the pie chart view",
+                    "example": true
+                  },
+                  "color": {
+                    "type": "string",
+                    "description": "Stage color as a 6-digit hex code (`#RRGGBB`), shown according to the pipeline's `colorRenderMode`. Any other format fails validation.",
+                    "example": "#FF0000"
+                  },
+                  "id": {
+                    "type": "string",
+                    "description": "Existing stage ID. Include it to preserve the stage (and its opportunities); omit for new stages."
                   }
                 }
               }
@@ -165428,7 +165658,7 @@
               "example": "Title"
             },
             "provider": {
-              "type": "object",
+              "type": "string",
               "description": "The type of payment provider associated with the integration provider.",
               "enum": [
                 "authorize-net",
@@ -170236,6 +170466,7 @@
         "contentType": "application/json",
         "schema": {
           "type": "object",
+          "description": "Create body for a space, folder, or list. `name` is required. When `isPrivate` is true, send a non-empty `userIds` array (add-only grants). `icon` and `description` are not accepted on the public API.",
           "properties": {
             "name": {
               "type": "string",
@@ -170624,6 +170855,7 @@
         "contentType": "application/json",
         "schema": {
           "type": "object",
+          "description": "Create body for a space, folder, or list. `name` is required. When `isPrivate` is true, send a non-empty `userIds` array (add-only grants). `icon` and `description` are not accepted on the public API.",
           "properties": {
             "name": {
               "type": "string",
@@ -170713,6 +170945,7 @@
         "contentType": "application/json",
         "schema": {
           "type": "object",
+          "description": "Create body for a space, folder, or list. `name` is required. When `isPrivate` is true, send a non-empty `userIds` array (add-only grants). `icon` and `description` are not accepted on the public API.",
           "properties": {
             "name": {
               "type": "string",
@@ -170802,6 +171035,7 @@
         "contentType": "application/json",
         "schema": {
           "type": "object",
+          "description": "Create body for a space, folder, or list. `name` is required. When `isPrivate` is true, send a non-empty `userIds` array (add-only grants). `icon` and `description` are not accepted on the public API.",
           "properties": {
             "name": {
               "type": "string",
@@ -171994,6 +172228,7 @@
               "items": {
                 "oneOf": [
                   {
+                    "title": "ProjectsSearchFilterDto",
                     "type": "object",
                     "properties": {
                       "field": {
@@ -172086,6 +172321,7 @@
                     ]
                   },
                   {
+                    "title": "ProjectsSearchFilterGroupDto",
                     "type": "object",
                     "properties": {
                       "group": {
@@ -172270,6 +172506,7 @@
         "contentType": "application/json",
         "schema": {
           "type": "object",
+          "description": "Partial update body for a space, folder, or list (not tasks). All fields optional. When setting `isPrivate: true`, send a non-empty `userIds` array (add-only). Revoke with `DELETE .../users/{userId}`. Setting `isPrivate: false` makes the resource public; existing direct grants remain but no longer gate access while public. `icon` and `description` are not accepted on the public API.",
           "properties": {
             "name": {
               "type": "string",
@@ -172356,6 +172593,7 @@
         "contentType": "application/json",
         "schema": {
           "type": "object",
+          "description": "Partial update body for a space, folder, or list (not tasks). All fields optional. When setting `isPrivate: true`, send a non-empty `userIds` array (add-only). Revoke with `DELETE .../users/{userId}`. Setting `isPrivate: false` makes the resource public; existing direct grants remain but no longer gate access while public. `icon` and `description` are not accepted on the public API.",
           "properties": {
             "name": {
               "type": "string",
@@ -172604,6 +172842,7 @@
         "contentType": "application/json",
         "schema": {
           "type": "object",
+          "description": "Partial update body for a space, folder, or list (not tasks). All fields optional. When setting `isPrivate: true`, send a non-empty `userIds` array (add-only). Revoke with `DELETE .../users/{userId}`. Setting `isPrivate: false` makes the resource public; existing direct grants remain but no longer gate access while public. `icon` and `description` are not accepted on the public API.",
           "properties": {
             "name": {
               "type": "string",
@@ -175099,6 +175338,7 @@
         "schema": {
           "oneOf": [
             {
+              "title": "Facebook",
               "type": "object",
               "properties": {
                 "type": {
@@ -175131,6 +175371,7 @@
               }
             },
             {
+              "title": "Instagram",
               "type": "object",
               "properties": {
                 "originId": {
@@ -175159,6 +175400,7 @@
               ]
             },
             {
+              "title": "Linkedin",
               "type": "object",
               "properties": {
                 "type": {
@@ -175193,6 +175435,7 @@
               }
             },
             {
+              "title": "Google Business Account",
               "type": "object",
               "properties": {
                 "location": {
@@ -175313,6 +175556,7 @@
               }
             },
             {
+              "title": "Pinterest",
               "type": "object",
               "properties": {
                 "originId": {
@@ -175368,6 +175612,7 @@
               ]
             },
             {
+              "title": "Threads",
               "type": "object",
               "properties": {
                 "type": {
@@ -175396,6 +175641,7 @@
               }
             },
             {
+              "title": "Bluesky",
               "type": "object",
               "properties": {
                 "type": {
@@ -175429,6 +175675,7 @@
               }
             },
             {
+              "title": "Tiktok",
               "type": "object",
               "properties": {
                 "type": {
@@ -175478,6 +175725,7 @@
               }
             },
             {
+              "title": "YouTube",
               "type": "object",
               "properties": {
                 "type": {
@@ -190389,6 +190637,7 @@
               "description": "Action parameters - structure varies by actionType",
               "oneOf": [
                 {
+                  "title": "CallTransferActionParameters",
                   "type": "object",
                   "properties": {
                     "triggerPrompt": {
@@ -190428,6 +190677,7 @@
                   ]
                 },
                 {
+                  "title": "DataExtractionActionParameters",
                   "type": "object",
                   "properties": {
                     "contactFieldId": {
@@ -190465,6 +190715,7 @@
                   ]
                 },
                 {
+                  "title": "InCallDataExtractionActionParameters",
                   "type": "object",
                   "properties": {
                     "contactFieldId": {
@@ -190502,6 +190753,7 @@
                   ]
                 },
                 {
+                  "title": "WorkflowTriggerParameters",
                   "type": "object",
                   "properties": {
                     "triggerPrompt": {
@@ -190527,6 +190779,7 @@
                   ]
                 },
                 {
+                  "title": "SMSParameters",
                   "type": "object",
                   "properties": {
                     "triggerPrompt": {
@@ -190552,6 +190805,7 @@
                   ]
                 },
                 {
+                  "title": "AppointmentBookingActionParameters",
                   "type": "object",
                   "properties": {
                     "calendarId": {
@@ -190583,6 +190837,7 @@
                   ]
                 },
                 {
+                  "title": "CustomActionParameters",
                   "type": "object",
                   "properties": {
                     "triggerPrompt": {
@@ -190703,6 +190958,7 @@
                   ]
                 },
                 {
+                  "title": "KnowledgeBaseParameters",
                   "type": "object",
                   "properties": {
                     "triggerPrompt": {
@@ -191709,6 +191965,7 @@
               "description": "Action parameters - structure varies by actionType",
               "oneOf": [
                 {
+                  "title": "CallTransferActionParameters",
                   "type": "object",
                   "properties": {
                     "triggerPrompt": {
@@ -191748,6 +192005,7 @@
                   ]
                 },
                 {
+                  "title": "DataExtractionActionParameters",
                   "type": "object",
                   "properties": {
                     "contactFieldId": {
@@ -191785,6 +192043,7 @@
                   ]
                 },
                 {
+                  "title": "InCallDataExtractionActionParameters",
                   "type": "object",
                   "properties": {
                     "contactFieldId": {
@@ -191822,6 +192081,7 @@
                   ]
                 },
                 {
+                  "title": "WorkflowTriggerParameters",
                   "type": "object",
                   "properties": {
                     "triggerPrompt": {
@@ -191847,6 +192107,7 @@
                   ]
                 },
                 {
+                  "title": "SMSParameters",
                   "type": "object",
                   "properties": {
                     "triggerPrompt": {
@@ -191872,6 +192133,7 @@
                   ]
                 },
                 {
+                  "title": "AppointmentBookingActionParameters",
                   "type": "object",
                   "properties": {
                     "calendarId": {
@@ -191903,6 +192165,7 @@
                   ]
                 },
                 {
+                  "title": "CustomActionParameters",
                   "type": "object",
                   "properties": {
                     "triggerPrompt": {
@@ -192023,6 +192286,7 @@
                   ]
                 },
                 {
+                  "title": "KnowledgeBaseParameters",
                   "type": "object",
                   "properties": {
                     "triggerPrompt": {

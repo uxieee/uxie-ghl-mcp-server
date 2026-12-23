@@ -37,7 +37,7 @@ function stub(form: Form, path: string): Form {
   const alternatives = form.oneOf ?? form.anyOf ?? form.items?.oneOf ?? form.items?.anyOf;
   return {
     ...(type && { type }), ...(description && { description }), ...(required && form.properties && { required }),
-    ...(alternatives ? { alternatives: alternatives.map((f: Form, i: number) => `${i + 1}: ${fieldsOf(f).join(", ") || f.type || "?"}`) } : { fields: fieldsOf(form) }),
+    ...(alternatives ? { alternatives: alternatives.map((f: Form, i: number) => `${i + 1}${f.title ? ` ${f.title}` : ""}: ${fieldsOf(f).join(", ") || f.type || "?"}`) } : { fields: fieldsOf(form) }),
     shortened: `describe_action with field: "${path}"`,
   };
 }
