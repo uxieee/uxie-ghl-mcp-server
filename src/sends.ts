@@ -26,7 +26,8 @@ export interface Answer { status: number; data: unknown; rateLimit?: unknown }
 export interface Outcome { result: Answer; unknown: boolean }
 /** One call, as a person would tell it apart from another. `reason` is the sentence its question shows; null when it does not ask. */
 export interface Call { route: string; account: string; params: Params; reason: string | null; strict: boolean; ownKey?: string }
-export interface Ticket { giveBack(): void }
+/** `shown` is what its question said, for a question that was read from GHL (question.ts). */
+export interface Ticket { giveBack(): void; shown?: unknown }
 interface Past { at: number; state: "running" | "unknown" | "known"; status?: number; key?: string; params: Params; asked?: boolean; kept?: Promise<Outcome> }
 
 /** The same for a v2 id and its v3 twin, whatever they call their parameters. */
@@ -65,7 +66,7 @@ const HOME: Record<string, string> = { "/calendars/events/appointments": "/calen
 const NOT_SURELY_NEW = new Set(["/conversations"]);
 
 export class Sends {
-  private readonly questions = new Map<string, number>();
+  private readonly questions = new Map<string, { until: number; shown?: unknown }>();
   private readonly past = new Map<string, Past>();
   private readonly keys = new Map<string, { key: string; until: number }>();
   private readonly made = new Set<string>();
@@ -73,9 +74,9 @@ export class Sends {
   constructor(private readonly now: () => number = Date.now, private readonly newKey: () => string = () => crypto.randomUUID()) {}
 
   /** The question for this call was shown. */
-  ask(c: Call): void {
+  ask(c: Call, shown?: unknown): void {
     this.forget();
-    this.questions.set(ticketOf(c), this.now() + TICKET_MS);
+    this.questions.set(ticketOf(c), { until: this.now() + TICKET_MS, shown });
     const p = this.past.get(exact(c));
     if (p) p.asked = true;
   }
@@ -86,10 +87,10 @@ export class Sends {
     const lost = p?.state === "unknown" && !repeats(c, p) && this.now() - p.at < LOOK_FIRST_MS;
     if (lost && !(confirmed && p.asked)) return null;
     if (c.reason === null) return { giveBack() {} };
-    const id = ticketOf(c), until = this.questions.get(id);
-    if (!confirmed || until === undefined || until < this.now()) return null;
+    const id = ticketOf(c), q = this.questions.get(id);
+    if (!confirmed || !q || q.until < this.now()) return null;
     if (c.strict) this.questions.delete(id);
-    return { giveBack: () => { this.questions.set(id, until); } };
+    return { giveBack: () => { this.questions.set(id, q); }, shown: q.shown };
   }
 
   /** What is known about the same call before this one, for its question. */
@@ -159,7 +160,7 @@ export class Sends {
 
   private forget(): void {
     const t = this.now();
-    for (const [k, until] of this.questions) if (until < t) this.questions.delete(k);
+    for (const [k, q] of this.questions) if (q.until < t) this.questions.delete(k);
     for (const [k, v] of this.keys) if (v.until < t) this.keys.delete(k);
     for (const [k, p] of this.past) if (p.state !== "running" && t - p.at > KEY_MS) this.past.delete(k);
   }

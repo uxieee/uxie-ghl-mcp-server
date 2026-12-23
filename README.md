@@ -260,6 +260,8 @@ Top-level arguments on `execute_action`, **not** inside `params`:
 - **Checks that the question was shown.** `confirm=true` without it sends nothing and returns the question. A yes to a
   message, a post, a charge or a delete covers that one call, for 30 minutes. For the other commands that ask, adding tags for
   example, it covers the command in that sub-account for 30 minutes, so 50 tags cost one question. A restart forgets it.
+- **Counts before a campaign.** The question for an email campaign says how many people get it, from GHL's own count. Without a
+  number nothing is sent.
 - **Tells a lost answer from a failure.** A write with no answer, or with a 5xx, has the status `unknown`, and the note names
   the command that shows whether it was done. The server never repeats it by itself. The same call within ten minutes asks first.
 - **Sets one key per send** (`Idempotency-Key`) on the 25 operations whose page names it, and uses it again after a lost answer.

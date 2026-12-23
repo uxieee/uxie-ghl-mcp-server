@@ -70,6 +70,7 @@ const pathParams = (a: { parameters: { in: string; name: string }[] }, v: string
 test("a call that sends to people, posts, charges or deletes needs a ticket for exactly its parameters", async () => {
   assert.ok(strictIds.length > 280, String(strictIds.length));
   for (const a of strictIds) {
+    if (/\/campaigns\/.*\/(schedule|resume)$/.test(a.path)) continue; // these read GHL before they ask: campaign-question.test.ts
     const w = world(); const params = (note: string) => ({ ...pathParams(a, "x1"), note });
     await w.call(a.id, params("one")); const other = await w.call(a.id, params("two"), { confirm: true });
     assert.equal(other.status, "confirmation_required", `${a.id}: other parameters`); assert.equal(w.sent.length, 0, a.id);
@@ -184,7 +185,7 @@ test("a key goes to every command whose page names it, and to no other", async (
   let named = 0;
   for (const a of c.actions) {
     if (a.method === "GET") continue;
-    const w = world(); await w.go(a.id, pathParams(a, "x1"));
+    const w = world(); await w.go(a.id, a.id === CAMPAIGN ? campaign() : pathParams(a, "x1"));
     const own = w.sent.find((s) => s.method === a.method && Object.keys(s.headers).some((h) => h.toLowerCase() === KEY.toLowerCase()));
     if (takesKey(a.id)) { named++; assert.ok(own, `${a.id}: its page names the key`); } else assert.equal(own, undefined, `${a.id}: its page does not`);
   }

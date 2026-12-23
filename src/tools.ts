@@ -4,6 +4,8 @@ import { searchActions, SearchIndex } from "./search.js";
 import { executeAction, previewActionRequest, WRITE_TIMEOUT_MS } from "./executor.js";
 import { lookFor } from "./look.js";
 import { Sends, keyHeaderOf, routeOf, strayKey, type Call } from "./sends.js";
+import { Zones, type Brief, type Read } from "./question.js";
+import { campaignQuestions } from "./campaign-question.js";
 import { PER_HIT, WHOLE, partAt, partNames, shorten, type Form } from "./forms.js";
 import type { AccountsRegistry } from "./accounts.js";
 import { accountLimitProblem, isAbsent, selectorsOf, type SentParts } from "./account-limit.js";
@@ -45,7 +47,9 @@ function sentParts(action: CatalogAction, params: Record<string, unknown>, baseU
 export function registerTools(server: McpServer, deps: ToolDeps) {
   const { catalog, searchIndex, actionById, categorySummary, getToken, rateLimiter, rateBudget, actionTips, accounts, allowedLocations } = deps;
   const tokenLimit = allowedLocations?.length ? new Set(allowedLocations) : null;
-  const sends = new Sends(deps.now, deps.newKey);
+  const now = deps.now ?? Date.now;
+  const sends = new Sends(now, deps.newKey);
+  const questionFor = campaignQuestions(new Zones());
   const clock = (at: number) => `${new Date(at).toISOString().slice(11, 16)} UTC`;
 
   // Tool 1: List all categories
@@ -456,7 +460,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           .boolean()
           .default(false)
           .describe(
-            "Preview the routed method, URL path, query params, body, and risk notes without calling GHL. Recommended before any POST, PUT, PATCH, or DELETE."
+            "Preview the routed method, URL path, query params, body, and risk notes; nothing is sent. For an email campaign the server reads the number of people from GHL first. Recommended before any POST, PUT, PATCH, or DELETE."
           ),
         result_filter: z
           .string()
@@ -627,25 +631,47 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       const keyHeader = writes ? keyHeaderOf(action) : undefined;
       if (keyHeader && !isAbsent(params[keyHeader])) call.ownKey = String(params[keyHeader]).trim();
       const kept = writes && !dry_run ? sends.kept(call, signal) : null;
-      const ticket = writes && !dry_run && !kept ? sends.take(call, confirm) : null;
+      const before = writes ? sends.before(call) : null;
+      let ticket = writes && !dry_run && !kept ? sends.take(call, confirm) : null;
+
+      // The selected account's token when multi-account is configured; otherwise the single connection token.
+      const apiToken = selectedAccount?.token ?? getToken();
+      const opts = rateBudget ? { budget: rateBudget, key: selectedAccount?.id ?? "single" } : {};
+      // What only GHL can say: how many people, which accounts (question.ts). A repeat with its key was asked about before.
+      const question = kept || before?.key ? undefined : questionFor(action);
+      let brief: Brief | null = null;
+      if (question) {
+        const read: Read = async (id, p, timeoutMs) => {
+          const a = actionById.get(id);
+          if (!a || !apiToken) return { status: 0, data: a ? "there is no GHL API token" : `${id} is not in the catalogue` };
+          try { return await executeAction(a, p, apiToken, catalog.baseUrl, { ...opts, ...(timeoutMs && { timeoutMs }) }); } catch (e) { return { status: 0, data: (e as Error).message }; }
+        };
+        const no = question.refuse?.(params, now());
+        brief = no ? { refuse: no } : !requiresConfirmation ? null : ticket ? await question.again?.(params, read, now(), ticket.shown as Brief) ?? null : await question.ask(params, read, now());
+        if (brief?.refuse !== undefined) {
+          ticket?.giveBack();
+          const structuredContent = buildExecuteStructured({ action: summarizeAction(action, risk), status: "error", ok: false, error: `${brief.refuse} Nothing was sent.` });
+          return { isError: true, structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent, null, 2) }] };
+        }
+        if (brief) ticket = null; // asked again
+      }
       if (dry_run || (writes && !kept && !ticket)) {
         try {
-          const before = writes ? sends.before(call) : null;
           const key = keyHeader && sends.key(call);
           const preview = previewActionRequest(action, key ? { ...params, [keyHeader!]: key } : params, catalog.baseUrl);
           const status = dry_run ? "dry_run" : "confirmation_required";
           const lost = before?.lost;
           const note = [
-            requiresConfirmation && `Confirmation required before execution. ${risk.notes[0]}`,
+            requiresConfirmation && `Confirmation required before execution. ${brief?.says ?? risk.notes[0]}`,
             lost && `The same call went out at ${clock(before.at)} and its answer was lost, so it may be ${did} already. ${before.key ? "It carries the same key again, so GHL gives the first result and does not do it twice." : `Look first: ${lookFor(action, params, catalog.actions)}.`}`,
             before?.done && requiresConfirmation && `The same call was ${did} at ${clock(before.at)}. A yes now does it once more.`,
-            requiresConfirmation && confirm && !dry_run && !lost && "confirm=true came before the question was shown for this call, so nothing was sent.",
+            requiresConfirmation && confirm && !dry_run && !lost && !brief?.changed && "confirm=true came before the question was shown for this call, so nothing was sent.",
             requiresConfirmation && !call.strict && "One yes covers this command in this sub-account for 30 minutes, so name all such calls that you plan, and send confirm=true with each.",
             requiresConfirmation ? "Ask the user. Only after their yes, call execute_action again with the same action_id and params plus confirm=true."
               : lost ? "Only when it is not done, call execute_action again with the same action_id and params plus confirm=true."
               : "Dry run only. No request was sent to GHL.",
           ].filter(Boolean).join(" ");
-          if (writes) sends.ask(call);
+          if (writes) sends.ask(call, brief);
           const structuredContent = buildExecuteStructured({
             action: summarizeAction(action, risk),
             status,
@@ -673,9 +699,6 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         }
       }
 
-      // The selected account's token when multi-account is configured; otherwise the single
-      // connection token exactly as before.
-      const apiToken = selectedAccount?.token ?? getToken();
       if (!apiToken) {
         const structuredContent = buildExecuteStructured({
           action: summarizeAction(action, risk),
@@ -707,7 +730,6 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       }
 
       try {
-        const opts = rateBudget ? { budget: rateBudget, key: selectedAccount?.id ?? "single" } : {};
         // Under a limit, a call that takes only an object's id goes on when a read shows the object in the chosen account.
         const notOurs = allowed && selectedId && !kept && needsOwnerCheck(action) ? await ownerProblem(action, params, selectedId, apiToken, catalog, opts) : null;
         if (notOurs || (!kept && signal?.aborted)) ticket?.giveBack();
