@@ -148,7 +148,8 @@ export function buildFromLive(input: BuildInput): { catalog: Catalog | null; rep
           const dropped = p.parameters.filter((q) => q.in !== "path" && !action.parameters.some((x) => x.name === q.name && x.in === q.in));
           if (dropped.length) {
             action.parameters = [...action.parameters, ...dropped.map((q) => ({ ...q, required: false,
-              description: `${q.description ? `${q.description} ` : ""}(no longer in GHL's docs since ${input.today}; kept so existing calls still send it)`.replace(/\(no longer in GHL's docs since [^)]*\)\s*\(no longer/, "(no longer") }))];
+              // The day it was first missed stays, however often the catalogue is rebuilt.
+              description: /\(no longer in GHL's docs since [^)]*\)/.test(q.description) ? q.description : `${q.description ? `${q.description} ` : ""}(no longer in GHL's docs since ${input.today}; kept so existing calls still send it)` }))];
             report.droppedParams.push({ id: p.id, params: dropped.map((q) => q.name) });
           }
           out.push(action);
@@ -172,7 +173,9 @@ export function buildFromLive(input: BuildInput): { catalog: Catalog | null; rep
     if (listed[other].has(key)) {
       // The other tree's page is now the only one, so its DEPRECATED mark counts for this id too.
       const dep = input.deprecated[other].get(key);
-      out.push({ ...p, ...(dep !== undefined ? { deprecated: { replacement: dep } } : {}),
+      // So does its form: the twin was built from that page a moment ago.
+      const twin = out.find((a) => familyOf(a.category) === other && opKey(a.method, a.path) === key);
+      out.push({ ...p, ...(twin?.requestBody && { requestBody: twin.requestBody }), ...(dep !== undefined ? { deprecated: { replacement: dep } } : {}),
         notes: [...(p.notes ?? []).filter((n) => !/^documented only under/.test(n)), `documented only under ${other}`] });
       report.carried.push({ id: p.id, why: `documented only under ${other}` });
       continue;

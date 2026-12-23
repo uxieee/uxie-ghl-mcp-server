@@ -69,35 +69,62 @@ function resolveRef(spec: any, ref: string): any {
   return current;
 }
 
-function flattenSchema(spec: any, schema: any, depth = 0): Record<string, unknown> {
-  if (depth > 3) return schema;
-  if (schema?.$ref) {
-    const resolved = resolveRef(spec, schema.$ref);
-    return flattenSchema(spec, resolved, depth + 1);
+type Form = Record<string, any>;
+/** What a caller must know about a field. Titles, `readOnly`, `x-…` and the like are left out. */
+const KEPT = ["description", "enum", "default", "example", "format", "nullable", "deprecated", "minimum", "exclusiveMinimum", "maximum", "minLength", "maxLength", "pattern", "minItems", "maxItems"];
+const SCALAR = ["string", "number", "integer", "boolean"];
+const kindOf = (v: unknown) => (v === null || v === undefined ? undefined : Array.isArray(v) ? "array" : typeof v);
+
+/** One schema with its `$ref` followed and the parts of its `allOf` joined; `seen` are the references above it. */
+function join(spec: any, raw: Form, seen: string[]): { form: Form; seen: string[]; again?: string } {
+  const { $ref, allOf, ...own } = raw ?? {};
+  let form: Form = {};
+  const add = (more: Form) => {
+    const required = [...new Set([...(form.required ?? []), ...(more.required ?? [])])];
+    form = { ...form, ...more, ...((form.properties || more.properties) && { properties: { ...form.properties, ...more.properties } }), ...(required.length && { required }) };
+  };
+  if ($ref) {
+    if (seen.includes($ref)) return { form: own, seen, again: $ref.split("/").pop() };
+    seen = [...seen, $ref];
+    const r = join(spec, resolveRef(spec, $ref), seen);
+    if (r.again) return r;
+    seen = r.seen; add(r.form);
   }
-  if (schema?.type === "object" && schema?.properties) {
-    const props: Record<string, unknown> = {};
-    for (const [key, val] of Object.entries(schema.properties)) {
-      const prop = val as any;
-      if (prop?.$ref) {
-        const resolved = resolveRef(spec, prop.$ref);
-        props[key] = flattenSchema(spec, resolved, depth + 1);
-      } else {
-        props[key] = {
-          type: prop.type || "string",
-          ...(prop.description && { description: prop.description }),
-          ...(prop.enum && { enum: prop.enum }),
-          ...(prop.example !== undefined && { example: prop.example }),
-        };
-      }
-    }
-    return {
-      type: "object",
-      properties: props,
-      ...(schema.required && { required: schema.required }),
-    };
+  for (const part of allOf ?? []) {
+    const r = join(spec, part, seen);
+    if (r.again) return { ...r, form: { ...r.form, ...own } };
+    seen = r.seen; add(r.form);
   }
-  return schema || {};
+  add(own);
+  return { form, seen };
+}
+
+/**
+ * The form of a request as an agent needs it: every level, with references followed. GHL wraps a nested object in `allOf`, puts
+ * the form of a list behind a `$ref` and offers alternatives with `oneOf`; until December 2026 those fields were shown as
+ * "string", 259 of them (bl-1593).
+ */
+function formOf(spec: any, raw: Form, above: string[] = []): Form {
+  const { form: s, seen, again } = join(spec, raw, above);
+  if (again) return { type: "object", description: `The same form as ${again} above, which contains itself.` };
+  const parts = Object.fromEntries(["oneOf", "anyOf"].filter((k) => s[k]).map((k) => [k, s[k].map((x: Form) => formOf(spec, x, seen))]));
+  const example = s.example ?? s.examples?.[0];
+  let type = s.type ?? (s.properties || s.additionalProperties ? "object" : s.items ? "array" : kindOf(s.enum?.[0]) ?? (Object.keys(parts).length ? undefined : kindOf(example)));
+  // GHL's type and GHL's example disagree on 45 fields. A text with an object as its example takes that object. "object" without
+  // fields and with a plain example stands for a value of several types, so no type is named and the example speaks.
+  const shown = kindOf(example);
+  if (SCALAR.includes(type) && (shown === "object" || shown === "array")) type = shown;
+  else if (type === "object" && !s.properties && SCALAR.includes(shown!)) type = undefined;
+  return {
+    ...(type && { type }),
+    ...Object.fromEntries(KEPT.filter((k) => s[k] !== undefined).map((k) => [k, s[k]])),
+    ...(example !== undefined && { example }),
+    ...(s.properties && { properties: Object.fromEntries(Object.entries(s.properties).map(([k, v]) => [k, formOf(spec, v as Form, seen)])) }),
+    ...(s.required?.length && { required: s.required }),
+    ...(s.items && { items: formOf(spec, s.items, seen) }),
+    ...parts,
+    ...(s.additionalProperties && typeof s.additionalProperties === "object" && { additionalProperties: formOf(spec, s.additionalProperties, seen) }),
+  };
 }
 
 export function extractActions(spec: any, category: string): CatalogAction[] {
@@ -146,7 +173,7 @@ export function extractActions(spec: any, category: string): CatalogAction[] {
         const content = details.requestBody.content || {};
         const contentType = Object.keys(content)[0] || "application/json";
         const rawSchema = content[contentType]?.schema || {};
-        const schema = flattenSchema(spec, rawSchema);
+        const { description: _whole, example: _all, ...schema } = formOf(spec, rawSchema);
         requestBody = {
           required: details.requestBody.required || false,
           contentType,
@@ -207,7 +234,7 @@ async function main() {
   const offline = process.argv.includes("--offline");
   const acceptUndocumented = process.argv.includes("--accept-undocumented");
   const get = cachedFetch({ dir: fileURLToPath(new URL("../.cache/live-docs/", import.meta.url)), offline });
-  const fetchedAt = new Date().toISOString();
+  let fetchedAt = new Date().toISOString();
   const trees = {} as Record<Tree, { ops: Awaited<ReturnType<typeof listOps>>["ops"]; specs: Map<string, OpenAPIDoc>; sha256: string }>;
   const deprecated = {} as Record<Tree, Map<string, string | null>>;
   const fetchFailures: string[] = [];
@@ -224,6 +251,9 @@ async function main() {
   }
   const previous = readJSON("catalog.json", null as any);
   if (!previous) throw new Error("data/catalog.json is missing: the build needs the previous catalogue to keep every id");
+  // The same pages as before, read from the cache: they were fetched when the catalogue says, not now.
+  const samePages = offline && previous.source?.llms && TREES.every((t) => previous.source.llms[t] === trees[t].sha256);
+  if (samePages) fetchedAt = previous.source.fetchedAt;
   const result = buildFromLive({
     trees, deprecated, previous, fetchedAt, floors: FLOORS, today: fetchedAt.slice(0, 10), acceptUndocumented,
     undocumented: readJSON<UndocumentedEntry[]>("undocumented.json", []),
@@ -244,7 +274,8 @@ async function main() {
   assertCatalogCompleteness(catalog.totalActions, catalog.categories.length);
   writeCatalog(catalog);
   writeFileSync(data("undocumented.json"), `${JSON.stringify(result.undocumented, null, 2)}\n`);
-  writeFileSync(data("build-report.json"), `${JSON.stringify(r, null, 2)}\n`);
+  // The report tells what a new set of pages changed; the same pages again have nothing to tell.
+  if (!samePages) writeFileSync(data("build-report.json"), `${JSON.stringify(r, null, 2)}\n`);
   console.log(`\nCatalog written: ${catalog.totalActions} actions across ${catalog.categories.length} categories (data/build-report.json has the details)`);
 }
 

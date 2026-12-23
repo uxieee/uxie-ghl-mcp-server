@@ -217,7 +217,7 @@ usually what you want for an agency directory holding several clients.
 
 ```
 search_actions    ranked search -> compact stubs, one row per operation
-describe_action   full parameters + request body for the ONE id you chose
+describe_action   full parameters + request body for the ONE id you chose; `field` returns one part of a very long form
 execute_action    routes and calls GHL; dry_run, confirm, response shaping, locationId
 list_categories   45 category families
 list_locations    configured sub-accounts (only when an accounts file is set)

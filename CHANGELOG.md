@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.6 — not released
+
+- **The form of a request is complete.** 259 fields of 136 commands were shown as text with one example, although GHL takes an
+  object there: who gets a campaign (`recipients`), its times (`scheduleConfig`), the details of each social network, the
+  settings of a phone agent's action. An agent had to guess. The build now follows references, joined parts, lists and
+  alternatives on every level, and keeps `default`, limits and required fields. Example: the list of a campaign is frozen when
+  it is scheduled (`freezeList`, default `true`).
+  - `describe_action` shows the whole form up to about 12,000 characters. In a longer one it names the largest nested parts
+    with their fields; `field` returns such a part in full, for example `field: "instagramPostDetails"`.
+  - On 45 fields GHL's type and GHL's example disagree. The wrong type is not shown any more; the example is.
+- **A rebuild from the saved pages changes only what the rules change.** The day on which a parameter left GHL's docs stays, and so
+  does the date of the catalogue.
+
 ## 1.0.5 — 2026-12-23
 
 **The catalogue is built from GHL's live API docs**, not the GitHub docs repo, which stopped moving in June.

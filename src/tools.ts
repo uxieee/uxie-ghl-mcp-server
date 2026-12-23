@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { searchActions, SearchIndex } from "./search.js";
 import { executeAction, previewActionRequest } from "./executor.js";
+import { PER_HIT, WHOLE, partAt, partNames, shorten, type Form } from "./forms.js";
 import type { AccountsRegistry } from "./accounts.js";
 import { accountLimitProblem, isAbsent, selectorsOf, type SentParts } from "./account-limit.js";
 import { needsOwnerCheck, ownerProblem } from "./owner-check.js";
@@ -94,15 +95,19 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
     "describe_action",
     {
       description:
-        "Get the full schema for ONE action id returned by search_actions: every path/query/header/body parameter with types, enums and required flags, the request-body schema, required scopes, risk metadata, and any known gotcha for this endpoint. Call this after search_actions and before execute_action whenever the action takes parameters you are unsure of.",
+        "Get the full schema for ONE action id returned by search_actions: every path/query/header/body parameter with types, enums and required flags, the request-body schema with its nested forms, required scopes, risk metadata, and any known gotcha for this endpoint. Call this after search_actions and before execute_action whenever the action takes parameters you are unsure of. Very long forms come with some parts marked `shortened`: call again with `field` for such a part.",
       inputSchema: {
         action_id: z
           .string()
           .describe("Action ID from search_actions, e.g. 'contacts__create-contact'."),
+        field: z
+          .string()
+          .optional()
+          .describe("Only this part of the request body, in full. For the parts that the first answer marks `shortened`, e.g. 'instagramPostDetails' or 'modifiedPostPayload.media'."),
       },
       annotations: { readOnlyHint: true },
     },
-    async ({ action_id }) => {
+    async ({ action_id, field }) => {
       const action = actionById.get(action_id);
       if (!action) {
         const near = catalog.actions
@@ -119,6 +124,17 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           content: [{ type: "text" as const, text: JSON.stringify(structuredContent) }],
         };
       }
+
+      const schema = action.requestBody?.schema as Form | undefined;
+      if (field) {
+        const part = schema ? partAt(schema, field) : null;
+        const shown = part && shorten(part, WHOLE, field.replace(/\[\]/g, ""));
+        const structuredContent = shown
+          ? { id: action.id, field, form: shown.form, ...(shown.cut.length && { shortened: shown.cut }) }
+          : { error: `${action.id} has no field "${field.slice(0, 80)}" in its request body.`, fields: schema ? partNames(schema) : [] };
+        return { structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent) }] };
+      }
+      const body = schema && shorten(schema, WHOLE);
 
       const risk = inferActionRisk(action, catalog.actions);
       const tip = actionTips[action.id];
@@ -147,7 +163,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           ...(p.enum && { enum: p.enum }),
         })),
         requestBody: action.requestBody
-          ? { required: action.requestBody.required, schema: action.requestBody.schema }
+          ? { required: action.requestBody.required, schema: body!.form, ...(body!.cut.length && { shortened: body!.cut }) }
           : null,
         ...(tip?.note && { note: tip.note }),
         // GHL's own marks (W3): DEPRECATED in its live docs, what a 403 means, documented only under one tree, …
@@ -358,7 +374,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
               ...(p.enum && { enum: p.enum }),
             })),
             requestBody: a.requestBody
-              ? { required: a.requestBody.required, schema: a.requestBody.schema }
+              ? { required: a.requestBody.required, schema: shorten(a.requestBody.schema, PER_HIT).form }
               : null,
             scopes: a.scopes,
           }),
