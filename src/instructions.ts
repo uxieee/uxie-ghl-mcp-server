@@ -19,7 +19,8 @@ export const WORKFLOWS_ACCESS =
  * Counts are computed from the catalogue the server ships with, never typed: the typed operation and missing-header
  * counts went stale the day the catalogue was rebuilt from GHL's live docs (W3, 2026-10-29).
  */
-export function serverInstructions(catalog: Catalog): string {
+/** `personAnswers`: the server runs with GHL_ASK_PERSON=1 (ask-person.ts). */
+export function serverInstructions(catalog: Catalog, personAnswers = false): string {
   const ops = new Set(catalog.actions.map((a) => `${a.method} ${a.path.replace(/\{[^}]*\}/g, "{}")}`)).size;
   const lacking = catalog.actions.filter((a) => a.category.endsWith("-v3") && a.versionHeader !== "v3").length;
   return [
@@ -30,6 +31,7 @@ export function serverInstructions(catalog: Catalog): string {
     "describe_action shows GHL's own marks: deprecated (with the replacement GHL names) and notes such as what a 403 means or undocumented since a date. Prefer an op that is not deprecated.",
     "execute_action extras are TOP-LEVEL, not inside params: result_filter, result_fields, result_offset, result_limit (0 = count only), dry_run, confirm, locationId.",
     "A call that can send, publish, start, schedule, charge, enrol, delete or change access answers with a question first and does nothing. Ask the user; only after the user's yes send the same call with confirm=true. confirm=true at once, or in the same message as the question, sends nothing. For several such calls collect the questions and ask the user once; all of them stay open for 30 minutes. A yes covers that one call. For some commands (one tag for many contacts, for example) it covers up to 50 calls in this sub-account; the question then says so, and what may differ. Some ordinary writes ask only when they carry certain params (tags, prices, visibility); their description names them. A write that nobody has read yet asks too.",
+    ...(personAnswers ? ["This server runs with GHL_ASK_PERSON=1: a call that needs a yes of its own opens a form in the client, and the person answers there. Do not ask them in the chat first; confirm=true changes nothing for such a call. Status \"declined\" (they said no) and \"not_answered\" mean that nothing was sent: do not send it again unless they ask for it. The calls whose question says that one yes covers several still ask in the chat."] : []),
     "Conversation AI agents: create with a mode other than \"off\", and every update without mode \"off\", need confirm=true: an agent with enabled outbound triggers will start texting contacts on CRM events, with no workflow.",
     "Status \"unknown\": GHL gave no answer, so the call may be done. Do what its note says (look first, or send the same call again when it has a key); never send it again blindly.",
     "The server sets an Idempotency-Key on the commands whose page names one, and repeats it after a lost answer. Your own key, given as a normal param, wins.",

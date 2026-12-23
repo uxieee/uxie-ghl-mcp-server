@@ -213,6 +213,24 @@ that one sub-account, not an agency token.
 Putting this in a `.mcp.json` at a parent folder applies it to every folder beneath, which is
 usually what you want for an agency directory holding several clients.
 
+## A person says yes in the client
+
+With `GHL_ASK_PERSON=1` the server does not take the agent's word for a yes. A call that needs a yes of its own (it sends, costs
+money, gives access or deletes) opens a form in your client. The form shows the whole question, and only your "yes" there sends the
+call. "No", a closed form, or no answer within 10 minutes: nothing is sent.
+
+```bash
+claude mcp add ghl -e GHL_ACCOUNTS_FILE="$HOME/.ghl/accounts.json" -e GHL_ASK_PERSON=1 -- npx -y @uxieee/ghl-mcp
+```
+
+- **Switch it on** where a person sits in front of the client and the calls matter: work in the accounts of real clients.
+- **Leave it off** where nobody can answer: scheduled runs, `claude -p`, agents that work through the night. Every such call would end
+  with nothing sent. It is off when you do not set it.
+- **Your client must be able to show the form** (MCP calls this elicitation). Claude Code can, in the terminal. With a client that
+  cannot, the server refuses these calls and says so. It does not go back to asking the agent.
+- The calls whose question says that one yes covers several (tags, for example) still ask in the chat.
+- A hook of the client can answer the form for you (`Elicitation` in Claude Code). Then no person has said yes.
+
 ## The tools
 
 ```
@@ -266,7 +284,8 @@ Top-level arguments on `execute_action`, **not** inside `params`:
     message, a post, a charge or a delete to that one call.
   - **What it cannot do:** it does not know whether a person said yes. The server sees calls, not the conversation. An agent that
     gets the question, waits 5 seconds and sends `confirm=true` on its own goes through. Only a question that your client itself
-    shows to you can stop that. So for calls that matter, keep the permission prompt of your client on for `execute_action`.
+    shows to you can stop that: see [A person says yes in the client](#a-person-says-yes-in-the-client). Or keep the permission
+    prompt of your client on for `execute_action`.
 - **Counts before a campaign.** The question for an email campaign says how many people get it, from GHL's own count. Without a
   number nothing is sent.
 - **Names the accounts before a post.** The question for a social post, an import or a queue says on which pages and profiles it goes

@@ -3,8 +3,9 @@ import { z } from "zod";
 import { searchActions, SearchIndex } from "./search.js";
 import { executeAction, previewActionRequest, sentValues, WRITE_TIMEOUT_MS } from "./executor.js";
 import { lookFor } from "./look.js";
+import { SWITCH_OFF, type AskPerson } from "./ask-person.js";
 import { MOST_PER_YES, Sends, keyHeaderOf, routeOf, strayKey, type Call, type Ticket } from "./sends.js";
-import { Zones, quote, type Adds, type Brief, type Read } from "./question.js";
+import { Zones, quote, type Adds, type Brief, type GoOn, type Read } from "./question.js";
 import { alsoHolds, holds, nameQuestion } from "./name-question.js";
 import { campaignQuestions } from "./campaign-question.js";
 import { postQuestions } from "./post-question.js";
@@ -36,6 +37,8 @@ export interface ToolDeps {
   /** GHL's documented limits per account (rate-budget.ts, W3). */
   rateBudget?: RateBudget;
   actionTips: Record<string, ActionTip>;
+  /** GHL_ASK_PERSON=1: a call that needs its own yes gets it from the person, in a form of their client (ask-person.ts). */
+  askPerson?: AskPerson;
   /** For tests: the clock and the keys of sends.ts. */
   now?: () => number;
   newKey?: () => string;
@@ -650,8 +653,10 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       if (writes && !dry_run) for (let first = sends.claimed(call); first; first = sends.claimed(call)) await first;
       const kept = writes && !dry_run ? sends.shared(call, signal) : null;
       const before = writes ? sends.before(call) : null;
+      // With GHL_ASK_PERSON the agent's confirm=true is no yes. The call is claimed now, so that the same one waits for the answer too.
+      const person = requiresConfirmation && call.strict && !kept ? deps.askPerson : undefined, byPerson = !!person && !dry_run;
       const usedUp = writes ? sends.usedUp(call) : 0;
-      let ticket = writes && !dry_run && !kept ? sends.take(call, confirm) : null, asks = requiresConfirmation;
+      let ticket = byPerson ? sends.byPerson(call) : writes && !dry_run && !kept ? sends.take(call, confirm) : null, asks = requiresConfirmation;
       if (ticket) taken.push(ticket);
 
       // The selected account's token when multi-account is configured; otherwise the single connection token.
@@ -673,7 +678,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       };
       if (question) {
         const no = unbuilt ?? question.refuse?.(values, now());
-        const said = no ? { refuse: no } : !requiresConfirmation ? null : ticket ? await question.again?.(values, readGhl, now(), ticket.shown as Brief) ?? null : await question.ask(values, readGhl, now(), ours);
+        const said = no ? { refuse: no } : !requiresConfirmation ? null : ticket && !byPerson ? await question.again?.(values, readGhl, now(), ticket.shown as Brief) ?? null : await question.ask(values, readGhl, now(), ours);
         if (said && "remark" in said) remark = said.remark;
         else if (said && "noNeed" in said) { asks = false; call.reason = null; call.strict = true; if (!dry_run) ticket = sends.take(call, confirm); if (ticket) taken.push(ticket); }
         else brief = said as Brief | Adds | null;
@@ -682,12 +687,30 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           const structuredContent = buildExecuteStructured({ action: summarizeAction(action, risk), status: "error", ok: false, error: [brief.refuse, "Nothing was sent.", lostAt && `${lostAt} Look first: ${lookFor(action, params, catalog.actions)}.`].filter(Boolean).join(" ") });
           return { isError: true, structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent, null, 2) }] };
         }
-        if (brief) ticket = null; // asked again
+        if (brief && !byPerson) ticket = null; // asked again
       }
       const words = () => `${(brief?.says ? [brief.says, alsoHolds(action, values, brief.spoken ?? [])] : [risk.notes[0], brief?.adds, holds(action, values)]).filter(Boolean).join(" ")}`;
       const earlier = () => [
         before?.lost && `${lostAt} ${before.key ? "It carries the same key again, so GHL gives the first result and does not do it twice." : `Look first: ${lookFor(action, params, catalog.actions)}.`}`,
         before?.done && asks && `The same call was ${did} at ${clock(before.at)}. ${before.sameKey ? "It carries the same key again, so GHL gives the first result and does nothing new. To do it once more, leave the key out." : "A yes now does it once more."}`];
+      if (byPerson && asks) {
+        const stop = (status: string, more: { note: string } | { error: string }) => {
+          const structuredContent = buildExecuteStructured({ action: summarizeAction(action, risk), status, ok: false, ...more });
+          return { ...("error" in more && { isError: true as const }), structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent, null, 2) }] };
+        };
+        if (!person.can()) return stop("error", { error: `This server runs with GHL_ASK_PERSON=1: a person must say yes to this call in a form of their client, and this client cannot show one. Nothing was sent. ${SWITCH_OFF}` });
+        for (let open = true; open; ) {
+          const said = await person.ask([words(), ...earlier()].filter(Boolean).join(" "), signal);
+          if (said === "no") return stop("declined", { note: "The person said no to this call in the form of their client. Nothing was sent. Do not send it again unless they ask for it." });
+          if (said !== "yes") return stop("not_answered", { note: "Nobody answered the form that this call opened in the client. Nothing was sent. Tell the user, and send the call again only when they are there." });
+          // The world may have changed while the form was open: a group that has grown asks again, with the new number.
+          const more: Brief | GoOn | null = brief?.says ? await questionFor(action)?.again?.(values, readGhl, now(), brief) ?? null : null;
+          open = false;
+          if (more && "remark" in more) remark = more.remark;
+          else if (more?.refuse !== undefined) return stop("error", { error: `${more.refuse} Nothing was sent.` });
+          else if (more) { brief = more; open = true; }
+        }
+      }
       if (dry_run || (writes && !kept && !ticket)) {
         try {
           const key = keyHeader && sends.key(call);
@@ -700,7 +723,8 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
             asks && usedUp > 0 && `${usedUp} such calls went out under the last yes, and one yes covers no more. Tell the user the number, and ask whether to go on.`,
             asks && confirm && !dry_run && !lost && !brief?.changed && !usedUp && "confirm=true came before anybody can have read this question, so nothing was sent.",
             asks && !call.strict && `One yes covers up to ${MOST_PER_YES} calls of this command in this sub-account for 30 minutes. ${may ? `Only ${may.join(", ")} may differ between them.` : "The values about people, money and being live must stay the same."} So name all such calls that you plan, and send confirm=true with each.`,
-            asks ? "Ask the user. Only after their yes, call execute_action again with the same action_id and params plus confirm=true."
+            asks && person ? "Send the call without asking first: it opens a form in the client, and the person answers there."
+              : asks ? "Ask the user. Only after their yes, call execute_action again with the same action_id and params plus confirm=true."
               : lost ? "Only when it is not done, call execute_action again with the same action_id and params plus confirm=true."
               : "Dry run only. No request was sent to GHL.",
           ].filter(Boolean).join(" ");
@@ -783,7 +807,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           const sentKey = sends.before(call)?.key;
           const structuredContent = buildExecuteStructured({ rateLimit, action: summarizeAction(action, risk), status: "unknown", ok: false, data: result.data,
             note: [again, remark, `Nobody knows if it was ${did}.`, sentKey
-              ? `Send the same call again${requiresConfirmation ? " with confirm=true" : ""}: it carries the same key (${keyHeader}: ${sentKey}), so GHL gives the first result and does not do it twice.`
+              ? `Send the same call again${requiresConfirmation && !person ? " with confirm=true" : ""}: it carries the same key (${keyHeader}: ${sentKey}), so GHL gives the first result and does not do it twice.`
               : `Look first: ${lookFor(action, params, catalog.actions)}. A list can show it late: wait a moment and look twice. Send again only when it is not there.`].filter(Boolean).join(" ") });
           return { structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent, null, 2) }] };
         }

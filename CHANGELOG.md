@@ -33,10 +33,14 @@
     one message all get the question, also when the client runs them one after another, unless it needs more than 5 seconds
     from one to the next. Once you had the time to read a question, a new one in between does not take your yes away.
   - It cannot know whether a person said yes. An agent that takes the question, waits and confirms on its own goes through.
-    The README says what this check can and cannot do.
+    The README says what this check can and cannot do. With `GHL_ASK_PERSON=1` the person answers instead.
   - Several questions can be collected and answered with one yes of the user. They stay open side by side.
   - What the server created itself since it started, it may delete under one yes per command.
   - A restart of the server forgets every yes.
+- **New setting `GHL_ASK_PERSON=1`: a person says yes in the client.** A call that needs its own yes opens a form (MCP
+  elicitation) with the whole question, and only a yes there sends it. No, a closed form or no answer: nothing is sent (status
+  `declined` or `not_answered`). A client that cannot show a form gets a refusal that says how to switch it off. Off by
+  default: scheduled runs and `claude -p` have nobody to answer.
 - **A lost answer is not an error any more.** A write that gets no answer, or a 5xx, has the status `unknown`. The note names
   the command that shows whether it was done. The same call within ten minutes asks first and says when the first one went
   out. After a lost answer the server never sends again by itself. When no connection stood at all, the answer is an error and

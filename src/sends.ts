@@ -125,6 +125,9 @@ export class Sends {
     return { giveBack: () => { if (c.strict) this.questions.set(id, q); else q.sent--; }, release: this.claim(c), shown: q.shown, askedAt: q.until - TICKET_MS };
   }
 
+  /** The person said yes in their own client, to this call (ask-person.ts). The call is claimed before they are asked. */
+  byPerson(c: Call): Ticket { return { giveBack() {}, release: this.claim(c) }; }
+
   /** So many calls have gone out under the light yes for this one that it has ended. */
   usedUp(c: Call): number { const q = c.strict || c.reason === null ? undefined : this.questions.get(ticketOf(c)); return q && q.until >= this.now() && q.sent >= MOST_PER_YES ? q.sent : 0; }
 

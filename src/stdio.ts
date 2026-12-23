@@ -26,6 +26,7 @@ import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 import { buildSearchIndex } from "./search.js";
 import { registerTools, buildCatalogData } from "./tools.js";
+import { askPerson, askPersonSwitch } from "./ask-person.js";
 import { RateBudget } from "./rate-budget.js";
 import { ACTION_TIPS, getSearchBoosts } from "./action-tips.js";
 import { applyCatalogOverrides } from "./catalog-overrides.js";
@@ -60,6 +61,9 @@ if (process.env.GHL_ALLOWED_LOCATIONS !== undefined && allowedLocations.length =
   console.error("Error: GHL_ALLOWED_LOCATIONS is set but holds no sub-account id, so it is not clear which accounts this server may reach. Put the ids in, separated by commas, or remove the setting for no limit.");
   process.exit(1);
 }
+// A person answers a form of the client before a call that needs its own yes (ask-person.ts).
+let personAnswers = false;
+try { personAnswers = askPersonSwitch(process.env.GHL_ASK_PERSON); } catch (err) { console.error(`Error: ${(err as Error).message}`); process.exit(1); }
 let accounts: AccountsRegistry | undefined;
 if (accountsPath) {
   try {
@@ -99,7 +103,7 @@ const rateBudget = new RateBudget();
 const server = new McpServer(
   { name: "ghl-mcp-server", version: "0.1.0" },
   {
-    instructions: serverInstructions(typedCatalog),
+    instructions: serverInstructions(typedCatalog, personAnswers),
   }
 );
 
@@ -112,6 +116,7 @@ registerTools(server, {
   accounts,
   allowedLocations,
   rateBudget,
+  ...(personAnswers && { askPerson: askPerson(server) }),
   actionTips: ACTION_TIPS,
 });
 
