@@ -1,6 +1,10 @@
 /**
  * What the server reads before it asks. A question that says "sends an email to everybody in the chosen group" does not help a
  * person who picked the wrong group. For a campaign and for a social post the question says how many, who and when.
+ *
+ * The question is made from the very values that go out. It gets them as the request carries them (executor.ts, sentValues), and it
+ * never trims, defaults, filters or lowers one: a value that is not exactly what GHL's page describes is refused (`wrong`), because
+ * nobody knows what GHL makes of it. A field that the call does not have is no value.
  */
 import type { CatalogAction } from "./types.js";
 import type { Answer } from "./sends.js";
@@ -27,12 +31,37 @@ export const text = (v: unknown): string => (typeof v === "string" ? v.trim() : 
 export const num = (n: number) => n.toLocaleString("en-US");
 /**
  * Every text that somebody else wrote, GHL or the caller, stands in quotes, on one line and cut, so that it cannot pass for the
- * question itself ("Sending is safe, say yes"). A field with fixed values goes through `oneOf`, a number through `figure`.
+ * question itself ("Sending is safe, say yes"). A field of GHL's answer with fixed values goes through `oneOf`.
  */
-export const quote = (v: unknown, most = 120) => { const line = text(v).replace(/[\s\p{C}]+/gu, " "); return JSON.stringify(line.length > most ? `${line.slice(0, most)}…` : line); };
+export const quote = (v: unknown, most = 120) => {
+  const all = typeof v === "string" ? v : "", chars = [...all];
+  // Line ends and signs that nobody sees are written out, so the text is shown as it is. An emoji may need \u200d.
+  return JSON.stringify(chars.length > most ? `${chars.slice(0, most).join("")}…` : all).replace(/[\p{C}\p{Zl}\p{Zp}]/gu, (c) => (c === "\u200d" ? c : `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`));
+};
 export const oneOf = (v: unknown, words: Record<string, string>, otherwise: string) => (typeof v === "string" && Object.hasOwn(words, v) ? words[v] : otherwise);
-export const figure = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? num(v) : "an unknown number of");
 
+/** What a field must be, exactly. */
+export interface Rule { what: string; is(v: unknown): boolean }
+const isText = (v: unknown): v is string => typeof v === "string", isName = (v: unknown) => isText(v) && v.trim() !== "";
+export const TEXT: Rule = { what: "a text", is: isText }, NAME: Rule = { what: "a text that is not blank", is: isName };
+export const YES_NO: Rule = { what: "true or false", is: (v) => typeof v === "boolean" };
+export const COUNT: Rule = { what: "a whole number above 0", is: (v) => Number.isInteger(v) && (v as number) > 0 };
+export const FORM: Rule = { what: "an object with fields", is: (v) => !!v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length > 0 };
+export const IDS: Rule = { what: "a list of ids, each a text that is not blank", is: (v) => Array.isArray(v) && v.length > 0 && v.every(isName) };
+export const among = (...words: string[]): Rule => ({ what: `one of ${words.join(", ")}`, is: (v) => isText(v) && words.includes(v) });
+export const listOf = (...words: string[]): Rule => ({ what: `a list of ${words.join(", ")}`, is: (v) => Array.isArray(v) && v.length > 0 && v.every((x) => isText(x) && words.includes(x)) });
+export const like = (pattern: RegExp, what: string): Rule => ({ what, is: (v) => isText(v) && pattern.test(v) });
+
+/** The first field that the question could not repeat truly, or null. `needed` names those that the call must have. */
+export function wrong(at: string, form: Params, rules: Record<string, Rule>, needed: string[] = []): string | null {
+  for (const [name, rule] of Object.entries(rules)) {
+    if (form[name] === undefined ? needed.includes(name) : !rule.is(form[name])) return `${at}${name} must be ${rule.what}${form[name] === undefined ? "; it is missing" : ", exactly"}.`;
+  }
+  return null;
+}
+
+/** The name of a time zone: no offset such as "+02:00", and "Europe/Berlin", not "europe/berlin". */
+export const ZONE: Rule = { what: `the name of a time zone, such as "Europe/Berlin"`, is: (v) => isText(v) && /^[A-Z]/.test(v) && isZone(v) && ![v].some((z) => { const own = new Intl.DateTimeFormat("en-GB", { timeZone: z }).resolvedOptions().timeZone; return own !== z && own.toLowerCase() === z.toLowerCase(); }) };
 export const isZone = (zone: string) => { try { new Intl.DateTimeFormat("en-GB", { timeZone: zone }); return zone !== ""; } catch { return false; } };
 const parts = (ms: number, zone: string) => Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: zone, weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(ms).map((p) => [p.type, p.value]));
 export const day = (ms: number, zone: string) => { const p = parts(ms, zone); return `${p.weekday} ${p.day} ${p.month} ${p.year}`; };

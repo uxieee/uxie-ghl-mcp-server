@@ -47,6 +47,9 @@
     its zone or in the past, and a post that says that it is approved: only a person approves.
   - One text for several networks is cut to the strictest limit among them. The question says so when it happens.
   - When GHL does not give the list, the question shows the ids and says that the names are not known.
+- **These questions are made from the very values that go out.** A field that the question speaks of must be exactly what GHL's page
+  describes. A value with a space too much, a number as text, an empty list or a wrong case is refused and named; it is never
+  corrected in silence. A field that is not in the call is not a value.
 - **A write waits 45 seconds for GHL, a read 15 as before.** It was 15 for both, and a slow answer to a write is worth waiting for.
   - A client that stops waiting earlier does not stop the send. When it tells the server, the server keeps the answer for 30
     minutes, and the same call then returns it and sends nothing.

@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { searchActions, SearchIndex } from "./search.js";
-import { executeAction, previewActionRequest, WRITE_TIMEOUT_MS } from "./executor.js";
+import { executeAction, previewActionRequest, sentValues, WRITE_TIMEOUT_MS } from "./executor.js";
 import { lookFor } from "./look.js";
 import { Sends, keyHeaderOf, routeOf, strayKey, type Call } from "./sends.js";
 import { Zones, type Brief, type Read } from "./question.js";
@@ -613,10 +613,11 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
 
       const risk = inferCallRisk(action, params, catalog.actions);
       const requiresConfirmation = requiresActionConfirmation(risk);
-      const stray = strayKey(action, params);
-      if (stray) {
+      const stray = strayKey(action, params), keyName = keyHeaderOf(action);
+      const oddKey = keyName && params[keyName] !== undefined && (typeof params[keyName] !== "string" || isAbsent(params[keyName]));
+      if (stray || oddKey) {
         const structuredContent = buildExecuteStructured({ action: summarizeAction(action, risk), status: "error", ok: false,
-          error: `${keyHeaderOf(action) ? `The key of this command is called ${keyHeaderOf(action)}, not ${stray}` : `This command takes no Idempotency-Key: its page names none, and the key would land in the request body`}. Nothing was sent.` });
+          error: `${oddKey ? `${keyName} must be one line of plain text` : keyName ? `The key of this command is called ${keyName}, not ${stray}` : `This command takes no Idempotency-Key: its page names none, and the key would land in the request body`}. Nothing was sent.` });
         return { isError: true, structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent, null, 2) }] };
       }
 
@@ -630,8 +631,8 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         strict: !requiresConfirmation || (needsOwnYes(action, catalog.actions) && !sends.isOwn(action, params)),
       };
       const signal = extra?.signal;
-      const keyHeader = writes ? keyHeaderOf(action) : undefined;
-      if (keyHeader && !isAbsent(params[keyHeader])) call.ownKey = String(params[keyHeader]).trim();
+      const keyHeader = writes ? keyName : undefined;
+      if (keyHeader) { call.keyHeader = keyHeader; if (params[keyHeader] !== undefined) call.ownKey = (params[keyHeader] as string).trim(); }
       const kept = writes && !dry_run ? sends.kept(call, signal) : null;
       const before = writes ? sends.before(call) : null;
       let ticket = writes && !dry_run && !kept ? sends.take(call, confirm) : null;
@@ -651,8 +652,10 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           if (!a || !apiToken) return { status: 0, data: a ? "there is no GHL API token" : `${id} is not in the catalogue` };
           try { return await executeAction(a, p, apiToken, catalog.baseUrl, { ...opts, ...(timeoutMs && { timeoutMs }) }); } catch (e) { return { status: 0, data: (e as Error).message }; }
         };
-        const no = question.refuse?.(params, now());
-        const said = no ? { refuse: no } : !requiresConfirmation ? null : ticket ? await question.again?.(params, read, now(), ticket.shown as Brief) ?? null : await question.ask(params, read, now());
+        // From the request itself, not from the parameters: the question must speak of the very values that go out.
+        let values: Record<string, unknown> = {}, no: string | null | undefined;
+        try { values = sentValues(action, params, catalog.baseUrl); no = question.refuse?.(values, now()); } catch (e) { no = (e as Error).message.slice(0, 300); }
+        const said = no ? { refuse: no } : !requiresConfirmation ? null : ticket ? await question.again?.(values, read, now(), ticket.shown as Brief) ?? null : await question.ask(values, read, now());
         if (said && "remark" in said) remark = said.remark; else brief = said;
         if (brief?.refuse !== undefined) {
           ticket?.giveBack();

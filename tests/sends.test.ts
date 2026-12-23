@@ -158,7 +158,7 @@ test("every write names a place to look, and that command exists", () => {
 
 test("the place to look carries the id under the name that this read uses", () => {
   assert.equal(lookFor(byId.get("conversations-v3__cancel-scheduled-message")!, { messageId: "m1" }, c.actions), 'conversations-v3__get-message with id "m1"');
-  assert.equal(lookFor(byId.get("contacts__delete-contact")!, { contactId: "a\n b" }, c.actions), 'contacts__get-contact with contactId "a b"');
+  assert.equal(lookFor(byId.get("contacts__delete-contact")!, { contactId: "a\n b" }, c.actions), 'contacts__get-contact with contactId "a\\n b"', "one line, and still the value that went out");
   assert.match(lookFor(byId.get("social-planner-v3__deleteCurrentActivePostAndScheduleNext")!, { postId: "p1", locationId: "loc1" }, c.actions), /^social-planner-v3__get-posts with locationId "loc1"/);
 });
 
@@ -200,6 +200,13 @@ test("a key goes to every command whose page names it, and to no other", async (
 test("a key for a command that takes none is refused: it would land in the body", async () => {
   const w = world(); const r = await w.go(MESSAGE, { ...message, [KEY]: "mine" });
   assert.equal(r.status, "error"); assert.match(r.error, /takes no Idempotency-Key/); assert.equal(w.sent.length, 0);
+});
+
+test("a key that is no text is refused; a key that GHL takes in the body makes it another call", async () => {
+  for (const odd of [7, {}, " ", null, ["a"]]) { const w = world(); const r = await w.call(CAMPAIGN, campaign({ [KEY]: odd })); assert.match(r.error, /Idempotency-Key must be one line of plain text/, JSON.stringify(odd)); assert.equal(w.sent.length, 0); }
+  const PROMOTE = "clientportal-ai-v3__promote-project-to-production", call = (idempotencyKey: string) => ({ projectId: "p1", idempotencyKey }), w = world({ "POST /ai-builder-api/projects/p1/infra/promote-to-production": { lost: true } });
+  assert.equal((await w.go(PROMOTE, call("a"))).status, "unknown"); assert.equal((await w.call(PROMOTE, call("b"), { confirm: true })).status, "unknown", "another key in the body is another call"); assert.equal(w.sent.length, 2);
+  assert.equal((await w.call(PROMOTE, call("a"), { confirm: true })).status, "confirmation_required", "the same call asks first"); assert.equal(w.sent.length, 2);
 });
 
 // ---- waiting ----

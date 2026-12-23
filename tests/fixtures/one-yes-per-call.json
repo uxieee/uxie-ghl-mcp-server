@@ -77,7 +77,6 @@
   "DELETE /courses/enrollments",
   "DELETE /custom-fields/folder/{}",
   "DELETE /links/folders/{}",
-  "DELETE /marketplace/app/{}/installations",
   "DELETE /opportunities/pipelines/{}/permissions",
   "DELETE /opportunities/smart-filters/{}",
   "DELETE /opportunities/{}/followers",

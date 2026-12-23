@@ -25,7 +25,7 @@ type Params = Record<string, unknown>;
 export interface Answer { status: number; data: unknown; rateLimit?: unknown }
 export interface Outcome { result: Answer; unknown: boolean }
 /** One call, as a person would tell it apart from another. `reason` is the sentence its question shows; null when it does not ask. */
-export interface Call { route: string; account: string; params: Params; reason: string | null; strict: boolean; ownKey?: string }
+export interface Call { route: string; account: string; params: Params; reason: string | null; strict: boolean; keyHeader?: string; ownKey?: string }
 /** `shown` is what its question said, for a question that was read from GHL (question.ts). */
 export interface Ticket { giveBack(): void; shown?: unknown; askedAt?: number }
 interface Past { at: number; state: "running" | "unknown" | "known"; status?: number; key?: string; params: Params; asked?: boolean; kept?: Promise<Outcome> }
@@ -45,7 +45,7 @@ export function strayKey(a: CatalogAction, params: Params): string | undefined {
 
 /** The same text for the same content, in whatever order an agent writes it. */
 const plain = (v: unknown): unknown => (Array.isArray(v) ? v.map(plain) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, plain((v as Params)[k])])) : v);
-const exact = (c: Call) => JSON.stringify([c.route, c.account, plain(Object.fromEntries(Object.entries(c.params).filter(([k]) => !isKeyName(k))))]);
+const exact = (c: Call) => JSON.stringify([c.route, c.account, plain(Object.fromEntries(Object.entries(c.params).filter(([k]) => k !== c.keyHeader)))]);
 /** A repeat that carries the key of the lost send. An agent that sets another key makes it a new send. */
 const repeats = (c: Call, p?: Past) => p?.state === "unknown" && p.key !== undefined && (c.ownKey === undefined || c.ownKey === p.key);
 const ticketOf = (c: Call) => (c.strict ? exact(c) : JSON.stringify([c.route, c.account, c.reason]));

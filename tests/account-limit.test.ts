@@ -301,7 +301,7 @@ test("without a limit a call is refused only where the version before the limit 
   for (const a of catalog.actions) for (const extra of extras) {
     const params = { ...least(a), ...(a.path.includes("{locationId}") ? { locationId: A } : {}), ...extra };
     const r = await call("no limit", a.id, params);
-    const incomplete = /^(scheduleType|status) must be|^accountIds is missing/.test(r.error); // refused for what a campaign or a post lacks, not for its account
+    const incomplete = /^(scheduleType|status|accountIds|sessionId) must be/.test(r.error); // refused for what a campaign or a post lacks, not for its account
     assert.equal(r.refused && !incomplete, before(a, params), `${a.id} ${JSON.stringify(extra)}: ${r.error}`);
   }
 });

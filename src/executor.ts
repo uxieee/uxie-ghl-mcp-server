@@ -194,6 +194,24 @@ export function previewActionRequest(
   };
 }
 
+/** A path placeholder GHL renamed (W3): a caller may still use the old name; it goes where the new one goes, never into the body. */
+function withNewNames(action: CatalogAction, params: Record<string, unknown>): Record<string, unknown> {
+  if (!action.paramAliases) return params;
+  params = { ...params };
+  for (const [oldName, newName] of Object.entries(action.paramAliases)) {
+    if (params[oldName] !== undefined && params[newName] === undefined) params[newName] = params[oldName];
+    delete params[oldName];
+  }
+  return params;
+}
+
+/** The values of a call as its request carries them, by name: what a question about the call may speak of (question.ts). */
+export function sentValues(action: CatalogAction, params: Record<string, unknown>, baseUrl: string = GHL_BASE_URL): Record<string, unknown> {
+  const { query, body } = previewActionRequest(action, params, baseUrl), given = withNewNames(action, params);
+  const path = Object.fromEntries(action.parameters.filter((p) => p.in === "path").map((p) => [p.name, String(given[p.name])]));
+  return { ...JSON.parse(JSON.stringify(body)), ...query, ...path };
+}
+
 function buildGhlRequest(
   action: CatalogAction,
   params: Record<string, unknown>,
@@ -210,14 +228,7 @@ function buildGhlRequest(
   warnings: string[];
   contentType: string | null;
 } {
-  // A path placeholder GHL renamed (W3): a caller may still use the old name; it goes where the new one goes, never into the body.
-  if (action.paramAliases) {
-    params = { ...params };
-    for (const [oldName, newName] of Object.entries(action.paramAliases)) {
-      if (params[oldName] !== undefined && params[newName] === undefined) params[newName] = params[oldName];
-      delete params[oldName];
-    }
-  }
+  params = withNewNames(action, params);
 
   // Validate HTTP method (normalize case)
   const method = action.method.toUpperCase();

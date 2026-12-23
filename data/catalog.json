@@ -64521,6 +64521,7 @@
       "classed": {
         "class": "access",
         "confirm": true,
+        "strict": true,
         "why": "Uninstalls an app; everything that uses it stops."
       }
     },
@@ -162734,6 +162735,7 @@
       "classed": {
         "class": "access",
         "confirm": true,
+        "strict": true,
         "why": "Uninstalls an app; everything that uses it stops."
       }
     },
@@ -198729,5 +198731,5 @@
       }
     }
   ],
-  "rulesId": "72fd08245502dee4"
+  "rulesId": "148a2d2f17c6621d"
 }

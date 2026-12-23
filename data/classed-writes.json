@@ -5812,6 +5812,7 @@
   "marketplace-v3__uninstall-application": {
     "class": "access",
     "confirm": true,
+    "strict": true,
     "why": "Uninstalls an app; everything that uses it stops.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -5842,6 +5843,7 @@
   "marketplace__uninstall-application": {
     "class": "access",
     "confirm": true,
+    "strict": true,
     "why": "Uninstalls an app; everything that uses it stops.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -8269,12 +8271,12 @@
       ],
       "then": "around its time"
     },
-    "by": "read from GHL's doc page, 2026-12-23 sweep",
-    "date": "2026-12-23",
     "unless": {
       "param": "status",
       "value": "draft"
-    }
+    },
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "social-media-posting__create-queue": {
     "class": "write",
@@ -8650,12 +8652,12 @@
       ],
       "then": "around its time"
     },
-    "by": "read from GHL's doc page, 2026-12-23 sweep",
-    "date": "2026-12-23",
     "unless": {
       "param": "status",
       "value": "draft"
-    }
+    },
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "social-planner-v3__create-watermark": {
     "class": "write",
