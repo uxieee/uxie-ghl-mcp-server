@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.5 — unreleased (2026-10-29)
+## 1.0.5 — 2026-12-23
 
 **The catalogue is built from GHL's live API docs**, not the GitHub docs repo, which stopped moving in June.
 
@@ -29,7 +29,7 @@
     sub-account stays the safest choice for a client's folder.
 - **A build and its catalogue belong together.** Both carry the id of the confirmation rules, and the server does not start
   when they differ. An older build asks for every new write. After a `git pull`, run `npm run build`.
-- **Rebuild 2026-12-22 (no version bump, nothing published).** 1,822 actions (was 1,614). GHL's v3 docs list 1,002
+- **Rebuilt from the docs of 2026-12-22.** 1,822 actions (was 1,614). GHL's v3 docs list 1,002
   operations (was 822), the dated docs 758 (was 741).
   - **Added, 208: 80 reads and 128 writes.** Events (45), opportunities (33: pipeline permissions, copy and restore, smart
     filters, lost reasons, forecast), help desk tickets (19), social listening (19), email campaigns and templates (16),
