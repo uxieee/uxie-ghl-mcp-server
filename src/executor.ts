@@ -253,6 +253,13 @@ function buildGhlRequest(
   // that literally cannot be turned into a URL.
   const warnings: string[] = [];
 
+  // An id that is blank, or a step to another folder ("." and ".."), names nothing: fetch folds it away, and the call lands on
+  // another address, which may be one that asks first. An id with such a step inside is refused too.
+  const badPath = action.parameters.filter((p) => p.in === "path" && params[p.name] !== undefined && !namesOneThing(String(params[p.name]))).map((p) => p.name);
+  if (badPath.length > 0) {
+    throw new Error(`Not an id: ${badPath.join(", ")}. A path parameter names one thing; it cannot be blank, "." or "..".`);
+  }
+
   const missingPath = action.parameters
     .filter((p) => p.in === "path" && params[p.name] === undefined)
     .map((p) => p.name);
@@ -354,6 +361,18 @@ function buildGhlRequest(
   }
 
   return { method, url, headers, headerParams, body, bodyParams, contentType, warnings };
+}
+
+/** Decoded as often as it can be, so that "%2e%2e" and "%252e." count as the dots they become. */
+function namesOneThing(value: string): boolean {
+  let v = value;
+  for (let i = 0; i < 5; i++) {
+    let next: string;
+    try { next = decodeURIComponent(v); } catch { break; }
+    if (next === v) break;
+    v = next;
+  }
+  return v.trim() !== "" && !v.split(/[/\\]/).some((part) => /^\s*\.{1,2}\s*$/.test(part));
 }
 
 /**

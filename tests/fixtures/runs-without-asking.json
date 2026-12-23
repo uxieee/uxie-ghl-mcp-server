@@ -43,7 +43,6 @@
   "PATCH /brand-boards/public/v1/locations/{}/voices/{}",
   "PATCH /brand-boards/{}/{}",
   "PATCH /countdown-timer/timers/{}",
-  "PATCH /invoices/estimate/stats/last-visited-at",
   "PATCH /notes/{}/attachments",
   "PATCH /projects/tasks/{}",
   "PATCH /projects/tasks/{}/comments/{}",
@@ -77,15 +76,12 @@
   "POST /courses/products",
   "POST /custom-fields",
   "POST /custom-fields/folder",
-  "POST /emails/builder",
   "POST /emails/locations/{}/templates/folders",
   "POST /emails/public/v2/locations/{}/templates/folders",
   "POST /knowledge-bases",
-  "POST /knowledge-bases/faqs",
   "POST /links",
   "POST /locations/{}/customFields",
   "POST /locations/{}/customFields/upload",
-  "POST /locations/{}/customValues",
   "POST /locations/{}/tags",
   "POST /medias/folder",
   "POST /medias/upload-file",
@@ -94,9 +90,7 @@
   "POST /notes/{}/restore",
   "POST /objects",
   "POST /objects/{}/records",
-  "POST /opportunities",
   "POST /opportunities/pipelines",
-  "POST /opportunities/upsert",
   "POST /opportunities/{}/followers",
   "POST /products/collections",
   "POST /products/store/{}/priority",
@@ -132,13 +126,10 @@
   "PUT /custom-fields/{}",
   "PUT /locations/{}",
   "PUT /locations/{}/customFields/{}",
-  "PUT /locations/{}/customValues/{}",
   "PUT /notes/{}",
   "PUT /notes/{}/relations",
   "PUT /objects/{}",
   "PUT /objects/{}/records/{}",
-  "PUT /opportunities/{}",
-  "PUT /opportunities/{}/status",
   "PUT /products/collections/{}",
   "PUT /store/shipping-zone/{}"
  ],
@@ -147,13 +138,15 @@
    "status"
   ],
   "POST /calendars": [
+   "isActive",
    "notifications",
    "googleInvitationEmails",
    "alertEmail",
    "shouldSendAlertEmailsToAssignedMember"
   ],
   "POST /calendars/services/catalog": [
-   "payment"
+   "payment",
+   "variations"
   ],
   "POST /chat-widget": [
    "default"
@@ -167,11 +160,13 @@
   "POST /courses/products/{}/lessons": [
    "visibility"
   ],
-  "POST /invoices/estimate/template": [
-   "sendEstimateDetails"
-  ],
   "POST /knowledge-bases/crawler": [
    "autoTrain"
+  ],
+  "POST /opportunities/upsert": [
+   "pipelineId",
+   "pipelineStageId",
+   "status"
   ],
   "POST /products": [
    "availableInStore"
@@ -181,14 +176,8 @@
    "storeOrderFulfillmentNotification"
   ],
   "PUT /calendars/services/catalog/{}": [
-   "payment"
-  ],
-  "PUT /calendars/{}": [
-   "isActive",
-   "notifications",
-   "googleInvitationEmails",
-   "alertEmail",
-   "shouldSendAlertEmailsToAssignedMember"
+   "payment",
+   "variations"
   ],
   "PUT /contacts/{}": [
    "tags",
@@ -202,11 +191,13 @@
   "PUT /courses/products/{}/lessons/{}": [
    "visibility"
   ],
-  "PUT /invoices/estimate/template/{}": [
-   "sendEstimateDetails"
-  ],
   "PUT /locations/{}/tags/{}": [
    "name"
+  ],
+  "PUT /opportunities/{}": [
+   "pipelineId",
+   "pipelineStageId",
+   "status"
   ],
   "PUT /products/{}": [
    "prices",
@@ -216,5 +207,64 @@
    "taxInclusive",
    "automaticTaxCategoryId"
   ]
- }
+ },
+ "getsWhoseWordsSpeakOfAnAct": [
+  "GET /ad-publishing/facebook/campaigns/{}/publishing-progress",
+  "GET /ad-publishing/google/ads/{}/publishing-progress",
+  "GET /ai-builder-api/catalog/templates",
+  "GET /ai-builder-api/projects/{}/app-config",
+  "GET /ai-builder-api/projects/{}/infra/publish-jobs/{}",
+  "GET /ai-builder-api/projects/{}/publishability",
+  "GET /calendars/events",
+  "GET /contacts/business/{}",
+  "GET /emails/locations/{}/campaigns/emails",
+  "GET /emails/locations/{}/campaigns/emails/{}",
+  "GET /emails/locations/{}/campaigns/sending-domains",
+  "GET /events-management/events/{}/schedule-sessions",
+  "GET /knowledge-bases/crawler",
+  "GET /knowledge-bases/crawler/status",
+  "GET /knowledge-bases/faqs",
+  "GET /knowledge-bases/files",
+  "GET /knowledge-bases/files/{}",
+  "GET /links/folders/list",
+  "GET /links/search",
+  "GET /locations/{}/permissions",
+  "GET /marketplace/billing/charges",
+  "GET /marketplace/billing/charges/{}",
+  "GET /opportunities/pipelines",
+  "GET /opportunities/pipelines/search",
+  "GET /performance-ai/prompt-optimizer/languages",
+  "GET /projects/folders/{}/lists",
+  "GET /projects/folders/{}/users",
+  "GET /projects/lists/{}/users",
+  "GET /projects/spaces",
+  "GET /projects/spaces/{}/users",
+  "GET /self-healing/settings",
+  "GET /self-healing/{}/agents/{}",
+  "GET /self-healing/{}/agents/{}/runs/{}",
+  "GET /social-listening/topics/{}/alerts",
+  "GET /social-listening/topics/{}/status",
+  "GET /social-media-posting/oauth/facebook/start",
+  "GET /social-media-posting/oauth/google/start",
+  "GET /social-media-posting/oauth/instagram/start",
+  "GET /social-media-posting/oauth/linkedin/start",
+  "GET /social-media-posting/oauth/tiktok-business/start",
+  "GET /social-media-posting/oauth/tiktok/start",
+  "GET /social-media-posting/oauth/twitter/start",
+  "GET /social-media-posting/oauth/{}/start",
+  "GET /social-media-posting/oauth/{}/{}/accounts/{}",
+  "GET /social-media-posting/{}/community/accounts/{}/users",
+  "GET /social-media-posting/{}/community/groups/{}/users/{}/validate",
+  "GET /ticketing/tickets/{}",
+  "GET /voice-ai/actions",
+  "GET /voice-ai/agents",
+  "GET /voice-ai/agents/{}/versions/draft",
+  "GET /voice-ai/dashboard/call-logs/{}",
+  "GET /voice-ai/voices",
+  "GET /wallet/transactions/{}",
+  "GET /workflows/step-types",
+  "GET /workflows/{}/definition",
+  "GET /workflows/{}/logs",
+  "GET /workflows/{}/logs/aggregate"
+ ]
 }

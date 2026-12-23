@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { applyCatalogOverrides } from "../src/catalog-overrides.js";
-import { ASKS_FIRST, inferActionRisk, inferCallRisk } from "../src/risk.js";
+import { ASKS_FIRST, inferActionRisk, inferCallRisk, ownDescription } from "../src/risk.js";
 import { buildSearchIndex } from "../src/search.js";
 import { registerTools } from "../src/tools.js";
 import { classWrites } from "../scripts/build-live.js";
@@ -18,7 +18,7 @@ const action = (o: Partial<CatalogAction> & Pick<CatalogAction, "id" | "method">
 const classed = (o: Partial<ClassedWrite> & Pick<ClassedWrite, "class">): ClassedWrite => ({ confirm: true, why: "read it", by: "t", date: "2026-12-22", ...o });
 // Every operation that runs without a question, pinned by method and path: searches sent as POST, ordinary writes, and
 // ordinary writes that ask when the call carries one of the named parameters. A change here is seen in review.
-const FREE: { reads: string[]; writes: string[]; writesUnlessTheyCarry: Record<string, string[]> } = JSON.parse(readFileSync(new URL("./fixtures/runs-without-asking.json", import.meta.url), "utf8"));
+const FREE: { reads: string[]; writes: string[]; writesUnlessTheyCarry: Record<string, string[]>; getsWhoseWordsSpeakOfAnAct: string[] } = JSON.parse(readFileSync(new URL("./fixtures/runs-without-asking.json", import.meta.url), "utf8"));
 const route = (a: Pick<CatalogAction, "method" | "path">) => `${a.method} ${a.path.replace(/\{[^}]+\}/g, "{}").replace(/\/$/, "")}`;
 // GETs that also start or create something small; the description says so:
 const READS_WITH_A_SIDE_EFFECT = [
@@ -231,11 +231,13 @@ test("an appointment asks unless toNotify is exactly false, and its description 
   }
 });
 
-test("a calendar that is made or updated with a payment mode asks", () => {
+test("a calendar that is made with a payment mode asks; an update asks always and warns of the empty hours", () => {
   const c = shipped();
   for (const id of ["calendars__update-calendar", "calendars-v3__update-calendar", "calendars__create-calendar", "calendars-v3__create-calendar"]) {
     const a = c.actions.find((x) => x.id === id)!;
-    assert.equal(inferCallRisk(a, { name: "n" }, c.actions).requiresConfirmation, false, id);
+    const plain = inferCallRisk(a, { name: "n" }, c.actions);
+    assert.equal(plain.requiresConfirmation, id.endsWith("update-calendar"), id);
+    if (id.endsWith("update-calendar")) assert.match(plain.notes[0], /WITHOUT `openHours` .* EMPTIED/);
     for (const v of [true, false]) { const r = inferCallRisk(a, { isLivePaymentMode: v }, c.actions); assert.equal(r.requiresConfirmation, true, id); assert.ok(r.kinds.includes("billing"), id); }
   }
 });
@@ -274,11 +276,16 @@ test("an ordinary write asks when the call carries more: tags, an opt-in, a pric
     ["contacts-v3__update-contact", { firstName: "A" }, false], ["contacts-v3__update-contact", { tags: [] }, true], ["contacts-v3__update-contact", { tags: null }, true],
     ["contacts-v3__update-contact", { dnd: true }, false], ["contacts-v3__update-contact", { dnd: false }, true], ["contacts-v3__update-contact", { dnd: "true" }, true],
     ["contacts-v3__update-contact", { dndSettings: { sms: { status: "inactive" } } }, true],
-    ["contacts__add-tags", { tags: ["vip"] }, true], ["opportunities__update-opportunity", { pipelineStageId: "s" }, false],
-    ["calendars__update-calendar", { name: "n" }, false], ["calendars__update-calendar", { isActive: false }, true], ["calendars-v3__create-calendar", { googleInvitationEmails: false }, false],
+    ["contacts__add-tags", { tags: ["vip"] }, true],
+    ["opportunities__update-opportunity", { name: "n", monetaryValue: 5, assignedTo: "u" }, false], ["opportunities__update-opportunity", { pipelineStageId: "s" }, true], ["opportunities-v3__update-opportunity", { pipelineId: "p" }, true],
+    ["opportunities-v3__update-opportunity", { status: "won" }, true], ["opportunities__update-opportunity-status", { status: "won" }, true], ["opportunities__create-opportunity", { pipelineId: "p", name: "n" }, true],
+    ["opportunities__Upsert-opportunity", { id: "o", monetaryValue: 5 }, false], ["opportunities__Upsert-opportunity", { pipelineId: "p", contactId: "c" }, true],
+    ["calendars-v3__create-calendar", { googleInvitationEmails: false, isActive: false }, false], ["calendars-v3__create-calendar", { isActive: true }, true],
+    ["calendars-v3__create-service-catalog", { name: "n" }, false], ["calendars-v3__create-service-catalog", { variations: [{ payment: { amount: 5 } }] }, true], ["calendars__update-service-catalog", { variations: [] }, true],
+    ["knowledge-base__create", { question: "q", answer: "a" }, true],
     ["courses-v3__create-lesson", { title: "t" }, false], ["courses-v3__create-lesson", { title: "t", visibility: "draft" }, false], ["courses-v3__create-lesson", { title: "t", visibility: "published" }, true],
     ["products__update-product-by-id", { name: "n" }, false], ["products__update-product-by-id", { prices: [] }, true], ["products__create-product", { availableInStore: true }, true],
-    ["invoices-v3__create-new-estimate", {}, true], ["invoices-v3__create-estimate-template", { name: "n" }, false], ["invoices-v3__create-estimate-template", { sendEstimateDetails: {} }, true],
+    ["invoices-v3__create-new-estimate", {}, true], ["invoices-v3__create-estimate-template", { name: "n" }, true], ["invoices__update-estimate-last-visited-at", { estimateId: "e" }, true], ["invoices__update-invoice-last-visited-at", { invoiceId: "i" }, true],
     ["agent-studio-v3__updateAgentMetadata", { name: "n" }, false], ["agent-studio-v3__updateAgentMetadata", { status: "active" }, true],
     ["knowledge-base-v3__discoverWebsite", { url: "u", autoTrain: true }, true], ["locations__update-tag", { color: "#fff" }, false], ["locations__update-tag", { name: "n" }, true],
   ];
@@ -305,4 +312,50 @@ test("a condition belongs to a write that does not ask by itself", () => {
   const [out] = classWrites([a], { [a.id]: classed({ class: "write", confirm: false, sideEffect: "it texts", when }) });
   assert.equal(out.description, "[Side effect: it texts] [Asks first when it carries: tags.]");
   assert.equal(classWrites([out], {})[0].description, ASKS_FIRST, "and goes away with the class");
+});
+
+test("the old and the new address of one act have the same class", () => {
+  const c = shipped(); const byRoute = new Map<string, CatalogAction>();
+  for (const a of c.actions) byRoute.set(route(a), a);
+  const says = (a: CatalogAction) => JSON.stringify([a.classed!.class, a.classed!.confirm, a.classed!.unless, Object.keys(a.classed!.when?.params ?? {})]);
+  const pairs: [string, string][] = [];
+  // What GHL names as the replacement, and addresses that differ only in capitals, "-" and "_".
+  for (const a of c.actions) { const to = a.deprecated?.replacement?.match(/^(\w+) (\S+)/); if (to && a.method !== "GET") { const key = route({ method: to[1], path: to[2] }); if (byRoute.has(key)) pairs.push([route(a), key]); } }
+  const plain = new Map<string, string>();
+  for (const r of byRoute.keys()) { const k = r.replace(/[-_]/g, "").toLowerCase(); if (plain.has(k) && !r.startsWith("GET")) pairs.push([plain.get(k)!, r]); plain.set(k, r); }
+  // Addresses that GHL marks as old without naming the new one, matched by hand. SaaS: the same path behind another prefix.
+  for (const r of byRoute.keys()) if (!r.startsWith("GET") && r.includes("/saas-api/public-api/")) pairs.push([r, r.replace("/saas-api/public-api/", "/saas/")]);
+  const V2 = "/emails/public/v2/locations/{}", V3 = "/emails/locations/{}";
+  pairs.push(
+    ["POST /emails/builder", `POST ${V3}/templates`], ["PATCH /emails/builder/{}", `PATCH ${V3}/templates/{}`], ["POST /emails/builder/data", `PATCH ${V3}/templates/{}`], ["DELETE /emails/builder/{}/{}", `DELETE ${V3}/templates/{}`],
+    [`POST ${V2}/templates`, `POST ${V3}/templates`], [`PATCH ${V2}/templates/{}`, `PATCH ${V3}/templates/{}`], [`DELETE ${V2}/templates/{}`, `DELETE ${V3}/templates/{}`],
+    [`POST ${V2}/templates/import`, `POST ${V3}/templates/import`], [`POST ${V2}/templates/folders`, `POST ${V3}/templates/folders`],
+    [`POST ${V2}/campaigns/email-campaign`, `POST ${V3}/campaigns/emails`], [`PATCH ${V2}/campaigns/{}`, `PATCH ${V3}/campaigns/emails/{}`], [`DELETE ${V2}/campaigns/{}`, `DELETE ${V3}/campaigns/emails/{}`],
+    [`POST ${V2}/campaigns/{}/schedule`, `POST ${V3}/campaigns/emails/{}/schedule`],
+    ["POST /contacts/{}/notes", "POST /notes"], ["PUT /contacts/{}/notes/{}", "PUT /notes/{}"], ["DELETE /contacts/{}/notes/{}", "DELETE /notes/{}"],
+    ["POST /brand-boards", "POST /brand-boards/locations/{}/design-kits"], ["PATCH /brand-boards/{}/{}", "PATCH /brand-boards/locations/{}/design-kits/{}"], ["DELETE /brand-boards/{}/{}", "DELETE /brand-boards/locations/{}/design-kits/{}"],
+    ["POST /brand-boards/public/v1/locations/{}/voices", "POST /brand-boards/locations/{}/brand-voices"], ["PATCH /brand-boards/public/v1/locations/{}/voices/{}", "PATCH /brand-boards/locations/{}/brand-voices/{}"],
+    ["DELETE /brand-boards/public/v1/locations/{}/voices/{}", "DELETE /brand-boards/locations/{}/brand-voices/{}"], ["POST /brand-boards/public/v1/locations/{}/voices/{}/default", "POST /brand-boards/locations/{}/brand-voices/{}/default"],
+    ["POST /agent-studio/public-api/agents/{}/execute", "POST /agent-studio/agent/{}/execute"],
+    ["POST /locations/{}/customFields", "POST /custom-fields"], ["PUT /locations/{}/customFields/{}", "PUT /custom-fields/{}"], ["DELETE /locations/{}/customFields/{}", "DELETE /custom-fields/{}"],
+    ["POST /locations/{}/recurring-tasks", "POST /projects/recurring-tasks"], ["PUT /locations/{}/recurring-tasks/{}", "PUT /projects/recurring-tasks/{}"],
+    // The same act on an estimate and on an invoice.
+    ["POST /invoices/estimate/template", "POST /invoices/template"], ["PUT /invoices/estimate/template/{}", "PUT /invoices/template/{}"], ["PATCH /invoices/estimate/stats/last-visited-at", "PATCH /invoices/stats/last-visited-at"],
+    ["POST /invoices/estimate", "POST /invoices"], ["PUT /invoices/estimate/{}", "PUT /invoices/{}"],
+  );
+  assert.ok(pairs.length > 50, String(pairs.length));
+  for (const [old, now] of pairs) {
+    assert.ok(byRoute.has(old) && byRoute.has(now), `${old} / ${now} are in the catalogue`);
+    assert.equal(says(byRoute.get(old)!), says(byRoute.get(now)!), `${old} / ${now}`);
+  }
+});
+
+test("a GET whose words speak of an act is read by a person: a new one makes this fail", () => {
+  // GHL has GETs that do more than read. This finds only those that say so. Read the page: give it a class in
+  // data/classed-writes.json when it does something, or add it to the list when it only names another call.
+  const speaks = /\b(sends?|sending|notify|notifies|publish(es)?|starts?|triggers?|enroll?s?|charges?|bills?|creates?|deletes?|removes?|activates?|turns?|resets?|refresh(es)?)\b/i;
+  const words = (a: CatalogAction) => `${a.id.split("__")[1].replace(/-/g, " ")} . ${a.summary} . ${ownDescription(a.description)}`.replaceAll("Send Version: v3", "");
+  assert.match(words(action({ id: "x-v3__get-reminder", method: "GET", description: "Sends the reminder and returns it." })), speaks);
+  const found = [...new Set(shipped().actions.filter((a) => a.method === "GET" && !a.classed && speaks.test(words(a))).map(route))].sort();
+  assert.deepEqual(found, FREE.getsWhoseWordsSpeakOfAnAct);
 });

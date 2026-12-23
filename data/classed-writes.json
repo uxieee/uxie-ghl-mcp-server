@@ -1389,8 +1389,12 @@
     "why": "Creates a calendar.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23",
+    "sideEffect": "the page does not say whether a calendar made without `isActive` can be seen at once: say whether it is visible.",
     "when": {
       "params": {
+        "isActive": [
+          false
+        ],
         "notifications": [],
         "googleInvitationEmails": [
           false
@@ -1401,7 +1405,7 @@
         ]
       },
       "class": "send",
-      "why": "Switches on messages that this calendar sends by itself, to people who book or to the team."
+      "why": "Opens the calendar, so that people can book in it at once, or switches on messages that it sends by itself."
     }
   },
   "calendars-v3__create-calendar-group": {
@@ -1440,7 +1444,8 @@
     "date": "2026-12-23",
     "when": {
       "params": {
-        "payment": []
+        "payment": [],
+        "variations": []
       },
       "class": "money",
       "why": "Sets the price or deposit that people pay when they book this service."
@@ -1585,26 +1590,11 @@
     "date": "2026-12-23"
   },
   "calendars-v3__update-calendar": {
-    "class": "write",
-    "confirm": false,
-    "why": "Changes the settings of one calendar.",
+    "class": "delete",
+    "confirm": true,
+    "why": "Changes a calendar. WITHOUT `openHours` in the call its bookable hours are EMPTIED: read them first and send them along. Other keys that you leave out stay. It can also switch the calendar or its messages on or off.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
-    "date": "2026-12-23",
-    "when": {
-      "params": {
-        "isActive": [],
-        "notifications": [],
-        "googleInvitationEmails": [
-          false
-        ],
-        "alertEmail": [],
-        "shouldSendAlertEmailsToAssignedMember": [
-          false
-        ]
-      },
-      "class": "send",
-      "why": "Switches the calendar on or off, or the messages that it sends by itself to people who book or to the team."
-    }
+    "date": "2026-12-23"
   },
   "calendars-v3__update-calendar-resource": {
     "class": "write",
@@ -1635,10 +1625,11 @@
     "date": "2026-12-23",
     "when": {
       "params": {
-        "payment": []
+        "payment": [],
+        "variations": []
       },
       "class": "money",
-      "why": "Changes the price or deposit that people pay when they book this service."
+      "why": "Changes the price or deposit that people pay when they book this service. An empty `variations` removes every variation."
     }
   },
   "calendars-v3__update-service-location": {
@@ -1708,8 +1699,12 @@
     "why": "Creates a calendar.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23",
+    "sideEffect": "the page does not say whether a calendar made without `isActive` can be seen at once: say whether it is visible.",
     "when": {
       "params": {
+        "isActive": [
+          false
+        ],
         "notifications": [],
         "googleInvitationEmails": [
           false
@@ -1720,7 +1715,7 @@
         ]
       },
       "class": "send",
-      "why": "Switches on messages that this calendar sends by itself, to people who book or to the team."
+      "why": "Opens the calendar, so that people can book in it at once, or switches on messages that it sends by itself."
     }
   },
   "calendars__create-calendar-group": {
@@ -1766,7 +1761,8 @@
     "date": "2026-12-23",
     "when": {
       "params": {
-        "payment": []
+        "payment": [],
+        "variations": []
       },
       "class": "money",
       "why": "Sets the price or deposit that people pay when they book this service."
@@ -1904,26 +1900,11 @@
     "date": "2026-12-23"
   },
   "calendars__update-calendar": {
-    "class": "write",
-    "confirm": false,
-    "why": "Changes the settings of one calendar.",
+    "class": "delete",
+    "confirm": true,
+    "why": "Changes a calendar. WITHOUT `openHours` in the call its bookable hours are EMPTIED: read them first and send them along. Other keys that you leave out stay. It can also switch the calendar or its messages on or off.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
-    "date": "2026-12-23",
-    "when": {
-      "params": {
-        "isActive": [],
-        "notifications": [],
-        "googleInvitationEmails": [
-          false
-        ],
-        "alertEmail": [],
-        "shouldSendAlertEmailsToAssignedMember": [
-          false
-        ]
-      },
-      "class": "send",
-      "why": "Switches the calendar on or off, or the messages that it sends by itself to people who book or to the team."
-    }
+    "date": "2026-12-23"
   },
   "calendars__update-calendar-resource": {
     "class": "write",
@@ -1961,10 +1942,11 @@
     "date": "2026-12-23",
     "when": {
       "params": {
-        "payment": []
+        "payment": [],
+        "variations": []
       },
       "class": "money",
-      "why": "Changes the price or deposit that people pay when they book this service."
+      "why": "Changes the price or deposit that people pay when they book this service. An empty `variations` removes every variation."
     }
   },
   "calendars__update-service-location": {
@@ -2987,6 +2969,7 @@
     "why": "Creates a chapter in a course.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23",
+    "sideEffect": "the page does not say whether a chapter made without `visibility` can be seen at once: say whether it is visible.",
     "when": {
       "params": {
         "visibility": [
@@ -3017,6 +3000,7 @@
     "why": "Creates a lesson.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23",
+    "sideEffect": "the page does not say whether a lesson made without `visibility` can be seen at once: say whether it is visible.",
     "when": {
       "params": {
         "visibility": [
@@ -3516,7 +3500,7 @@
   },
   "emails__create-template": {
     "class": "write",
-    "confirm": false,
+    "confirm": true,
     "why": "Creates an email template; nothing is sent.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
@@ -3837,18 +3821,11 @@
     "date": "2026-12-23"
   },
   "invoices-v3__create-estimate-template": {
-    "class": "write",
-    "confirm": false,
-    "why": "Creates a template for estimates.",
+    "class": "money",
+    "confirm": true,
+    "why": "Creates a template with the prices that the next estimates take.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
-    "date": "2026-12-23",
-    "when": {
-      "params": {
-        "sendEstimateDetails": []
-      },
-      "class": "send",
-      "why": "Carries the details for sending the estimate as it is saved."
-    }
+    "date": "2026-12-23"
   },
   "invoices-v3__create-invoice": {
     "class": "money",
@@ -3970,25 +3947,18 @@
     "date": "2026-12-23"
   },
   "invoices-v3__update-estimate-last-visited-at": {
-    "class": "write",
-    "confirm": false,
-    "why": "Records that the customer looked at the estimate.",
+    "class": "send",
+    "confirm": true,
+    "why": "Records that the customer looked at the estimate. An automation that starts on \"viewed\" can then message them, although nobody looked.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
   },
   "invoices-v3__update-estimate-template": {
-    "class": "write",
-    "confirm": false,
-    "why": "Changes a template for estimates.",
+    "class": "money",
+    "confirm": true,
+    "why": "Changes a template with the prices that the next estimates take.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
-    "date": "2026-12-23",
-    "when": {
-      "params": {
-        "sendEstimateDetails": []
-      },
-      "class": "send",
-      "why": "Carries the details for sending the estimate as it is saved."
-    }
+    "date": "2026-12-23"
   },
   "invoices-v3__update-invoice": {
     "class": "money",
@@ -3998,9 +3968,9 @@
     "date": "2026-12-23"
   },
   "invoices-v3__update-invoice-last-visited-at": {
-    "class": "write",
+    "class": "send",
     "confirm": true,
-    "why": "Records that the customer looked at the invoice.",
+    "why": "Records that the customer looked at the invoice. An automation that starts on \"viewed\" can then message them, although nobody looked.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
   },
@@ -4061,18 +4031,11 @@
     "date": "2026-12-23"
   },
   "invoices__create-estimate-template": {
-    "class": "write",
-    "confirm": false,
-    "why": "Creates a template for estimates.",
+    "class": "money",
+    "confirm": true,
+    "why": "Creates a template with the prices that the next estimates take.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
-    "date": "2026-12-23",
-    "when": {
-      "params": {
-        "sendEstimateDetails": []
-      },
-      "class": "send",
-      "why": "Carries the details for sending the estimate as it is saved."
-    }
+    "date": "2026-12-23"
   },
   "invoices__create-invoice": {
     "class": "money",
@@ -4194,25 +4157,18 @@
     "date": "2026-12-23"
   },
   "invoices__update-estimate-last-visited-at": {
-    "class": "write",
-    "confirm": false,
-    "why": "Records that the customer looked at the estimate.",
+    "class": "send",
+    "confirm": true,
+    "why": "Records that the customer looked at the estimate. An automation that starts on \"viewed\" can then message them, although nobody looked.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
   },
   "invoices__update-estimate-template": {
-    "class": "write",
-    "confirm": false,
-    "why": "Changes a template for estimates.",
+    "class": "money",
+    "confirm": true,
+    "why": "Changes a template with the prices that the next estimates take.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
-    "date": "2026-12-23",
-    "when": {
-      "params": {
-        "sendEstimateDetails": []
-      },
-      "class": "send",
-      "why": "Carries the details for sending the estimate as it is saved."
-    }
+    "date": "2026-12-23"
   },
   "invoices__update-invoice": {
     "class": "money",
@@ -4222,9 +4178,9 @@
     "date": "2026-12-23"
   },
   "invoices__update-invoice-last-visited-at": {
-    "class": "write",
+    "class": "send",
     "confirm": true,
-    "why": "Records that the customer looked at the invoice.",
+    "why": "Records that the customer looked at the invoice. An automation that starts on \"viewed\" can then message them, although nobody looked.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23"
   },
@@ -4271,12 +4227,11 @@
     "date": "2026-12-23"
   },
   "knowledge-base-v3__create": {
-    "class": "write",
-    "confirm": false,
-    "why": "Adds a question and its answer.",
+    "class": "send",
+    "confirm": true,
+    "why": "Teaches the agent an answer; an agent that is on can give it to customers at once.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
-    "date": "2026-12-23",
-    "sideEffect": "an agent that is on and uses this knowledge base can answer customers with it."
+    "date": "2026-12-23"
   },
   "knowledge-base-v3__createKnowledgeBase": {
     "class": "write",
@@ -4365,12 +4320,11 @@
     "date": "2026-12-23"
   },
   "knowledge-base__create": {
-    "class": "write",
-    "confirm": false,
-    "why": "Adds a question and its answer.",
+    "class": "send",
+    "confirm": true,
+    "why": "Teaches the agent an answer; an agent that is on can give it to customers at once.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
-    "date": "2026-12-23",
-    "sideEffect": "an agent that is on and uses this knowledge base can answer customers with it."
+    "date": "2026-12-23"
   },
   "knowledge-base__createKnowledgeBase": {
     "class": "write",
@@ -4600,10 +4554,10 @@
   },
   "locations-v3__create-custom-value": {
     "class": "write",
-    "confirm": false,
+    "confirm": true,
     "why": "Creates a custom value.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "locations-v3__create-custom-value-v-3": {
     "class": "write",
@@ -4705,11 +4659,10 @@
   },
   "locations-v3__update-custom-value": {
     "class": "write",
-    "confirm": false,
-    "why": "Changes one custom value.",
+    "confirm": true,
+    "why": "Changes text that live pages and messages may show; an update without `value` clears it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
-    "date": "2026-12-23",
-    "sideEffect": "pages and messages that use the value show the new text."
+    "date": "2026-12-23"
   },
   "locations-v3__update-custom-value-v-3": {
     "class": "write",
@@ -4776,10 +4729,10 @@
   },
   "locations__create-custom-value": {
     "class": "write",
-    "confirm": false,
+    "confirm": true,
     "why": "Creates a custom value.",
-    "by": "read from GHL's doc page",
-    "date": "2026-12-22"
+    "by": "read from GHL's doc page, 2026-12-23 sweep",
+    "date": "2026-12-23"
   },
   "locations__create-location": {
     "class": "write",
@@ -4860,11 +4813,10 @@
   },
   "locations__update-custom-value": {
     "class": "write",
-    "confirm": false,
-    "why": "Changes one custom value.",
+    "confirm": true,
+    "why": "Changes text that live pages and messages may show; an update without `value` clears it.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
-    "date": "2026-12-23",
-    "sideEffect": "pages and messages that use the value show the new text."
+    "date": "2026-12-23"
   },
   "locations__update-location-permissions": {
     "class": "access",
@@ -5258,10 +5210,19 @@
   "opportunities-v3__Upsert-opportunity": {
     "class": "write",
     "confirm": false,
-    "why": "Creates an opportunity or changes the one that exists.",
+    "why": "Changes an opportunity that exists.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23",
-    "sideEffect": "an automation of the sub-account that starts on this change starts, and it can message the contact."
+    "sideEffect": "an automation of the sub-account that starts on this change starts, and it can message the contact.",
+    "when": {
+      "params": {
+        "pipelineId": [],
+        "pipelineStageId": [],
+        "status": []
+      },
+      "class": "send",
+      "why": "Creates an opportunity, or moves it to another stage, pipeline or status. A published automation that starts on it starts at once and can message the contact."
+    }
   },
   "opportunities-v3__add-followers-opportunity": {
     "class": "write",
@@ -5285,12 +5246,11 @@
     "date": "2026-12-22"
   },
   "opportunities-v3__create-opportunity": {
-    "class": "write",
-    "confirm": false,
-    "why": "Creates an opportunity.",
+    "class": "send",
+    "confirm": true,
+    "why": "Puts an opportunity in a stage of a pipeline. A published automation that starts on it starts at once and can message the contact.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
-    "date": "2026-12-23",
-    "sideEffect": "an automation of the sub-account that starts on this change starts, and it can message the contact."
+    "date": "2026-12-23"
   },
   "opportunities-v3__create-pipeline": {
     "class": "write",
@@ -5414,18 +5374,26 @@
   "opportunities-v3__update-opportunity": {
     "class": "write",
     "confirm": false,
-    "why": "Changes an opportunity, its stage included.",
+    "why": "Changes an opportunity.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23",
-    "sideEffect": "an automation of the sub-account that starts on this change starts, and it can message the contact."
+    "sideEffect": "an automation of the sub-account that starts on this change starts, and it can message the contact.",
+    "when": {
+      "params": {
+        "pipelineId": [],
+        "pipelineStageId": [],
+        "status": []
+      },
+      "class": "send",
+      "why": "Moves the opportunity to another stage, pipeline or status. A published automation that starts on it starts at once and can message the contact."
+    }
   },
   "opportunities-v3__update-opportunity-status": {
-    "class": "write",
-    "confirm": false,
-    "why": "Marks an opportunity as open, won, lost or abandoned.",
+    "class": "send",
+    "confirm": true,
+    "why": "Marks an opportunity as open, won, lost or abandoned. A published automation that starts on it starts at once and can message the contact.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
-    "date": "2026-12-23",
-    "sideEffect": "an automation of the sub-account that starts on this change starts, and it can message the contact."
+    "date": "2026-12-23"
   },
   "opportunities-v3__update-pipeline": {
     "class": "delete",
@@ -5458,10 +5426,19 @@
   "opportunities__Upsert-opportunity": {
     "class": "write",
     "confirm": false,
-    "why": "Creates an opportunity or changes the one that exists.",
+    "why": "Changes an opportunity that exists.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23",
-    "sideEffect": "an automation of the sub-account that starts on this change starts, and it can message the contact."
+    "sideEffect": "an automation of the sub-account that starts on this change starts, and it can message the contact.",
+    "when": {
+      "params": {
+        "pipelineId": [],
+        "pipelineStageId": [],
+        "status": []
+      },
+      "class": "send",
+      "why": "Creates an opportunity, or moves it to another stage, pipeline or status. A published automation that starts on it starts at once and can message the contact."
+    }
   },
   "opportunities__add-followers-opportunity": {
     "class": "write",
@@ -5478,12 +5455,11 @@
     "date": "2026-12-22"
   },
   "opportunities__create-opportunity": {
-    "class": "write",
-    "confirm": false,
-    "why": "Creates an opportunity.",
+    "class": "send",
+    "confirm": true,
+    "why": "Puts an opportunity in a stage of a pipeline. A published automation that starts on it starts at once and can message the contact.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
-    "date": "2026-12-23",
-    "sideEffect": "an automation of the sub-account that starts on this change starts, and it can message the contact."
+    "date": "2026-12-23"
   },
   "opportunities__create-pipeline": {
     "class": "write",
@@ -5558,18 +5534,26 @@
   "opportunities__update-opportunity": {
     "class": "write",
     "confirm": false,
-    "why": "Changes an opportunity, its stage included.",
+    "why": "Changes an opportunity.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23",
-    "sideEffect": "an automation of the sub-account that starts on this change starts, and it can message the contact."
+    "sideEffect": "an automation of the sub-account that starts on this change starts, and it can message the contact.",
+    "when": {
+      "params": {
+        "pipelineId": [],
+        "pipelineStageId": [],
+        "status": []
+      },
+      "class": "send",
+      "why": "Moves the opportunity to another stage, pipeline or status. A published automation that starts on it starts at once and can message the contact."
+    }
   },
   "opportunities__update-opportunity-status": {
-    "class": "write",
-    "confirm": false,
-    "why": "Marks an opportunity as open, won, lost or abandoned.",
+    "class": "send",
+    "confirm": true,
+    "why": "Marks an opportunity as open, won, lost or abandoned. A published automation that starts on it starts at once and can message the contact.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
-    "date": "2026-12-23",
-    "sideEffect": "an automation of the sub-account that starts on this change starts, and it can message the contact."
+    "date": "2026-12-23"
   },
   "opportunities__update-pipeline": {
     "class": "delete",
@@ -5836,6 +5820,7 @@
     "why": "Creates a product without a price.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23",
+    "sideEffect": "the page does not say whether a product made without `availableInStore` can be seen at once: say whether it is visible.",
     "when": {
       "params": {
         "availableInStore": [
@@ -5976,6 +5961,7 @@
     "why": "Creates a product without a price.",
     "by": "read from GHL's doc page, 2026-12-23 sweep",
     "date": "2026-12-23",
+    "sideEffect": "the page does not say whether a product made without `availableInStore` can be seen at once: say whether it is visible.",
     "when": {
       "params": {
         "availableInStore": [

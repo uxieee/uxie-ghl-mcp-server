@@ -20,7 +20,7 @@
   - A blank or empty account field counts as missing. Under a limit an empty id in the path is refused.
   - `GHL_ALLOWED_LOCATIONS` set to nothing stops the start. It used to mean no limit.
   - The client's own data stays free: a field called `location_id` may hold the name of a shop.
-  - Without a limit no call is refused that was not refused before.
+  - Without a limit no call is refused that was not refused before, except one with an id that is blank or only dots (below).
   - The limit works with a single `GHL_API_TOKEN` too; it was ignored there. With one allowed account, that account is filled
     in.
   - Fixed on the way: on inbound and outbound messages `altId` is a message id, and the server no longer fills it with the
@@ -31,25 +31,43 @@
   whether a write asks. Some calls that act on people or money do not have such a word. Example: three calls that start or
   change a queue of social posts (`updateQueue`, `saveEditSession`, `updateQueueItem`). An active queue publishes posts by
   itself, again and again.
-  - **1.0.4, the version on npm until now, has this fault.** Of its 705 writes, 148 ran without a question that ask now. Among
+  - **1.0.4, the version on npm until now, has this fault.** Of its 705 writes, 167 ran without a question that ask now. Among
     them: the three queue calls under their v3 ids; adding a contact to a workflow or a campaign; adding tags; buying a phone
     number under its dated id; creating or changing Facebook, Google and LinkedIn campaigns under their v3 ids; changing
-    prices; changing users and connected accounts. If you use 1.0.4, update.
+    prices; moving an opportunity to another stage; changing users and connected accounts. If you use 1.0.4, update.
   - **All 1,084 writes are read now**, one by one, and each has a class and a sentence in `data/classed-writes.json`. The
     question shows the sentence: what the call does to people, to money or to the account.
   - **A write without a class asks.** It does not matter what its description says. The tests fail until somebody has read it.
-  - **Asks now, and did not in the builds before this one: 90 ids, 46 operations.** Social queues; tags on a contact; service
-    bookings; estimates, which can go to the customer as they are saved; prices, stock and reviews of the store; shipping
-    prices; redirects; where a trigger link goes; a chat widget on a website; a Conversation AI agent, its hours and its
-    follow-ups; a version of an agent; repeating tasks; a course import; commissions of affiliates; templates of the old email
-    builder.
-  - **Asks only when the call carries more: 34 ids, 19 operations.** For example `tags` on a new or changed contact, taking
-    do-not-disturb away, `visibility` of a lesson, `isActive` of a calendar, a new name for a tag. The description names these
-    parameters.
+  - **Asks now, and did not in the builds before this one: 109 ids, 56 operations.** Social queues; tags on a contact; a new
+    opportunity and its status; service bookings; estimates, which can go to the customer as they are saved, their templates,
+    and the mark that the customer looked at one; prices, stock and reviews of the store; shipping prices; redirects; where a
+    trigger link goes; a chat widget on a website; a Conversation AI agent, its hours, its follow-ups and its answers (FAQ); a
+    version of an agent; repeating tasks; a course import; commissions of affiliates; a custom value under its old path;
+    templates of the old email builder.
+  - **An update of a calendar always asks.** Measured on 2026-12-23: without `openHours` in the call, the bookable hours are
+    emptied. Every other key that is left out stays. GHL's page does not say so; the question does.
+  - **Asks only when the call carries more: 32 ids, 18 operations.** `tags` on a new or changed contact; taking do-not-disturb
+    away; the stage, pipeline or status of an opportunity; the price of a service, also inside its `variations`; `visibility`
+    of a chapter or lesson; `isActive` and the messages of a new calendar; a product that goes in the store, its prices and
+    taxes; a new name for a tag. The description names these parameters.
+  - **The old and the new address of one act have the same class,** and so have an estimate and an invoice.
   - **Does not ask any more: 19 ids that only read**, but are sent as POST: wallet transactions, task search, comments, slots
     of a queue, keyword ideas, shipping prices, users by email.
-  - **What it does not ask for, on purpose:** changes of a contact, an opportunity or a record. An automation of the
-    sub-account can start on them, and their descriptions say so.
+  - **What does not ask, on purpose.** These are ordinary writes, and a question for each would only teach everybody to
+    confirm without reading:
+    - a contact and a record of a custom object or a company: creating them and changing their fields; also the other fields
+      of an opportunity (name, value, owner, custom fields). An automation of the sub-account can start on them; their
+      descriptions say so;
+    - when people can book: working hours, availability schedules, blocked times, and which calendar uses which hours;
+    - the texts, pictures and order of courses, chapters, lessons and products, also of those that are live;
+    - notes, tasks, followers, comments for the team, companies, links between records, projects;
+    - new fields, folders, tags, trigger links, pipelines, brand boards, countdown timers, and files;
+    - a draft of a social queue, an uploaded list of posts, an empty knowledge base, a chat agent that is off.
+    New calendars, chapters, lessons and products: GHL's page names no standard for their visibility, and the description says
+    so. Say in the call whether they are visible.
+  - **An id that is blank, "." or ".." is refused, also encoded.** Such an id is folded away on the way to GHL, and the call
+    reaches another address. Some calls that do not ask could reach one that asks.
+  - **A test lists the GETs whose words speak of an act** (57, each read). A new one fails the tests until somebody has read it.
 - **A build and its catalogue belong together.** Both carry the id of the confirmation rules, and the server does not start
   when they differ. An older build asks for every new write. After a `git pull`, run `npm run build`.
 - **Rebuilt from the docs of 2026-12-22.** 1,822 actions (was 1,614). GHL's v3 docs list 1,002
@@ -78,8 +96,8 @@
     - live phone agents: create and update a Voice AI agent or one of its actions.
     - Also: updating a sub-account when the call carries `mailgun`, `twilio` or `snapshot`, and creating or updating a calendar
       when it carries `isLivePaymentMode`.
-  - **Does not ask, although GHL's longer descriptions would have made it (10 ids):** opportunity search, and the ordinary
-    writes update-contact, update-calendar, and create and update a custom value (old path). Six new POST calls that only read (campaign preview, validation and estimate, forecast reports) do not ask either.
+  - **Does not ask, although GHL's longer descriptions would have made it (4 ids):** opportunity search, and the ordinary
+    write update-contact. (Changed above: update-calendar and the custom values of the old path ask now.) Six new POST calls that only read (campaign preview, validation and estimate, forecast reports) do not ask either.
   - **GETs that do more than read.** Reading the Social Listening notification settings can turn the weekly digest off, so it
     asks. Five others start a small refresh or create the help desk's default lists; their descriptions say so.
   - **Header parameters are sent as headers.** They went into the body, so an `Idempotency-Key` never arrived; 12 operations

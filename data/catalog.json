@@ -11244,7 +11244,7 @@
       "method": "POST",
       "path": "/calendars/",
       "summary": "Create Calendar",
-      "description": "Create calendar in a location. [Asks first when it carries: notifications, googleInvitationEmails, alertEmail, shouldSendAlertEmailsToAssignedMember.]",
+      "description": "Create calendar in a location. [Side effect: the page does not say whether a calendar made without `isActive` can be seen at once: say whether it is visible.] [Asks first when it carries: isActive, notifications, googleInvitationEmails, alertEmail, shouldSendAlertEmailsToAssignedMember.]",
       "tags": [],
       "scopes": [
         "calendars.write"
@@ -11688,6 +11688,9 @@
         "why": "Creates a calendar.",
         "when": {
           "params": {
+            "isActive": [
+              false
+            ],
             "notifications": [],
             "googleInvitationEmails": [
               false
@@ -11698,7 +11701,7 @@
             ]
           },
           "class": "send",
-          "why": "Switches on messages that this calendar sends by itself, to people who book or to the team."
+          "why": "Opens the calendar, so that people can book in it at once, or switches on messages that it sends by itself."
         }
       }
     },
@@ -12319,7 +12322,7 @@
       "method": "POST",
       "path": "/calendars/services/catalog",
       "summary": "Create Service",
-      "description": "Create new service in a location. [Asks first when it carries: payment.]",
+      "description": "Create new service in a location. [Asks first when it carries: payment, variations.]",
       "tags": [],
       "scopes": [
         "calendars.write"
@@ -12465,7 +12468,8 @@
         "why": "Creates a service.",
         "when": {
           "params": {
-            "payment": []
+            "payment": [],
+            "variations": []
           },
           "class": "money",
           "why": "Sets the price or deposit that people pay when they book this service."
@@ -14022,7 +14026,7 @@
       "method": "PUT",
       "path": "/calendars/{calendarId}",
       "summary": "Update Calendar",
-      "description": "Update calendar by ID: name, description, duration, slot interval, buffers, minimum notice, booking window, daily limit, seats, auto-confirm, reschedule/cancel, meeting location, booking link (widgetSlug) and team members (hosts). teamMembers replaces the whole list. Collective calendars: every update must include teamMembers, with at least one host isPrimary: true. [Asks first when it carries: isActive, notifications, googleInvitationEmails, alertEmail, shouldSendAlertEmailsToAssignedMember.]",
+      "description": "Update calendar by ID: name, description, duration, slot interval, buffers, minimum notice, booking window, daily limit, seats, auto-confirm, reschedule/cancel, meeting location, booking link (widgetSlug) and team members (hosts). teamMembers replaces the whole list. Collective calendars: every update must include teamMembers, with at least one host isPrimary: true. [Asks first: review the preview before you send it.]",
       "tags": [],
       "scopes": [
         "calendars.write"
@@ -14433,24 +14437,9 @@
       },
       "versionHeader": "v3",
       "classed": {
-        "class": "write",
-        "confirm": false,
-        "why": "Changes the settings of one calendar.",
-        "when": {
-          "params": {
-            "isActive": [],
-            "notifications": [],
-            "googleInvitationEmails": [
-              false
-            ],
-            "alertEmail": [],
-            "shouldSendAlertEmailsToAssignedMember": [
-              false
-            ]
-          },
-          "class": "send",
-          "why": "Switches the calendar on or off, or the messages that it sends by itself to people who book or to the team."
-        }
+        "class": "delete",
+        "confirm": true,
+        "why": "Changes a calendar. WITHOUT `openHours` in the call its bookable hours are EMPTIED: read them first and send them along. Other keys that you leave out stay. It can also switch the calendar or its messages on or off."
       }
     },
     {
@@ -14936,7 +14925,7 @@
       "method": "PUT",
       "path": "/calendars/services/catalog/{serviceId}",
       "summary": "Update Service",
-      "description": "Update service by ID. [Asks first when it carries: payment.]",
+      "description": "Update service by ID. [Asks first when it carries: payment, variations.]",
       "tags": [],
       "scopes": [
         "calendars.write"
@@ -15077,10 +15066,11 @@
         "why": "Changes a service.",
         "when": {
           "params": {
-            "payment": []
+            "payment": [],
+            "variations": []
           },
           "class": "money",
-          "why": "Changes the price or deposit that people pay when they book this service."
+          "why": "Changes the price or deposit that people pay when they book this service. An empty `variations` removes every variation."
         }
       }
     },
@@ -22081,7 +22071,7 @@
       "method": "POST",
       "path": "/courses/products/{productId}/categories",
       "summary": "Create Category",
-      "description": "Create a category in a course. Requires a Location token with courses.write. Accepts category columns (title required). locationId, userId, productId, originId are not accepted. [Asks first when it carries: visibility.]",
+      "description": "Create a category in a course. Requires a Location token with courses.write. Accepts category columns (title required). locationId, userId, productId, originId are not accepted. [Side effect: the page does not say whether a chapter made without `visibility` can be seen at once: say whether it is visible.] [Asks first when it carries: visibility.]",
       "tags": [],
       "scopes": [
         "courses.write"
@@ -22319,7 +22309,7 @@
       "method": "POST",
       "path": "/courses/products/{productId}/lessons",
       "summary": "Create Lesson",
-      "description": "Create a lesson. Requires title and categoryId. Accepts lesson columns. locationId, userId, productId, originId are not accepted. Requires a Location token with courses.write. [Asks first when it carries: visibility.]",
+      "description": "Create a lesson. Requires title and categoryId. Accepts lesson columns. locationId, userId, productId, originId are not accepted. Requires a Location token with courses.write. [Side effect: the page does not say whether a lesson made without `visibility` can be seen at once: say whether it is visible.] [Asks first when it carries: visibility.]",
       "tags": [],
       "scopes": [
         "courses.write"
@@ -30876,7 +30866,7 @@
       "method": "POST",
       "path": "/invoices/estimate/template",
       "summary": "Create Estimate Template",
-      "description": "Create a new estimate template [Asks first when it carries: sendEstimateDetails.]",
+      "description": "Create a new estimate template [Asks first: review the preview before you send it.]",
       "tags": [],
       "scopes": [
         "invoices/estimate.write",
@@ -30979,16 +30969,9 @@
       "versionHeader": "v3",
       "agencyToken": true,
       "classed": {
-        "class": "write",
-        "confirm": false,
-        "why": "Creates a template for estimates.",
-        "when": {
-          "params": {
-            "sendEstimateDetails": []
-          },
-          "class": "send",
-          "why": "Carries the details for sending the estimate as it is saved."
-        }
+        "class": "money",
+        "confirm": true,
+        "why": "Creates a template with the prices that the next estimates take."
       }
     },
     {
@@ -33267,7 +33250,7 @@
       "method": "PATCH",
       "path": "/invoices/estimate/stats/last-visited-at",
       "summary": "Update estimate last visited at",
-      "description": "API to update estimate last visited at by estimate id",
+      "description": "API to update estimate last visited at by estimate id [Asks first: review the preview before you send it.]",
       "tags": [],
       "scopes": [],
       "parameters": [],
@@ -33291,9 +33274,9 @@
       "versionHeader": "v3",
       "agencyToken": true,
       "classed": {
-        "class": "write",
-        "confirm": false,
-        "why": "Records that the customer looked at the estimate."
+        "class": "send",
+        "confirm": true,
+        "why": "Records that the customer looked at the estimate. An automation that starts on \"viewed\" can then message them, although nobody looked."
       }
     },
     {
@@ -33302,7 +33285,7 @@
       "method": "PUT",
       "path": "/invoices/estimate/template/{templateId}",
       "summary": "Update Estimate Template",
-      "description": "Update an existing estimate template [Asks first when it carries: sendEstimateDetails.]",
+      "description": "Update an existing estimate template [Asks first: review the preview before you send it.]",
       "tags": [],
       "scopes": [
         "invoices/estimate.write",
@@ -33413,16 +33396,9 @@
       "versionHeader": "v3",
       "agencyToken": true,
       "classed": {
-        "class": "write",
-        "confirm": false,
-        "why": "Changes a template for estimates.",
-        "when": {
-          "params": {
-            "sendEstimateDetails": []
-          },
-          "class": "send",
-          "why": "Carries the details for sending the estimate as it is saved."
-        }
+        "class": "money",
+        "confirm": true,
+        "why": "Changes a template with the prices that the next estimates take."
       }
     },
     {
@@ -33622,9 +33598,9 @@
       "versionHeader": "v3",
       "agencyToken": true,
       "classed": {
-        "class": "write",
+        "class": "send",
         "confirm": true,
-        "why": "Records that the customer looked at the invoice."
+        "why": "Records that the customer looked at the invoice. An automation that starts on \"viewed\" can then message them, although nobody looked."
       }
     },
     {
@@ -34050,7 +34026,7 @@
       "method": "POST",
       "path": "/knowledge-bases/faqs",
       "summary": "Create a new FAQ inside knowledge base",
-      "description": "Creates a new question-and-answer entry in a knowledge base.\nWHEN TO USE: use this when you need to add a brand-new FAQ; use update to change an existing one; use list to see current FAQs.\nRETURNS: success and the created FAQ, including its server-assigned id. [Side effect: an agent that is on and uses this knowledge base can answer customers with it.]",
+      "description": "Creates a new question-and-answer entry in a knowledge base.\nWHEN TO USE: use this when you need to add a brand-new FAQ; use update to change an existing one; use list to see current FAQs.\nRETURNS: success and the created FAQ, including its server-assigned id. [Asks first: review the preview before you send it.]",
       "tags": [],
       "scopes": [
         "knowledge-bases.write"
@@ -34093,9 +34069,9 @@
       },
       "versionHeader": "v3",
       "classed": {
-        "class": "write",
-        "confirm": false,
-        "why": "Adds a question and its answer."
+        "class": "send",
+        "confirm": true,
+        "why": "Teaches the agent an answer; an agent that is on can give it to customers at once."
       }
     },
     {
@@ -39903,7 +39879,7 @@
       "method": "POST",
       "path": "/opportunities/",
       "summary": "Create Opportunity",
-      "description": "Create an opportunity. `contactId` is optional. Unless the location allows duplicate opportunities (`allowDuplicateOpportunity`), a contact can have only one opportunity per pipeline. Opportunities without a contact are never treated as duplicates. Creating a second opportunity for the same contact in the same pipeline returns 400 with `code: OPPORTUNITY_NO_DUPLICATE` and the existing opportunity id in `meta.existingId`. An `assignedTo` user who cannot see the pipeline under its pipeline permission rule returns 400 with `code: OPPORTUNITY_NO_OWNER_PERMISSION`. Read the rule with Get Pipeline Permissions to pick an owner who can. [Side effect: an automation of the sub-account that starts on this change starts, and it can message the contact.]",
+      "description": "Create an opportunity. `contactId` is optional. Unless the location allows duplicate opportunities (`allowDuplicateOpportunity`), a contact can have only one opportunity per pipeline. Opportunities without a contact are never treated as duplicates. Creating a second opportunity for the same contact in the same pipeline returns 400 with `code: OPPORTUNITY_NO_DUPLICATE` and the existing opportunity id in `meta.existingId`. An `assignedTo` user who cannot see the pipeline under its pipeline permission rule returns 400 with `code: OPPORTUNITY_NO_OWNER_PERMISSION`. Read the rule with Get Pipeline Permissions to pick an owner who can. [Asks first: review the preview before you send it.]",
       "tags": [],
       "scopes": [
         "opportunities.write"
@@ -39997,9 +39973,9 @@
       },
       "versionHeader": "v3",
       "classed": {
-        "class": "write",
-        "confirm": false,
-        "why": "Creates an opportunity."
+        "class": "send",
+        "confirm": true,
+        "why": "Puts an opportunity in a stage of a pipeline. A published automation that starts on it starts at once and can message the contact."
       }
     },
     {
@@ -41488,7 +41464,7 @@
       "method": "PUT",
       "path": "/opportunities/{id}",
       "summary": "Update Opportunity",
-      "description": "Update an opportunity. Unless the location allows duplicate opportunities (`allowDuplicateOpportunity`), a contact can have only one opportunity per pipeline. Opportunities without a contact are never treated as duplicates. Moving an opportunity to a pipeline where its contact already has an opportunity returns 400 with `code: OPPORTUNITY_NO_DUPLICATE`. An `assignedTo` user who cannot see the pipeline under its pipeline permission rule returns 400 with `code: OPPORTUNITY_NO_OWNER_PERMISSION`. Read the rule with Get Pipeline Permissions to pick an owner who can. [Side effect: an automation of the sub-account that starts on this change starts, and it can message the contact.]",
+      "description": "Update an opportunity. Unless the location allows duplicate opportunities (`allowDuplicateOpportunity`), a contact can have only one opportunity per pipeline. Opportunities without a contact are never treated as duplicates. Moving an opportunity to a pipeline where its contact already has an opportunity returns 400 with `code: OPPORTUNITY_NO_DUPLICATE`. An `assignedTo` user who cannot see the pipeline under its pipeline permission rule returns 400 with `code: OPPORTUNITY_NO_OWNER_PERMISSION`. Read the rule with Get Pipeline Permissions to pick an owner who can. [Side effect: an automation of the sub-account that starts on this change starts, and it can message the contact.] [Asks first when it carries: pipelineId, pipelineStageId, status.]",
       "tags": [],
       "scopes": [
         "opportunities.write"
@@ -41576,7 +41552,16 @@
       "classed": {
         "class": "write",
         "confirm": false,
-        "why": "Changes an opportunity, its stage included."
+        "why": "Changes an opportunity.",
+        "when": {
+          "params": {
+            "pipelineId": [],
+            "pipelineStageId": [],
+            "status": []
+          },
+          "class": "send",
+          "why": "Moves the opportunity to another stage, pipeline or status. A published automation that starts on it starts at once and can message the contact."
+        }
       }
     },
     {
@@ -41585,7 +41570,7 @@
       "method": "PUT",
       "path": "/opportunities/{id}/status",
       "summary": "Update Opportunity Status",
-      "description": "Sets the status (`open`, `won`, `lost` or `abandoned`). `lostReasonId` is kept only when the status is `lost`; any other status clears the stored lost reason. [Side effect: an automation of the sub-account that starts on this change starts, and it can message the contact.]",
+      "description": "Sets the status (`open`, `won`, `lost` or `abandoned`). `lostReasonId` is kept only when the status is `lost`; any other status clears the stored lost reason. [Asks first: review the preview before you send it.]",
       "tags": [],
       "scopes": [
         "opportunities.write"
@@ -41629,9 +41614,9 @@
       },
       "versionHeader": "v3",
       "classed": {
-        "class": "write",
-        "confirm": false,
-        "why": "Marks an opportunity as open, won, lost or abandoned."
+        "class": "send",
+        "confirm": true,
+        "why": "Marks an opportunity as open, won, lost or abandoned. A published automation that starts on it starts at once and can message the contact."
       }
     },
     {
@@ -41968,7 +41953,7 @@
       "method": "POST",
       "path": "/opportunities/upsert",
       "summary": "Upsert Opportunity",
-      "description": "Create or update an opportunity. If `id` is sent, that opportunity is updated; an `id` that does not exist creates a new opportunity instead. Without `id`, `pipelineId` is required: when `contactId` is also sent, the most recent opportunity for that contact in that pipeline is updated; otherwise (no match, or no `contactId`) a new opportunity is created. A new opportunity without a contact needs `name`. Always returns 201: `new` is `true` when an opportunity was created and `false` when one was updated. [Side effect: an automation of the sub-account that starts on this change starts, and it can message the contact.]",
+      "description": "Create or update an opportunity. If `id` is sent, that opportunity is updated; an `id` that does not exist creates a new opportunity instead. Without `id`, `pipelineId` is required: when `contactId` is also sent, the most recent opportunity for that contact in that pipeline is updated; otherwise (no match, or no `contactId`) a new opportunity is created. A new opportunity without a contact needs `name`. Always returns 201: `new` is `true` when an opportunity was created and `false` when one was updated. [Side effect: an automation of the sub-account that starts on this change starts, and it can message the contact.] [Asks first when it carries: pipelineId, pipelineStageId, status.]",
       "tags": [],
       "scopes": [
         "opportunities.write"
@@ -42087,7 +42072,16 @@
       "classed": {
         "class": "write",
         "confirm": false,
-        "why": "Creates an opportunity or changes the one that exists."
+        "why": "Changes an opportunity that exists.",
+        "when": {
+          "params": {
+            "pipelineId": [],
+            "pipelineStageId": [],
+            "status": []
+          },
+          "class": "send",
+          "why": "Creates an opportunity, or moves it to another stage, pipeline or status. A published automation that starts on it starts at once and can message the contact."
+        }
       }
     },
     {
@@ -44801,7 +44795,7 @@
       "method": "POST",
       "path": "/products/",
       "summary": "Create Product",
-      "description": "The \"Create Product\" API allows adding a new product to the system. Use this endpoint to create a product with the specified details. Ensure that the required information is provided in the request payload. [Asks first when it carries: availableInStore.]",
+      "description": "The \"Create Product\" API allows adding a new product to the system. Use this endpoint to create a product with the specified details. Ensure that the required information is provided in the request payload. [Side effect: the page does not say whether a product made without `availableInStore` can be seen at once: say whether it is visible.] [Asks first when it carries: availableInStore.]",
       "tags": [],
       "scopes": [
         "products.write",
@@ -74161,7 +74155,7 @@
       "method": "POST",
       "path": "/calendars/",
       "summary": "Create Calendar",
-      "description": "Create calendar in a location. [Asks first when it carries: notifications, googleInvitationEmails, alertEmail, shouldSendAlertEmailsToAssignedMember.]",
+      "description": "Create calendar in a location. [Side effect: the page does not say whether a calendar made without `isActive` can be seen at once: say whether it is visible.] [Asks first when it carries: isActive, notifications, googleInvitationEmails, alertEmail, shouldSendAlertEmailsToAssignedMember.]",
       "tags": [],
       "scopes": [
         "calendars.write"
@@ -74576,6 +74570,9 @@
         "why": "Creates a calendar.",
         "when": {
           "params": {
+            "isActive": [
+              false
+            ],
             "notifications": [],
             "googleInvitationEmails": [
               false
@@ -74586,7 +74583,7 @@
             ]
           },
           "class": "send",
-          "why": "Switches on messages that this calendar sends by itself, to people who book or to the team."
+          "why": "Opens the calendar, so that people can book in it at once, or switches on messages that it sends by itself."
         }
       }
     },
@@ -75207,7 +75204,7 @@
       "method": "POST",
       "path": "/calendars/services/catalog",
       "summary": "Create Service",
-      "description": "Create new service in a location. [Asks first when it carries: payment.]",
+      "description": "Create new service in a location. [Asks first when it carries: payment, variations.]",
       "tags": [],
       "scopes": [
         "calendars.write"
@@ -75353,7 +75350,8 @@
         "why": "Creates a service.",
         "when": {
           "params": {
-            "payment": []
+            "payment": [],
+            "variations": []
           },
           "class": "money",
           "why": "Sets the price or deposit that people pay when they book this service."
@@ -76903,7 +76901,7 @@
       "method": "PUT",
       "path": "/calendars/{calendarId}",
       "summary": "Update Calendar",
-      "description": "Update calendar by ID: name, description, duration, slot interval, buffers, minimum notice, booking window, daily limit, seats, auto-confirm, reschedule/cancel, meeting location, booking link (widgetSlug) and team members (hosts). teamMembers replaces the whole list. Collective calendars: every update must include teamMembers, with at least one host isPrimary: true. [Asks first when it carries: isActive, notifications, googleInvitationEmails, alertEmail, shouldSendAlertEmailsToAssignedMember.]",
+      "description": "Update calendar by ID: name, description, duration, slot interval, buffers, minimum notice, booking window, daily limit, seats, auto-confirm, reschedule/cancel, meeting location, booking link (widgetSlug) and team members (hosts). teamMembers replaces the whole list. Collective calendars: every update must include teamMembers, with at least one host isPrimary: true. [Asks first: review the preview before you send it.]",
       "tags": [],
       "scopes": [
         "calendars.write"
@@ -77291,24 +77289,9 @@
       },
       "versionHeader": "2021-04-15",
       "classed": {
-        "class": "write",
-        "confirm": false,
-        "why": "Changes the settings of one calendar.",
-        "when": {
-          "params": {
-            "isActive": [],
-            "notifications": [],
-            "googleInvitationEmails": [
-              false
-            ],
-            "alertEmail": [],
-            "shouldSendAlertEmailsToAssignedMember": [
-              false
-            ]
-          },
-          "class": "send",
-          "why": "Switches the calendar on or off, or the messages that it sends by itself to people who book or to the team."
-        }
+        "class": "delete",
+        "confirm": true,
+        "why": "Changes a calendar. WITHOUT `openHours` in the call its bookable hours are EMPTIED: read them first and send them along. Other keys that you leave out stay. It can also switch the calendar or its messages on or off."
       }
     },
     {
@@ -77796,7 +77779,7 @@
       "method": "PUT",
       "path": "/calendars/services/catalog/{serviceId}",
       "summary": "Update Service",
-      "description": "Update service by ID. [Asks first when it carries: payment.]",
+      "description": "Update service by ID. [Asks first when it carries: payment, variations.]",
       "tags": [],
       "scopes": [
         "calendars.write"
@@ -77937,10 +77920,11 @@
         "why": "Changes a service.",
         "when": {
           "params": {
-            "payment": []
+            "payment": [],
+            "variations": []
           },
           "class": "money",
-          "why": "Changes the price or deposit that people pay when they book this service."
+          "why": "Changes the price or deposit that people pay when they book this service. An empty `variations` removes every variation."
         }
       }
     },
@@ -84164,7 +84148,7 @@
       "method": "POST",
       "path": "/emails/builder",
       "summary": "Create a new template",
-      "description": "Create a new template",
+      "description": "Create a new template [Asks first: review the preview before you send it.]",
       "tags": [],
       "scopes": [
         "emails/builder.write"
@@ -84281,7 +84265,7 @@
       },
       "classed": {
         "class": "write",
-        "confirm": false,
+        "confirm": true,
         "why": "Creates an email template; nothing is sent."
       }
     },
@@ -86816,7 +86800,7 @@
       "method": "POST",
       "path": "/invoices/estimate/template",
       "summary": "Create Estimate Template",
-      "description": "Create a new estimate template [Asks first when it carries: sendEstimateDetails.]",
+      "description": "Create a new estimate template [Asks first: review the preview before you send it.]",
       "tags": [],
       "scopes": [
         "invoices/estimate.write",
@@ -86919,16 +86903,9 @@
       "versionHeader": "2021-07-28",
       "agencyToken": true,
       "classed": {
-        "class": "write",
-        "confirm": false,
-        "why": "Creates a template for estimates.",
-        "when": {
-          "params": {
-            "sendEstimateDetails": []
-          },
-          "class": "send",
-          "why": "Carries the details for sending the estimate as it is saved."
-        }
+        "class": "money",
+        "confirm": true,
+        "why": "Creates a template with the prices that the next estimates take."
       }
     },
     {
@@ -89207,7 +89184,7 @@
       "method": "PATCH",
       "path": "/invoices/estimate/stats/last-visited-at",
       "summary": "Update estimate last visited at",
-      "description": "API to update estimate last visited at by estimate id",
+      "description": "API to update estimate last visited at by estimate id [Asks first: review the preview before you send it.]",
       "tags": [],
       "scopes": [],
       "parameters": [],
@@ -89231,9 +89208,9 @@
       "versionHeader": "2021-07-28",
       "agencyToken": true,
       "classed": {
-        "class": "write",
-        "confirm": false,
-        "why": "Records that the customer looked at the estimate."
+        "class": "send",
+        "confirm": true,
+        "why": "Records that the customer looked at the estimate. An automation that starts on \"viewed\" can then message them, although nobody looked."
       }
     },
     {
@@ -89242,7 +89219,7 @@
       "method": "PUT",
       "path": "/invoices/estimate/template/{templateId}",
       "summary": "Update Estimate Template",
-      "description": "Update an existing estimate template [Asks first when it carries: sendEstimateDetails.]",
+      "description": "Update an existing estimate template [Asks first: review the preview before you send it.]",
       "tags": [],
       "scopes": [
         "invoices/estimate.write",
@@ -89353,16 +89330,9 @@
       "versionHeader": "2021-07-28",
       "agencyToken": true,
       "classed": {
-        "class": "write",
-        "confirm": false,
-        "why": "Changes a template for estimates.",
-        "when": {
-          "params": {
-            "sendEstimateDetails": []
-          },
-          "class": "send",
-          "why": "Carries the details for sending the estimate as it is saved."
-        }
+        "class": "money",
+        "confirm": true,
+        "why": "Changes a template with the prices that the next estimates take."
       }
     },
     {
@@ -89562,9 +89532,9 @@
       "versionHeader": "2021-07-28",
       "agencyToken": true,
       "classed": {
-        "class": "write",
+        "class": "send",
         "confirm": true,
-        "why": "Records that the customer looked at the invoice."
+        "why": "Records that the customer looked at the invoice. An automation that starts on \"viewed\" can then message them, although nobody looked."
       }
     },
     {
@@ -89990,7 +89960,7 @@
       "method": "POST",
       "path": "/knowledge-bases/faqs",
       "summary": "Create a new FAQ inside knowledge base",
-      "description": "Creates a new question-and-answer entry in a knowledge base.\nWHEN TO USE: use this when you need to add a brand-new FAQ; use update to change an existing one; use list to see current FAQs.\nRETURNS: success and the created FAQ, including its server-assigned id. [Side effect: an agent that is on and uses this knowledge base can answer customers with it.]",
+      "description": "Creates a new question-and-answer entry in a knowledge base.\nWHEN TO USE: use this when you need to add a brand-new FAQ; use update to change an existing one; use list to see current FAQs.\nRETURNS: success and the created FAQ, including its server-assigned id. [Asks first: review the preview before you send it.]",
       "tags": [],
       "scopes": [
         "knowledge-bases.write"
@@ -90033,9 +90003,9 @@
       },
       "versionHeader": "2021-04-15",
       "classed": {
-        "class": "write",
-        "confirm": false,
-        "why": "Adds a question and its answer."
+        "class": "send",
+        "confirm": true,
+        "why": "Teaches the agent an answer; an agent that is on can give it to customers at once."
       }
     },
     {
@@ -91585,7 +91555,7 @@
       "method": "POST",
       "path": "/locations/{locationId}/customValues",
       "summary": "Create Custom Value",
-      "description": "Create Custom Value. Use [POST /locations/{locationId}/custom-values](/docs/ghl/locations/create-custom-value-v3) with the header `Version: v3` instead. The merge key (`fieldKey`) is built from the name: runs of whitespace (spaces, tabs, new lines) become `_`, every character other than a-z, A-Z, 0-9 and `_` is removed (accented letters included), and the result is lowercased. For example `ZZ Mixed Case Name` → `zz_mixed_case_name`, `zz Ünïcödé café` → `zz_ncd_caf`, `zz-dash/slash.dot` → `zzdashslashdot`. The key is set once, at create: renaming the custom value keeps its key. Two names that give the same key clash (400). A name with none of those characters (only spaces, symbols or non-Latin letters) builds an empty key, and only one custom value per location can have it. `value` is optional and has no length limit.",
+      "description": "Create Custom Value. Use [POST /locations/{locationId}/custom-values](/docs/ghl/locations/create-custom-value-v3) with the header `Version: v3` instead. The merge key (`fieldKey`) is built from the name: runs of whitespace (spaces, tabs, new lines) become `_`, every character other than a-z, A-Z, 0-9 and `_` is removed (accented letters included), and the result is lowercased. For example `ZZ Mixed Case Name` → `zz_mixed_case_name`, `zz Ünïcödé café` → `zz_ncd_caf`, `zz-dash/slash.dot` → `zzdashslashdot`. The key is set once, at create: renaming the custom value keeps its key. Two names that give the same key clash (400). A name with none of those characters (only spaces, symbols or non-Latin letters) builds an empty key, and only one custom value per location can have it. `value` is optional and has no length limit. [Asks first: review the preview before you send it.]",
       "tags": [],
       "scopes": [
         "locations/customValues.write"
@@ -91627,7 +91597,7 @@
       },
       "classed": {
         "class": "write",
-        "confirm": false,
+        "confirm": true,
         "why": "Creates a custom value."
       }
     },
@@ -93350,7 +93320,7 @@
       "method": "PUT",
       "path": "/locations/{locationId}/customValues/{id}",
       "summary": "Update Custom Value",
-      "description": "Update Custom Value. Use [PUT /locations/{locationId}/custom-values/{id}](/docs/ghl/locations/update-custom-value-v3) with the header `Version: v3` instead. Renaming a custom value keeps its merge key (`fieldKey`): the key is set once, at create. A new name that would build the key of another custom value is refused (400). `value` has no length limit. Send `value` on every update: an update without it clears the stored value. [Side effect: pages and messages that use the value show the new text.]",
+      "description": "Update Custom Value. Use [PUT /locations/{locationId}/custom-values/{id}](/docs/ghl/locations/update-custom-value-v3) with the header `Version: v3` instead. Renaming a custom value keeps its merge key (`fieldKey`): the key is set once, at create. A new name that would build the key of another custom value is refused (400). `value` has no length limit. Send `value` on every update: an update without it clears the stored value. [Asks first: review the preview before you send it.]",
       "tags": [],
       "scopes": [
         "locations/customValues.write"
@@ -93399,8 +93369,8 @@
       },
       "classed": {
         "class": "write",
-        "confirm": false,
-        "why": "Changes one custom value."
+        "confirm": true,
+        "why": "Changes text that live pages and messages may show; an update without `value` clears it."
       }
     },
     {
@@ -95723,7 +95693,7 @@
       "method": "POST",
       "path": "/opportunities/",
       "summary": "Create Opportunity",
-      "description": "Create an opportunity. `contactId` is optional. Unless the location allows duplicate opportunities (`allowDuplicateOpportunity`), a contact can have only one opportunity per pipeline. Opportunities without a contact are never treated as duplicates. Creating a second opportunity for the same contact in the same pipeline returns 400 with `code: OPPORTUNITY_NO_DUPLICATE` and the existing opportunity id in `meta.existingId`. [Side effect: an automation of the sub-account that starts on this change starts, and it can message the contact.]",
+      "description": "Create an opportunity. `contactId` is optional. Unless the location allows duplicate opportunities (`allowDuplicateOpportunity`), a contact can have only one opportunity per pipeline. Opportunities without a contact are never treated as duplicates. Creating a second opportunity for the same contact in the same pipeline returns 400 with `code: OPPORTUNITY_NO_DUPLICATE` and the existing opportunity id in `meta.existingId`. [Asks first: review the preview before you send it.]",
       "tags": [],
       "scopes": [
         "opportunities.write"
@@ -95820,9 +95790,9 @@
         "replacement": null
       },
       "classed": {
-        "class": "write",
-        "confirm": false,
-        "why": "Creates an opportunity."
+        "class": "send",
+        "confirm": true,
+        "why": "Puts an opportunity in a stage of a pipeline. A published automation that starts on it starts at once and can message the contact."
       }
     },
     {
@@ -96790,7 +96760,7 @@
       "method": "PUT",
       "path": "/opportunities/{id}",
       "summary": "Update Opportunity",
-      "description": "Update an opportunity. Unless the location allows duplicate opportunities (`allowDuplicateOpportunity`), a contact can have only one opportunity per pipeline. Opportunities without a contact are never treated as duplicates. Moving an opportunity to a pipeline where its contact already has an opportunity returns 400 with `code: OPPORTUNITY_NO_DUPLICATE`. [Side effect: an automation of the sub-account that starts on this change starts, and it can message the contact.]",
+      "description": "Update an opportunity. Unless the location allows duplicate opportunities (`allowDuplicateOpportunity`), a contact can have only one opportunity per pipeline. Opportunities without a contact are never treated as duplicates. Moving an opportunity to a pipeline where its contact already has an opportunity returns 400 with `code: OPPORTUNITY_NO_DUPLICATE`. [Side effect: an automation of the sub-account that starts on this change starts, and it can message the contact.] [Asks first when it carries: pipelineId, pipelineStageId, status.]",
       "tags": [],
       "scopes": [
         "opportunities.write"
@@ -96881,7 +96851,16 @@
       "classed": {
         "class": "write",
         "confirm": false,
-        "why": "Changes an opportunity, its stage included."
+        "why": "Changes an opportunity.",
+        "when": {
+          "params": {
+            "pipelineId": [],
+            "pipelineStageId": [],
+            "status": []
+          },
+          "class": "send",
+          "why": "Moves the opportunity to another stage, pipeline or status. A published automation that starts on it starts at once and can message the contact."
+        }
       }
     },
     {
@@ -96890,7 +96869,7 @@
       "method": "PUT",
       "path": "/opportunities/{id}/status",
       "summary": "Update Opportunity Status",
-      "description": "Update Opportunity Status [Side effect: an automation of the sub-account that starts on this change starts, and it can message the contact.]",
+      "description": "Update Opportunity Status [Asks first: review the preview before you send it.]",
       "tags": [],
       "scopes": [
         "opportunities.write"
@@ -96934,9 +96913,9 @@
       },
       "versionHeader": "2021-07-28",
       "classed": {
-        "class": "write",
-        "confirm": false,
-        "why": "Marks an opportunity as open, won, lost or abandoned."
+        "class": "send",
+        "confirm": true,
+        "why": "Marks an opportunity as open, won, lost or abandoned. A published automation that starts on it starts at once and can message the contact."
       }
     },
     {
@@ -97148,7 +97127,7 @@
       "method": "POST",
       "path": "/opportunities/upsert",
       "summary": "Upsert Opportunity",
-      "description": "Create or update an opportunity. If `id` is sent, that opportunity is updated; an `id` that does not exist creates a new opportunity instead. Without `id`, `pipelineId` is required: when `contactId` is also sent, the most recent opportunity for that contact in that pipeline is updated; otherwise (no match, or no `contactId`) a new opportunity is created. A new opportunity without a contact needs `name`. Always returns 201: `new` is `true` when an opportunity was created and `false` when one was updated. [Side effect: an automation of the sub-account that starts on this change starts, and it can message the contact.]",
+      "description": "Create or update an opportunity. If `id` is sent, that opportunity is updated; an `id` that does not exist creates a new opportunity instead. Without `id`, `pipelineId` is required: when `contactId` is also sent, the most recent opportunity for that contact in that pipeline is updated; otherwise (no match, or no `contactId`) a new opportunity is created. A new opportunity without a contact needs `name`. Always returns 201: `new` is `true` when an opportunity was created and `false` when one was updated. [Side effect: an automation of the sub-account that starts on this change starts, and it can message the contact.] [Asks first when it carries: pipelineId, pipelineStageId, status.]",
       "tags": [],
       "scopes": [
         "opportunities.write"
@@ -97257,7 +97236,16 @@
       "classed": {
         "class": "write",
         "confirm": false,
-        "why": "Creates an opportunity or changes the one that exists."
+        "why": "Changes an opportunity that exists.",
+        "when": {
+          "params": {
+            "pipelineId": [],
+            "pipelineStageId": [],
+            "status": []
+          },
+          "class": "send",
+          "why": "Creates an opportunity, or moves it to another stage, pipeline or status. A published automation that starts on it starts at once and can message the contact."
+        }
       }
     },
     {
@@ -99412,7 +99400,7 @@
       "method": "POST",
       "path": "/products/",
       "summary": "Create Product",
-      "description": "The \"Create Product\" API allows adding a new product to the system. Use this endpoint to create a product with the specified details. Ensure that the required information is provided in the request payload. [Asks first when it carries: availableInStore.]",
+      "description": "The \"Create Product\" API allows adding a new product to the system. Use this endpoint to create a product with the specified details. Ensure that the required information is provided in the request payload. [Side effect: the page does not say whether a product made without `availableInStore` can be seen at once: say whether it is visible.] [Asks first when it carries: availableInStore.]",
       "tags": [],
       "scopes": [
         "products.write",
@@ -112042,7 +112030,7 @@
       "method": "POST",
       "path": "/locations/{locationId}/customValues",
       "summary": "Create Custom Value",
-      "description": "Create Custom Value",
+      "description": "Create Custom Value [Asks first: review the preview before you send it.]",
       "tags": [],
       "scopes": [
         "locations/customValues.write"
@@ -112086,7 +112074,7 @@
       ],
       "classed": {
         "class": "write",
-        "confirm": false,
+        "confirm": true,
         "why": "Creates a custom value."
       }
     },
@@ -112227,7 +112215,7 @@
       "method": "PUT",
       "path": "/locations/{locationId}/customValues/{id}",
       "summary": "Update Custom Value",
-      "description": "Update Custom Value [Side effect: pages and messages that use the value show the new text.]",
+      "description": "Update Custom Value [Asks first: review the preview before you send it.]",
       "tags": [],
       "scopes": [],
       "parameters": [
@@ -112276,8 +112264,8 @@
       ],
       "classed": {
         "class": "write",
-        "confirm": false,
-        "why": "Changes one custom value."
+        "confirm": true,
+        "why": "Changes text that live pages and messages may show; an update without `value` clears it."
       }
     },
     {
