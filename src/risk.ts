@@ -9,7 +9,6 @@
  * an advert or a user.
  */
 import { quote } from "./question.js";
-import { weighedIn } from "./weighs.js";
 import type { CatalogAction, ActionRisk, ActionRiskKind, ClassedWrite, WriteClass } from "./types.js";
 
 /**
@@ -220,30 +219,30 @@ const plain = (v: unknown): unknown => (Array.isArray(v) ? v.map(plain) : v && t
 const present = (list: Record<string, (string | number | boolean)[]> | undefined, params: Params) => Object.entries(list ?? {}).filter(([name, harmless]) => params[name] !== undefined && !(harmless as unknown[]).includes(params[name])).map(([name]) => name);
 const twinsOf = (action: CatalogAction, all: CatalogAction[]) => [action, ...all.filter((a) => a.id !== action.id && a.method === action.method && a.path === action.path)];
 
-/** These reach people, cost, open access or destroy: one yes covers one call, unless the class file writes an exception (`light`). */
-const OWN_YES = new Set<WriteClass | undefined>(["send", "money", "access", "delete"]);
 export const classIn = ({ classed: c }: CatalogAction, params: Params) => (present(c?.when?.params, params).length ? c!.when!.class : c?.class);
 
 /**
- * One yes for one call (sends.ts). The class decides, not a list of commands or fields: a list misses one. A write that nobody has
- * read counts as such, and so does a twin of one, a call that its parameters make stronger, and one that asks only because of the
- * rules on its method and path.
+ * One yes for one call (sends.ts): what the person saw is what goes out. Only an exception that somebody wrote for the command (`light`
+ * in data/classed-writes.json) lets one yes cover more calls, and it names the fields that may differ. Until 1.0.6 an ordinary write
+ * was bound only to its values about people, money and being live, so the address of a menu link could change after the yes (the
+ * review of 1.0.6). A twin without the exception counts, a call that its parameters make stronger, and one that asks only because of
+ * the rules on its method and path.
  */
 export function needsOwnYes(action: CatalogAction, params: Params, risk: ActionRisk, all: CatalogAction[] = []): boolean {
-  return risk.raised === true || twinsOf(action, all).some((a) => (a.classed ? a.classed.strict === true || (OWN_YES.has(classIn(a, params)) && (!a.classed.light || a.classed.light.notWith?.some((n) => params[n] !== undefined))) || (!a.classed.confirm && !present(a.classed.when?.params, params).length) : a.method.toUpperCase() !== "GET"));
+  return risk.raised === true || twinsOf(action, all).some((a) => (a.classed ? a.classed.strict === true || !a.classed.light || a.classed.light.notWith?.some((n) => params[n] !== undefined) || (!a.classed.confirm && !present(a.classed.when?.params, params).length) : a.method.toUpperCase() !== "GET"));
 }
 
-/** The fields that may differ between two calls under one light yes, or null for an ordinary write, where the values that weigh decide. */
+/** The fields that may differ between two calls under one light yes, or null when the command has no exception. */
 export const mayDiffer = (action: CatalogAction, own: boolean): string[] | null => (own ? action.parameters.filter((p) => p.in === "path").map((p) => p.name) : action.classed?.light?.may ?? null);
 
 /**
- * What a light yes covers besides the command: its sentence, the parameters that made it ask, and the values that must stay the same.
- * Under a written exception that is everything but the fields it names, so a field that nobody thought of counts too. `own`: the
- * object was made by this server. For an ordinary write it is every value about people, money or being live (weighs.ts).
+ * What a light yes covers besides the command: its sentence, the parameters that made it ask, and the values that must stay the same:
+ * everything but the fields that its exception names, so a field that nobody thought of counts too. `own`: the object was made by this
+ * server.
  */
 export function reachOf(action: CatalogAction, params: Params, risk: ActionRisk, all: CatalogAction[] = [], own = false): string {
   const asked = [...new Set(twinsOf(action, all).flatMap((a) => present(a.classed?.when?.params, params)))].sort(), may = mayDiffer(action, own);
-  const same: [string, unknown][] = may ? Object.entries(params).filter(([name]) => !may.includes(name)) : weighedIn(action, params).map(({ at, value }) => [at, value]);
+  const same = Object.entries(params).filter(([name]) => !may?.includes(name));
   return JSON.stringify([risk.notes[0], asked, same.map(([at, value]) => [at, plain(value)]).sort(([a], [b]) => (String(a) < String(b) ? -1 : 1))]);
 }
 

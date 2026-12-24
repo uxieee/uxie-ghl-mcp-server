@@ -708,7 +708,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         }
         if (brief && !byPerson) ticket = null; // asked again
       }
-      const words = () => `${(brief?.says ? [brief.says, alsoHolds(action, values, brief.spoken ?? [], told)] : [risk.notes[0], brief?.adds, holds(action, values, told)]).filter(Boolean).join(" ")}`;
+      const words = () => `${(brief?.says ? [brief.says, alsoHolds(action, values, brief.spoken ?? [], brief.says, told)] : [risk.notes[0], brief?.adds, holds(action, values, told)]).filter(Boolean).join(" ")}`;
       const earlier = () => [
         before?.lost && `${lostAt} ${before.key ? "It carries the same key again, so GHL gives the first result and does not do it twice." : `Look first: ${lookFor(action, params, catalog.actions)}.`}`,
         before?.done && asks && `The same call was ${did} at ${clock(before.at)}. ${before.sameKey ? "It carries the same key again, so GHL gives the first result and does nothing new. To do it once more, leave the key out." : "A yes now does it once more."}`];
@@ -719,7 +719,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           const back = bringsBack(action, catalog.actions), others = call.strict ? 0 : MOST_PER_YES - 1, differ = mayDiffer(action, own);
           const said = await person!.ask(formText({ action, values, id: told, where, what: risk.notes[0], brief, costs: kind === "money" || /\/conversations\/messages\/?$/.test(action.path),
             head: formHead({ action, values, brief, name: hereName, id: here, told, agency, asked, unknown: !!unknownPlace, what: risk.notes[0], kind, restores: !!back, more: others }),
-            after: [callBack(kind, back, action), others > 0 && `Your yes covers this call and up to ${others} more in this sub-account within 30 minutes. ${differ ? `Only ${differ.join(", ")} may differ in them.` : "The values about people, money and being live stay the same in them."}`,
+            after: [callBack(kind, back, action), others > 0 && !!differ && `Your yes covers this call and up to ${others} more in this sub-account within 30 minutes. Only ${differ.join(", ")} may differ in them.`,
               usedUp > 0 && `${usedUp} such calls went out under your last yes.`, ...earlier()] }), signal);
           if (said !== "yes") { settle?.(said); return said === "no" ? declined() : unanswered(); }
           // The world may have changed while the form was open: a group that has grown asks again, with the new number.
@@ -743,7 +743,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
             ...earlier(),
             asks && usedUp > 0 && `${usedUp} such calls went out under the last yes, and one yes covers no more. Tell the user the number, and ask whether to go on.`,
             asks && confirm && !dry_run && !lost && !brief?.changed && !usedUp && "confirm=true came before anybody can have read this question, so nothing was sent.",
-            asks && !call.strict && `One yes covers up to ${MOST_PER_YES} calls of this command in this sub-account for 30 minutes. ${may ? `Only ${may.join(", ")} may differ between them, so show the user ${may.length > 1 ? "these" : "this"} for every call that you plan, all of them.` : "The values about people, money and being live must stay the same. Name all such calls that you plan."} Then send confirm=true with each.`,
+            asks && !call.strict && may && `One yes covers up to ${MOST_PER_YES} calls of this command in this sub-account for 30 minutes. Only ${may.join(", ")} may differ between them, so show the user ${may.length > 1 ? "these" : "this"} for every call that you plan, all of them. Then send confirm=true with each.`,
             asks && person ? "Send the call without asking first: it opens a form in the client, and the person answers there."
               : asks ? "Ask the user. Only after their yes, call execute_action again with the same action_id and params plus confirm=true."
               : lost ? "Only when it is not done, call execute_action again with the same action_id and params plus confirm=true."

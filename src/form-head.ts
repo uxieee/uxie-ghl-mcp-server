@@ -12,7 +12,8 @@ import { day, hour, looksLikeKey, num, obj, quote, readable, type Adds, type Bri
 import { moneyOf } from "./form-money.js";
 import { rhythmsOf } from "./form-rhythm.js";
 import { fieldAt, inOpenForm, isShare, kindOf, wordsOf } from "./weighs.js";
-import { gone, isWhom, leaves, plainName, type Leaf } from "./form-text.js";
+import { gone, isWhom, plainName } from "./form-text.js";
+import { leaves, type Leaf } from "./leaves.js";
 
 export const WIDTH = 76, LAST = 134;
 /** So much of a name; a longer one is cut inside its quotes, and never pushes other people out of the line. */

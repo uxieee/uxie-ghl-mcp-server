@@ -1,11 +1,11 @@
 /**
- * What changes who gets it, what it costs, or whether it is live. Such a value is in the question, and a light yes holds only for
- * calls with the same one: a yes to test payments is no yes to real ones (the rule of 1.0.6, 2026-12-24).
+ * What changes who gets it, what it costs, or whether it is live. Such a value stands in the question before the others.
  *
  * The names of the fields decide, at every depth, so a field that GHL adds tomorrow counts too. Where a name does not show it (a
  * workflow, the plan of a customer) `per` in data/classed-writes.json names it.
  */
 import type { CatalogAction } from "./types.js";
+import { DEEP } from "./leaves.js";
 import { obj, type Params } from "./question.js";
 
 const list = (words: string) => words.split(" ");
@@ -68,7 +68,7 @@ export interface Weighed { at: string; value: unknown; /** People (0), money (1)
 export function weighedIn(action: CatalogAction, values: Params): Weighed[] {
   const known = pageNames(action), per = new Set(action.classed?.per), found: Weighed[] = [];
   const walk = (v: unknown, at: string, named: boolean, deep: number, names: string[]) => {
-    if (!v || typeof v !== "object" || deep > 12) return;
+    if (!v || typeof v !== "object" || deep > DEEP) return;
     for (const [name, inner] of Object.entries(v)) {
       const row = Array.isArray(v), path = row ? names : [...names, name], place = row ? `${at}[${name}]` : at ? `${at}.${name}` : name, ok = named && (row || known.has(name));
       if (!row && (weighs(name) || (deep === 0 && per.has(name)))) found.push({ at: place, value: inner, kind: weighs(name) ? kindOf(name) : 3, named: ok, ...(!ok && inOpenForm(action, path) && { open: true as const }) });

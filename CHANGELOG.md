@@ -33,6 +33,16 @@ The details:
   - The fields of a form that GHL's page leaves open, such as the `attributes` of a workflow step, are no longer called "not on
     GHL's page". They stand there as values.
   - The largest row of a bill comes first, also in a sum: "3 x 7,000 + 2 x 9 + 1 x 5 = 21,023 USD".
+- **What you saw is what goes out.** One yes covers one call, exactly as the question showed it, for every command that asks. The only
+  exceptions are the written ones of 1.0.6 (one tag for 50 contacts). Until now an ordinary write that asks, such as a menu link or an
+  email template, was bound only to its values about people, money and being live: its address could change after the yes. On 462
+  recorded calls this makes 47 questions of 41; the six are new texts of an email template.
+- **What goes out is what you see.**
+  - A value more than 12 levels deep stood in the form as "(empty)", and the first lines did not count it. Now the form goes 100
+    levels deep. What lies deeper stands there as text, without its secrets, or is named with its length.
+  - The form and the question left out a value when a sentence of the server spoke of its place, also when the sentence did not print
+    it. Now only a text that the sentence prints whole is left out, as often as the call has it. Numbers, times and ids that a
+    sentence says in other words stand there once more.
 
 ## 1.0.6 — 2026-12-24
 

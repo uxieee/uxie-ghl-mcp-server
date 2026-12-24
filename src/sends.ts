@@ -6,9 +6,9 @@
  * them had shown no question before. A lost answer was called an error, and an error invites a second send.
  *
  * A question opens a ticket for 30 minutes and one account.
- *  - Strict (all that sends, costs, opens access or deletes; risk.ts, needsOwnYes): for exactly these parameters, one use.
- *  - Light (the written exceptions, and ordinary writes that ask): for this command and this reason, and for 50 calls at most, so that
- *    one tag for 50 contacts costs one question.
+ *  - Strict (everything else; risk.ts, needsOwnYes): for exactly these parameters, one use.
+ *  - Light (only the written exceptions): for this command and this reason, and for 50 calls at most, so that one tag for 50 contacts
+ *    costs one question.
  * It counts only for a call that arrives 5 seconds or more after the last question that went back, for this call or another. A call
  * that comes earlier gets its question again, and so starts the 5 seconds again. A client may run the calls of one message one
  * after another (Claude Code: 1.3 to 2 seconds apart, measured on 2026-12-24): twelve calls with confirm=true, or four questions

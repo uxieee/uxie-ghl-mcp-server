@@ -40,9 +40,9 @@ test("money, access and publishing need their own yes for every call: another ba
     const w = world(); assert.match(await note(id, p), shown, id); assert.equal(await asks(w, id, p), true, id); assert.equal(await asks(w, id, p), false, id); assert.equal(await asks(w, id, { ...p, ...other }), true, `${id}: ${JSON.stringify(other)}`); assert.equal(await asks(w, id, p), true, `${id}: used`);
   }
 });
-test("for an ordinary write that asks, the yes ends where a value about people, money or being live changes, at any depth", async () => {
+test("for an ordinary write that asks too, one yes covers the one call that was shown; any other value asks again", async () => {
   const T = "ticketing-v3__create-ticket", t = (over: object) => ({ locationId: "loc1", subject: "A", ...over }), w = world();
-  assert.deepEqual([await asks(w, T, t({})), await asks(w, T, t({ subject: "B" })), await asks(w, T, t({ subject: "C", status: "x" })), await asks(w, T, t({ subject: "D", status: "x" })), await asks(w, T, t({ extra: { notifyAll: true } }))], [true, false, true, false, true]);
+  assert.deepEqual([await asks(w, T, t({})), await asks(w, T, t({ subject: "B" })), await asks(w, T, t({ subject: "C", status: "x" })), await asks(w, T, t({ subject: "D", status: "x" })), await asks(w, T, t({ extra: { notifyAll: true } }))], [true, true, true, true, true]); assert.equal(await asks(w, T, t({ extra: { notifyAll: true } })), false);
 });
 
 // ---- the account behind the id ----

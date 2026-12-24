@@ -4,8 +4,8 @@
  * what it costs, live or test and when, whether it can be called back, and every other value. What has no room is named with its length.
  */
 import type { CatalogAction } from "./types.js";
-import { isTold } from "./name-question.js";
-import { day, hour, num, quote, readable, type Adds, type Brief, type Params } from "./question.js";
+import { leaves, printed, type Leaf } from "./leaves.js";
+import { day, hour, num, quote, readable, withoutSecrets, type Adds, type Brief, type Params } from "./question.js";
 import { isShare, kindOf, pageNames } from "./weighs.js";
 
 /** Claude's chat keeps 4,000 characters of a form and may cut the rest without a word (claude.com/docs, 2026-12-24). */
@@ -16,19 +16,6 @@ const SENTENCES = 600, BEGINNING = 300;
 const WHOM = /^(contactId|contactIds|contacts|contactDetails|email|phone|phoneNumber|calendarId|appointmentId|locationIds)$/;
 
 export const isWhom = (path: string[]) => path.some((n) => WHOM.test(n));
-export interface Leaf { at: string; path: string[]; value: unknown }
-/** Every single value of the call with its place; a list of plain values is one. `id` is the account that the first line names. */
-export function leaves(values: Params, id: string | undefined): Leaf[] {
-  const found: Leaf[] = [];
-  const walk = (v: unknown, at: string, path: string[]) => {
-    const inside = v && typeof v === "object" ? Object.entries(v) : [];
-    if (!inside.length || path.length > 12 || (Array.isArray(v) && v.every((x) => x === null || typeof x !== "object"))) { found.push({ at, path, value: v }); return; }
-    for (const [name, inner] of inside) walk(inner, Array.isArray(v) ? `${at}[${name}]` : at ? `${at}.${name}` : name, Array.isArray(v) ? path : [...path, name]);
-  };
-  for (const [name, v] of Object.entries(values)) if (!isTold(name, v, id)) walk(v, name, [name]);
-  return found;
-}
-
 /** `items[0].amount` is "items 1 amount". A name that GHL's page does not know stands in quotes: the caller may have made it up. */
 function label(leaf: Leaf, known: Set<string>): string {
   let rest = leaf.at; const words: string[] = [];
@@ -46,7 +33,8 @@ export const plainName = (action: CatalogAction, path: string[]) => label({ at: 
 function said(leaf: Leaf): string {
   const name = leaf.path[leaf.path.length - 1], v = leaf.value;
   if (Array.isArray(v)) return v.length ? v.map((x) => readable(leaf.path, x, () => (typeof x === "string" ? quote(x, Infinity) : String(x)))).join(", ") : "(empty)";
-  return v && typeof v === "object" ? "(empty)" : readable(leaf.path, v, () => plainly(name, v));
+  if (v && typeof v === "object") return Object.keys(v).length ? quote(JSON.stringify(withoutSecrets(v, leaf.path)), Infinity) : "(empty)";
+  return readable(leaf.path, v, () => plainly(name, v));
 }
 /** One plain value, whole. */
 function plainly(name: string, v: unknown): string {
@@ -73,11 +61,10 @@ export interface FormParts {
 
 export function formText({ action, values, id, head, where, what, brief, after, costs }: FormParts): string {
   const known = new Set([...pageNames(action), "the text that is stored"]), object = new Set(action.parameters.filter((p) => p.in === "path").map((p) => p.name)), says = brief?.says ?? "", spoken = brief?.spoken ?? [];
-  // A sentence of ours cuts a long text and a long list; such a value stands below once more, whole.
-  const isSaid = (l: Leaf) => spoken.some((s) => l.at === s || l.at.startsWith(`${s}.`) || l.at.startsWith(`${s}[`))
-    && ![l.value].flat().some((v) => typeof v === "string" && !says.includes(quote(v, Infinity)) && ([...v].length > 59 || (Array.isArray(l.value) && l.value.length > 10)));
+  // Only what the sentence prints whole needs no second mention.
+  const every = leaves(values, id), said1 = printed(says, spoken, every), isSaid = (l: Leaf) => said1.has(l.at);
   const group: string[][] = [[], [], [], []], cut: string[] = []; let room = MOST - SENTENCES - head.join("\n").length - where.length - what.length - says.length;
-  const all = [...leaves(values, id).filter((l) => !isSaid(l)), ...(brief?.stored && !says.includes(quote(brief.stored, Infinity)) ? [{ at: "the text that is stored", path: ["the text that is stored"], value: brief.stored }] : [])].map((leaf) => {
+  const all = [...every.filter((l) => !isSaid(l)), ...(brief?.stored && !says.includes(quote(brief.stored, Infinity)) ? [{ at: "the text that is stored", path: ["the text that is stored"], value: brief.stored }] : [])].map((leaf) => {
     const kind = isWhom(leaf.path) || object.has(leaf.at) ? 0 : leaf.path.map(kindOf).find((k) => k >= 0) ?? 3;
     return { value: leaf.value, kind: kind === 0 && /amount|price|total|qty/i.test(leaf.path[leaf.path.length - 1]) ? 1 : kind, name: label(leaf, known), text: `${said(leaf)}${typeof leaf.value === "number" && isShare(action, leaf.path) ? "%" : ""}` };
   });

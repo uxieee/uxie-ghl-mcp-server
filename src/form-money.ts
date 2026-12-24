@@ -12,6 +12,7 @@
 import type { CatalogAction } from "./types.js";
 import { num, obj, quote, type Params } from "./question.js";
 import { plainName } from "./form-text.js";
+import { DEEP } from "./leaves.js";
 import { fieldAt, isShare, kindOf, wordsOf } from "./weighs.js";
 import type { Rhythm } from "./form-rhythm.js";
 
@@ -140,7 +141,7 @@ function nameOf(action: CatalogAction, path: string[]): string {
 export function moneyOf(action: CatalogAction, values: Params, { each = false, stored, rhythms = [] }: { each?: boolean; stored?: string; rhythms?: Rhythm[] } = {}): Money | null {
   const bill = billOf(action), found: Entry[] = [], others: string[][] = []; let strange = false; const alsoAt = new Set<string>(), mates = new Map<string, string[]>(), beats = new Set(rhythms.flatMap((r) => r.at)), top = rhythms.find((r) => r.of === "");
   const walk = (v: unknown, at: string, path: string[], around: { form: Params; path: string[]; at: string }[], row?: number) => {
-    if (path.length > 12) return;
+    if (path.length > DEEP) { strange = true; return; } // it is counted with the other values
     if (Array.isArray(v)) { v.forEach((x, i) => (x && typeof x === "object" ? walk(x, `${at}[${i}]`, path, around, path.length === 1 && path[0] === bill?.list ? i : row) : leaf(x, at, path, around, row))); return; }
     if (isObject(v)) { for (const [name, x] of Object.entries(v)) walk(x, at ? `${at}.${name}` : name, [...path, name], [...around, { form: v, path, at }], row); return; }
     leaf(v, at, path, around, row);

@@ -67,15 +67,15 @@ export interface ClassedWrite {
   /** What the call does to a person, to money or to the account, in one plain sentence. The question shows it. */
   why: string;
   by: string; date: string;
-  /** For an ordinary write all the same: one yes covers one call, because it changes much at once. */
+  /** One yes covers one call, whatever stands in `light`. */
   strict?: true;
   /**
-   * The written exception for a class that sends, costs, opens access or deletes (risk.ts): one yes may cover several calls. `why`
+   * The written exception (risk.ts): one yes may cover several calls. Without it one yes covers one call, exactly as it was shown. `why`
    * says why that is one act, `may` names the only fields that may differ between them, `notWith` the fields with which it does not
    * hold. `access` has no exception; `money` only for a draft that `later`, a command that needs its own yes, sends.
    */
   light?: { why: string; may: string[]; notWith?: string[]; later?: string };
-  /** For an ordinary write that asks: what changes who gets it, what it costs or whether it is live, where the name of the field does not show it (weighs.ts). */
+  /** What stands first in the question, too: what changes who gets it, what it costs or whether it is live, where the name of the field does not show it (weighs.ts). */
   per?: string[];
   /** The command that shows whether it was done, when no answer came: `with` are the parameters both take, `then` ends the sentence. */
   look?: { action: string; with?: string[]; then?: string };

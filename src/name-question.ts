@@ -6,6 +6,7 @@
  */
 import type { CatalogAction } from "./types.js";
 import { movedDays } from "./invoice-days.js";
+import { isTold, leaves, printed } from "./leaves.js";
 import { readOf } from "./look.js";
 import { num, obj, ok, quote, readable, withoutSecrets, type Adds, type Brief, type Name, type Ours, type Params, type Question, type Read } from "./question.js";
 import { pageNames, weighedIn } from "./weighs.js";
@@ -13,10 +14,6 @@ import { pageNames, weighedIn } from "./weighs.js";
 /** The fields that tell one object or person from another, or are what somebody gets. */
 const TELLING = ["type", "name", "title", "firstName", "lastName", "companyName", "documentName", "subject", "message", "html", "body", "attachments", "templateId", "email", "phone", "phoneNumber", "contactId", "contactIds", "contacts", "invoiceNumber",
   "complimentaryCreditsAmount", "action", "tags", "urlSlug", "postIds", "ids", "productIds", "filesToBeDeleted", "url", "scheduledTimestamp", "calendarId", "startTime", "endTime", "documentId", "medium", "replyMessageId"];
-/** They say in which account, not what. */
-const PLACES = new Set(["locationId", "companyId", "altId", "subAccountId"]);
-/** An account field needs no second mention only when it says what the first line of the question says. */
-export const isTold = (name: string, v: unknown, where: string | undefined) => (PLACES.has(name) && where !== undefined && v === where) || (name === "altType" && v === "location");
 /** So many characters of values in each part of a question. After that the weighing values are counted, the others only named. */
 const MOST = 2_000;
 
@@ -28,8 +25,8 @@ function show(name: string, v: unknown): string {
   return readable(name, v, String);
 }
 
-/** What of the call the sentence of a question has not said. */
-function rest(action: CatalogAction, values: Params, said: Set<string>, where: string | undefined): string {
+/** What of the call the question has not said yet: `said` are the names of those that it has. `spoken`: places of a sentence of its own, and the sentence; only what it prints counts. */
+function rest(action: CatalogAction, values: Params, said: Set<string>, where: string | undefined, { spoken, says }: { spoken: string[]; says: string } = { spoken: [], says: "" }): string {
   const known = pageNames(action), left: string[] = []; let strange = 0, size = 0;
   const add = (at: string, names: string[], v: unknown) => {
     if (!names.every((n) => known.has(n))) { strange++; return; }
@@ -39,6 +36,11 @@ function rest(action: CatalogAction, values: Params, said: Set<string>, where: s
   };
   for (const [name, v] of Object.entries(values)) {
     if (isTold(name, v, where) || said.has(name)) continue;
+    if (spoken.some((s) => s === name || s.startsWith(`${name}.`) || s.startsWith(`${name}[`))) {
+      const own = leaves({ [name]: v }, where), out = printed(says, spoken, own);
+      for (const l of own) if (!out.has(l.at)) add(l.at, l.path, l.value);
+      continue;
+    }
     const inside = [...said].some((s) => s.startsWith(`${name}.`) || s.startsWith(`${name}[`));
     if (inside && v && typeof v === "object" && !Array.isArray(v)) { for (const [k, x] of Object.entries(v)) if (!said.has(`${name}.${k}`) && ![...said].some((s) => s.startsWith(`${name}.${k}.`) || s.startsWith(`${name}.${k}[`))) add(`${name}.${k}`, [name, k], x); }
     else add(name, [name], v);
@@ -47,10 +49,10 @@ function rest(action: CatalogAction, values: Params, said: Set<string>, where: s
   return `Also in the call: ${[...left, ...(strange ? [`${num(strange)} ${strange === 1 ? "field" : "fields"} that GHL's page does not name`] : [])].join(", ")}.`;
 }
 
-/** The rest of a question whose own sentence has said `spoken`. */
-export function alsoHolds(action: CatalogAction, values: Params, spoken: string[], where?: string): string {
+/** The rest of a question with a sentence of its own, `says`, that speaks of the places `spoken`. */
+export function alsoHolds(action: CatalogAction, values: Params, spoken: string[], says: string, where?: string): string {
   const path = action.parameters.filter((p) => p.in === "path" && !isTold(p.name, values[p.name], where)).map((p) => p.name);
-  return [path.length ? `This call: ${path.map((name) => `${name} ${show(name, values[name])}`).join(", ")}.` : "", rest(action, values, new Set([...spoken, ...path]), where)].filter(Boolean).join(" ");
+  return [path.length ? `This call: ${path.map((name) => `${name} ${show(name, values[name])}`).join(", ")}.` : "", rest(action, values, new Set(path), where, { spoken, says })].filter(Boolean).join(" ");
 }
 
 /** `where` is the account that the first line names. */
