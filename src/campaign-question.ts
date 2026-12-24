@@ -101,7 +101,10 @@ function shortly(params: Params, zone: string | null, n: number, all: number | s
   const type = params.scheduleType, own = params.timeZone as string, meta = obj(params.emailMeta), recipients = obj(params.recipients), at = sendAt(params);
   const ids = Object.entries(recipients).filter(([k]) => k !== "type" && k !== "freezeList").flatMap(([, v]) => (Array.isArray(v) ? v : [v])).filter((v): v is string => typeof v === "string");
   const when = type === "immediate" ? "at once" : type === "rss" ? "for each new entry of a feed, until it is stopped" : `${type === "batch" ? "in groups, from " : type === "smart_send" ? "from " : ""}${shortTime(at!, own)}${zone && zone !== own ? ` (${hour(at!, zone)} ${city(zone)})` : ""}`;
-  return { what: "Sends the email campaign", subject: meta.subject as string, when, text: `From ${quote(meta.fromName, 20)}, ${quote(meta.fromEmail, 30)}.`,
+  const config = obj(params.scheduleConfig), resend = obj(config.resend), again = type !== "rss" && resend.enabled === true, ab = obj(params.abTestConfig), batch = obj(config.batch);
+  const facts = [again && { text: `Second mail after ${num(resend.waitHours as number)} hours if not opened`, at: ["enabled", "waitHours"].map((k) => `scheduleConfig.resend.${k}`) }, type === "batch" && { text: `Groups of ${num(batch.batchSize as number)} every ${num(batch.interval as number)} ${batch.intervalUnit}`, at: ["batchSize", "interval", "intervalUnit"].map((k) => `scheduleConfig.batch.${k}`) },
+    params.abTestConfig !== undefined && { text: `A/B test, ${num(ab.variationCount as number)} versions`, at: ["abTestConfig.variationCount"] }].filter((x) => x !== false);
+  return { what: "Sends the email campaign", subject: meta.subject as string, when, facts, covers: ["emailMeta.subject", "emailMeta.fromName", "emailMeta.fromEmail", "scheduleType", "timeZone", "scheduleConfig.sendAt", "recipients.type", ...["contactIds", "tagIds", "segment", "smartListIds"].map((k) => `recipients.${k}`), "campaignId"], text: `From ${quote(meta.fromName, 20)}, ${quote(meta.fromEmail, 30)}.`,
     who: `at most ${num(n)}${typeof all === "number" ? ` of ${num(all)}` : ""} people (${recipients.type === "all" ? "everybody" : `${String(recipients.type).replace("_", " ")}${ids.length === 1 ? ` ${quote(ids[0], 24)}` : ids.length ? `, ${num(ids.length)} ids` : ""}`})` };
 }
 

@@ -3,30 +3,42 @@
  * window too (tried on 2026-12-24), so everything that decides stands there: where and what; to whom; money, time, whether it can be
  * called back, and the first words. The first two have room in a window of 80 columns. The third may be longer: the facts come first,
  * so a narrow window hides only the end of the words. The whole call stands below (form-text.ts).
+ *
+ * It is a ledger. Each piece names the places of the call that it covers; what no piece covers is counted ("7 more below"), before the
+ * words, so that nobody takes three lines for the whole. Every address and phone number is a person, whatever its field is called.
  */
 import type { CatalogAction } from "./types.js";
 import { day, hour, looksLikeKey, num, obj, quote, readable, type Adds, type Brief, type Name, type Params } from "./question.js";
 import { moneyOf } from "./form-money.js";
-import { isShare, kindOf } from "./weighs.js";
+import { rhythmsOf } from "./form-rhythm.js";
+import { fieldAt, isShare, kindOf, wordsOf } from "./weighs.js";
 import { gone, isWhom, leaves, plainName, type Leaf } from "./form-text.js";
 
-/** The list of money keeps so much of the third line, whatever else stands there. */
-export const WIDTH = 76, LAST = 134; const MONEY = 72;
+export const WIDTH = 76, LAST = 134;
 /** So much of a name; a longer one is cut inside its quotes, and never pushes other people out of the line. */
 const NAME = 30, ACCOUNT = 24;
 export type Kind = "send" | "money" | "delete" | "access" | "write";
 
 /** Our own sentence, cut after a word. */
 const cut = (s: string, most: number) => (s.length <= most ? s : `${s.slice(0, Math.max(1, s.lastIndexOf(" ", most - 1))).replace(/[,;:]$/, "")}…`);
-interface Part { short: string; long?(room: number): string }
-/** Every part in its short form; then, from the left, the long forms that still have room. What has no room at all is counted. */
-function line(start: string, parts: Part[], join: string, end = "", width = WIDTH): string {
-  const more = (n: number) => (n ? `${join}${n} more below` : ""), size = (list: string[], left: number) => (start + list.join(join) + more(left) + end).length;
-  let use = parts.length; while (use > 1 && size(parts.slice(0, use).map((p) => p.short), parts.length - use) > width) use--;
-  const said = parts.slice(0, use).map((p) => p.short);
-  parts.slice(0, use).forEach((p, i) => { const room = said[i].length + width - size(said, parts.length - use), long = p.long?.(room); if (long && long.length <= room) said[i] = long; });
-  return start + said.join(join) + more(parts.length - use) + end;
+/** A piece of a line, and the places of the call that it covers. `long` is used where there is room. */
+interface Bit { short: string; long?(room: number): string; at: string[]; /** It takes only the room that the others leave. */ late?: true }
+/** The pieces in order, as many as have room in their short form (one at least); then, from the left, their long forms. */
+function fill(all: Bit[], join: string, room: number): { text: string; left: string[] } {
+  const bits = all.filter((p) => !p.late), late = all.filter((p) => p.late);
+  if (late.length && bits.length) { const a = fill(bits, join, room), free = room - a.text.length - join.length, b = free > 0 && late[0].short.length <= free ? fill(late, join, free) : { text: "", left: late.flatMap((p) => p.at) }; return { text: [a.text, b.text].filter(Boolean).join(join), left: [...a.left, ...b.left] }; }
+  if (late.length) return fill(late.map(({ late: _, ...p }) => p), join, room);
+  const size = (list: string[]) => list.join(join).length; let use = bits.length; while (use > 1 && size(bits.slice(0, use).map((p) => p.short)) > room) use--;
+  const said = bits.slice(0, use).map((p) => p.short);
+  bits.slice(0, use).forEach((p, i) => { const own = said[i].length + room - size(said), long = p.long?.(own); if (long && long.length <= own) said[i] = long; });
+  return { text: said.join(join), left: bits.slice(use).flatMap((p) => p.at) };
 }
+/** A label short enough for a line: the last names of the place, no word twice. */
+function labelOf(action: CatalogAction, path: string[]): string {
+  const say = (p: string[]) => plainName(action, p).replace(/\s+/g, " ").replace(/\b(\w+) \1\b/g, "$1").trim();
+  for (let from = 0; from < path.length - 1; from++) { const s = say(path.slice(from)); if (s.length <= 34) return s; } return say(path.slice(-1));
+}
+const below = (n: number) => `${num(n)} more below`;
 
 /** The words that a person reads in a page or a mail; nobody can read its tags in a form. */
 export function wordsOfHtml(html: string): string {
@@ -35,23 +47,32 @@ export function wordsOfHtml(html: string): string {
 }
 const isHtml = (s: string) => /<\/?[a-z][^>]*>/i.test(s);
 
-/** Where a message goes to. One text may hold several addresses, "a@x.test, b@x.test": each is somebody who gets it. */
-const GETS = /^(to|emailTo|toNumber|emailCc|emailBcc|cc|bcc|toEmail|sentTo|email|phoneNo)$/;
+/** Where a message goes to. One text may hold several, "a@x.test, b@x.test": each piece of it counts and is shown, also one that is no address. */
+const GETS = /^(to|emailTo|toNumber|emailCc|emailBcc|cc|bcc|toEmail|sentTo|email|phoneNo|additionalEmailIds|additionalPhoneNumbers)$/;
 function addressesIn(v: unknown): unknown[] {
   if (typeof v !== "string") return [v];
-  const rows = v.split(/[,;\n]+/).map((x) => x.trim()).filter(isAddress), mails = v.match(/[^\s,;<>"]+@[^\s,;<>"]+/g) ?? [];
-  return rows.length > 1 && rows.length >= mails.length ? rows : mails.length > 1 ? mails : [v];
+  // A comma inside quotes belongs to a name: "Doe, Jane" <b@x.test>. A piece with several addresses ends behind each of them.
+  const pieces = (v.match(/(?:"[^"]*"|[^",;|\n\t])+|"/g) ?? []).flatMap((x) => ((x.match(/@/g) ?? []).length > 1 ? x.match(/\S*@\S+|(?:(?!\S*@)\S+\s*)+(?:\S*@\S+)?/g) ?? [x] : (x.match(/\+/g) ?? []).length > 1 ? x.split(/\s+(?=\+)/) : [x])).map((x) => x.trim()).filter(Boolean);
+  return pieces.length > 1 ? pieces : [v];
 }
 
+interface Group { path: string[]; name: string; values: unknown[]; at: string[] }
 /** Leaves at the same place in a list count as one: `ccRecipients[0].email`, `ccRecipients[1].email`. */
-function together(all: Leaf[]): { path: string[]; name: string; values: unknown[] }[] {
-  const by = new Map<string, { path: string[]; name: string; values: unknown[] }>();
-  for (const l of all) { const key = l.path.join("."); const g = by.get(key) ?? { path: l.path, name: l.path[l.path.length - 1], values: [] }; g.values.push(...[l.value].flat().flatMap((v) => (GETS.test(g.name) ? addressesIn(v) : [v]))); by.set(key, g); }
+function together(all: Leaf[]): Group[] {
+  const by = new Map<string, Group>();
+  for (const l of all) { const key = l.path.join("."); const g = by.get(key) ?? { path: l.path, name: l.path[l.path.length - 1], values: [], at: [] }; g.at.push(l.at); g.values.push(...[l.value].flat().flatMap((v) => (GETS.test(g.name) || isAddress(v) ? addressesIn(v) : [v]))); by.set(key, g); }
   return [...by.values()];
 }
-const SHORT: Record<string, string> = { emailCc: "Cc", emailBcc: "Bcc", cc: "Cc", bcc: "Bcc", "sentTo.email": "the mail", "sentTo.phoneNo": "the text message", "ccRecipients.email": "Cc", "forward.toEmail": "forward" };
-/** Also "Eve <eve@x.test>". */
-const isAddress = (v: unknown) => typeof v === "string" && (/\S@\S/.test(v) || /^\+?[\d ()-]{7,}$/.test(v));
+const SHORT: Record<string, string> = { emailCc: "Cc", emailBcc: "Bcc", cc: "Cc", bcc: "Bcc", "sentTo.email": "the mail", "sentTo.emailCc": "Cc", "sentTo.emailBcc": "Bcc", "sentTo.phoneNo": "the text message", "ccRecipients.email": "Cc", "forward.toEmail": "forward",
+  "contactDetails.email": "their mail", "contactDetails.phoneNo": "their phone", "contactDetails.additionalEmails.email": "their other mails", additionalEmailIds: "additional emails", additionalPhoneNumbers: "additional phones" };
+const PHONE = /phone|mobile|tonumber|sms/i;
+/** Also "Eve <eve@x.test>"; no link and no sentence. */
+const isMail = (v: unknown) => typeof v === "string" && v.length < 2_000 && !v.includes("://") && /^[^@]{0,80}[^\s@<>"]@[^\s@<>"]+/.test(v) && !/[.!?] \S/.test(v.replace(/<[^>]*>/g, ""));
+const isAddress = (v: unknown) => isMail(v) || (typeof v === "string" && /^\+[\d ().-]{7,}$/.test(v.trim()));
+/** The value of a field that is somebody to reach: by its form, or a number under a name of phones. */
+const reaches = (l: { path: string[]; value: unknown }) => [l.value].flat().some((v) => isAddress(v) || (PHONE.test(l.path[l.path.length - 1]) && /^\s*\d[\d ().-]{5,}$/.test(String(v))));
+/** The one who sends: an address too, but nobody who gets it. */
+const SENDER = /^(email|sent)?_?from|^reply_?to|^sender/i;
 const plain = (v: unknown, most: number) => (typeof v === "string" ? quote(v, most) : String(v));
 /** The values of a place, a secret only by its length; an empty list clears something, so it is said. */
 const list = (g: { path: string[]; values: unknown[] }, most: number) => (g.values.length ? g.values.map((v) => readable(g.path, v, () => plain(v, most))).join(", ") : "(empty)");
@@ -80,82 +101,135 @@ export interface HeadParts {
   more: number;
 }
 
+const ENDS = /^(delete|deleted|remove|removed|overwrite|erase|trashed)$/;
+const HTML = ["html", "rawHTML"], WORDS = ["message", "body", "summary", "content"];
+
 export function formHead({ action, values, brief, name, id, told: line1, asked, agency, what, kind, restores, more }: HeadParts): string[] {
-  const head = brief?.head ?? {}, told = brief?.head ? brief.spoken ?? [] : [];
-  // What the short lines of a question say already is not said twice, and an empty form says nothing here.
-  const whole = leaves(values, line1).filter((l) => !(l.value && typeof l.value === "object" && !Array.isArray(l.value))), all = whole.filter((l) => !told.some((s) => l.at === s || l.at.startsWith(`${s}.`) || l.at.startsWith(`${s}[`))), path = new Set(action.parameters.filter((p) => p.in === "path").map((p) => p.name));
-  const money = moneyOf(action, values, { each: /^\/invoices\/schedule/.test(action.path), stored: brief?.total?.replace(/^total /, "") });
-  // A number about money is no person and no switch, also under a name such as "transfer".
-  const kindAt = (l: { at: string; path: string[] }) => (money?.at.has(l.at) ? 1 : isWhom(l.path) || (l.path.length === 1 && path.has(l.path[0])) ? 0 : l.path.map(kindOf).find((k) => k >= 0) ?? 3);
+  const head = brief?.head ?? {}, page = new Map<string, boolean>();
+  const onPage = (path: string[]) => { const key = path.join("."); let has = page.get(key); if (has === undefined) page.set(key, (has = fieldAt(action, path) !== undefined)); return has; };
+  // Every value of the call but the account of line 1. An empty form asks for nothing.
+  const all = leaves(values, line1).filter((l) => !(l.value && typeof l.value === "object" && !Array.isArray(l.value)) && !(l.value === asked && !onPage(l.path)) && !(l.path[l.path.length - 1] === "altType" && l.value === "location" && onPage(l.path)));
+  const ledger = new Set<string>(), under = (at: string, place: string) => at === place || at.startsWith(`${place}.`) || at.startsWith(`${place}[`);
+  /** The leaves that no piece has covered yet. */
+  const open = () => all.filter((l) => !ledger.has(l.at)), cover = (at: string[]) => at.forEach((x) => ledger.add(x));
+  const inPath = new Set(action.parameters.filter((p) => p.in === "path").map((p) => p.name)), last = (l: { path: string[] }) => l.path[l.path.length - 1], isId = (n: string) => /(_i|I)ds?$|^_?ids?$/.test(n) || inPath.has(n);
+  const rhythms = rhythmsOf(action, values), money = moneyOf(action, values, { each: /^\/invoices\/schedule/.test(action.path), stored: brief?.total?.replace(/^total /, ""), rhythms });
+
   // 1: where, and what happens
   const where = id ? (name && name !== id ? `In ${quote(name, ACCOUNT)}` : `In account ${quote(id, 24)}`) : typeof agency === "string" ? (asked ? `In agency ${quote(agency, 8)} (asked: ${quote(asked, 8)})` : `In the agency ${quote(agency, 24)}`) : asked ? `In the account of the token (asked: ${quote(asked, 24)})` : "In the sub-account of the token";
   const room1 = Math.max(30, WIDTH - where.length - 2), said = head.what ?? (what === action.classed?.why || what === action.classed?.when?.why ? BRIEF[`${action.method} ${action.path.replace(/\{[^}]*\}/g, "{}").replace(/\/$/, "")}`] : undefined) ?? what;
   const lines = [`${where}: ${head.subject === undefined ? cut(said.replace(/\s+/g, " "), room1) : `${said} ${quote(head.subject, Math.max(8, room1 - said.length - 5))}.`}`];
+  // What the own question of this command puts into its few words (campaign-question.ts, post-question.ts).
+  for (const l of all) if (head.covers?.some((place) => under(l.at, place))) ledger.add(l.at);
+
+  // A delete inside another command, `deleted: true` or "bulk-delete-products", stands before everything else in line 3.
+  const facts: Bit[] = [], ends = open().filter((l) => onPage(l.path) && !/method|filter/i.test(l.path.join(".")) && (l.value === true ? wordsOf(last(l)).some((w) => ENDS.test(w)) : typeof l.value === "string" && Array.isArray(fieldAt(action, l.path)?.enum) && wordsOf(l.value).some((w) => ENDS.test(w))));
+  for (const g of together(ends)) { facts.push({ at: g.at, short: `DELETES or removes: ${labelOf(action, g.path)} ${list(g, 24)}` }); cover(g.at); }
+
   // 2: to whom
-  const people = together(all.filter((l) => kindAt(l) === 0)), isId = (g: { name: string }) => /ids?$/i.test(g.name) || path.has(g.name), also = more > 0 ? ` and up to ${more} more` : "";
-  const sendsTo = /\/messages\/?$|\/send\/?$|text2pay|appointments|\/test\/?$|\/schedule\/?$|^\/social-media-posting/.test(action.path), who: Part[] = [];
-  const inCall = obj(values.contactDetails).name, names: Name[] = brief?.known?.length ? brief.known : typeof inCall === "string" && inCall ? [{ text: inCall }] : [];
-  const named = head.who !== undefined || names.length > 0, first: (Part & { n: number })[] = [], others: (Part & { n?: number; of?: string })[] = [];
-  for (const g of people) {
-    const key = g.path.join("."), label = SHORT[key] ?? SHORT[g.name] ?? plainName(action, g.path), n = g.values.length, own = g.path[0] === "contactDetails";
-    if ((isId(g) && n === 1 && (head.who !== undefined || brief?.named?.includes(g.name))) || (own && (isId(g) || named))) continue;
+  const also = more > 0 ? ` and up to ${more} more` : "", sendsTo = /\/messages\/?$|\/send\/?$|text2pay|appointments|\/test\/?$|\/schedule\/?$|^\/social-media-posting/.test(action.path);
+  const kindAt = (l: Leaf) => (money?.at.has(l.at) ? 1 : reaches(l) || isWhom(l.path) || (l.path.length === 1 && inPath.has(l.path[0])) ? 0 : l.path.map(kindOf).find((k) => k >= 0) ?? 3);
+  const inCall = onPage(["contactDetails", "name"]) ? obj(values.contactDetails).name : undefined, names: Name[] = brief?.known?.length ? brief.known : typeof inCall === "string" && inCall ? [{ text: inCall }] : [];
+  // The read has given the name behind these ids; the name in the call is the name.
+  for (const l of open()) if ((names.length && ((!brief?.known?.length && l.at === "contactDetails.name") || l.at === "contactDetails.id")) || (brief?.named?.includes(last(l)) && ![l.value].flat()[1])) ledger.add(l.at);
+  const first: (Bit & { n: number })[] = [], others: Bit[] = [];
+  for (const g of together(open().filter((l) => kindAt(l) === 0))) {
+    const key = g.path.join("."), label = SHORT[key] ?? SHORT[g.name] ?? labelOf(action, g.path), n = g.values.length;
+    if (typeof agency === "string" && id && g.name === "companyId" && g.values.every((v) => v === agency)) continue;
     // Whatever stands where a message goes to is somebody who gets it, also when it does not look like an address.
-    if (n > 0 && (SHORT[key] || SHORT[g.name] || /^(to|emailTo|toNumber)$/.test(g.name) || g.values.some(isAddress))) (own ? others : first).push({ n, short: `${num(n)} in ${label}`, long: (room) => {
+    const gets = !SENDER.test(g.name) && (SHORT[key] || SHORT[g.name] || /^(to|emailTo|toNumber)$/.test(g.name) || g.at.some((at) => reaches(all.find((l) => l.at === at)!)));
+    if (n > 0 && gets) first.push({ n, at: g.at, short: `${num(n)} in ${label}`, long: (room) => {
       if (n === 1) return `${label} ${list(g, 40)}`;
       let s = `${num(n)} people in ${label}`; const count = s;
       for (let i = 0; i < n; i++) { const next = `${i ? ", " : ": "}${readable(g.path, g.values[i], () => plain(g.values[i], 40))}`; if ((s + next + (i < n - 1 ? ", …" : "")).length > room) return s === count ? count : `${s}, …`; s += next; }
       return s;
     } });
-    else if (n !== 1) others.push({ short: n ? `${num(n)} ${label}` : `${label} (empty)` });
-    else others.push(isId(g) ? { of: g.name, short: `${label} ${list(g, 24)}` } : { short: label, long: () => `${label} ${list(g, 40)}` });
+    else if (n !== 1) others.push({ at: g.at, short: n ? `${num(n)} ${label}` : `${label} (empty)` });
+    else others.push(isId(g.name) ? { at: g.at, short: `${label} ${list(g, 24)}` } : { at: g.at, short: label, long: () => `${label} ${list(g, 40)}` });
   }
   // How many people get it comes first: no name and no setting can push that out of the line. The name takes what is left, and stays.
-  who.push(...first.sort((a, b) => b.n - a.n));
+  const who: Bit[] = [...first.sort((a, b) => Number(/^their /.test(SHORT[a.at[0]] ?? "")) - Number(/^their /.test(SHORT[b.at[0]] ?? "")) || b.n - a.n)];
   const start = sendsTo ? "To: " : "About: ", left = WIDTH - start.length - first.reduce((n, p) => n + p.short.length + 2, 0) - also.length - (others.length ? "; 9 more below".length : 0);
   const known = names.map(({ before = "", text }) => `${before}${text ? quote(text, Math.max(8, Math.min(NAME, left - before.length - 3))) : ""}`);
-  if (head.who !== undefined) who.push({ short: head.who + also, long: (room) => {
+  if (head.who !== undefined) who.push({ at: [], short: head.who + also, long: (room) => {
     const rows = (head.names ?? []).map((n) => quote(n, ACCOUNT)); let s = head.who!;
     for (let i = 0; i < rows.length; i++) { const next = `${i ? ", " : ": "}${rows[i]}`; if ((s + next + (i < rows.length - 1 ? ", …" : "") + also).length > room) return `${s}${i ? ", …" : ""}${also}`; s += next; }
     return s + also;
   } });
-  else if (known.length) who.push({ short: known[0] + also, long: (room) => { for (let n = known.length; n > 1; n--) { const s = known.slice(0, n).join(", ") + also; if (s.length <= room) return s; } return known[0] + also; } });
-  else if (also && others.length) others[0] = ((p: Part): Part => ({ short: p.short + also, long: (room) => (p.long ? p.long(room - also.length) : p.short) + also }))(others[0]);
-  else if (also) who.push({ short: `this one${also}` });
+  else if (known.length) who.push({ at: [], short: known[0] + also, long: (room) => { for (let n = known.length; n > 1; n--) { const s = known.slice(0, n).join(", ") + also; if (s.length <= room) return s; } return known[0] + also; } });
+  else if (also && others.length) others[0] = ((p: Bit): Bit => ({ at: p.at, short: p.short + also, long: (room) => (p.long ? p.long(room - also.length) : p.short) + also }))(others[0]);
+  else if (also) who.push({ at: [], short: `this one${also}` });
   // The token belongs to the account in the first line; a command for its whole agency says so here.
-  if (id && typeof agency === "string") who.push({ short: `agency ${quote(agency, 24)}` });
-  who.push(...others.filter((p) => !(id && agency && p.of === "companyId")));
-  if (who.length) lines.push(line(start, who, "; "));
-  // 3: money, live or test, when, and whether it can be called back
-  const facts: Part[] = [], cost = together(all.filter((l) => kindAt(l) === 1 && !money?.at.has(l.at))), live = together(all.filter((l) => kindAt(l) === 2));
-  const mode = live.find((g) => /^(live_?mode|isLivePaymentMode)$/i.test(g.name))?.values[0], real = mode === true ? ", real money" : mode === false ? ", a test" : "";
-  if (money) facts.push({ short: `${money.say(MONEY - real.length)}${real}`, long: (room) => `${money.say(room - real.length)}${real}` });
-  else if (kind === "money" && !cost.length) facts.push({ short: `Money: no amount named${real}` });
-  const time = all.find((l) => /timestamp$|^(scheduleDate|scheduledAt|sendAt|startTime|publishedAt)$/i.test(l.path[l.path.length - 1])), ms = typeof time?.value === "number" ? (time.value < 1e11 ? time.value * 1000 : time.value) : NaN;
-  if (head.when) facts.push({ short: `${head.when[0].toUpperCase()}${head.when.slice(1)}` });
-  else if (time) facts.push({ short: `${/^start/i.test(time.path[time.path.length - 1]) ? "It starts " : ""}${Number.isFinite(new Date(ms).getTime()) ? shortTime(ms, "UTC") : given(time.value)}` });
-  else if (/\/messages\/?$|\/send\/?$|text2pay|\/test\/?$/.test(action.path)) facts.push({ short: "Now" });
-  for (const g of live) if (g.values[0] !== mode && !(time && g.path.join(".") === time.path.join("."))) facts.push({ short: plainName(action, g.path), long: () => `${plainName(action, g.path)} ${list(g, 24)}` });
-  // What is under a name of cost and is no number: a way to pay, a switch for tax. The amounts take the room first. An id says nothing
-  // here, and "percentage" stands as a sign behind its number.
-  const ways = money?.sum ? [] : cost.filter((g) => !/ids?$/i.test(g.name) && !(/type$/i.test(g.name) && g.values.every((v) => /^(percentage|fixed|amount)$/i.test(String(v)))));
-  if (ways.length) facts.push({ short: `${ways.length} more below`, long: (room) => {
-    const all = ways.map((g) => `${plainName(action, g.path)} ${list(g, 24)}`); for (let n = all.length; n > 0; n--) { const t = `${all.slice(0, n).join(". ")}${n < all.length ? `. ${all.length - n} more below` : ""}`; if (t.length <= room) return t; } return "";
-  } });
-  const back = { send: "Cannot be called back.", money: "Final once paid or sent.", delete: restores ? "Can be restored." : "No command brings it back.", access: gone(action) ? "No command brings it back." : "Can be changed again.", write: "" }[kind];
-  const third = facts.length ? line("", facts, ". ", back ? `. ${back}` : ".", money || kind === "money" ? LAST : 120) : back;
-  // and the first words
-  let words = "";
-  const at = (names: string[]) => { for (const n of names) { const l = whole.find((x) => x.path[x.path.length - 1] === n && typeof x.value === "string" && x.value.trim() !== ""); if (l) return l.value as string; } return undefined; };
-  const body = at(["html", "rawHTML", "message", "body", "summary", "content"]) ?? brief?.stored, subject = at(["subject", "title"]);
-  if (head.text) words = head.text;
-  else if (body !== undefined || (subject !== undefined && sendsTo)) {
-    const web = body !== undefined && isHtml(body), read = web ? wordsOfHtml(body) : body ?? "", size = body === undefined ? "" : ` (${web ? "from HTML, " : ""}${num(body.length)} characters${looksLikeKey(body) ? ", looks like a key" : ""})`;
-    const start = subject === undefined ? "" : `${quote(subject, body === undefined ? 60 : 24)}${body === undefined ? "" : ": "}`, room = LAST - third.length - 1 - start.length - size.length - 3;
-    words = `${start}${body === undefined ? "" : read === "" ? `no words to read${size}` : quote(read, Math.max(20, room))}${body === undefined ? "" : size}`;
-  } else {
-    const rest = together(all.filter((l) => kindAt(l) === 3 && !/(^alt|_i|I)d(entifier)?$|^altType$/.test(l.path[l.path.length - 1])));
-    if (rest.length) words = line("", rest.map((g) => ({ short: plainName(action, g.path), long: () => `${plainName(action, g.path)} ${g.values.length > 3 ? `(${g.values.length})` : list(g, 30)}${g.values.length === 1 && typeof g.values[0] === "number" && isShare(action, g.path) ? "%" : ""}` })), "; ", "", Math.max(30, LAST - third.length - 1));
+  if (id && typeof agency === "string") { who.push({ at: [], short: `agency ${quote(agency, 24)}` }); for (const l of open()) if (last(l) === "companyId" && l.value === agency) ledger.add(l.at); }
+  who.push(...others);
+  if (who.length) {
+    // The number of what has no room needs room itself.
+    let row = fill(who, "; ", WIDTH - start.length); if (row.left.length) row = fill(who, "; ", WIDTH - start.length - below(row.left.length).length - 2);
+    lines.push(`${start}${row.text}${row.left.length ? `; ${below(row.left.length)}` : ""}`); cover(who.flatMap((p) => p.at));
   }
-  lines.push([third, words].filter(Boolean).join(" "));
+
+  // 3: money, how often, when, by what, live or a test
+  const live = open().filter((l) => kindAt(l) === 2);
+  // Only the fields that the page documents say whether it is real, when it goes and what it says; one real one is enough.
+  const modes = together(all).filter((g) => /^(live_?mode|isLivePaymentMode)$/i.test(g.name) && onPage(g.path)), given1 = modes.flatMap((g) => g.values), clear = given1.length > 0 && given1.every((v) => typeof v === "boolean" && v === given1[0]);
+  const real = given1.some((v) => v === true) ? ", real money" : clear ? ", a test" : "", modeAt = clear ? modes.flatMap((g) => g.at) : [];
+  const cost = together(open().filter((l) => kindAt(l) === 1 && !money?.at.has(l.at)));
+  // A plan or a price that the call names by its id costs something, and nobody can see here how much.
+  const plans = money ? [] : cost.filter((g) => /^(saasPlanId|planId|priceId)$/.test(g.name)).concat(together(open().filter((l) => /^(saasPlanId|planId)$/.test(last(l)) && kindAt(l) !== 1)));
+  if (money) facts.push({ at: [...money.at, ...modeAt], short: `${money.say(0)}${real}`, long: (room) => `${money.say(room - real.length)}${real}` });
+  else if (plans.length) { const said2 = plans.sort((a, b) => Number(/plan/i.test(b.name)) - Number(/plan/i.test(a.name))).map((g) => `${/plan/i.test(g.name) ? "plan" : "price"} ${list(g, 24)}`).join(", "); facts.push({ at: [...plans.flatMap((g) => g.at), ...modeAt], short: `Money: ${said2}, how much is not known here${real}` }); }
+  else if (kind === "money" && !cost.length) facts.push({ at: modeAt, short: `Money: no amount named${real}` });
+  else if (modeAt.length) facts.push({ at: modeAt, short: real.slice(2, 3).toUpperCase() + real.slice(3) });
+  const only = open().filter((l) => /^(validOn)?productIds$/i.test(last(l)) && Array.isArray(l.value) && l.value.length > 0 && onPage(l.path));
+  if (money && only.length && !ends.length) facts.push({ at: only.map((l) => l.at), short: `Only for ${num(only.reduce((n, l) => n + (l.value as unknown[]).length, 0))} ${only.length === 1 && (only[0].value as unknown[]).length === 1 ? "product" : "products"}` });
+  const covered = () => new Set([...ledger, ...facts.flatMap((f) => f.at)]), rest3 = () => { const has = covered(); return all.filter((l) => !has.has(l.at)); };
+
+  const time = rest3().find((l) => onPage(l.path) && /timestamp$|^(scheduleDate|scheduledAt|sendAt|startTime|publishedAt|executeAt)$/i.test(last(l))), inSeconds = time !== undefined && /\bseconds\b/i.test(String(fieldAt(action, time.path)?.description ?? "")) && !/millisecond/i.test(String(fieldAt(action, time.path)?.description ?? ""));
+  const ms = typeof time?.value === "number" ? (time.value < 1e11 ? time.value * 1000 : time.value) : NaN, odd = inSeconds && typeof time!.value === "number" && time!.value >= 1e11;
+  // By which channel, where the call says it: the words of the other one do not go out.
+  const channel = rest3().find((l) => l.path.length === 1 && typeof l.value === "string" && onPage(l.path) && (/^channel$/.test(last(l)) || (last(l) === "type" && /\/messages\/?$/.test(action.path)))), by = channel && typeof channel.value === "string" ? ` by ${/^[A-Za-z_]{2,20}$/.test(channel.value) ? channel.value : quote(channel.value, 20)}` : "";
+  const goesNow = /\/messages\/?$|\/send\/?$|text2pay|\/test\/?$/.test(action.path), comes = rhythms.filter((r) => r.at.some((x) => !covered().has(x))), often = comes.length ? `, ${comes[0].text}` : "", oftenAt = comes[0]?.at ?? [];
+  if (head.when) facts.push({ at: [], short: `${head.when[0].toUpperCase()}${head.when.slice(1)}` });
+  else if (time) facts.push({ at: [time.at, ...oftenAt, ...(channel ? [channel.at] : [])], short: `${odd ? `Time NOT CERTAIN, ${time.value} is no number of seconds,` : `${/^start/i.test(last(time)) ? "It starts " : ""}${Number.isFinite(new Date(ms).getTime()) ? shortTime(ms, "UTC") : given(time.value)}`}${by}${often}` });
+  else if (goesNow || by || often) facts.push({ at: [...oftenAt, ...(channel ? [channel.at] : [])], short: `${goesNow ? `Now${by}` : by ? `${by.slice(1, 2).toUpperCase()}${by.slice(2)}` : ""}${often && (goesNow || by) ? often : often ? `${often[2].toUpperCase()}${often.slice(3)}` : ""}` });
+  for (const f of head.facts ?? []) facts.push({ at: f.at, short: f.text });
+  // A template and files go out beside the words, or in their place.
+  for (const g of together(rest3().filter((l) => /^(whatsapp)?templateId$/i.test(last(l)) && onPage(l.path)))) facts.push({ at: g.at, short: `Template ${list(g, 24)}` });
+  const files = rest3().filter((l) => onPage(l.path) && l.path.some((n) => /^(attachments?|files?|media|medias|images?|imageUrls?|mediaUrls?|videos?)$/i.test(n))), fileCount = new Set(files.flatMap((l) => (Array.isArray(l.value) ? l.value.map((_, i) => `${l.at}[${i}]`) : [/\]/.test(l.at) ? l.at.slice(0, l.at.lastIndexOf("]") + 1) : l.path.slice(0, l.path.findIndex((n) => /^(attachments?|files?|media|medias|images?|imageUrls?|mediaUrls?|videos?)$/i.test(n)) + 1).join(".")]))).size;
+  if (fileCount) facts.push({ at: files.map((l) => l.at), short: `${num(fileCount)} ${fileCount === 1 ? "file" : "files"}` });
+  const has = covered();
+  for (const g of together(live.filter((l) => !has.has(l.at)))) facts.push({ late: true, at: g.at, short: labelOf(action, g.path), long: () => `${labelOf(action, g.path)} ${list(g, 24)}` });
+  // What is under a name of cost and is no number: a way to pay, a switch for tax. The amounts take the room first.
+  for (const g of together(rest3().filter((l) => kindAt(l) === 1 && !isId(last(l))))) facts.push({ late: true, at: g.at, short: labelOf(action, g.path), long: () => `${labelOf(action, g.path)} ${list(g, 24)}` });
+  // What the page does not know: HighLevel may pass over it, and a caller may count on that you do not see it.
+  const unknown = rest3().filter((l) => kindAt(l) === 3 && !onPage(l.path) && l.value !== null && l.value !== "");
+  if (unknown.length) facts.push({ at: unknown.map((l) => l.at), short: `${unknown.length} unknown ${unknown.length === 1 ? "field" : "fields"} below`, long: () => `Not on GHL's page: ${together(unknown).map((g) => labelOf(action, g.path)).join(", ")}` });
+
+  // and the words, of the channel that is used
+  const mail = /mail/i.test(by), text3 = (names: string[]) => { for (const n of names) { const l = rest3().find((x) => onPage(x.path) && last(x) === n && typeof x.value === "string" && x.value.trim() !== ""); if (l) return l; } return undefined; };
+  const body = text3(by && !mail ? WORDS : [...HTML, ...WORDS]), subject = by && !mail ? undefined : text3(["subject", "title"]), stored = body ? undefined : brief?.stored, bodyText = body ? (body.value as string) : stored, subjectText = subject && (bodyText !== undefined || sendsTo) ? (subject.value as string) : undefined;
+  const back = { send: "Cannot be called back.", money: "Final once paid or sent.", delete: restores ? "Can be restored." : "No command brings it back.", access: gone(action) ? "No command brings it back." : "Can be changed again.", write: "" }[kind] ?? "";
+  const hasWords = head.text !== undefined || bodyText !== undefined || subjectText !== undefined, wordsAt = head.text !== undefined ? [] : [...(body ? [body.at] : []), ...(subjectText !== undefined && subject ? [subject.at] : [])];
+  // The facts leave room for the end of the sentence, for the count, and for the beginning of the words.
+  const f = facts.length ? fill(facts, ". ", LAST - back.length - 18 - (head.text !== undefined ? -14 : hasWords ? 24 : 0) + (money ? 12 : 0)) : { text: "", left: [] as string[] };
+  if (money) f.left.push(...money.quiet(f.text));
+  const third = [f.text && `${f.text}.`, back].filter(Boolean).join(" ");
+  cover(facts.flatMap((x) => x.at)); cover(wordsAt);
+  const others3 = together(open()).sort((a, b) => Number(isId(a.name)) - Number(isId(b.name)));
+  if (hasWords) {
+    const count = f.left.length + others3.reduce((n, g) => n + g.at.length, 0), so = [third, count ? `${below(count)}.` : ""].filter(Boolean).join(" ");
+    let words = head.text ?? "";
+    if (head.text === undefined) {
+      const web = bodyText !== undefined && isHtml(bodyText), read = web ? wordsOfHtml(bodyText) : bodyText ?? "", size = bodyText === undefined ? "" : ` (${web ? "from HTML, " : ""}${num(bodyText.length)} characters${looksLikeKey(bodyText) ? ", looks like a key" : ""})`;
+      const begin = subjectText === undefined ? "" : `${quote(subjectText, bodyText === undefined ? 60 : 24)}${bodyText === undefined ? "" : ": "}`, room = LAST - so.length - 1 - begin.length - size.length - 3;
+      words = `${begin}${bodyText === undefined ? "" : read === "" ? `no words to read${size}` : quote(read, Math.max(20, room))}${bodyText === undefined ? "" : size}`;
+    }
+    lines.push([so, words].filter(Boolean).join(" "));
+  } else {
+    // No words: the other values by name. How many have no room stands before them.
+    const bits: Bit[] = others3.map((g) => ({ at: g.at, short: labelOf(action, g.path), long: () => `${labelOf(action, g.path)} ${g.values.length > 3 ? `(${g.values.length})` : list(g, 30)}${g.values.length === 1 && typeof g.values[0] === "number" && isShare(action, g.path) ? "%" : ""}` }));
+    const row = bits.length ? fill(bits, "; ", Math.max(30, LAST - third.length - 18)) : { text: "", left: [] as string[] }, count = f.left.length + row.left.length;
+    lines.push([third, count ? `${below(count)}${row.text ? ":" : "."}` : "", row.text].filter(Boolean).join(" "));
+  }
   return lines.filter(Boolean);
 }

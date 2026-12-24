@@ -51,8 +51,10 @@ The details:
   elicitation), and only a yes there sends it. No, a closed form or no answer: nothing is sent (status `declined` or
   `not_answered`). A client that cannot show a form gets a refusal that says how to switch it off. Off by default: scheduled
   runs and `claude -p` have nobody to answer.
-  - The first three lines of the form say in which sub-account, what happens, to whom, money, live or test, when, whether it
-    can be called back, and the first words. The whole call stands below; a text that is too long is named with its length.
+  - The first three lines of the form say in which sub-account, what happens, to whom, money, how often, when, by which channel,
+    live or test, whether it can be called back, and the first words. Every value of the call that they do not name is counted
+    ("7 more below"), and every address and phone number counts as a person. The whole call stands below; a text that is too long is
+    named with its length.
   - Where one yes covers several calls, the form says "and up to 49 more", and comes again after 50.
 - **A lost answer is not an error any more.** A write that gets no answer, or a 5xx, has the status `unknown`. The note names
   the command that shows whether it was done. The same call within ten minutes asks first and says when the first one went
@@ -80,10 +82,12 @@ The details:
     allow. Every write in the catalogue allows only `location`.
   - No password, key, token or credential stands in a question or a form, at any depth; its length does. A value that looks like a
     key is hidden only as a whole, and never as a recipient, an id or a text: there the form shows it and says what it looks like.
-  - The line about money is a list: every amount, count and percentage of the call with its name and unit, and "sum NOT CERTAIN".
-    What has no room is counted ("3 more amounts below"). A sum with its parts, "20 x 50 - 10% = 900 USD", stands there only for a
-    plain bill in one currency with nothing else in it that costs.
-  - Several addresses in one text of Cc or Bcc are counted one by one.
+  - The line about money is a list: every amount, count and percentage of the call with its name and unit. What has no room is counted
+    ("3 more amounts below"). At a bill or a charge it says "sum NOT CERTAIN"; a sum with its parts, "20 x 50 - 10% = 900 USD", stands
+    there only for a plain bill in one currency with nothing else in it that costs.
+  - Only fields that GHL's page documents decide what the first lines say: the unit, a sum, real or a test, the time, the words. Other
+    fields of the call are shown or counted ("2 unknown fields below").
+  - Several addresses in one text of Cc or Bcc are counted one by one, and a piece that is no address counts too.
 - **The client shows which version runs.** Until now the server said 0.1.0 for every version.
 - **Before an email campaign is scheduled, the question says how many people get it.** The server reads the number from GHL,
   with the recipients of the call, and the size of the whole account next to it: "at most 1,240 of 1,245 people". The question
