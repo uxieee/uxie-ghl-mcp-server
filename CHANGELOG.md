@@ -80,9 +80,10 @@ The details:
     allow. Every write in the catalogue allows only `location`.
   - No password, key, token or credential stands in a question or a form, at any depth; its length does. A value that looks like a
     key is hidden only as a whole, and never as a recipient, an id or a text: there the form shows it and says what it looks like.
-  - The form shows the sum with its parts, "20 x 50 = 1,000 USD", with the discount in it, and says when tax, charges, late fees or
-    tips come on top. Only the fields that GHL's page documents make the sum. When it cannot be worked out for certain (tax and
-    discount together, a second list, a cost outside the items), the form says that, with the largest number in the call.
+  - The line about money is a list: every amount, count and percentage of the call with its name and unit, and "sum NOT CERTAIN".
+    What has no room is counted ("3 more amounts below"). A sum with its parts, "20 x 50 - 10% = 900 USD", stands there only for a
+    plain bill in one currency with nothing else in it that costs.
+  - Several addresses in one text of Cc or Bcc are counted one by one.
 - **The client shows which version runs.** Until now the server said 0.1.0 for every version.
 - **Before an email campaign is scheduled, the question says how many people get it.** The server reads the number from GHL,
   with the recipients of the call, and the size of the whole account next to it: "at most 1,240 of 1,245 people". The question

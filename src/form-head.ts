@@ -6,11 +6,12 @@
  */
 import type { CatalogAction } from "./types.js";
 import { day, hour, looksLikeKey, num, obj, quote, readable, type Adds, type Brief, type Name, type Params } from "./question.js";
-import { moneyOf, onTop } from "./form-money.js";
-import { kindOf } from "./weighs.js";
-import { isWhom, leaves, plainName, type Leaf } from "./form-text.js";
+import { moneyOf } from "./form-money.js";
+import { isShare, kindOf } from "./weighs.js";
+import { gone, isWhom, leaves, plainName, type Leaf } from "./form-text.js";
 
-export const WIDTH = 76, LAST = 134;
+/** The list of money keeps so much of the third line, whatever else stands there. */
+export const WIDTH = 76, LAST = 134; const MONEY = 72;
 /** So much of a name; a longer one is cut inside its quotes, and never pushes other people out of the line. */
 const NAME = 30, ACCOUNT = 24;
 export type Kind = "send" | "money" | "delete" | "access" | "write";
@@ -34,10 +35,18 @@ export function wordsOfHtml(html: string): string {
 }
 const isHtml = (s: string) => /<\/?[a-z][^>]*>/i.test(s);
 
+/** Where a message goes to. One text may hold several addresses, "a@x.test, b@x.test": each is somebody who gets it. */
+const GETS = /^(to|emailTo|toNumber|emailCc|emailBcc|cc|bcc|toEmail|sentTo|email|phoneNo)$/;
+function addressesIn(v: unknown): unknown[] {
+  if (typeof v !== "string") return [v];
+  const rows = v.split(/[,;\n]+/).map((x) => x.trim()).filter(isAddress), mails = v.match(/[^\s,;<>"]+@[^\s,;<>"]+/g) ?? [];
+  return rows.length > 1 && rows.length >= mails.length ? rows : mails.length > 1 ? mails : [v];
+}
+
 /** Leaves at the same place in a list count as one: `ccRecipients[0].email`, `ccRecipients[1].email`. */
 function together(all: Leaf[]): { path: string[]; name: string; values: unknown[] }[] {
   const by = new Map<string, { path: string[]; name: string; values: unknown[] }>();
-  for (const l of all) { const key = l.path.join("."); const g = by.get(key) ?? { path: l.path, name: l.path[l.path.length - 1], values: [] }; g.values.push(...(Array.isArray(l.value) ? l.value : [l.value])); by.set(key, g); }
+  for (const l of all) { const key = l.path.join("."); const g = by.get(key) ?? { path: l.path, name: l.path[l.path.length - 1], values: [] }; g.values.push(...[l.value].flat().flatMap((v) => (GETS.test(g.name) ? addressesIn(v) : [v]))); by.set(key, g); }
   return [...by.values()];
 }
 const SHORT: Record<string, string> = { emailCc: "Cc", emailBcc: "Bcc", cc: "Cc", bcc: "Bcc", "sentTo.email": "the mail", "sentTo.phoneNo": "the text message", "ccRecipients.email": "Cc", "forward.toEmail": "forward" };
@@ -75,7 +84,9 @@ export function formHead({ action, values, brief, name, id, told: line1, asked, 
   const head = brief?.head ?? {}, told = brief?.head ? brief.spoken ?? [] : [];
   // What the short lines of a question say already is not said twice, and an empty form says nothing here.
   const whole = leaves(values, line1).filter((l) => !(l.value && typeof l.value === "object" && !Array.isArray(l.value))), all = whole.filter((l) => !told.some((s) => l.at === s || l.at.startsWith(`${s}.`) || l.at.startsWith(`${s}[`))), path = new Set(action.parameters.filter((p) => p.in === "path").map((p) => p.name));
-  const kindAt = (l: { path: string[] }) => (isWhom(l.path) || (l.path.length === 1 && path.has(l.path[0])) ? 0 : l.path.map(kindOf).find((k) => k >= 0) ?? 3);
+  const money = moneyOf(action, values, { each: /^\/invoices\/schedule/.test(action.path), stored: brief?.total?.replace(/^total /, "") });
+  // A number about money is no person and no switch, also under a name such as "transfer".
+  const kindAt = (l: { at: string; path: string[] }) => (money?.at.has(l.at) ? 1 : isWhom(l.path) || (l.path.length === 1 && path.has(l.path[0])) ? 0 : l.path.map(kindOf).find((k) => k >= 0) ?? 3);
   // 1: where, and what happens
   const where = id ? (name && name !== id ? `In ${quote(name, ACCOUNT)}` : `In account ${quote(id, 24)}`) : typeof agency === "string" ? (asked ? `In agency ${quote(agency, 8)} (asked: ${quote(asked, 8)})` : `In the agency ${quote(agency, 24)}`) : asked ? `In the account of the token (asked: ${quote(asked, 24)})` : "In the sub-account of the token";
   const room1 = Math.max(30, WIDTH - where.length - 2), said = head.what ?? (what === action.classed?.why || what === action.classed?.when?.why ? BRIEF[`${action.method} ${action.path.replace(/\{[^}]*\}/g, "{}").replace(/\/$/, "")}`] : undefined) ?? what;
@@ -115,26 +126,23 @@ export function formHead({ action, values, brief, name, id, told: line1, asked, 
   who.push(...others.filter((p) => !(id && agency && p.of === "companyId")));
   if (who.length) lines.push(line(start, who, "; "));
   // 3: money, live or test, when, and whether it can be called back
-  const facts: Part[] = [], cost = together(all.filter((l) => kindAt(l) === 1)), live = together(all.filter((l) => kindAt(l) === 2)), currency = cost.find((g) => g.name === "currency")?.values[0];
-  const unit = typeof currency === "string" && /^[A-Z]{3}$/.test(currency) ? ` ${currency}` : "", amounts = cost.filter((g) => /amount|price|total|budget|fee|cost|charge|bid|cpc|cpm|cpa|spend|credit/i.test(g.path.join(".")) && !/qty|quantity|rate|percent/i.test(g.name) && g.values.every((v) => typeof v === "number" || (typeof v === "string" && /^[\d.,]+$/.test(v)))).flatMap((g) => g.values.map((v) => (typeof v === "number" ? num(v) : v as string)));
+  const facts: Part[] = [], cost = together(all.filter((l) => kindAt(l) === 1 && !money?.at.has(l.at))), live = together(all.filter((l) => kindAt(l) === 2));
   const mode = live.find((g) => /^(live_?mode|isLivePaymentMode)$/i.test(g.name))?.values[0], real = mode === true ? ", real money" : mode === false ? ", a test" : "";
-  const again = /^\/invoices\/schedule/.test(action.path), bill = brief?.total ? null : moneyOf(action, values, again), onIt = bill ? "" : onTop(whole);
-  const sizes = amounts.map((a) => Number(a.replace(/,/g, ""))), most = sizes.every(Number.isFinite) ? `the largest ${amounts[sizes.indexOf(Math.max(...sizes))]}` : `the first ${amounts[0]}`;
-  if (brief?.total) facts.push({ short: `${brief.total.replace(/^total /, "Money: ")}${again ? " each time" : ""}${real}` });
-  else if (bill) facts.push({ short: `${bill.short}${real}`, long: (room) => [bill.long, bill.why ?? bill.short].map((s) => `${s}${real}`).find((s) => s.length <= room) ?? "" });
-  else if (amounts.length) facts.push({ short: `Money: ${amounts.length > 1 ? `${amounts.length} amounts, ${most}` : amounts[0]}${unit}${onIt}${real}`, long: () => `Money: ${amounts.join(", ")}${unit}${onIt}${real}` });
+  if (money) facts.push({ short: `${money.say(MONEY - real.length)}${real}`, long: (room) => `${money.say(room - real.length)}${real}` });
   else if (kind === "money" && !cost.length) facts.push({ short: `Money: no amount named${real}` });
-  for (const g of cost) if (!amounts.length && !bill && !brief?.total && g.name !== "currency") facts.push({ short: plainName(action, g.path), long: () => `${plainName(action, g.path)} ${list(g, 24)}` });
   const time = all.find((l) => /timestamp$|^(scheduleDate|scheduledAt|sendAt|startTime|publishedAt)$/i.test(l.path[l.path.length - 1])), ms = typeof time?.value === "number" ? (time.value < 1e11 ? time.value * 1000 : time.value) : NaN;
   if (head.when) facts.push({ short: `${head.when[0].toUpperCase()}${head.when.slice(1)}` });
   else if (time) facts.push({ short: `${/^start/i.test(time.path[time.path.length - 1]) ? "It starts " : ""}${Number.isFinite(new Date(ms).getTime()) ? shortTime(ms, "UTC") : given(time.value)}` });
   else if (/\/messages\/?$|\/send\/?$|text2pay|\/test\/?$/.test(action.path)) facts.push({ short: "Now" });
   for (const g of live) if (g.values[0] !== mode && !(time && g.path.join(".") === time.path.join("."))) facts.push({ short: plainName(action, g.path), long: () => `${plainName(action, g.path)} ${list(g, 24)}` });
-  // What else the call says about money, behind the sum of the bill.
-  const beside = bill || brief?.total ? cost.filter((g) => !bill?.said.has(g.path[0]) && g.values.some((v) => typeof v === "number" || (typeof v === "string" && /^[\d.,]+$/.test(v)))) : [];
-  if (beside.length) facts.push({ short: `${beside.length} other ${beside.length === 1 ? "amount" : "amounts"} below`, long: () => `Also ${beside.map((g) => `${plainName(action, g.path)} ${list(g, 24)}`).join(", ")}` });
-  const back = { send: "Cannot be called back.", money: "Final once paid or sent.", delete: restores ? "Can be restored." : "No command brings it back.", access: "Can be changed again.", write: "" }[kind];
-  const third = facts.length ? line("", facts, ". ", back ? `. ${back}` : ".", kind === "money" ? LAST : 120) : back;
+  // What is under a name of cost and is no number: a way to pay, a switch for tax. The amounts take the room first. An id says nothing
+  // here, and "percentage" stands as a sign behind its number.
+  const ways = money?.sum ? [] : cost.filter((g) => !/ids?$/i.test(g.name) && !(/type$/i.test(g.name) && g.values.every((v) => /^(percentage|fixed|amount)$/i.test(String(v)))));
+  if (ways.length) facts.push({ short: `${ways.length} more below`, long: (room) => {
+    const all = ways.map((g) => `${plainName(action, g.path)} ${list(g, 24)}`); for (let n = all.length; n > 0; n--) { const t = `${all.slice(0, n).join(". ")}${n < all.length ? `. ${all.length - n} more below` : ""}`; if (t.length <= room) return t; } return "";
+  } });
+  const back = { send: "Cannot be called back.", money: "Final once paid or sent.", delete: restores ? "Can be restored." : "No command brings it back.", access: gone(action) ? "No command brings it back." : "Can be changed again.", write: "" }[kind];
+  const third = facts.length ? line("", facts, ". ", back ? `. ${back}` : ".", money || kind === "money" ? LAST : 120) : back;
   // and the first words
   let words = "";
   const at = (names: string[]) => { for (const n of names) { const l = whole.find((x) => x.path[x.path.length - 1] === n && typeof x.value === "string" && x.value.trim() !== ""); if (l) return l.value as string; } return undefined; };
@@ -146,7 +154,7 @@ export function formHead({ action, values, brief, name, id, told: line1, asked, 
     words = `${start}${body === undefined ? "" : read === "" ? `no words to read${size}` : quote(read, Math.max(20, room))}${body === undefined ? "" : size}`;
   } else {
     const rest = together(all.filter((l) => kindAt(l) === 3 && !/(^alt|_i|I)d(entifier)?$|^altType$/.test(l.path[l.path.length - 1])));
-    if (rest.length) words = line("", rest.map((g) => ({ short: plainName(action, g.path), long: () => `${plainName(action, g.path)} ${g.values.length > 3 ? `(${g.values.length})` : list(g, 30)}` })), "; ", "", Math.max(30, LAST - third.length - 1));
+    if (rest.length) words = line("", rest.map((g) => ({ short: plainName(action, g.path), long: () => `${plainName(action, g.path)} ${g.values.length > 3 ? `(${g.values.length})` : list(g, 30)}${g.values.length === 1 && typeof g.values[0] === "number" && isShare(action, g.path) ? "%" : ""}` })), "; ", "", Math.max(30, LAST - third.length - 1));
   }
   lines.push([third, words].filter(Boolean).join(" "));
   return lines.filter(Boolean);

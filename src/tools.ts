@@ -642,7 +642,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       // The account that the request itself names. When another one was chosen, the token or the question would speak of the wrong one.
       const named = accountInRequest(action, values), says = named.id ?? named.loose, other = named.conflict ?? (chosen && says !== undefined && says !== chosen ? `${quote(chosen, 64)} was chosen, but ${quote(named.field, 64)} names ${quote(says, 64)}` : null);
       if (named.odd || other) {
-        const structuredContent = { action: { id: action.id }, status: "error", ok: false, error: `${named.odd ?? `Conflicting locations: ${other}`}. Nothing was sent.`, nextStep: "Name one sub-account: pass locationId at the top level, and leave it out of params." };
+        const structuredContent = { action: { id: action.id }, status: "error", ok: false, error: `${named.odd ?? `Conflicting locations: ${other}`}. Nothing was sent.`, nextStep: selectorsOf(action).some((s) => s.name === "location_id") ? "Name one sub-account: pass locationId at the top level, and the same id as location_id in params. This command needs both." : "Name one sub-account: pass locationId at the top level, and leave it out of params." };
         return { isError: true, structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent) }] };
       }
       const writes = requiresConfirmation || risk.kinds.includes("write");
@@ -732,7 +732,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           const back = bringsBack(action, catalog.actions), others = call.strict ? 0 : MOST_PER_YES - 1, differ = mayDiffer(action, own);
           const said = await person!.ask(formText({ action, values, id: told, where, what: risk.notes[0], brief, costs: kind === "money" || /\/conversations\/messages\/?$/.test(action.path),
             head: formHead({ action, values, brief, name: selectedAccount?.name, id: here, told, agency, asked, what: risk.notes[0], kind, restores: !!back, more: others }),
-            after: [callBack(kind, back), others > 0 && `Your yes covers this call and up to ${others} more in this sub-account within 30 minutes. ${differ ? `Only ${differ.join(", ")} may differ in them.` : "The values about people, money and being live stay the same in them."}`,
+            after: [callBack(kind, back, action), others > 0 && `Your yes covers this call and up to ${others} more in this sub-account within 30 minutes. ${differ ? `Only ${differ.join(", ")} may differ in them.` : "The values about people, money and being live stay the same in them."}`,
               usedUp > 0 && `${usedUp} such calls went out under your last yes.`, ...earlier()] }), signal);
           if (said !== "yes") { settle?.(said); return said === "no" ? declined() : unanswered(); }
           // The world may have changed while the form was open: a group that has grown asks again, with the new number.

@@ -6,7 +6,7 @@
 import type { CatalogAction } from "./types.js";
 import { isTold } from "./name-question.js";
 import { day, hour, num, quote, readable, type Adds, type Brief, type Params } from "./question.js";
-import { kindOf, pageNames } from "./weighs.js";
+import { isShare, kindOf, pageNames } from "./weighs.js";
 
 /** Claude's chat keeps 4,000 characters of a form and may cut the rest without a word (claude.com/docs, 2026-12-24). */
 const MOST = 3_900;
@@ -79,7 +79,7 @@ export function formText({ action, values, id, head, where, what, brief, after, 
   const group: string[][] = [[], [], [], []], cut: string[] = []; let room = MOST - SENTENCES - head.join("\n").length - where.length - what.length - says.length;
   const all = [...leaves(values, id).filter((l) => !isSaid(l)), ...(brief?.stored && !says.includes(quote(brief.stored, Infinity)) ? [{ at: "the text that is stored", path: ["the text that is stored"], value: brief.stored }] : [])].map((leaf) => {
     const kind = isWhom(leaf.path) || object.has(leaf.at) ? 0 : leaf.path.map(kindOf).find((k) => k >= 0) ?? 3;
-    return { value: leaf.value, kind: kind === 0 && /amount|price|total|qty/i.test(leaf.path[leaf.path.length - 1]) ? 1 : kind, name: label(leaf, known), text: said(leaf) };
+    return { value: leaf.value, kind: kind === 0 && /amount|price|total|qty/i.test(leaf.path[leaf.path.length - 1]) ? 1 : kind, name: label(leaf, known), text: `${said(leaf)}${typeof leaf.value === "number" && isShare(action, leaf.path) ? "%" : ""}` };
   });
   // People, money and live first; of the rest the short ones first, so that one long page does not push out ten short facts.
   for (const { kind, name, text, value } of [...all].sort((a, b) => a.kind - b.kind || (a.kind === 3 ? a.text.length - b.text.length : 0))) {
@@ -105,8 +105,11 @@ export function bringsBack(action: CatalogAction, all: CatalogAction[]): string 
   const bare = (p: string) => p.replace(/\{[^}]*\}/g, "{}").replace(/\/$/, "");
   return action.method === "DELETE" ? all.find((a) => bare(a.path) === `${bare(action.path)}/restore`)?.id : undefined;
 }
+/** An access that is taken away for good: a user, an app, a connection. A person in a folder or a right can be set again. */
+export const gone = (action: CatalogAction) => action.method === "DELETE" && !/\/(users|permissions)\/?(\{[^}]*\})?\/?$|\/enrollments?\b/.test(action.path.replace(/^\/users\//, "/"));
 /** Whether it can be called back, by what the command does. */
-export function callBack(kind: "send" | "money" | "delete" | "access" | "write", back: string | undefined): string {
+export function callBack(kind: "send" | "money" | "delete" | "access" | "write", back: string | undefined, action?: CatalogAction): string {
+  if (kind === "access" && action && gone(action)) return "Can it be called back? No. This server has no command that brings it back.";
   if (kind === "delete") return back ? `Can it be called back? Yes, with ${back}.` : "Can it be called back? This server has no command for that.";
   return { send: "Can it be called back? No. What people have got or seen stays with them.", money: "Can it be called back? Not what has gone out, and not money that has moved.",
     access: "Can it be called back? It can be changed again, but not what happens until then.", write: "" }[kind];

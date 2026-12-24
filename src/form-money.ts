@@ -1,102 +1,192 @@
 /**
- * The money in the form: what the customer is asked for, with its parts ("20 x 50 = 1,000 USD"). A number that can be too low never
- * stands there without a word. What cannot be worked out for certain is said, with the parts and the largest number that the call holds.
+ * The money in the form is a LIST: every number that stands under a name of cost, count, percentage or fee, each with its own name and
+ * unit, and every currency. "sum NOT CERTAIN" is the normal answer. What has no room is counted ("3 more amounts below"), never left
+ * out in silence (the checks of 8cc876b2, 2caaf89d and 9374d521: a line that picks one number is wrong for the next command).
  *
- * Only the fields that HighLevel's page documents for the command make the sum: it does not look at others, and a caller could put a
- * small list before the real one. Any other cost makes the sum uncertain.
- *
- * What we know from the page: each item has `amount` (the price of one), `qty` and perhaps `taxes`; `discount` is
- * `{ type: percentage | fixed, value }`, perhaps for some products only. It does not say whether the tax is taken before or after the
- * discount.
+ * A sum stands there only when ALL of this is true: the list of items that the page of the command documents, each row with one price
+ * and one count, one currency everywhere in the call, and no other cost in it but the discount and the tax that we know:
+ * `discount` is `{ type: percentage | fixed, value }` for the whole bill, and tax comes on top unless `taxInclusive` is true. The page
+ * does not say whether the tax is taken before or after the discount, so with both there is no sum.
  */
 import type { CatalogAction } from "./types.js";
 import { num, obj, quote, type Params } from "./question.js";
-import { kindOf } from "./weighs.js";
+import { plainName } from "./form-text.js";
+import { fieldAt, isShare, kindOf, wordsOf } from "./weighs.js";
 
-/** `long` is the whole sentence, `short` the one for a line with no room; between them `why`. None can be read as too little. `said`: the fields in it. */
-export interface Money { short: string; why?: string; long: string; said: Set<string> }
+type Kind = "amount" | "percent" | "count" | "currency";
+/** `at` is the place of the leaf (form-text.ts), `row` its place in the documented list of items. */
+interface Entry { kind: Kind; path: string[]; at: string; value: unknown; unit: string; row?: number }
+export interface Money {
+  /** The sentence, in so many characters. What does not fit is counted in it. */
+  say(room: number): string;
+  /** The places of the values that it lists or counts. */
+  at: Set<string>;
+  /** Whether it is a sum. */
+  sum: boolean;
+}
 
+const set = (words: string) => new Set(words.split(" "));
+const AMOUNT = set("amount price prices pricing budget bid cpc cpm cpa spend cost fee fees charge charges total payout deposit commission"), COUNT = set("qty quantity units credits count duration period cycles days months weight height width length");
+/** A number under such a name alone can be a percentage or an amount. */
+const EITHER = set("discount discounts tax taxes tip tips deposit commission coupon markup");
+const PRICE = ["amount", "price"], QTY = ["qty", "quantity"];
 const isNumber = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
-/** Also a number that is written as a text: only to find the largest one. */
-const sizeOf = (v: unknown) => (isNumber(v) ? v : typeof v === "string" && /^\s*\d+(\.\d+)?\s*$/.test(v) ? Number(v) : NaN);
-const code = (v: unknown) => (typeof v === "string" && /^[A-Z]{3}$/i.test(v) ? v.toUpperCase() : "");
+/** A number that somebody wrote as a text. */
+const isFigure = (v: unknown) => typeof v === "string" && /^\s*[-+]?\d[\d.,]*\s*%?\s*$/.test(v);
+const isCode = (v: unknown): v is string => typeof v === "string" && /^\s*[a-z]{3}\s*$/i.test(v);
+const code = (v: string) => v.trim().toUpperCase();
+const isObject = (v: unknown): v is Params => !!v && typeof v === "object" && !Array.isArray(v);
 /** To the cent; a sum below one cent keeps its places, because "0" would be too low. */
 const cents = (n: number) => { const c = Math.round((n + Number.EPSILON) * 100) / 100; return n > 0 && c < 0.01 ? Math.round(n * 1e6) / 1e6 : c; };
 /** `num` alone keeps three places, so 0.0625 would become 0.063: a price per message is small. */
 const figure = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 6 });
-const asGiven = (v: unknown) => (isNumber(v) ? figure(v) : v === undefined || v === null ? "?" : quote(typeof v === "string" ? v : JSON.stringify(v), 12));
-const some = (v: unknown) => v !== undefined && v !== null && v !== false && v !== 0 && v !== "" && !(Array.isArray(v) && v.length === 0);
-const list = (words: string[]) => (words.length > 1 ? `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}` : words[0]);
+const asGiven = (v: unknown) => (isNumber(v) ? figure(v) : v === undefined || v === null ? "?" : quote(typeof v === "string" ? v : JSON.stringify(v), 14));
+/** Something that a call really sets: `false`, an empty text and an empty list ask for nothing. */
+const some = (v: unknown): boolean => v !== undefined && v !== null && v !== false && v !== "" && !(typeof v === "object" && Object.keys(v).length === 0);
 
-const PRICE = ["amount", "price"], COUNT = ["qty", "quantity"], TAX = /^(taxes|tax|isTaxesEnabled|automaticTaxesEnabled|automaticTaxCategoryId|taxInclusive)$/i;
-const given = (row: Params, names: string[]) => names.filter((k) => row[k] !== undefined && row[k] !== null);
-/** Of two fields for one thing, the one with the larger number. */
-const larger = (row: Params, names: string[]) => given(row, names).sort((a, b) => (sizeOf(row[b]) || 0) - (sizeOf(row[a]) || 0))[0] ?? names[0];
-const isBill = (v: unknown): v is unknown[] => Array.isArray(v) && v.some((r) => given(obj(r), [...PRICE, ...COUNT]).length > 0);
+// ── what a number is ─────────────────────────────────────────────────────────────────────────────────────────────
 
-/** The list of items that the page documents for this command, with the names of the price and the quantity in it. */
+/** From the last word of the last name upwards: "totalCycles" is a count, "setupFee" and "budget.value" are amounts. */
+function byName(path: string[]): Exclude<Kind, "currency"> | "either" | undefined {
+  for (const name of [...path].reverse()) {
+    if (/percent/i.test(name) || wordsOf(name).filter(Boolean).pop() === "rate") return "percent";
+    if (/number_?of/i.test(name)) return "count";
+    if (/minor_?units|cents$/i.test(name)) return "amount";
+    for (const w of wordsOf(name).reverse()) { if (EITHER.has(w)) return "either"; if (COUNT.has(w)) return "count"; if (AMOUNT.has(w)) return "amount"; }
+  }
+  return undefined;
+}
+/**
+ * What the field beside it says: `discountType` speaks of `discountValue`, a plain `type` of everything in its form that has no nearer
+ * one. "open": the page knows such a field, and the call does not say plainly which it is.
+ */
+function byType(action: CatalogAction, path: string[], around: { form: Params; path: string[] }[]): "percent" | "amount" | "open" | undefined {
+  for (const { form, path: at } of [...around].reverse()) {
+    const below = path.slice(at.length)[0] ?? "", page = obj(at.length ? pageForm(action, at) : pageForm(action, []));
+    const speaks = (name: string) => /type$/i.test(name) && below.toLowerCase().startsWith(name.slice(0, -4).replace(/_$/, "").toLowerCase()) && below !== name;
+    for (const name of Object.keys(form).filter(speaks)) { const v = String(form[name]); if (/percent/i.test(v)) return "percent"; if (/fixed|amount|price/i.test(v)) return "amount"; }
+    if (Object.entries(page).some(([name, field]) => speaks(name) && (obj(field).enum as unknown[] | undefined)?.some((x) => /percent/i.test(String(x))))) return "open";
+  }
+  return undefined;
+}
+/** The fields that the page documents inside a form. */
+function pageForm(action: CatalogAction, path: string[]): Params {
+  if (!path.length) return obj(obj(action.requestBody?.schema).properties);
+  const field = obj(fieldAt(action, path)), inner = obj(field.items);
+  return obj(field.properties ?? inner.properties ?? obj(field.additionalProperties).properties);
+}
+
+/** The kind and the unit of one value under a name of cost, or null when it is no number and no currency. */
+function read(action: CatalogAction, path: string[], v: unknown, around: { form: Params; path: string[] }[]): { kind: Kind; unit: string } | null {
+  const last = path[path.length - 1], page = obj(fieldAt(action, path)), type = page.type === "array" ? obj(page.items).type : page.type, says = typeof page.description === "string" ? page.description : "";
+  const coin = (form: Params) => Object.entries(form).find(([name, x]) => wordsOf(name).includes("currency") && isCode(x));
+  if (typeof v === "string" && wordsOf(last).includes("currency")) return v.trim() ? { kind: "currency", unit: "" } : null;
+  const named = byName(path);
+  if (typeof v === "string") {
+    if (!v.trim() || /ids?$/i.test(last)) return null;
+    // A text counts when it is a figure under such a name, or when the page or the name wants a number there.
+    const own = byName([last]) ?? (/^value$/i.test(last) ? named : undefined), wants = type === "number" || type === "integer";
+    if (!(wants || (own && (isFigure(v) || (type === undefined && !/types?$/i.test(last)))) || (named && isFigure(v) && page.type === "array"))) return null;
+  } else if (typeof v !== "number") return null;
+  if (named === "count") return { kind: "count", unit: "" };
+  const beside = byType(action, path, around);
+  if (beside === "percent") return { kind: "percent", unit: "%" };
+  if (beside === undefined && (named === "percent" || isShare(action, path))) return { kind: "percent", unit: "%" };
+  if (beside === "open" || (beside === undefined && named === "either")) return { kind: "amount", unit: " (% or amount?)" };
+  const small = /minor_?units|cents$/i.test(last) ? "cents" : /\bin (micros|cents)\b/i.exec(says)?.[1].toLowerCase();
+  if (small) return { kind: "amount", unit: ` ${small}` };
+  if (named === undefined && beside === undefined && !(/value$/i.test(last) && coin(around[around.length - 1].form))) return { kind: "count", unit: "" };
+  // The nearest currency around it: a row in JPY stays in JPY, whatever the bill says.
+  for (const { form } of [...around].reverse()) { const own = coin(form); if (own) return { kind: "amount", unit: ` ${code(own[1] as string)}` }; }
+  return { kind: "amount", unit: "" };
+}
+
+// ── the list ─────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** The list of items that the page documents for this command, with the names of the price and the count in it. */
 function billOf(action: CatalogAction): { list: string; price: string; n: string } | null {
   for (const [name, field] of Object.entries(obj(obj(action.requestBody?.schema).properties))) {
-    const inside = obj(obj(obj(field).items).properties), price = PRICE.find((k) => inside[k]), n = COUNT.find((k) => inside[k]);
+    const inside = obj(obj(obj(field).items).properties), price = PRICE.find((k) => inside[k]), n = QTY.find((k) => inside[k]);
     if (price && n) return { list: name, price, n };
     // The page of an estimate template shows no fields of an item.
     if (name === "items" && obj(field).type === "array" && !Object.keys(inside).length) return { list: name, price: "amount", n: "qty" };
   }
   return null;
 }
-/** Every number under a name that speaks of cost, at any depth. */
-function costsIn(v: unknown, path: string[], leave: (path: string[]) => boolean): number[] {
-  if (leave(path) || path.length > 12) return [];
-  if (v && typeof v === "object") return Object.entries(v).flatMap(([k, x]) => costsIn(x, Array.isArray(v) ? path : [...path, k], leave));
-  return path.some((n) => kindOf(n) === 1) && !/ids?$/i.test(path[path.length - 1]) && Math.abs(sizeOf(v)) > 0 ? [sizeOf(v)] : [];
+/** Short, but its own: "late fees", "items taxes rate". */
+function nameOf(action: CatalogAction, path: string[]): string {
+  const plain = (p: string[]) => plainName(action, p).replace(/ ?\b(configuration|config)\b/g, "").replace(/\bmiscellaneous\b/g, "misc.").replace(/(.) value$/, "$1").replace(/\b(\w+) \1\b/g, "$1").trim();
+  const all = plain(path); return all.length <= 30 ? all : plain(path.slice(-2)).length <= 34 ? plain(path.slice(-2)) : plain(path.slice(-1));
 }
 
-/** For a command whose page documents a list of items to be paid. `each`: the bill comes again and again. */
-export function moneyOf(action: CatalogAction, values: Params, each = false): Money | null {
-  const bill = billOf(action), lists = Object.entries(values).filter((e): e is [string, unknown[]] => isBill(e[1]));
-  if (!bill || !lists.length) return null;
-  const page = obj(obj(action.requestBody?.schema).properties), known = (name: string) => page[name] !== undefined;
-  const rows = (isBill(values[bill.list]) ? (values[bill.list] as unknown[]) : lists[0][1]).map(obj);
-  const read = rows.map((r) => ({ price: r[larger(r, PRICE)], n: r[larger(r, COUNT)], odd: [...given(r, PRICE), ...given(r, COUNT)].some((k) => k !== bill.price && k !== bill.n), currency: code(r.currency) || code(values.currency), taxed: some(r.taxes) || some(r.automaticTaxCategoryId), inside: r.taxInclusive === true, cut: Object.keys(r).some((k) => /discount/i.test(k) && some(r[k])) }));
-  const currencies = [...new Set(lists.flatMap(([, l]) => l.map((r) => code(obj(r).currency) || code(values.currency))))], unit = currencies.length === 1 && currencies[0] ? ` ${currencies[0]}` : "", every = each ? " each time" : "";
-  const mixed = currencies.length > 1, part = (r: (typeof read)[number]) => `${asGiven(r.n)} x ${asGiven(r.price)}${mixed && r.currency ? ` ${r.currency}` : ""}`;
-  // The discount of the whole bill.
-  const d = obj(values.discount), value = d.value, off = some(value), percent = d.type === "percentage", fixed = d.type === "fixed";
-  const minus = !off ? "" : percent && isNumber(value) ? ` - ${figure(value)}%` : fixed && isNumber(value) ? ` - ${figure(value)}` : " - a discount";
-  const tax = read.some((r) => r.taxed) || some(values.automaticTaxesEnabled) || some(values.taxes) || some(values.isTaxesEnabled), inside = read.every((r) => r.inside);
-  // What comes later, or by the customer's own choice, is said and not added.
-  const late = obj(values.lateFeesConfiguration), later = ["lateFeesConfiguration", "tipsConfiguration", "paymentSchedule"].filter(known);
-  const outside = costsIn(values, [], (path) => path.some((n) => TAX.test(n)) || [...lists.map(([name]) => name), "discount", ...later].includes(path[0]));
-  outside.push(...rows.flatMap((r) => costsIn(r, [], (path) => [...PRICE, ...COUNT].includes(path[0]) || path.some((n) => TAX.test(n) || /discount/i.test(n)))));
-  // Charges with a number stand among the costs outside the items; without one they are only said.
-  const { miscellaneousCharges, shipping, shippingCharges } = values, charges = (some(obj(miscellaneousCharges).charges) || some(shipping) || some(shippingCharges)) && !costsIn({ miscellaneousCharges, shipping, shippingCharges }, [], () => false).length;
-  const has = (names: string[]) => rows.every((r) => given(r, names).length > 0);
-  const doubts = [
-    !has(PRICE) && "a price is missing", !has(COUNT) && "a quantity is missing", mixed && `in ${num(currencies.length)} currencies`, lists.length > 1 && `${num(lists.length)} lists of items`, !isBill(values[bill.list]) && "a list of items that HighLevel's page does not name",
-    read.some((r) => r.odd) && "a price or a quantity in an unknown field", outside.length > 0 && "a cost outside the items",
-    read.some((r) => [r.price, r.n].some((v) => v !== undefined && v !== null && !isNumber(v))) && "a price or a quantity is no number", read.some((r) => (isNumber(r.price) && r.price < 0) || (isNumber(r.n) && r.n < 0)) && "a number is below zero",
-    read.some((r) => r.cut) && "single items have a discount", off && !known("discount") && "HighLevel's page names no discount here", off && !(percent || fixed) && "the kind of the discount is not clear", off && !isNumber(value) && "the discount is no number",
-    off && some(d.validOnProductIds) && "a discount for some products only", off && tax && !inside && "tax and discount together", tax && read.some((r) => r.inside) && !inside && "tax in some prices only",
-  ].filter((x): x is string => typeof x === "string");
-  const sumOf = (l: unknown[]) => l.map(obj).reduce((t, r) => t + sizeOf(r[larger(r, PRICE)]) * sizeOf(r[larger(r, COUNT)]), 0), sum = sumOf(rows), less = !off || !isNumber(value) ? 0 : percent ? (sum * value) / 100 : value, total = cents(sum - less);
-  if (!doubts.length && (less < 0 || total < 0)) doubts.push("the discount is more than the sum");
-  const parts = read.slice(0, 3).map(part).join(" + ") + (read.length > 3 ? ` + ${num(read.length - 3)} more` : "");
-  const plus = [tax && !inside && "tax", charges && "charges", some(late.value) && late.enable !== false && "late fees", some(obj(values.tipsConfiguration).tipsEnabled) && "tips"].filter((x): x is string => typeof x === "string"), more = plus.length ? `, plus ${list(plus)}` : "";
-  const said = new Set([bill.list, "currency", ...(off ? ["discount"] : []), ...(plus.includes("late fees") ? ["lateFeesConfiguration"] : []), ...(plus.includes("tips") ? ["tipsConfiguration"] : []), ...Object.keys(values).filter((k) => TAX.test(k))]);
-  if (doubts.length) {
-    // With a number missing or below zero, or in two currencies, no number is the largest.
-    const sizes = [...lists.map(([, l]) => sumOf(l)), ...outside], largest = !mixed && has(PRICE) && has(COUNT) && sizes.every((n) => n >= 0) ? `largest ${figure(cents(Math.max(...sizes)))}${unit}${every}${more}` : "", why = `Money: sum NOT CERTAIN, ${doubts[0]}${largest && `; ${largest}`}`;
-    return { said, short: `Money: sum NOT CERTAIN${largest && `, ${largest}`}`, why, long: `${why}: ${parts}${mixed || largest ? "" : unit}${minus}${largest ? "" : `${more}${every}`}` };
-  }
-  const end = (items: string) => `${figure(total)}${unit}${every}${items}${more}${tax && inside ? ", tax included" : ""}`;
+/** `each`: the bill comes again and again. `stored`: the total that GHL has for it. */
+export function moneyOf(action: CatalogAction, values: Params, { each = false, stored }: { each?: boolean; stored?: string } = {}): Money | null {
+  const bill = billOf(action), found: Entry[] = [], others: string[][] = [];
+  const walk = (v: unknown, at: string, path: string[], around: { form: Params; path: string[] }[], row?: number) => {
+    if (path.length > 12) return;
+    if (Array.isArray(v)) { v.forEach((x, i) => (x && typeof x === "object" ? walk(x, `${at}[${i}]`, path, around, path.length === 1 && path[0] === bill?.list ? i : row) : leaf(x, at, path, around, row))); return; }
+    if (isObject(v)) { for (const [name, x] of Object.entries(v)) walk(x, at ? `${at}.${name}` : name, [...path, name], [...around, { form: v, path }], row); return; }
+    leaf(v, at, path, around, row);
+  };
+  const leaf = (v: unknown, at: string, path: string[], around: { form: Params; path: string[] }[], row?: number) => {
+    // A number with a currency beside it is money, whatever its name. In a call with a bill a number that the page does not name may be
+    // meant as a cost.
+    const near = around[around.length - 1]?.form ?? {}, cost = path.some((name) => kindOf(name) === 1) || (path.length > 1 && Object.keys({ ...pageForm(action, path.slice(0, -1)), ...near }).some((name) => wordsOf(name).includes("currency"))), e = cost || (bill && typeof v === "number" && !fieldAt(action, path)) ? read(action, path, v, around) : null;
+    if (e) found.push({ ...e, path, at, value: v, ...(row !== undefined && { row }) }); else if (path.some((name) => kindOf(name) === 1) && some(v)) others.push(path);
+  };
+  walk(values, "", [], []);
+  if (!found.length && !stored) return null;
+  const every = each ? " each time" : "", at = new Set(found.map((e) => e.at)), sum = bill && !stored ? sumOf(action, values, bill, found, others) : null;
+  if (sum) return { at, sum: true, say: (room) => { const long = `Money: ${sum.long(every)}`; return long.length <= room ? long : `Money: ${sum.short(every)}`; } };
+
+  // Rows first, as "20 x 50 USD"; then the amounts, the largest first; percentages; counts; a currency that no amount carries.
+  const rows = bill && Array.isArray(values[bill.list]) ? (values[bill.list] as unknown[]).map(obj) : [], pieces: { name: string; text: string; n: number }[] = [], taken = new Set<Entry>();
+  rows.forEach((r, i) => {
+    const own = (name: string) => found.find((e) => e.row === i && e.path.length === 2 && e.path[1] === name && e.at === `${bill!.list}[${i}].${name}`), price = own(bill!.price), n = own(bill!.n);
+    if (!price && !n) return;
+    for (const e of [price, n]) if (e) taken.add(e);
+    const unit = price?.unit ?? found.find((e) => e.kind === "currency" && e.row === i)?.unit ?? "";
+    pieces.push({ name: nameOf(action, [bill!.list]), text: `${asGiven(n?.value)} x ${asGiven(price?.value)}${unit}`, n: Number(!!price) + Number(!!n) });
+  });
+  const size = (e: Entry) => (isNumber(e.value) ? Math.abs(e.value) : Infinity), rest = found.filter((e) => !taken.has(e) && e.kind !== "currency"), order: Kind[] = ["amount", "percent", "count"];
+  for (const e of [...rest].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || (a.kind === "amount" ? (size(b) || 0) - (size(a) || 0) || 0 : 0))) pieces.push({ name: nameOf(action, e.path), text: `${asGiven(e.value)}${e.unit}`, n: 1 });
+  const carried = (s: string) => new Set([...s.matchAll(/\b[A-Z]{3}\b/g)].map((m) => m[0]));
+  const coins = [...new Map(found.filter((e) => e.kind === "currency").map((e) => [isCode(e.value) ? code(e.value) : String(e.value), e])).entries()];
+  const total = pieces.reduce((t, p) => t + p.n, 0), start = `Money: ${stored ? `${stored}${every}` : ""}`;
+  if (!found.length) return { at, sum: false, say: () => start };
+  const say = (room: number) => {
+    const head = `${start}${stored ? ", in the call " : ""}sum NOT CERTAIN${stored ? "" : every}: `, more = (n: number, first: boolean) => (n ? `${first ? "" : ", "}${num(n)} ${first ? "" : "more "}${n === 1 ? "amount" : "amounts"} below` : "");
+    let s = "", shown = 0, name = "";
+    // A currency counts as said when an amount beside it carries it.
+    const open = (text: string) => { const has = carried(text); return coins.filter(([c]) => !has.has(c)); };
+    const fits = (text: string, left: number) => { const rest = open(text).length + left; return (head + text + more(rest, text === "")).length <= room; };
+    for (const p of pieces) { const next = `${s}${s ? ", " : ""}${p.name === name ? "" : `${p.name} `}${p.text}`; if (!fits(next, total - shown - p.n)) break; s = next; shown += p.n; name = p.name; }
+    let left = open(s);
+    // A currency alone says nothing while an amount is still hidden.
+    if (shown === total) for (const [c, e] of left) { const next = `${s}${s ? ", " : ""}${nameOf(action, e.path)} ${isCode(e.value) ? c : asGiven(e.value)}`; if ((head + next + more(total - shown + left.length - 1, false)).length > room) break; s = next; left = left.filter(([x]) => x !== c); }
+    return head + s + more(total - shown + left.length, s === "");
+  };
+  return { at, sum: false, say };
+}
+
+// ── the sum ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** The sum with its parts, or null when one of its conditions is not met. `others`: what is under a name of cost and is no number. */
+function sumOf(action: CatalogAction, values: Params, bill: { list: string; price: string; n: string }, found: Entry[], others: string[][]): { long(every: string): string; short(every: string): string } | null {
+  const inRow = [bill.price, bill.n, "currency", "priceId", "automaticTaxCategoryId", "taxInclusive", "isSetupFeeItem", "taxes"], known = (name: string) => fieldAt(action, [name]) !== undefined;
+  const mine = (path: string[]) => (path[0] === bill.list ? path.length === 1 || inRow.includes(path[1]) : ["currency", "automaticTaxesEnabled", "paymentMethods"].includes(path[0]) || (path[0] === "discount" && path.length === 2 && ["type", "value"].includes(path[1]))) && known(path[0]);
+  if (![...found.map((e) => e.path), ...others].every(mine)) return null;
+  const list = values[bill.list], rows = Array.isArray(list) ? list.map(obj) : [], coins = new Set(found.filter((e) => e.kind === "currency").map((e) => (isCode(e.value) ? code(e.value) : "?")));
+  if (!rows.length || coins.size !== 1 || coins.has("?") || !rows.every((r) => [r[bill.price], r[bill.n]].every((v) => isNumber(v) && v >= 0))) return null;
+  const unit = ` ${[...coins][0]}`, d = obj(values.discount), off = some(d.value) && d.value !== 0, percent = d.type === "percentage";
+  if (off && (!isNumber(d.value) || d.value < 0 || !(percent || d.type === "fixed"))) return null;
+  const taxed = rows.some((r) => some(r.taxes) || some(r.automaticTaxCategoryId)) || some(values.automaticTaxesEnabled), inside = rows.every((r) => r.taxInclusive === true);
+  if (taxed && !inside && (off || rows.some((r) => r.taxInclusive === true))) return null;
+  const whole = rows.reduce((t, r) => t + (r[bill.price] as number) * (r[bill.n] as number), 0), value = off ? (d.value as number) : 0, total = cents(whole - (percent ? (whole * value) / 100 : value));
+  if (total < 0) return null;
+  const rates = [...new Set(found.filter((e) => e.kind === "percent" && e.path[0] === bill.list).map((e) => `${asGiven(e.value)}%`))], tax = taxed ? (inside ? ", tax included" : `, plus tax${rates.length ? ` ${rates.join(" and ")}` : ""}`) : "";
+  const parts = rows.map((r) => `${figure(r[bill.n] as number)} x ${figure(r[bill.price] as number)}`).join(" + "), minus = off ? ` - ${figure(value)}${percent ? "%" : ""}` : "", items = `${num(rows.length)} ${rows.length === 1 ? "item" : "items"}`;
   // One seat at its price needs no sum.
-  const bare = read.length === 1 && read[0].n === 1 && !off;
-  return { said, short: `Money: ${end(bare ? "" : ` for ${num(read.length)} ${read.length === 1 ? "item" : "items"}`)}`, long: bare ? `Money: ${end("")}` : `Money: ${read.length > 3 ? `${num(read.length)} items` : parts}${minus} = ${end("")}` };
-}
-
-/** For amounts that stand alone in a call (a budget, a price): what may come on top or off, and has no room in the line. */
-export function onTop(paths: { path: string[]; value: unknown }[]): string {
-  const on = (re: RegExp) => paths.some((l) => l.path.some((n) => re.test(n)) && some(l.value));
-  const words = [on(/^(qty|quantity)$/i) && "a quantity", on(/^(taxes|tax|isTaxesEnabled|automaticTaxesEnabled|automaticTaxCategoryId)$/i) && "tax", on(/^discount/i) && "a discount", on(/shipping|miscellaneousCharges/i) && "charges"].filter((x): x is string => typeof x === "string");
-  return words.length ? `, but the call also has ${list(words)}` : "";
+  const bare = rows.length === 1 && rows[0][bill.n] === 1 && !off, end = (every: string) => `${figure(total)}${unit}${every}`;
+  return { long: (every) => `${bare ? "" : `${rows.length > 3 ? items : parts}${minus} = `}${end(every)}${tax}`, short: (every) => `${end(every)} for ${items}${tax}` };
 }

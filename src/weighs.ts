@@ -10,13 +10,13 @@ import { obj, type Params } from "./question.js";
 
 const list = (words: string) => words.split(" ");
 const WHO = list("cc bcc to forward recipient recipients emails audience notify notification notifications send sends invite invitation invitations share transfer locations role permissions scopes password unsubscribed subscribed redirect collaborators");
-const COST = list("amount price prices pricing budget bid bidding cpc cpm cpa spend cost fee fees charge charges currency discount tax taxes taxable total qty quantity credits rate rates percentage commission bank iban paypal deposit payment payments pay payout tip tips coupon coupons units trial billing rebilling subscription");
+const COST = list("amount price prices pricing budget bid bidding cpc cpm cpa spend cost fee fees charge charges currency discount tax taxes taxable total qty quantity credits rate rates percentage commission bank iban paypal deposit payment payments pay payout tip tips coupon coupons units trial billing rebilling subscription markup");
 const LIVE = list("live active enable enabled disabled status visibility visible publish published publishing draft mode archived deleted default schedule scheduled paused suspended available auto trigger triggers");
 const WORDS = [new Set(WHO), new Set(COST), new Set(LIVE)];
 /** The client's own content: a design or a custom field may call anything "status". */
 const CONTENT = new Set(["editorContent", "dnd", "customFields", "definition", "nodes", "edges", "elements", "content"]);
 
-const wordsOf = (name: string) => name.replace(/live_?chat/gi, "").replace(/([a-z\d])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2").toLowerCase().split(/[^a-z\d]+/);
+export const wordsOf = (name: string) => name.replace(/live_?chat/gi, "").replace(/([a-z\d])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2").toLowerCase().split(/[^a-z\d]+/);
 /** `assignedTo` is a member of the team, not one who gets something. */
 export const kindOf = (name: string) => (/^assigned/i.test(name) ? -1 : WORDS.findIndex((words) => wordsOf(name).some((w) => words.has(w))));
 export const weighs = (name: string) => kindOf(name) >= 0;
@@ -36,6 +36,17 @@ export function pageNames(action: CatalogAction): Set<string> {
   names.set(action, found);
   return found;
 }
+
+/** What the page says about one field, by its names from the top; undefined when it does not know it. */
+export function fieldAt(action: CatalogAction, path: string[]): Params | undefined {
+  const inner = (form: Params): Params[] => [form, ...[form.items, form.additionalProperties, ...[form.oneOf, form.anyOf, form.allOf].flatMap((x) => (Array.isArray(x) ? x : []))].flatMap((x) => (x && typeof x === "object" ? inner(obj(x)) : []))];
+  let here: Params[] = [{ properties: { ...Object.fromEntries(action.parameters.map((p) => [p.name, p as unknown])), ...obj(obj(action.requestBody?.schema).properties) } }];
+  for (const name of path) { here = here.flatMap(inner).flatMap((form) => { const own = obj(form.properties)[name] ?? (form.additionalProperties && !form.properties ? form.additionalProperties : undefined); return own && typeof own === "object" ? [obj(own)] : []; }); if (!here.length) return undefined; }
+  return here[0];
+}
+
+/** A number that the page calls a percentage, and not "amount or percentage". */
+export const isShare = (action: CatalogAction, path: string[]) => { const says = fieldAt(action, path)?.description; return typeof says === "string" && /percent/i.test(says) && !/amount or percent|percent\w* or (an? )?(fixed )?amount/i.test(says); };
 
 export interface Weighed { at: string; value: unknown; /** People (0), money (1), live (2), or named by `per` (3). */ kind: number; /** GHL's page names it. */ named: boolean }
 /** The values of the call that weigh, people first, with their place: `items[0].amount`. A form under such a name counts as one value. */

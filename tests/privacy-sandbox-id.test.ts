@@ -4,10 +4,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, readFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tempDir } from "./fixtures/temp.js";
 
 const GATE = fileURLToPath(new URL("../scripts/check-no-secrets.mjs", import.meta.url));
 const SYNTHETIC_ID = "Lq7TestLoc0000000001";
@@ -18,7 +18,7 @@ const SANDBOX_ID_HASH = "2bdf35474a3ff3aa9018f37b6eefc8aec29897936b9ed54e9c5e9e8
 
 // The refusal text (rel-10b masking): a refusal must never print the matched value.
 const gateStderr = (name: string, content: string, extraEnv: Record<string, string> = {}): string => {
-  const dir = mkdtempSync(join(tmpdir(), "secrets-mask-"));
+  const dir = tempDir("secrets-mask-");
   execFileSync("git", ["init", "-q", dir]);
   writeFileSync(join(dir, name), content);
   try {
@@ -37,7 +37,7 @@ test("a refusal names the file and the line, and never prints the matched value"
 
 // The gate scans the git-listed files of its working directory, so each case is a throwaway git repo holding one file.
 const gateRefuses = (name: string, content: string, extraEnv: Record<string, string> = {}): boolean => {
-  const dir = mkdtempSync(join(tmpdir(), "secrets-sandbox-"));
+  const dir = tempDir("secrets-sandbox-");
   execFileSync("git", ["init", "-q", dir]);
   writeFileSync(join(dir, name), content);
   try {

@@ -222,8 +222,9 @@ client, and only your "yes" there sends it. "No", a closed form, or no answer wi
 
 - **The first three lines say what decides:** the sub-account and what happens; to whom, with long lists counted; money, live or test,
   when, and whether it can be called back. Behind that stand the first words of the text, where there is room; the subject of a
-  campaign stands in the first line. When the sum cannot be worked out for certain, the form says so. The whole call stands
-  below. Claude Code shows only the first three lines and then "(+8 more lines)"; `ctrl+o` shows the call.
+  campaign stands in the first line. Money stands there as a list with names and units, and the form says "sum NOT CERTAIN"; only a
+  plain bill in one currency shows a sum. What has no room is counted. The whole call stands below. Claude Code
+  shows only the first three lines and then "(+8 more lines)"; `ctrl+o` shows the call.
 - **One yes can cover up to 50 calls** for the commands with a written exception (one tag for many contacts). The form then says "and
   up to 49 more". After 50 it comes again.
 - After your yes the server checks the time and the number of people once more.

@@ -6,10 +6,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, writeFileSync, readFileSync, existsSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { removeTemp, tempDir } from "./fixtures/temp.js";
 
 const GATE = fileURLToPath(new URL("../scripts/check-no-secrets.mjs", import.meta.url));
 const KNOWLEDGE = fileURLToPath(new URL("../../knowledge/", import.meta.url));
@@ -35,18 +35,23 @@ const knownId = (): string => {
   throw new Error("no unlisted random-looking id found in the capture");
 };
 
-const gateOn = (files: Record<string, string>): { refused: boolean; out: string } => {
-  const dir = mkdtempSync(join(tmpdir(), "secrets-structural-"));
+const gateOn = (files: Record<string, string>): { refused: boolean; out: string; dir: string } => {
+  const dir = tempDir("secrets-structural-");
   execFileSync("git", ["init", "-q", dir]);
   for (const [name, content] of Object.entries(files)) writeFileSync(join(dir, name), content);
   try {
     const out = execFileSync("node", [GATE], { cwd: dir, encoding: "utf8", stdio: "pipe",
       env: { ...process.env, GHL_ACCOUNTS_FILE: join(dir, "none.json") } });
-    return { refused: false, out };
+    return { refused: false, out, dir };
   } catch (e: any) {
-    return { refused: true, out: String(e.stderr ?? "") + String(e.stdout ?? "") };
-  }
+    return { refused: true, out: String(e.stderr ?? "") + String(e.stdout ?? ""), dir };
+  } finally { removeTemp(dir); }   // it can hold a real id
 };
+
+test("the throwaway repo with the planted id is gone when the gate has answered, passed or refused", () => {
+  const passed = gateOn({ "plain.ts": "const a = 1;\n" }), refused = gateOn({ "token.ts": `const t = "${["pit-Zq9Xr7", "Lm2Kd8Vb3N"].join("")}";\n` });
+  assert.deepEqual([passed.refused, refused.refused, existsSync(passed.dir), existsSync(refused.dir)], [false, true, false, false], passed.out);
+});
 
 test("the gate refuses an id that appears in knowledge captured data, although no hash lists it",
   { skip: !haveKnowledge && "knowledge/ is not beside this checkout" }, () => {

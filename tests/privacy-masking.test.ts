@@ -4,10 +4,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tempDir } from "./fixtures/temp.js";
 
 const GATE = fileURLToPath(new URL("../scripts/check-no-secrets.mjs", import.meta.url));
 const SYN_LOC = "Lq7TestLoc0000000009";          // synthetic location id, in the accounts file
@@ -21,7 +21,7 @@ const SYN_TOKEN = [
 // Runs the gate in a throwaway git repo holding one file, with a synthetic accounts file. Returns the refusal text, or ""
 // when the gate passes.
 const gateStderr = (name: string, content: string): string => {
-  const dir = mkdtempSync(join(tmpdir(), "secrets-masking-"));
+  const dir = tempDir("secrets-masking-");
   const accounts = join(dir, "accounts.json");
   writeFileSync(accounts, JSON.stringify([{ id: SYN_LOC, name: SYN_NAME, token: "x" }]));
   execFileSync("git", ["init", "-q", dir]);

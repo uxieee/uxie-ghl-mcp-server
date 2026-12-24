@@ -1,9 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, mkdtempSync } from "node:fs";
-import { join } from "node:path";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { tempDir } from "./fixtures/temp.js";
 import { takesAgencyToken, parseOpsList, parseOpSpec, deprecatedOps, cachedFetch, opKey } from "../scripts/live-docs.js";
 
 const fx = (f: string) => readFileSync(fileURLToPath(new URL(`./fixtures/live-docs/${f}`, import.meta.url)), "utf8");
@@ -46,7 +45,7 @@ test("deprecatedOps finds POST /emails/builder (no replacement) and a v3 ad op w
 });
 
 test("cachedFetch serves a cached URL without calling fetch, and offline mode fails on a miss", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "live-docs-"));
+  const dir = tempDir("live-docs-");
   let calls = 0;
   const fetchImpl = async () => { calls++; return new Response("hello", { status: 200 }); };
   const online = cachedFetch({ dir, fetchImpl });
@@ -60,7 +59,7 @@ test("cachedFetch serves a cached URL without calling fetch, and offline mode fa
 });
 
 test("cachedFetch retries a 5xx once and throws on a second failure", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "live-docs-"));
+  const dir = tempDir("live-docs-");
   let calls = 0;
   const flaky = cachedFetch({ dir, retryDelayMs: 1, fetchImpl: async () => (++calls === 1 ? new Response("x", { status: 502 }) : new Response("ok")) });
   assert.equal(await flaky("https://example.test/b.md"), "ok");
