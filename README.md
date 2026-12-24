@@ -209,8 +209,11 @@ The tokens and names of scoped-out accounts are dropped at load, so they cannot 
 or be selected. Only their ids are kept, to refuse a call that contains one. An id in `GHL_ALLOWED_LOCATIONS` that is **not** in the accounts
 file is a startup error, so a typo cannot silently narrow your access instead. The finished call is
 checked before it is sent: one that names a sub-account outside the limit, that cannot be read plainly, or that works on
-the whole agency without naming an allowed one in its own field is refused. Set to nothing, the setting stops the start. The limit cannot see whose object an id belongs to, so give a client's folder the token of
-that one sub-account, not an agency token.
+the whole agency without naming an allowed one in its own field is refused. Set to nothing, the setting stops the start.
+
+The limit cannot see whose object an id belongs to. So give a client's folder the token of that one sub-account, not an
+agency token: since 1.0.7 the server asks GHL whose token it is, and refuses an agency token for each command that names no
+sub-account. That needs the scope `locations.readonly` (View Locations) on the token.
 
 Putting this in a `.mcp.json` at a parent folder applies it to every folder beneath, which is
 usually what you want for an agency directory holding several clients.
@@ -304,14 +307,16 @@ Top-level arguments on `execute_action`, **not** inside `params`:
   the command that shows whether it was done. The server never repeats it by itself. The same call within ten minutes asks first.
 - **Sets one key per send** (`Idempotency-Key`) on the 25 operations whose page names it, and uses it again after a lost answer.
 - **Injects the sub-account** the way each endpoint expects — `locationId` in query, path or body
-  (717 actions), or the `altId` + `altType` pair (188).
+  (1,232 actions), or the `altId` + `altType` pair (186).
 - **Refuses to guess.** An unknown `locationId` is an error, never quietly served with another
   account's token. If `params.locationId` or `altId` disagrees with the top-level one, the call is refused
   rather than letting one pick the credential and the other pick the target.
-- **Verifies bindings.** 302 actions name no sub-account anywhere, so nothing can be injected and
+- **Knows whose token it is.** 337 actions name no sub-account anywhere, so nothing can be injected and
   GHL has nothing to reject — a mis-keyed token would succeed against whichever sub-account it
-  really belongs to. Before running one, the server checks the token reaches its configured
-  location and refuses if it cannot.
+  really belongs to. Before running one, the server checks that the token reaches the sub-account that is meant, and
+  refuses if it cannot; since 1.0.7 also with one token, when the agent names a `locationId`. An agency token reaches every
+  sub-account: under `GHL_ALLOWED_LOCATIONS` such an action is refused, and without a limit a change asks first and
+  says that the sub-account is not known. At most two reads for each sub-account while the server runs.
 
 ## Known GHL platform gaps
 

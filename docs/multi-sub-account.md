@@ -44,7 +44,7 @@ claude mcp add ghl \
 Scoped-out accounts do not appear in `list_locations` and are refused exactly like an unknown
 id. A location id in the allowlist that is **not** in the accounts file is a startup error, so
 a typo cannot silently narrow your access instead. The ids inside a call count too, wherever they stand and however they are
-written, and calls on the whole agency are refused. With an agency token HighLevel alone checks whose object an id belongs to.
+written, and calls on the whole agency are refused. An agency token is refused for each action that names no sub-account (below).
 
 ## Setting it up
 
@@ -123,9 +123,10 @@ The location is injected the way each endpoint expects it, which is not uniform:
 
 | how the action names its sub-account | actions | what happens |
 |---|---|---|
-| `locationId` in query, path, or request body | 717 | injected as `locationId` |
-| `altId` + `altType` pair | 188 | injected as `altId` + `altType: "location"` |
-| named nowhere at all | 302 | nothing to inject — **binding must be verified first** |
+| `locationId` in query, path, or request body | 1,232 | injected as `locationId` |
+| `altId` + `altType` pair | 186 | injected as `altId` + `altType: "location"` |
+| the agency's own (plans, users, usage) | 67 | no sub-account belongs to them |
+| named nowhere at all | 337 | nothing to inject — **the token must be proven first** |
 
 If you pass `params.locationId` yourself and it disagrees with the top-level `locationId`,
 the call is refused rather than letting one choose the credential and the other choose the
@@ -133,7 +134,7 @@ target.
 
 ## The binding check, and why it exists
 
-302 actions name no location anywhere. For those, nothing is injected and GHL has nothing to
+337 actions name no location anywhere. For those, nothing is injected and GHL has nothing to
 reject — so a **mis-keyed token would succeed against whichever sub-account it actually
 belongs to**, and the agent would report success on the wrong client's CRM.
 
@@ -142,12 +143,28 @@ token. GHL answers `200` for the token's own location and `403` for any other. T
 cached in memory for the process lifetime; no storage, no Durable Object.
 
 - **verified** → proceed.
-- **mismatched** → refused, naming the account whose id is wrong.
-- **unverified** (network failure) → refused. A failure to check is not evidence that the
+- **mismatched** (403) → refused, naming the account whose id is wrong.
+- **unverified** (no answer, a full quota, a token that is not valid) → refused, and asked again with the next call. A failure to check is not evidence that the
   mapping is fine.
 
 Actions that *do* carry a location skip this: GHL itself rejects a cross-tenant call with a
 403, so the check adds nothing.
+
+### One token, and an agency token (since 1.0.7)
+
+- With `GHL_API_TOKEN` the same check runs when the agent passes a `locationId`, or when `GHL_ALLOWED_LOCATIONS` holds
+  exactly one id. Without either the token decides, and the question says so.
+- An **agency** token passes the check, because it may read every sub-account. So the server asks a second thing once:
+  `GET /locations/search?limit=2`, which GHL's docs mark for agency tokens. Refused (401 or 403): the token of one
+  sub-account. A list with another sub-account in it: an agency token. Anything else counts as not proven.
+
+| the action names no sub-account, and the token is | under `GHL_ALLOWED_LOCATIONS` | without a limit |
+|---|---|---|
+| of the sub-account that is meant | runs | runs |
+| of another one, not valid, or GHL does not answer | refused | refused |
+| of the agency, or GHL does not say which | refused | a change asks first and says that the sub-account is not known; a read runs, and its answer says so |
+
+The check needs the scope `locations.readonly` (View Locations) on the token.
 
 ## What this does not do
 

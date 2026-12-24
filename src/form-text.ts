@@ -117,9 +117,10 @@ export function callBack(kind: "send" | "money" | "delete" | "access" | "write",
 
 /**
  * The first line of every question. The name comes from the server's own list of accounts, never from the call. `agency` stands in a
- * field that the page documents; `asked` is an account that only the agent speaks of.
+ * field that the page documents; `asked` is an account that only the agent speaks of. `unknown` says why nobody can tell the account.
  */
-export function whereItActs(id: string | undefined, name: string | undefined, agency: unknown, asked?: string): string {
+export function whereItActs(id: string | undefined, name: string | undefined, agency: unknown, asked?: string, unknown?: string): string {
+  if (unknown && asked) return `In a sub-account that is NOT KNOWN. ${name && name !== asked ? `${quote(name)} (${quote(asked, 60).slice(1, -1)})` : quote(asked, 60)} is meant, but the request names no sub-account, and ${unknown}:`;
   const whole = typeof agency === "string" ? `, for the agency ${quote(agency, 60)}` : "";
   if (id) return name && name !== id ? `In the sub-account ${quote(name)} (${quote(id, 60).slice(1, -1)})${whole}:` : `In the sub-account ${quote(id, 60)} (this server does not know its name)${whole}:`;
   return whole ? `In the agency ${quote(agency, 60)}, not in one sub-account${asked ? `. The agent asked for ${quote(asked, 60)}, but the request does not carry that` : ""}:` : asked ? `In the sub-account of the token. The agent asked for ${quote(asked, 60)}, but the request does not carry that:` : "In the sub-account of the token (the call and the settings of this server do not name it):";

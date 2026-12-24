@@ -29,6 +29,8 @@ async function call(mode: Mode, id: string, params: Record<string, unknown>, mor
   const real = globalThis.fetch;
   globalThis.fetch = (async (url: string, init: RequestInit = {}) => {
     sent.push({ method: init.method ?? "GET", url: String(url), headers: (init.headers ?? {}) as Record<string, string>, body: typeof init.body === "string" ? JSON.parse(init.body) : init.body });
+    // The server's own read (token-account.ts): these tokens are for one account.
+    if (/\/locations\/search\?limit=2$/.test(String(url))) return new Response("{}", { status: 403 });
     const body = answer(new URL(String(url)));
     return new Response(JSON.stringify(body ?? { message: "no" }), { status: body == null ? 404 : 200, headers: { "content-type": "application/json" } });
   }) as typeof fetch;

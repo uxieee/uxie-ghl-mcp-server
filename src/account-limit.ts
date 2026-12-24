@@ -16,7 +16,8 @@
  *    an account id counts, and it must be an allowed one;
  *  - no other configured account may appear anywhere.
  *
- * What this cannot see: whose object an id belongs to. For three invoice calls that name no account, owner-check.ts reads it.
+ * What this cannot see: whose object an id belongs to. For three invoice calls that name no account, owner-check.ts reads it. For the
+ * other calls that name none, token-account.ts asks GHL whose token it is.
  */
 import { needsOwnerCheck } from "./owner-check.js";
 import { quote } from "./question.js";
@@ -59,6 +60,9 @@ const OWNER_UNKNOWN = /^\/(users|custom-menus)\/\{[^}]+\}\/?$/;
 /** Agency families, for operations the docs build has no token mark for (hand-written or no longer documented). */
 const AGENCY_PATH = /^\/(companies|custom-menus|saas|saas-api|snapshots|users)(\/|$)|^\/locations\/(search)?$|^\/oauth\/|^\/wallet\/usage/;
 const forTheAgency = (action: CatalogAction) => action.agencyToken === true || AGENCY_PATH.test(action.path);
+
+/** The commands of the agency itself (its plans, its wallet, its users): no sub-account belongs to them, so there is none to prove. */
+export const isAgencysOwn = (action: CatalogAction) => forTheAgency(action) && !needsOwnerCheck(action);
 
 /** A name or an id that the caller wrote stands in quotes, so that it cannot speak for the server. */
 const asWritten = (word: string) => (word === TOO_DEEP ? word : quote(word, 64));

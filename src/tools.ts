@@ -13,9 +13,10 @@ import { blogQuestion } from "./blog-question.js";
 import { campaignQuestions } from "./campaign-question.js";
 import { postQuestions } from "./post-question.js";
 import { PER_HIT, WHOLE, partAt, partNames, shorten, type Form } from "./forms.js";
-import type { AccountsRegistry } from "./accounts.js";
+import { TokenProofs, type AccountsRegistry } from "./accounts.js";
 import { accountInRequest, accountLimitProblem, isAbsent, selectorsOf, type SentParts } from "./account-limit.js";
 import { needsOwnerCheck, ownerProblem } from "./owner-check.js";
+import { accountOf } from "./token-account.js";
 import { RateLimiter } from "./rate-limiter.js";
 import type { RateBudget } from "./rate-budget.js";
 import type { ActionTip } from "./action-tips.js";
@@ -57,6 +58,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
   const tokenLimit = allowedLocations?.length ? new Set(allowedLocations) : null;
   const now = deps.now ?? Date.now;
   const sends = new Sends(now, deps.newKey);
+  const proofs = new TokenProofs(catalog.baseUrl);
   const zones = new Zones(), forCampaign = campaignQuestions(zones), forPost = postQuestions(zones);
   const questionFor = (a: CatalogAction) => forCampaign(a) ?? forPost(a) ?? blogQuestion(a) ?? nameQuestion(a);
   /** Open forms whose yes covers several calls: the others wait for that answer. `again` when no form came of it. */
@@ -601,32 +603,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         return { isError: true, structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent) }] };
       }
 
-      if (accounts && selectedAccount && shape === "none" && sent) {
-        // ~400 actions name no location anywhere. Nothing to inject and nothing for GHL to reject, so a mis-keyed token
-        // would write to the WRONG client silently. Prove the binding first; this is the one case where an unverified
-        // mapping is unsafe.
-        const state = await accounts.verify(selectedAccount.id, catalog.baseUrl);
-        if (state !== "verified") {
-          const structuredContent = {
-            action: { id: action.id },
-            status: "error",
-            ok: false,
-            error:
-              state === "mismatched"
-                ? `The token configured for "${selectedAccount.name}" (${selectedAccount.id}) cannot reach that location. The accounts file maps it to the wrong sub-account. Refusing: this action names no location, so GHL would have accepted the call against whichever sub-account the token really belongs to.`
-                : `Could not verify which sub-account the token for "${selectedAccount.name}" belongs to, and this action carries no location parameter for GHL to check. Refusing rather than risk writing to the wrong sub-account.`,
-            nextStep: "Fix the id in the accounts file, or retry when GHL is reachable.",
-          };
-          return {
-            isError: true,
-            structuredContent,
-            content: [{ type: "text" as const, text: JSON.stringify(structuredContent) }],
-          };
-        }
-      }
-
-      const risk = inferCallRisk(action, params, catalog.actions);
-      const requiresConfirmation = requiresActionConfirmation(risk);
+      let risk = inferCallRisk(action, params, catalog.actions);
       const stray = strayKey(action, params), keyName = keyHeaderOf(action);
       const oddKey = keyName && params[keyName] !== undefined && (typeof params[keyName] !== "string" || isAbsent(params[keyName]));
       if (stray || oddKey) {
@@ -645,6 +622,17 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         const structuredContent = { action: { id: action.id }, status: "error", ok: false, error: `${named.odd ?? `Conflicting locations: ${other}`}. Nothing was sent.`, nextStep: selectorsOf(action).some((s) => s.name === "location_id") ? "Name one sub-account: pass locationId at the top level, and the same id as location_id in params. This command needs both." : "Name one sub-account: pass locationId at the top level, and leave it out of params." };
         return { isError: true, structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent) }] };
       }
+      // A request that names no account acts where the token belongs, or its object. Is that the one that was meant?
+      const meantId = selectedId ?? locationId ?? named.loose, apiToken = selectedAccount?.token ?? getToken();
+      const place = sent ? await accountOf({ action, named, meant: meantId, name: selectedAccount?.name, token: apiToken, limited: !!allowed, accounts, proofs }) : {};
+      if (place.refuse !== undefined) {
+        const structuredContent = { action: { id: action.id }, status: "error", ok: false, error: place.refuse, nextStep: place.next };
+        return { isError: true, structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent) }] };
+      }
+      // Nobody can say in which account a change would land: that is for a person to decide, for each call.
+      const unknownPlace = place.unknown;
+      if (unknownPlace && risk.kinds.includes("write") && !risk.requiresConfirmation) risk = { ...risk, level: "high", requiresConfirmation: true };
+      const requiresConfirmation = requiresActionConfirmation(risk);
       const writes = requiresConfirmation || risk.kinds.includes("write");
       const did = risk.kinds.includes("external_send") ? "sent" : "done";
       const own = sends.isOwn(action, params);
@@ -652,7 +640,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         arrived, route: routeOf(action), params,
         account: JSON.stringify([selectedId ?? locationId ?? null, params.companyId ?? null, ...selectorsOf(action).map((s) => params[s.name] ?? null)]),
         reason: requiresConfirmation ? reachOf(action, values, risk, catalog.actions, own) : null,
-        strict: !requiresConfirmation || (needsOwnYes(action, values, risk, catalog.actions) && !own),
+        strict: !requiresConfirmation || ((!!unknownPlace || needsOwnYes(action, values, risk, catalog.actions)) && !own),
       };
       const signal = extra?.signal;
       const keyHeader = writes ? keyName : undefined;
@@ -690,17 +678,16 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       if (ticket) taken.push(ticket);
 
       // The selected account's token when multi-account is configured; otherwise the single connection token.
-      const apiToken = selectedAccount?.token ?? getToken();
       const opts = rateBudget ? { budget: rateBudget, key: selectedAccount?.id ?? "single" } : {};
       // What only GHL can say: how many people, which accounts (question.ts). A repeat of a lost send with its key goes on without
       // it for as long as the ticket of that first send holds. A yes to a later question is checked like any other.
       const repeat = !!before?.key && !!ticket && ticket.askedAt! <= before.at;
       // The account that the call speaks of, chosen by the server or named by the agent; what a read shows must belong to it.
       // An account that the agent only asked for, and that no field of the request carries, is not known to be the one of the token.
-      const here = named.id ?? selectedId ?? undefined, asked = here ? undefined : locationId ?? named.loose;
+      const here = named.id ?? (unknownPlace ? undefined : selectedId ?? place.known?.id), asked = here ? undefined : meantId, hereName = selectedAccount?.name ?? place.known?.name;
       const question = kept || repeat ? undefined : questionFor(action) ?? (byPerson ? objectQuestion(action, catalog.actions, here ?? asked) : undefined);
       const meant = here ?? asked, ours = (id: string) => (meant ? id === meant : !allowed || allowed.has(id));
-      const { agency } = named, where = whereItActs(here, selectedAccount?.name, agency, asked), told = here ?? agency;
+      const { agency } = named, where = whereItActs(here, hereName, agency, asked, unknownPlace), told = here ?? agency;
       let brief: Brief | Adds | null = null, remark: string | undefined;
       const lostAt = before?.lost ? `The same call went out at ${clock(before.at)} and its answer was lost, so it may be ${did} already.` : "";
       const readGhl: Read = async (id, p, timeoutMs) => {
@@ -712,8 +699,8 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         const no = unbuilt ?? question.refuse?.(values, now());
         const said = no ? { refuse: no } : !requiresConfirmation ? null : ticket && !byPerson ? await question.again?.(values, readGhl, now(), ticket.shown as Brief) ?? null : await question.ask(values, readGhl, now(), ours);
         if (said && "remark" in said) remark = said.remark;
-        else if (said && "noNeed" in said) { asks = false; call.reason = null; call.strict = true; if (!dry_run) ticket = sends.take(call, confirm); if (ticket) taken.push(ticket); }
-        else brief = said as Brief | Adds | null;
+        else if (said && "noNeed" in said) { if (!unknownPlace) { asks = false; call.reason = null; call.strict = true; if (!dry_run) ticket = sends.take(call, confirm); if (ticket) taken.push(ticket); } }
+        else brief = said;
         if (brief?.refuse !== undefined) {
           ticket?.giveBack();
           const structuredContent = buildExecuteStructured({ action: summarizeAction(action, risk), status: "error", ok: false, error: [brief.refuse, "Nothing was sent.", lostAt && `${lostAt} Look first: ${lookFor(action, params, catalog.actions)}.`].filter(Boolean).join(" ") });
@@ -731,7 +718,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           const byClass = risk.raised && risk.kinds.includes("billing") ? "money" : risk.raised ? "send" : classIn(action, values), kind = !byClass || byClass === "read" ? "send" : byClass;
           const back = bringsBack(action, catalog.actions), others = call.strict ? 0 : MOST_PER_YES - 1, differ = mayDiffer(action, own);
           const said = await person!.ask(formText({ action, values, id: told, where, what: risk.notes[0], brief, costs: kind === "money" || /\/conversations\/messages\/?$/.test(action.path),
-            head: formHead({ action, values, brief, name: selectedAccount?.name, id: here, told, agency, asked, what: risk.notes[0], kind, restores: !!back, more: others }),
+            head: formHead({ action, values, brief, name: hereName, id: here, told, agency, asked, unknown: !!unknownPlace, what: risk.notes[0], kind, restores: !!back, more: others }),
             after: [callBack(kind, back, action), others > 0 && `Your yes covers this call and up to ${others} more in this sub-account within 30 minutes. ${differ ? `Only ${differ.join(", ")} may differ in them.` : "The values about people, money and being live stay the same in them."}`,
               usedUp > 0 && `${usedUp} such calls went out under your last yes.`, ...earlier()] }), signal);
           if (said !== "yes") { settle?.(said); return said === "no" ? declined() : unanswered(); }
@@ -856,7 +843,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         let data = result.data;
         let filter: { term: string; matched: number; total: number } | null = null;
         let pagination: { offset: number; showing: number; total: number } | null = null;
-        const actionNote = [again, remark, actionTips[action.id]?.note].filter(Boolean).join(" ") || undefined;
+        const actionNote = [again, remark, unknownPlace && where.replace(/:$/, "."), actionTips[action.id]?.note].filter(Boolean).join(" ") || undefined;
 
         // Apply result_filter to narrow array responses
         if (result_filter && typeof data === "object" && data !== null) {

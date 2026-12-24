@@ -1003,23 +1003,18 @@ test("the accounts file is validated at load, not with a 401 an hour later", () 
 // is injected and GHL has nothing to reject: a mis-keyed token would succeed against
 // whichever sub-account it really belongs to, and the agent would believe otherwise.
 test("binding verification catches a mis-keyed token", async () => {
-  const reg = new AccountsRegistry({ accounts: [{ id: "loc_a", name: "A", token: "pit-aaa" }] });
-  assert.equal(reg.getBinding("loc_a"), "unverified");
-
-  const forbidden = (async () =>
-    ({ ok: false, status: 403 })) as unknown as typeof fetch;
-  assert.equal(await reg.verify("loc_a", "https://x", forbidden), "mismatched");
-
-  const reg2 = new AccountsRegistry({ accounts: [{ id: "loc_a", name: "A", token: "pit-aaa" }] });
-  const allowed = (async () => ({ ok: true, status: 200 })) as unknown as typeof fetch;
-  assert.equal(await reg2.verify("loc_a", "https://x", allowed), "verified");
-  assert.equal(reg2.getBinding("loc_a"), "verified", "result is cached, not re-fetched");
-});
-
-test("a network failure leaves the binding unverified rather than asserting it is fine", async () => {
-  const reg = new AccountsRegistry({ accounts: [{ id: "loc_a", name: "A", token: "pit-aaa" }] });
-  const boom = (async () => { throw new Error("offline"); }) as unknown as typeof fetch;
-  assert.equal(await reg.verify("loc_a", "https://x", boom), "unverified");
+  const answers = (status: number) => (async () => ({ ok: status === 200, status })) as unknown as typeof fetch;
+  const bound = async (fetchImpl: typeof fetch) => {
+    const reg = new AccountsRegistry({ accounts: [{ id: "loc_a", name: "A", token: "pit-aaa" }] });
+    assert.equal(reg.getBinding("loc_a"), "unverified");
+    reg.bind("loc_a", await probeLocation("pit-aaa", "loc_a", "https://x", fetchImpl));
+    return reg.getBinding("loc_a");
+  };
+  assert.equal(await bound(answers(403)), "mismatched");
+  assert.equal(await bound(answers(200)), "verified");
+  // A network failure, a full quota or a fault of GHL is no evidence about the token (until 1.0.6 a 429 marked the account).
+  assert.equal(await bound((async () => { throw new Error("offline"); }) as unknown as typeof fetch), "unverified");
+  for (const status of [401, 404, 429, 500, 503]) assert.equal(await bound(answers(status)), "unverified", String(status));
 });
 
 // PER-PROJECT SCOPE. A global accounts file removes the isolation that per-project token

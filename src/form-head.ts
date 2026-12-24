@@ -94,6 +94,8 @@ export interface HeadParts {
   name?: string; id?: string; agency?: unknown;
   /** What the first line names, so that no other line must; and an account that only the agent speaks of. */
   told?: string; asked?: string;
+  /** Nobody can say in which account it acts; `asked` is the one that is meant. */
+  unknown?: boolean;
   what: string; kind: Kind;
   /** Whether a command of this server brings a deleted object back. */
   restores: boolean;
@@ -104,7 +106,7 @@ export interface HeadParts {
 const ENDS = /^(delete|deleted|remove|removed|overwrite|erase|trashed)$/;
 const HTML = ["html", "rawHTML"], WORDS = ["message", "body", "summary", "content"];
 
-export function formHead({ action, values, brief, name, id, told: line1, asked, agency, what, kind, restores, more }: HeadParts): string[] {
+export function formHead({ action, values, brief, name, id, told: line1, asked, unknown: noPlace, agency, what, kind, restores, more }: HeadParts): string[] {
   const head = brief?.head ?? {}, page = new Map<string, boolean>();
   const onPage = (path: string[]) => { const key = path.join("."); let has = page.get(key); if (has === undefined) page.set(key, (has = fieldAt(action, path) !== undefined)); return has; };
   // Every value of the call but the account of line 1. An empty form asks for nothing.
@@ -116,7 +118,7 @@ export function formHead({ action, values, brief, name, id, told: line1, asked, 
   const rhythms = rhythmsOf(action, values), money = moneyOf(action, values, { each: /^\/invoices\/schedule/.test(action.path), stored: brief?.total?.replace(/^total /, ""), rhythms });
 
   // 1: where, and what happens
-  const where = id ? (name && name !== id ? `In ${quote(name, ACCOUNT)}` : `In account ${quote(id, 24)}`) : typeof agency === "string" ? (asked ? `In agency ${quote(agency, 8)} (asked: ${quote(asked, 8)})` : `In the agency ${quote(agency, 24)}`) : asked ? `In the account of the token (asked: ${quote(asked, 24)})` : "In the sub-account of the token";
+  const where = noPlace ? `In an UNKNOWN account (meant: ${quote(name ?? asked, 20)})` : id ? (name && name !== id ? `In ${quote(name, ACCOUNT)}` : `In account ${quote(id, 24)}`) : typeof agency === "string" ? (asked ? `In agency ${quote(agency, 8)} (asked: ${quote(asked, 8)})` : `In the agency ${quote(agency, 24)}`) : asked ? `In the account of the token (asked: ${quote(asked, 24)})` : "In the sub-account of the token";
   const room1 = Math.max(30, WIDTH - where.length - 2), said = head.what ?? (what === action.classed?.why || what === action.classed?.when?.why ? BRIEF[`${action.method} ${action.path.replace(/\{[^}]*\}/g, "{}").replace(/\/$/, "")}`] : undefined) ?? what;
   const lines = [`${where}: ${head.subject === undefined ? cut(said.replace(/\s+/g, " "), room1) : `${said} ${quote(head.subject, Math.max(8, room1 - said.length - 5))}.`}`];
   // What the own question of this command puts into its few words (campaign-question.ts, post-question.ts).

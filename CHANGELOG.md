@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.0.7 — Unreleased
+
+In short:
+
+- A command that names no sub-account ("change the contact X") now runs only where it was meant to. The server asks GHL
+  once whose token it holds.
+
+The details:
+
+- **Whose token is it?** 337 actions have no field for the sub-account, so GHL takes the one of the token. Until now the
+  server compared that only with an accounts file. Now also with one token, when the agent passes a `locationId` or the
+  limit holds one id: a token of another sub-account is refused before anything is sent, and the question names the
+  sub-account that GHL has confirmed.
+- **An agency token** reaches every sub-account, so that check says nothing about it. Under `GHL_ALLOWED_LOCATIONS` it is now
+  refused for each action that names no sub-account; the message says to give the sub-account its own token. Without a
+  limit such a change asks first, says that the sub-account is NOT KNOWN, and one yes covers one call. A read runs, and its
+  answer says the same.
+- Every answer of GHL that does not show clearly which kind of token it is counts as an agency token. The table stands in
+  `docs/multi-sub-account.md`. The cost: at most two reads for each sub-account while the server runs, and none for the
+  1,418 actions that name their sub-account.
+- The token needs the scope `locations.readonly` (View Locations). Without it such a call is refused when a `locationId`
+  is passed, and the message names the scope.
+- A full quota (429) or a fault of GHL no longer marks an account of the accounts file as wrong until the next start.
+
 ## 1.0.6 — Unreleased
 
 In short:

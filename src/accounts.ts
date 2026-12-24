@@ -50,14 +50,12 @@ export async function probeLocation(
 ): Promise<{ ok: true; name: string } | { ok: false; status: number; why: string }> {
   let res: Response;
   try {
-    res = await fetchImpl(`${baseUrl}/locations/${locationId}`, {
-      headers: { Authorization: `Bearer ${token}`, Version: "2021-07-28", Accept: "application/json" },
-    });
+    res = await fetchImpl(`${baseUrl}/locations/${locationId}`, asks(token));
   } catch (e) {
     // A network failure is not evidence about the token. Callers must not treat it as one.
     return { ok: false, status: 0, why: `could not reach GHL (${(e as Error).message})` };
   }
-  if (res.status === 401) return { ok: false, status: 401, why: "the token is not valid (401) — it may have been revoked" };
+  if (res.status === 401) return { ok: false, status: 401, why: "the token is not valid (401) — it may have been revoked, or it lacks the locations read scope" };
   if (res.status === 403) {
     return { ok: false, status: 403,
       why: "this token has no access to that location (403) — either the id and the token belong to different sub-accounts, or the token lacks the locations read scope" };
@@ -66,11 +64,58 @@ export async function probeLocation(
   // The 200 is the verdict; the name is a bonus. A body that cannot be read must not turn a
   // good binding into a failure, so fall back to the id rather than throwing.
   try {
-    const body = (await res.json()) as { location?: { name?: string }; name?: string };
+    const body = (await res.json()) as { location?: { id?: string; name?: string }; name?: string };
+    const other = body?.location?.id;
+    if (typeof other === "string" && other !== locationId) return { ok: false, status: res.status, why: "GHL answered with another location" };
     return { ok: true, name: body?.location?.name || body?.name || locationId };
   } catch {
     return { ok: true, name: locationId };
   }
+}
+
+/** What a token is for. "unclear": GHL's answer shows neither; `passing`: it may show it a moment later. */
+export type TokenKind = { kind: "one" | "agency" } | { kind: "unclear"; why: string; passing?: true };
+
+/**
+ * An agency token may read each account of the agency, so `probeLocation` lets it pass and proves nothing about a call that names no
+ * account. Only an agency token may search the accounts (GHL's page marks the search so, and it needs the scope that the read before
+ * has just shown). So a refusal means: the token of one sub-account. A list that holds ANOTHER account means: an agency token. That is
+ * why two rows are asked for. Everything else, a list with only this account too, is no proof.
+ */
+export async function probeKind(token: string, locationId: string, baseUrl: string, fetchImpl: typeof fetch = fetch): Promise<TokenKind> {
+  let res: Response;
+  try { res = await fetchImpl(`${baseUrl}/locations/search?limit=2`, asks(token)); } catch { return { kind: "unclear", why: "no answer", passing: true }; }
+  if (res.status === 401 || res.status === 403) return { kind: "one" };
+  if (res.status !== 200) return { kind: "unclear", why: `HTTP ${res.status}`, ...((res.status === 429 || res.status >= 500) && { passing: true as const }) };
+  try {
+    const rows = ((await res.json()) as { locations?: { id?: unknown; _id?: unknown }[] }).locations;
+    if (Array.isArray(rows) && rows.some((r) => [r?.id, r?._id].some((id) => typeof id === "string" && id !== locationId))) return { kind: "agency" };
+  } catch { /* no list */ }
+  return { kind: "unclear", why: "the list of accounts shows no other one" };
+}
+/** One read of the server itself; without an answer it ends, and the call that waits for it is refused. */
+const asks = (token: string): RequestInit => ({ headers: { Authorization: `Bearer ${token}`, Version: "2021-07-28", Accept: "application/json" }, signal: AbortSignal.timeout(15_000) });
+
+/**
+ * What GHL has said about the tokens of this server: at most two reads for each account while it runs, and none before a call needs
+ * them. After "not valid", a full quota, a fault or no answer the next call asks again; every other answer is kept.
+ */
+export class TokenProofs {
+  private readonly reached = new Map<string, ReturnType<typeof probeLocation>>();
+  private readonly kinds = new Map<string, Promise<TokenKind>>();
+  constructor(private readonly baseUrl: string) {}
+
+  private once<T>(known: Map<string, Promise<T>>, key: string, ask: () => Promise<T>, clear: (answer: T) => boolean): Promise<T> {
+    const have = known.get(key);
+    if (have) return have;
+    const answer = ask().then((a) => { if (!clear(a)) known.delete(key); return a; });
+    known.set(key, answer); // calls at the same time share it
+    return answer;
+  }
+  /** Whether the token reaches the account. */
+  reaches(token: string, locationId: string) { return this.once(this.reached, `${locationId} ${token}`, () => probeLocation(token, locationId, this.baseUrl), (a) => a.ok || a.status === 403); }
+  /** Whether it is for this account only. Ask `reaches` first. */
+  kindOf(token: string, locationId: string) { return this.once(this.kinds, `${locationId} ${token}`, () => probeKind(token, locationId, this.baseUrl), (a) => !("passing" in a)); }
 }
 
 /**
@@ -193,27 +238,15 @@ export class AccountsRegistry {
   }
 
   /**
-   * Assert the configured token really can reach the location it is filed under.
+   * What GHL said when the token of an account was tried on it, for list_locations.
    *
-   * Without this, a mis-keyed entry is silent for the ~407 actions that take no location
-   * parameter at all: nothing is injected, nothing is checked, and the call succeeds against
-   * whichever sub-account the token actually belongs to. The agent believes it wrote to
-   * client A; it wrote to client B. GET /locations/{id} answers 200 for a token's own
-   * location and 403 ("The token does not have access to this location") for any other.
+   * A mis-keyed entry is silent for the actions that take no location parameter at all: nothing is injected, nothing is
+   * checked, and the call succeeds against whichever sub-account the token actually belongs to. The agent believes it wrote
+   * to client A; it wrote to client B. So tools.ts tries the token before such a call. GET /locations/{id} answers 200 for
+   * a token's own location and 403 for any other. Nothing else is proof of a bad binding: an outage must not mark an account.
    */
-  async verify(locationId: string, baseUrl: string, fetchImpl: typeof fetch = fetch): Promise<BindingState> {
-    const cached = this.binding.get(locationId);
-    if (cached && cached !== "unverified") return cached;
-
-    const account = this.byId.get(locationId);
-    if (!account) return "mismatched";
-
-    const r = await probeLocation(account.token, locationId, baseUrl, fetchImpl);
-    // status 0 means the request never reached GHL. That is not proof of a bad binding, so
-    // stay unverified and retry later rather than locking an account out over a dropped
-    // connection — a cached "mismatched" would outlive the outage.
-    if (!r.ok && r.status === 0) return "unverified";
-    const state: BindingState = r.ok ? "verified" : "mismatched";
+  bind(locationId: string, answer: { ok: true } | { ok: false; status: number }): BindingState {
+    const state: BindingState = answer.ok ? "verified" : answer.status === 403 ? "mismatched" : "unverified";
     this.binding.set(locationId, state);
     return state;
   }
