@@ -55,11 +55,11 @@ export function alsoHolds(action: CatalogAction, values: Params, spoken: string[
 
 /** `where` is the account that the first line names. */
 export function holds(action: CatalogAction, values: Params, where?: string): string {
-  const known = pageNames(action), said = new Set<string>(), parts: string[] = []; let size = 0, more = 0, strange = 0;
-  for (const { at, value, named } of weighedIn(action, values)) {
+  const known = pageNames(action), said = new Set<string>(), parts: string[] = []; let size = 0, more = 0, strange = 0, free = 0;
+  for (const { at, value, named, open } of weighedIn(action, values)) {
     if (isTold(at, value, where)) continue;
     const text = `${at} ${show(at, value)}`;
-    if (!named) { strange++; continue; } // counted below, never repeated
+    if (!named) { if (open) free++; else strange++; continue; } // counted below, never repeated
     if (size + text.length > MOST) { more++; said.add(at); continue; }
     size += text.length; said.add(at); parts.push(text);
   }
@@ -68,7 +68,7 @@ export function holds(action: CatalogAction, values: Params, where?: string): st
   for (const name of [...path, ...TELLING.filter((n) => known.has(n))]) if (values[name] !== undefined && !isTold(name, values[name], where) && !said.has(name)) { said.add(name); parts.push(`${name} ${show(name, values[name])}`); }
   const person = obj(values.contactDetails);
   if (known.has("contactDetails")) for (const k of ["name", "email", "phoneNo"]) if (person[k] !== undefined) { said.add(`contactDetails.${k}`); parts.push(`contactDetails.${k} ${show(k, person[k])}`); }
-  return [parts.length ? `This call: ${parts.join(", ")}.` : "", strange ? `${num(strange)} ${strange === 1 ? "value" : "values"} about who, money or being live ${strange === 1 ? "stands" : "stand"} under a name that GHL's page does not know.` : "", rest(action, values, said, where)].filter(Boolean).join(" ");
+  return [parts.length ? `This call: ${parts.join(", ")}.` : "", strange ? `${num(strange)} ${strange === 1 ? "value" : "values"} about who, money or being live ${strange === 1 ? "stands" : "stand"} under a name that GHL's page does not know.` : "", free ? `${num(free)} ${free === 1 ? "value" : "values"} about who, money or being live ${free === 1 ? "stands" : "stand"} in a form that GHL's page leaves open.` : "", rest(action, values, said, where)].filter(Boolean).join(" ");
 }
 
 /** `account` is the sub-account that the answer names. It has none where the read itself asks for the object inside one account. */

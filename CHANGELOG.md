@@ -29,6 +29,9 @@ The details:
   text2pay invoice and of an estimate say that it is not tried there. In the form of `GHL_ASK_PERSON` line 3 says it when an
   update moves a date in this way: "Moves the issue date one day back, from 2026-12-24". The question in the chat does not,
   because it reads nothing from GHL there.
+- **The first lines of the form** (`GHL_ASK_PERSON`), smaller points:
+  - The fields of a form that GHL's page leaves open, such as the `attributes` of a workflow step, are no longer called "not on
+    GHL's page". They stand there as values.
 
 ## 1.0.6 — Unreleased
 

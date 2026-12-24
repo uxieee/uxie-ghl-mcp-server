@@ -38,28 +38,43 @@ export function pageNames(action: CatalogAction): Set<string> {
 }
 
 /** What the page says about one field, by its names from the top; undefined when it does not know it. */
-export function fieldAt(action: CatalogAction, path: string[]): Params | undefined {
+export const fieldAt = (action: CatalogAction, path: string[]): Params | undefined => fieldsAt(action, path)[0];
+/** With each alternative that the page gives for it: "a text, or an object". */
+function fieldsAt(action: CatalogAction, path: string[]): Params[] {
   const inner = (form: Params): Params[] => [form, ...[form.items, form.additionalProperties, ...[form.oneOf, form.anyOf, form.allOf].flatMap((x) => (Array.isArray(x) ? x : []))].flatMap((x) => (x && typeof x === "object" ? inner(obj(x)) : []))];
   let here: Params[] = [{ properties: { ...Object.fromEntries(action.parameters.map((p) => [p.name, p as unknown])), ...obj(obj(action.requestBody?.schema).properties) } }];
-  for (const name of path) { here = here.flatMap(inner).flatMap((form) => { const own = obj(form.properties)[name] ?? (form.additionalProperties && !form.properties ? form.additionalProperties : undefined); return own && typeof own === "object" ? [obj(own)] : []; }); if (!here.length) return undefined; }
-  return here[0];
+  for (const name of path) { here = here.flatMap(inner).flatMap((form) => { const own = obj(form.properties)[name] ?? (form.additionalProperties && !form.properties ? form.additionalProperties : undefined); return own && typeof own === "object" ? [obj(own)] : []; }); if (!here.length) return []; }
+  return here;
+}
+
+/**
+ * A place inside a form that the page names and does not describe, such as the `attributes` of a workflow step. Its fields are no
+ * unknown ones: the page leaves them to the caller.
+ */
+export function inOpenForm(action: CatalogAction, path: string[]): boolean {
+  if (fieldAt(action, path)) return false;
+  for (let n = path.length - 1; n > 0; n--) {
+    const fields = fieldsAt(action, path.slice(0, n)).map((f) => (f.type === "array" ? obj(f.items) : f));
+    if (fields.length) return fields.some((f) => (f.type === undefined || f.type === "object") && !Object.keys(obj(f.properties)).length && ![f.oneOf, f.anyOf, f.allOf].some(Array.isArray));
+  }
+  return false;
 }
 
 /** A number that the page calls a percentage, and not "amount or percentage". */
 export const isShare = (action: CatalogAction, path: string[]) => { const says = fieldAt(action, path)?.description; return typeof says === "string" && /percent/i.test(says) && !/amount or percent|percent\w* or (an? )?(fixed )?amount/i.test(says); };
 
-export interface Weighed { at: string; value: unknown; /** People (0), money (1), live (2), or named by `per` (3). */ kind: number; /** GHL's page names it. */ named: boolean }
+export interface Weighed { at: string; value: unknown; /** People (0), money (1), live (2), or named by `per` (3). */ kind: number; /** GHL's page names it. */ named: boolean; /** It stands in a form that the page leaves open. */ open?: true }
 /** The values of the call that weigh, people first, with their place: `items[0].amount`. A form under such a name counts as one value. */
 export function weighedIn(action: CatalogAction, values: Params): Weighed[] {
   const known = pageNames(action), per = new Set(action.classed?.per), found: Weighed[] = [];
-  const walk = (v: unknown, at: string, named: boolean, deep: number) => {
+  const walk = (v: unknown, at: string, named: boolean, deep: number, names: string[]) => {
     if (!v || typeof v !== "object" || deep > 12) return;
     for (const [name, inner] of Object.entries(v)) {
-      const row = Array.isArray(v), place = row ? `${at}[${name}]` : at ? `${at}.${name}` : name, ok = named && (row || known.has(name));
-      if (!row && (weighs(name) || (deep === 0 && per.has(name)))) found.push({ at: place, value: inner, kind: weighs(name) ? kindOf(name) : 3, named: ok });
-      else if (row || !CONTENT.has(name)) walk(inner, place, ok, deep + 1);
+      const row = Array.isArray(v), path = row ? names : [...names, name], place = row ? `${at}[${name}]` : at ? `${at}.${name}` : name, ok = named && (row || known.has(name));
+      if (!row && (weighs(name) || (deep === 0 && per.has(name)))) found.push({ at: place, value: inner, kind: weighs(name) ? kindOf(name) : 3, named: ok, ...(!ok && inOpenForm(action, path) && { open: true as const }) });
+      else if (row || !CONTENT.has(name)) walk(inner, place, ok, deep + 1, path);
     }
   };
-  walk(values, "", true, 0);
+  walk(values, "", true, 0, []);
   return found.sort((a, b) => a.kind - b.kind);
 }

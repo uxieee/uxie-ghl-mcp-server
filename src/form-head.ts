@@ -11,7 +11,7 @@ import type { CatalogAction } from "./types.js";
 import { day, hour, looksLikeKey, num, obj, quote, readable, type Adds, type Brief, type Name, type Params } from "./question.js";
 import { moneyOf } from "./form-money.js";
 import { rhythmsOf } from "./form-rhythm.js";
-import { fieldAt, isShare, kindOf, wordsOf } from "./weighs.js";
+import { fieldAt, inOpenForm, isShare, kindOf, wordsOf } from "./weighs.js";
 import { gone, isWhom, leaves, plainName, type Leaf } from "./form-text.js";
 
 export const WIDTH = 76, LAST = 134;
@@ -204,7 +204,7 @@ export function formHead({ action, values, brief, name, id, told: line1, asked, 
   // What is under a name of cost and is no number: a way to pay, a switch for tax. The amounts take the room first.
   for (const g of together(rest3().filter((l) => kindAt(l) === 1 && !isId(last(l))))) facts.push({ late: true, at: g.at, short: labelOf(action, g.path), long: () => `${labelOf(action, g.path)} ${list(g, 24)}` });
   // What the page does not know: HighLevel may pass over it, and a caller may count on that you do not see it.
-  const unknown = rest3().filter((l) => kindAt(l) === 3 && !onPage(l.path) && l.value !== null && l.value !== "");
+  const unknown = rest3().filter((l) => kindAt(l) === 3 && !onPage(l.path) && !inOpenForm(action, l.path) && l.value !== null && l.value !== "");
   if (unknown.length) facts.push({ at: unknown.map((l) => l.at), short: `${unknown.length} unknown ${unknown.length === 1 ? "field" : "fields"} below`, long: () => `Not on GHL's page: ${together(unknown).map((g) => labelOf(action, g.path)).join(", ")}` });
 
   // and the words, of the channel that is used
