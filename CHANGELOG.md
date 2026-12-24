@@ -23,6 +23,12 @@ The details:
 - The token needs the scope `locations.readonly` (View Locations). Without it such a call is refused when a `locationId`
   is passed, and the message names the scope.
 - A full quota (429) or a fault of GHL no longer marks an account of the accounts file as wrong until the next start.
+- **The days of an invoice.** GHL takes plain days, and stores the issue date as the first and the due date as the last moment
+  of the day in the time zone of the sub-account. In Manila the 24th reads 2026-12-23T16:00:00.000Z, so who sends back the
+  first ten characters moves the date by a day. The descriptions of create and update invoice say so (tried live). Those of a
+  text2pay invoice and of an estimate say that it is not tried there. In the form of `GHL_ASK_PERSON` line 3 says it when an
+  update moves a date in this way: "Moves the issue date one day back, from 2026-12-24". The question in the chat does not,
+  because it reads nothing from GHL there.
 
 ## 1.0.6 — Unreleased
 

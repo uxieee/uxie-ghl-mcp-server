@@ -5,6 +5,7 @@
  * covers, the server reads the name behind the id from GHL once.
  */
 import type { CatalogAction } from "./types.js";
+import { movedDays } from "./invoice-days.js";
 import { readOf } from "./look.js";
 import { num, obj, ok, quote, readable, withoutSecrets, type Adds, type Brief, type Name, type Ours, type Params, type Question, type Read } from "./question.js";
 import { pageNames, weighedIn } from "./weighs.js";
@@ -130,5 +131,6 @@ export const objectQuestion = (action: CatalogAction, all: CatalogAction[], here
   if (typeof account === "string" && !ours(account)) return { refuse: "The object of this call belongs to another sub-account than the one of this call." };
   if (typeof account !== "string" && !member && !ours("") && !look.read.parameters.some((p) => ["locationId", "altId"].includes(p.name))) return { adds: "GHL does not say to which sub-account it belongs, so its name is not shown here." };
   const names = [text(one.name) ?? text(one.title) ?? text(fullName(one)), text(one.subject, "subject "), text(one.email), text(one.phone)].filter((x): x is string => !!x);
-  return { adds: names.length ? `GHL knows it as ${names.join(", ")}.` : "GHL gives no name for it.", known: person(one).filter((x): x is Name => !!x), named: action.parameters.filter((p) => p.in === "path").map((p) => p.name).slice(-1) };
+  const moved = movedDays(action, params, one);
+  return { adds: [names.length ? `GHL knows it as ${names.join(", ")}.` : "GHL gives no name for it.", ...moved.map((m) => m.adds)].join(" "), ...(moved.length && { head: { facts: moved } }), known: person(one).filter((x): x is Name => !!x), named: action.parameters.filter((p) => p.in === "path").map((p) => p.name).slice(-1) };
 } });

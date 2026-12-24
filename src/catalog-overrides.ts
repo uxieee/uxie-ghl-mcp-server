@@ -1,3 +1,4 @@
+import { sayDays } from "./invoice-days.js";
 import type { Catalog, CatalogAction, RequestBodyInfo } from "./types.js";
 
 function mergeRequestBodySchema(
@@ -362,7 +363,7 @@ function appendMissingActions(actions: CatalogAction[]): CatalogAction[] {
 }
 
 export function applyCatalogOverrides(catalog: Catalog): Catalog {
-  const actions = appendMissingActions(catalog.actions.map(overrideAction));
+  const actions = appendMissingActions(catalog.actions.map((a) => sayDays(overrideAction(a))));
   return {
     ...catalog,
     totalActions: actions.length,
