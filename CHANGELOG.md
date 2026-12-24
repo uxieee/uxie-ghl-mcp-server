@@ -54,6 +54,11 @@ The details:
     it. Now only a text that the sentence prints whole is left out, as often as the call has it. Numbers, times and ids that a
     sentence says in other words stand there once more.
 
+Not proven:
+
+- An agency token was not tried live. The live look used the token of the test account: that token read its own account, and the list of all accounts was refused.
+- A nested account inside a call was checked by tests, not by a live write of an estimate or a queued post.
+
 ## 1.0.6 — 2026-12-24
 
 In short:
