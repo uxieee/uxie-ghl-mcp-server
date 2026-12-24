@@ -33,6 +33,8 @@ The details:
   - The fields of a form that GHL's page leaves open, such as the `attributes` of a workflow step, are no longer called "not on
     GHL's page". They stand there as values.
   - The largest row of a bill comes first, also in a sum: "3 x 7,000 + 2 x 9 + 1 x 5 = 21,023 USD".
+  - What has no room is counted in persons, not in lists: "14 more people and 1 more below". Until now a list of 40 people counted
+    as one.
 - **What you saw is what goes out.** One yes covers one call, exactly as the question showed it, for every command that asks. The only
   exceptions are the written ones of 1.0.6 (one tag for 50 contacts). Until now an ordinary write that asks, such as a menu link or an
   email template, was bound only to its values about people, money and being live: its address could change after the yes. On 462

@@ -76,7 +76,7 @@ function named(text: string, f: Field): boolean {
   return (/rrule|recurr|frequency|interval/i.test(at) && /every |once|repeats/i.test(text)) || (/live_?mode|isLivePaymentMode/i.test(name) && /real money|a test/i.test(text)) || (/type$/i.test(name) && (/% |%[,.]| (up|down|set to) \d/.test(text) || (/^(fixed|amount)$/.test(v) && /Money: /.test(text)))) || (/template/i.test(name) && /Template /.test(text)) || (/attach|file|media|image|video/i.test(at) && /\d files?\b/.test(text))
     || (/time|date|at$/i.test(name) && /UTC|It starts|\d{4}-\d\d/.test(text)) || (/additional/i.test(at) && /other mails|additional/.test(text)) || (/^productIds$|validOnProductIds/.test(name) && /Only for \d/.test(text)) || (/phone/i.test(name) && /their phone|text message/.test(text)) || (/mail/i.test(name) && /their mail|the mail|\bin (Cc|Bcc|forward)|Cc "|Bcc "|forward "/.test(text));
 }
-const counts = (text: string) => [...text.matchAll(/([\d,]+) (?:more )?(?:amounts? |unknown fields? )?below/g)].reduce((n, m) => n + Number(m[1].replace(/,/g, "")), 0);
+const counts = (text: string) => [...text.matchAll(/([\d,]+) more (?:people|person) and|([\d,]+) (?:more )?(?:amounts? |unknown fields? |people |person )?below/g)].reduce((n, m) => n + Number((m[1] ?? m[2]).replace(/,/g, "")), 0);
 const WRITES = [...byId.values()].filter((a) => a.method !== "GET" && filled(a).fields.length > 0);
 test("every write of the catalogue with every documented field: each value is named or counted", (t) => {
   let n = 0; const bad: string[] = [];

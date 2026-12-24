@@ -22,3 +22,11 @@ test("the largest row of a bill comes first, so that it is not the one without r
   assert.match(third(PAY, bill(items, late)), /^Money: sum NOT CERTAIN: items 3 x 7,000 USD, 1 x 20,000 USD, 1 x 9 USD, /); assert.match(third(PAY, bill([row(5, 1), row(7000, 3), row(9, 2)])), /^Money: 3 x 7,000 \+ 2 x 9 \+ 1 x 5 = 21,023 USD\./); assert.match(third(PAY, bill([row(5, 1), row("7000", 3), row(9000, 1)])), /items 3 x "7000" USD, 1 x 9,000 USD, 1 x 5 USD/, "what is no plain number may be the largest");
   assert.match(third(PAY, bill([row(10, 1), row(5, 2)], late)), /items 1 x 10 USD, 2 x 5 USD/, "the same size: as in the call");
 });
+
+const many = (n: number, at = "p") => Array.from({ length: n }, (_, i) => `${at}${i + 1}@x.test`);
+test("what has no room is counted in persons, not in lists", () => {
+  const mail = { type: "Email", contactId: "ct1", html: "x", emailTo: "a@x.test", emailCc: many(18, "c"), emailBcc: many(40, "b"), others: many(6, "o"), more1: many(7, "m"), extra: many(5, "e") };
+  const to = lines(MESSAGE, mail)[1]; assert.match(to, /^To: 40 in Bcc; 18 in Cc; 7 in "more1"; /); const shown = [...to.matchAll(/(\d+) (?:people )?in /g)].reduce((n, m) => n + Number(m[1]), 0), below = Number(/(\d+) more people/.exec(to)?.[1]); assert.equal(shown + below, 1 + 18 + 40 + 6 + 7 + 5, to); assert.match(to, /more people and 1 more below$/, "the contact by its id is one more"); assert.ok(to.length <= 76, to);
+  const { contactId: _, ...nobody } = mail; assert.match(lines(MESSAGE, nobody)[1], /; \d+ more people below$/); const note = third(MESSAGE, { type: "SMS", contactId: "ct1", message: "x", mentions: ["u1", "u2", "u3", "u4"], threadId: "t1" }); assert.match(note, /5 more below\. "x"/, "four users and a thread");
+  assert.match(third(MESSAGE, { type: "SMS", contactId: "ct1", mentions: Array.from({ length: 12 }, (_, i) => `user${i}`) }), /12 mentions|mentions \(12\)/);
+});

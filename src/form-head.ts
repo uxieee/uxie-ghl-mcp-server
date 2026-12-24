@@ -23,16 +23,16 @@ export type Kind = "send" | "money" | "delete" | "access" | "write";
 /** Our own sentence, cut after a word. */
 const cut = (s: string, most: number) => (s.length <= most ? s : `${s.slice(0, Math.max(1, s.lastIndexOf(" ", most - 1))).replace(/[,;:]$/, "")}…`);
 /** A piece of a line, and the places of the call that it covers. `long` is used where there is room. */
-interface Bit { short: string; long?(room: number): string; at: string[]; /** It takes only the room that the others leave. */ late?: true }
+interface Bit { short: string; long?(room: number): string; at: string[]; /** So many people get it, or so many other values. */ people?: number; values?: number; /** It takes only the room that the others leave. */ late?: true }
 /** The pieces in order, as many as have room in their short form (one at least); then, from the left, their long forms. */
-function fill(all: Bit[], join: string, room: number): { text: string; left: string[] } {
+function fill(all: Bit[], join: string, room: number): { text: string; left: string[]; bits: Bit[] } {
   const bits = all.filter((p) => !p.late), late = all.filter((p) => p.late);
-  if (late.length && bits.length) { const a = fill(bits, join, room), free = room - a.text.length - join.length, b = free > 0 && late[0].short.length <= free ? fill(late, join, free) : { text: "", left: late.flatMap((p) => p.at) }; return { text: [a.text, b.text].filter(Boolean).join(join), left: [...a.left, ...b.left] }; }
+  if (late.length && bits.length) { const a = fill(bits, join, room), free = room - a.text.length - join.length, b = free > 0 && late[0].short.length <= free ? fill(late, join, free) : { text: "", left: late.flatMap((p) => p.at), bits: late }; return { text: [a.text, b.text].filter(Boolean).join(join), left: [...a.left, ...b.left], bits: [...a.bits, ...b.bits] }; }
   if (late.length) return fill(late.map(({ late: _, ...p }) => p), join, room);
   const size = (list: string[]) => list.join(join).length; let use = bits.length; while (use > 1 && size(bits.slice(0, use).map((p) => p.short)) > room) use--;
   const said = bits.slice(0, use).map((p) => p.short);
   bits.slice(0, use).forEach((p, i) => { const own = said[i].length + room - size(said), long = p.long?.(own); if (long && long.length <= own) said[i] = long; });
-  return { text: said.join(join), left: bits.slice(use).flatMap((p) => p.at) };
+  return { text: said.join(join), left: bits.slice(use).flatMap((p) => p.at), bits: bits.slice(use) };
 }
 /** A label short enough for a line: the last names of the place, no word twice. */
 function labelOf(action: CatalogAction, path: string[]): string {
@@ -40,6 +40,13 @@ function labelOf(action: CatalogAction, path: string[]): string {
   for (let from = 0; from < path.length - 1; from++) { const s = say(path.slice(from)); if (s.length <= 34) return s; } return say(path.slice(-1));
 }
 const below = (n: number) => `${num(n)} more below`;
+/** Persons, not lists: a list of 40 addresses without room is "40 more people below". */
+function peopleBelow(left: Bit[]): string {
+  const people = left.reduce((n, p) => n + (p.people ?? 0), 0), others = left.reduce((n, p) => n + (p.people ? 0 : p.values ?? 1), 0), who = `${num(people)} more ${people === 1 ? "person" : "people"}`;
+  return people ? (others ? `${who} and ${below(others)}` : `${who} below`) : below(others);
+}
+/** Ids of persons, by the name of the list. */
+const PERSONS = /^(users?|contacts?|members?|mentions?|followers?|students?|attendees?|guests?|participants?|customers?|owners?|recipients?|collaborators?|people|persons?)$/, ofPersons = (name: string) => wordsOf(name).some((w) => PERSONS.test(w));
 
 /** The words that a person reads in a page or a mail; nobody can read its tags in a form. */
 export function wordsOfHtml(html: string): string {
@@ -141,13 +148,13 @@ export function formHead({ action, values, brief, name, id, told: line1, asked, 
     if (typeof agency === "string" && id && g.name === "companyId" && g.values.every((v) => v === agency)) continue;
     // Whatever stands where a message goes to is somebody who gets it, also when it does not look like an address.
     const gets = !SENDER.test(g.name) && (SHORT[key] || SHORT[g.name] || /^(to|emailTo|toNumber)$/.test(g.name) || g.at.some((at) => reaches(all.find((l) => l.at === at)!)));
-    if (n > 0 && gets) first.push({ n, at: g.at, short: `${num(n)} in ${label}`, long: (room) => {
+    if (n > 0 && gets) first.push({ n, people: n, at: g.at, short: `${num(n)} in ${label}`, long: (room) => {
       if (n === 1) return `${label} ${list(g, 40)}`;
       let s = `${num(n)} people in ${label}`; const count = s;
       for (let i = 0; i < n; i++) { const next = `${i ? ", " : ": "}${readable(g.path, g.values[i], () => plain(g.values[i], 40))}`; if ((s + next + (i < n - 1 ? ", …" : "")).length > room) return s === count ? count : `${s}, …`; s += next; }
       return s;
     } });
-    else if (n !== 1) others.push({ at: g.at, short: n ? `${num(n)} ${label}` : `${label} (empty)` });
+    else if (n !== 1) others.push({ at: g.at, values: Math.max(1, n), short: n ? `${num(n)} ${label}` : `${label} (empty)` });
     else others.push(isId(g.name) ? { at: g.at, short: `${label} ${list(g, 24)}` } : { at: g.at, short: label, long: () => `${label} ${list(g, 40)}` });
   }
   // How many people get it comes first: no name and no setting can push that out of the line. The name takes what is left, and stays.
@@ -160,15 +167,15 @@ export function formHead({ action, values, brief, name, id, told: line1, asked, 
     return s + also;
   } });
   else if (known.length) who.push({ at: [], short: known[0] + also, long: (room) => { for (let n = known.length; n > 1; n--) { const s = known.slice(0, n).join(", ") + also; if (s.length <= room) return s; } return known[0] + also; } });
-  else if (also && others.length) others[0] = ((p: Bit): Bit => ({ at: p.at, short: p.short + also, long: (room) => (p.long ? p.long(room - also.length) : p.short) + also }))(others[0]);
+  else if (also && others.length) others[0] = ((p: Bit): Bit => ({ ...p, short: p.short + also, long: (room) => (p.long ? p.long(room - also.length) : p.short) + also }))(others[0]);
   else if (also) who.push({ at: [], short: `this one${also}` });
   // The token belongs to the account in the first line; a command for its whole agency says so here.
   if (id && typeof agency === "string") { who.push({ at: [], short: `agency ${quote(agency, 24)}` }); for (const l of open()) if (last(l) === "companyId" && l.value === agency) ledger.add(l.at); }
   who.push(...others);
   if (who.length) {
     // The number of what has no room needs room itself.
-    let row = fill(who, "; ", WIDTH - start.length); if (row.left.length) row = fill(who, "; ", WIDTH - start.length - below(row.left.length).length - 2);
-    lines.push(`${start}${row.text}${row.left.length ? `; ${below(row.left.length)}` : ""}`); cover(who.flatMap((p) => p.at));
+    let row = fill(who, "; ", WIDTH - start.length); for (let i = 0; i < 3 && row.bits.length; i++) row = fill(who, "; ", WIDTH - start.length - peopleBelow(row.bits).length - 2);
+    lines.push(`${start}${row.text}${row.bits.length ? `; ${peopleBelow(row.bits)}` : ""}`); cover(who.flatMap((p) => p.at));
   }
 
   // 3: money, how often, when, by what, live or a test
@@ -218,9 +225,9 @@ export function formHead({ action, values, brief, name, id, told: line1, asked, 
   if (money) f.left.push(...money.quiet(f.text));
   const third = [f.text && `${f.text}.`, back].filter(Boolean).join(" ");
   cover(facts.flatMap((x) => x.at)); cover(wordsAt);
-  const others3 = together(open()).sort((a, b) => Number(isId(a.name)) - Number(isId(b.name)));
+  const others3 = together(open()).sort((a, b) => Number(isId(a.name)) - Number(isId(b.name))), countOf = (g: Group) => (ofPersons(g.name) ? Math.max(g.at.length, g.values.length) : g.at.length);
   if (hasWords) {
-    const count = f.left.length + others3.reduce((n, g) => n + g.at.length, 0), so = [third, count ? `${below(count)}.` : ""].filter(Boolean).join(" ");
+    const count = f.left.length + others3.reduce((n, g) => n + countOf(g), 0), so = [third, count ? `${below(count)}.` : ""].filter(Boolean).join(" ");
     let words = head.text ?? "";
     if (head.text === undefined) {
       const web = bodyText !== undefined && isHtml(bodyText), read = web ? wordsOfHtml(bodyText) : bodyText ?? "", size = bodyText === undefined ? "" : ` (${web ? "from HTML, " : ""}${num(bodyText.length)} characters${looksLikeKey(bodyText) ? ", looks like a key" : ""})`;
@@ -230,8 +237,8 @@ export function formHead({ action, values, brief, name, id, told: line1, asked, 
     lines.push([so, words].filter(Boolean).join(" "));
   } else {
     // No words: the other values by name. How many have no room stands before them.
-    const bits: Bit[] = others3.map((g) => ({ at: g.at, short: labelOf(action, g.path), long: () => `${labelOf(action, g.path)} ${g.values.length > 3 ? `(${g.values.length})` : list(g, 30)}${g.values.length === 1 && typeof g.values[0] === "number" && isShare(action, g.path) ? "%" : ""}` }));
-    const row = bits.length ? fill(bits, "; ", Math.max(30, LAST - third.length - 18)) : { text: "", left: [] as string[] }, count = f.left.length + row.left.length;
+    const bits: Bit[] = others3.map((g) => ({ at: g.at, values: countOf(g), short: ofPersons(g.name) && g.values.length > 1 ? `${num(g.values.length)} ${labelOf(action, g.path)}` : labelOf(action, g.path), long: () => `${labelOf(action, g.path)} ${g.values.length > 3 ? `(${g.values.length})` : list(g, 30)}${g.values.length === 1 && typeof g.values[0] === "number" && isShare(action, g.path) ? "%" : ""}` }));
+    const row = bits.length ? fill(bits, "; ", Math.max(30, LAST - third.length - 18)) : { text: "", left: [] as string[], bits: [] as Bit[] }, count = f.left.length + row.bits.reduce((n, p) => n + (p.values ?? 1), 0);
     lines.push([third, count ? `${below(count)}${row.text ? ":" : "."}` : "", row.text].filter(Boolean).join(" "));
   }
   return lines.filter(Boolean);
