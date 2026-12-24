@@ -340,6 +340,22 @@ test("an estimate row without an account counts, one that names another does not
   }
 });
 
+test("without a limit too, an account that the page documents inside a form must be the one of the call", async () => {
+  const ESTIMATE = "invoices-v3__create-new-estimate", send = (altId: unknown) => ({ altId, altType: "location", action: "email", liveMode: true, userId: "u1" });
+  for (const id of [ESTIMATE, "invoices__create-new-estimate", "invoices-v3__update-estimate"]) for (const altId of [X, B, [A], 5, { id: A }]) {
+    const r = await call("no limit", id, { ...(/update/.test(id) && { estimateId: "e1" }), name: "n", altId: A, altType: "location", sendEstimateDetails: send(altId) });
+    assert.deepEqual([r.refused, r.sent.length], [true, 0], `${id} ${JSON.stringify(altId)}`);
+    assert.match(r.error, /^Conflicting locations: .*"sendEstimateDetails\.altId" .*Nothing was sent\./);
+  }
+  for (const more of [{ sendEstimateDetails: send(A) }, { sendEstimateDetails: send("") }, { sendEstimateDetails: { action: "email" } }, {}, { meta: { altId: X } }, { items: [{ name: "a", altId: X }] }]) {
+    const r = await call("no limit", ESTIMATE, { name: "n", altId: A, altType: "location", ...more });
+    assert.equal(r.refused, false, `${JSON.stringify(more)}: ${r.error}`);
+  }
+  const queue = (locationId: string) => call("no limit", "social-planner-v3__createQueueItem", { queueId: "q1", locationId: A, sessionId: "s1", modifiedPostPayload: { locationId, summary: "Hi", accountIds: ["acc1"] } });
+  assert.match((await queue(X)).error, /^Conflicting locations: .*"modifiedPostPayload\.locationId"/);
+  assert.doesNotMatch((await queue(A)).error, /Conflicting/);
+});
+
 test("no write in the catalogue allows an altType but location, so no form can speak of an agency because of it", () => {
   const writes = catalog.actions.filter((a) => a.method !== "GET").map((a) => [a.id, a.parameters.find((p) => p.name === "altType")?.enum ?? (a.requestBody?.schema?.properties as Record<string, { enum?: unknown }> | undefined)?.altType]).filter(([, v]) => v);
   assert.ok(writes.length > 90, String(writes.length)); for (const [id, v] of writes) assert.deepEqual(Array.isArray(v) ? v : (v as { enum?: unknown }).enum, ["location"], String(id));

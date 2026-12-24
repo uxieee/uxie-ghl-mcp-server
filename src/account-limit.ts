@@ -22,6 +22,7 @@
 import { needsOwnerCheck } from "./owner-check.js";
 import { quote } from "./question.js";
 import type { CatalogAction } from "./types.js";
+import { fieldAt } from "./weighs.js";
 
 export interface SentParts { path: string; query: Record<string, unknown>; headers?: Record<string, unknown>; body: Record<string, unknown> }
 export interface LimitInput {
@@ -119,8 +120,29 @@ export function accountInRequest(action: CatalogAction, values: Record<string, u
     if (found.length && found[0].id !== v) return { conflict: `${asWritten(found[0].field)} names ${asWritten(found[0].id)}, and ${asWritten(key)} names ${asWritten(v)}` };
     found.push({ id: v, field: key, own: own.has(key) });
   }
-  const id = found.find((f) => f.own)?.id;
+  const id = found.find((f) => f.own)?.id, inner = id === undefined ? undefined : innerAccounts(action, values).find((f) => f.value !== id);
+  if (inner) return { conflict: `${asWritten(found[0].field)} names ${asWritten(id!)}, and ${asWritten(inner.at)} names ${typeof inner.value === "string" ? asWritten(inner.value) : "something that is no plain text"}` };
   return { ...(id ? { id } : found.length ? { loose: found[0].id } : {}), ...(found.length && { field: found[0].field }), ...(typeof agency === "string" && !isAbsent(agency) && { agency }) };
+}
+
+/**
+ * The account that a page documents inside a form of the body too: `sendEstimateDetails.altId`, `modifiedPostPayload.locationId`. A
+ * filter only looks for something, so it names no account to act in.
+ */
+function innerAccounts(action: CatalogAction, values: Record<string, unknown>): { at: string; value: unknown }[] {
+  const found: { at: string; value: unknown }[] = [];
+  const walk = (v: unknown, path: string[]) => {
+    if (!v || typeof v !== "object" || path.length > 12) return;
+    if (Array.isArray(v)) return void v.forEach((x) => walk(x, path));
+    for (const [key, x] of Object.entries(v)) {
+      const at = [...path, key];
+      if (path.length && ["altId", "locationId", "subAccountId"].includes(key)) {
+        if (!isAbsent(x) && fieldAt(action, at)) found.push({ at: at.join("."), value: x });
+      } else if (!/filter/i.test(key)) walk(x, at);
+    }
+  };
+  walk(values, []);
+  return found;
 }
 
 /** The ids of a selector exactly as they will be sent, or null when it is not plain text or a plain list. */
