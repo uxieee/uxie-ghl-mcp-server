@@ -10,7 +10,7 @@ const every = (unit: string, n: number) => (n === 1 ? `every ${unit}` : `every $
 
 const DAYS: Record<string, string> = { MO: "Mon", TU: "Tue", WE: "Wed", TH: "Thu", FR: "Fri", SA: "Sat", SU: "Sun" };
 const bare = (word: string) => (/^[A-Z0-9,+-]{1,30}$/.test(word) ? word : quote(word, 30));
-const nth = (n: number) => (n === -1 ? "last" : n < 0 ? `${nth(-n)} last` : `${n}${["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] ?? "th"}`);
+const nth = (n: number): string => (n === -1 ? "last" : n < 0 ? `${nth(-n)} last` : `${n}${["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] ?? "th"}`);
 /** The days on which it comes inside one week or month, or null when this rule is another one or not plain. */
 function daysOf(unit: string, n: number, name: string, list: string[]): string | null {
   const named = list.map((x) => { const m = /^([+-]?\d{1,2})?(MO|TU|WE|TH|FR|SA|SU)$/.exec(x); return m && { at: m[1] ? Number(m[1]) : 0, day: DAYS[m[2]] }; }), plain = named.every((d) => d && !d.at);
