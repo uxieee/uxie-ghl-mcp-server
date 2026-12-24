@@ -97,6 +97,8 @@ export interface NamedAccount {
   field?: string;
   /** The agency, in a field that the page documents. */
   agency?: string;
+  /** The account stands only inside a form, not in the selector of the call. The token must still be checked against it. */
+  inner?: boolean;
   /** Why the call is refused. */
   conflict?: string; odd?: string;
 }
@@ -120,8 +122,17 @@ export function accountInRequest(action: CatalogAction, values: Record<string, u
     if (found.length && found[0].id !== v) return { conflict: `${asWritten(found[0].field)} names ${asWritten(found[0].id)}, and ${asWritten(key)} names ${asWritten(v)}` };
     found.push({ id: v, field: key, own: own.has(key) });
   }
-  const id = found.find((f) => f.own)?.id, inner = id === undefined ? undefined : innerAccounts(action, values).find((f) => f.value !== id);
-  if (inner) return { conflict: `${asWritten(found[0].field)} names ${asWritten(id!)}, and ${asWritten(inner.at)} names ${typeof inner.value === "string" ? asWritten(inner.value) : "something that is no plain text"}` };
+  const id = found.find((f) => f.own)?.id, inners = innerAccounts(action, values), top = id ?? found[0]?.id;
+  if (top !== undefined) {
+    const inner = inners.find((f) => f.value !== top);
+    if (inner) return { conflict: `${asWritten(found[0].field)} names ${asWritten(top)}, and ${asWritten(inner.at)} names ${typeof inner.value === "string" ? asWritten(inner.value) : "something that is no plain text"}` };
+  } else if (inners.length) {
+    // The call itself names no account. The nested field still names one, so the token must be checked against it.
+    for (const inner of inners) if (typeof inner.value !== "string") return { conflict: `${asWritten(inner.at)} is no plain text` };
+    const first = inners[0]!, other = inners.find((f) => f.value !== first.value);
+    if (other) return { conflict: `${asWritten(first.at)} names ${asWritten(String(first.value))}, and ${asWritten(other.at)} names ${asWritten(String(other.value))}` };
+    return { id: first.value as string, field: first.at, inner: true, ...(typeof agency === "string" && !isAbsent(agency) && { agency }) };
+  }
   return { ...(id ? { id } : found.length ? { loose: found[0].id } : {}), ...(found.length && { field: found[0].field }), ...(typeof agency === "string" && !isAbsent(agency) && { agency }) };
 }
 

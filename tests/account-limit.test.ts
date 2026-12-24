@@ -356,6 +356,42 @@ test("without a limit too, an account that the page documents inside a form must
   assert.doesNotMatch((await queue(A)).error, /Conflicting/);
 });
 
+test("with one token and no locationId, a nested account is still the account of the call", async () => {
+  const ESTIMATE = "invoices-v3__create-new-estimate", send = (altId: unknown) => ({ altId, altType: "location", action: "email", liveMode: true, userId: "u1" });
+  const tools = new Map<string, any>(); const sent: Sent[] = [];
+  registerTools({ registerTool: (n: string, _m: unknown, h: any) => tools.set(n, h) } as never, {
+    catalog, searchIndex, actionById, categorySummary: "", getToken: () => "pit-test", rateLimiter: { check: () => true } as never, actionTips: {}, now: () => (clock += 6_000),
+  });
+  const real = globalThis.fetch;
+  globalThis.fetch = (async (url: string, init: RequestInit = {}) => {
+    sent.push({ method: init.method ?? "GET", url: String(url), headers: (init.headers ?? {}) as Record<string, string>, body: typeof init.body === "string" ? JSON.parse(init.body) : init.body });
+    if (/\/locations\/search\?limit=2$/.test(String(url))) return new Response("{}", { status: 403 });
+    const id = /\/locations\/([^/?]+)$/.exec(String(url))?.[1];
+    if (id === A) return new Response(JSON.stringify({ location: { id: A, name: "Ours" } }), { status: 200, headers: { "content-type": "application/json" } });
+    if (id) return new Response("{}", { status: 403 });
+    return new Response("{}", { status: 200, headers: { "content-type": "application/json" } });
+  }) as typeof fetch;
+  try {
+    const once = (params: Record<string, unknown>) => tools.get("execute_action")({ action_id: ESTIMATE, params: structuredClone(params), confirm: true, result_offset: 0 });
+    let r = await once({ name: "n", sendEstimateDetails: send(X) });
+    if (r.structuredContent.status === "confirmation_required") r = await once({ name: "n", sendEstimateDetails: send(X) });
+    const writes = sent.filter((s) => !/\/locations\//.test(s.url));
+    assert.deepEqual([r.isError === true, writes.length], [true, 0], `nested other, no locationId: ${r.structuredContent.error ?? r.structuredContent.status}`);
+    sent.length = 0;
+    r = await once({ name: "n", sendEstimateDetails: send(A) });
+    if (r.structuredContent.status === "confirmation_required") r = await once({ name: "n", sendEstimateDetails: send(A) });
+    const same = sent.filter((s) => !/\/locations\//.test(s.url));
+    assert.notEqual(r.isError, true, `nested same, no locationId: ${r.structuredContent.error ?? r.structuredContent.status}`);
+    assert.equal(same.length, 1, "the nested account of the token may go out");
+    sent.length = 0;
+    const queue = (locationId: string) => tools.get("execute_action")({ action_id: "social-planner-v3__createQueueItem", params: { queueId: "q1", sessionId: "s1", modifiedPostPayload: { locationId, summary: "Hi", accountIds: ["acc1"] } }, confirm: true, result_offset: 0 });
+    r = await queue(X);
+    if (r.structuredContent.status === "confirmation_required") r = await queue(X);
+    const queued = sent.filter((s) => !/\/locations\//.test(s.url) && !/\/accounts/.test(s.url));
+    assert.deepEqual([r.isError === true, queued.length], [true, 0], `queue nested other, no locationId: ${r.structuredContent.error ?? r.structuredContent.status}`);
+  } finally { globalThis.fetch = real; }
+});
+
 test("no write in the catalogue allows an altType but location, so no form can speak of an agency because of it", () => {
   const writes = catalog.actions.filter((a) => a.method !== "GET").map((a) => [a.id, a.parameters.find((p) => p.name === "altType")?.enum ?? (a.requestBody?.schema?.properties as Record<string, { enum?: unknown }> | undefined)?.altType]).filter(([, v]) => v);
   assert.ok(writes.length > 90, String(writes.length)); for (const [id, v] of writes) assert.deepEqual(Array.isArray(v) ? v : (v as { enum?: unknown }).enum, ["location"], String(id));

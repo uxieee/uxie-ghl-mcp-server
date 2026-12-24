@@ -37,7 +37,8 @@ The details:
     as one.
 - **A second account inside a call.** Three fields inside a form name a sub-account too: `sendEstimateDetails.altId` of an estimate and
   its template, and `modifiedPostPayload.locationId` of a queued post. When one names another sub-account than the call itself, the
-  call is refused, also without a limit.
+  call is refused, also without a limit. When the call itself names no sub-account, that nested field is the account of the call: the
+  token is checked against it, and a token of another sub-account is refused before anything is sent.
 - **The bid of a Google campaign is in micros, like its budget:** 1500000 is shown as 1.5.
 - **A repeat rule with days says how often it is:** `BYDAY=MO,WE,FR` is "3 times a week: Mon, Wed, Fri", no longer "every week". A part
   of the rule that has no plain word is named as it is, for example `BYHOUR 9,12,15`.

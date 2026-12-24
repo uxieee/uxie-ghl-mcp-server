@@ -623,7 +623,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         return { isError: true, structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent) }] };
       }
       // A request that names no account acts where the token belongs, or its object. Is that the one that was meant?
-      const meantId = selectedId ?? locationId ?? named.loose, apiToken = selectedAccount?.token ?? getToken();
+      const meantId = selectedId ?? locationId ?? named.loose ?? (named.inner ? named.id : undefined), apiToken = selectedAccount?.token ?? getToken();
       const place = sent ? await accountOf({ action, named, meant: meantId, name: selectedAccount?.name, token: apiToken, limited: !!allowed, accounts, proofs }) : {};
       if (place.refuse !== undefined) {
         const structuredContent = { action: { id: action.id }, status: "error", ok: false, error: place.refuse, nextStep: place.next };

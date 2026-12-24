@@ -36,9 +36,10 @@ const NOTHING = "Nothing was sent.";
 const OWN_TOKEN = "Give this sub-account its own token: there, under Settings, Private Integrations.";
 
 export async function accountOf({ action, named, meant, name, token, limited, accounts, proofs }: AccountInput): Promise<AccountAnswer> {
-  if (named.id !== undefined || !token) return {};
+  if ((named.id !== undefined && !named.inner) || !token) return {};
   // As before 1.0.7: a command of the agency, and one whose object is read in the allowed account before the send.
-  const less = isAgencysOwn(action) || named.agency !== undefined || (limited && needsOwnerCheck(action));
+  // An account that stands only inside a form is not that: HighLevel may still act where the token belongs.
+  const less = !named.inner && (isAgencysOwn(action) || named.agency !== undefined || (limited && needsOwnerCheck(action)));
   if (less && !accounts) return {};
   const fields = selectorsOf(action).map((s) => s.name), here = fields.length ? ` It can go into ${fields.map((f) => quote(f, 40)).join(" or ")}.` : "";
   if (meant === undefined) return limited ? { refuse: `GHL_ALLOWED_LOCATIONS limits this server, and this request does not say in which sub-account it acts. ${NOTHING}`, next: `Pass locationId at the top level.${here}` } : {};
