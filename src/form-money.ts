@@ -113,7 +113,7 @@ function read(action: CatalogAction, path: string[], v: unknown, around: { form:
   if (beside === "open" || (beside === undefined && named === "either")) return { kind: "amount", unit: " (% or amount?)" };
   const small = /minor_?units|cents$/i.test(last) ? "cents" : /\bin (micros|cents)\b/i.exec(says)?.[1].toLowerCase();
   if (small === "cents") return { kind: "amount", unit: " cents" };
-  if (named === undefined && beside === undefined && !(/value$/i.test(last) && coin(around[around.length - 1].form, around[around.length - 1].path))) return { kind: "count", unit: "" };
+  if (named === undefined && beside === undefined && !small && !(/value$/i.test(last) && coin(around[around.length - 1].form, around[around.length - 1].path))) return { kind: "count", unit: "" };
   // The nearest currency around it: a row in JPY stays in JPY, whatever the bill says.
   for (const { form, path: at } of [...around].reverse()) { const own = coin(form, at); if (own) return { kind: "amount", unit: ` ${code(own[1] as string)}`, ...(small && { micros: true as const }) }; }
   return { kind: "amount", unit: "", ...(small && { micros: true as const }) };

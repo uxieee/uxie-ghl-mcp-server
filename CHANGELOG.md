@@ -38,6 +38,7 @@ The details:
 - **A second account inside a call.** Three fields inside a form name a sub-account too: `sendEstimateDetails.altId` of an estimate and
   its template, and `modifiedPostPayload.locationId` of a queued post. When one names another sub-account than the call itself, the
   call is refused, also without a limit.
+- **The bid of a Google campaign is in micros, like its budget:** 1500000 is shown as 1.5.
 - **What you saw is what goes out.** One yes covers one call, exactly as the question showed it, for every command that asks. The only
   exceptions are the written ones of 1.0.6 (one tag for 50 contacts). Until now an ordinary write that asks, such as a menu link or an
   email template, was bound only to its values about people, money and being live: its address could change after the yes. On 462
