@@ -106,6 +106,18 @@ test("an account in a field that the page does not have counts as the one that i
   const w = world({ setup: "one token", token: "of another account" }), r = await w.call("contacts-v3__update-contact", { contactId: "ct1", firstName: "T", locationId: A }); assert.deepEqual([r.status, r.reads, r.went], ["error", 1, 0]); assert.match(r.error, /belongs to another sub-account/);
   for (const bad of ["..", ".", "a/b", "a?b=1", "a b", "%2e%2e", "a#b"]) { const x = world({ setup: "one token", token: "of the account" }), y = await x.call(...COMMANDS["without, a write"], { locationId: bad }); assert.deepEqual([y.status, x.sent.length], ["error", 0], bad); }
 });
+test("with an agency token, a nested account alone is still NOT KNOWN", async () => {
+  const send = { altId: A, altType: "location", action: "email", liveMode: true, userId: "u1" };
+  const w = world({ setup: "one token", token: "of an agency" });
+  const first = await w.call("invoices-v3__create-new-estimate", { name: "n", sendEstimateDetails: send });
+  assert.equal(first.status, "confirmation_required", first.note);
+  assert.match(first.note, /NOT KNOWN/);
+  assert.doesNotMatch(first.note, /In the sub-account "a+1"/);
+  const q = world({ setup: "one token", token: "of an agency" });
+  const queue = await q.call("social-planner-v3__createQueueItem", { queueId: "q1", sessionId: "s1", modifiedPostPayload: { locationId: A, summary: "Hi", accountIds: ["acc1"] } });
+  assert.equal(queue.status, "confirmation_required", queue.note);
+  assert.match(queue.note, /NOT KNOWN/);
+});
 test("the question names the proven account; with an agency token it says NOT KNOWN, wants a yes for each call, and then goes on", async () => {
   const own = await world({ setup: "one token", token: "of the account" }).call(...COMMANDS["without, one that asks"], { locationId: A }); assert.match(own.note, /In the sub-account "Bella Dental" \(a+1\):/, "with the name that GHL gives");
   const w = world({ setup: "accounts file", token: "of an agency" }), [id, params] = COMMANDS["without, a write"], first = await w.call(id, params, { locationId: A }); assert.match(first.note, /^Confirmation required before execution\. In a sub-account that is NOT KNOWN\. "Client A" \(a+1\) is meant, but the request names no sub-account, and the token is for the whole agency:/); assert.doesNotMatch(first.note, /One yes covers/);

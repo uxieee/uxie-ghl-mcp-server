@@ -684,7 +684,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       const repeat = !!before?.key && !!ticket && ticket.askedAt! <= before.at;
       // The account that the call speaks of, chosen by the server or named by the agent; what a read shows must belong to it.
       // An account that the agent only asked for, and that no field of the request carries, is not known to be the one of the token.
-      const here = named.id ?? (unknownPlace ? undefined : selectedId ?? place.known?.id), asked = here ? undefined : meantId, hereName = selectedAccount?.name ?? place.known?.name;
+      const here = named.inner && unknownPlace ? undefined : named.id ?? (unknownPlace ? undefined : selectedId ?? place.known?.id), asked = here ? undefined : meantId, hereName = selectedAccount?.name ?? place.known?.name;
       const question = kept || repeat ? undefined : questionFor(action) ?? (byPerson ? objectQuestion(action, catalog.actions, here ?? asked) : undefined);
       const meant = here ?? asked, ours = (id: string) => (meant ? id === meant : !allowed || allowed.has(id));
       const { agency } = named, where = whereItActs(here, hereName, agency, asked, unknownPlace), told = here ?? agency;
