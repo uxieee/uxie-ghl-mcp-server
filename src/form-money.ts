@@ -163,15 +163,17 @@ export function moneyOf(action: CatalogAction, values: Params, { each = false, s
   const at = new Set([...found.map((e) => e.at), ...alsoAt]), sum = bill && !stored && !strange ? sumOf(values, bill, found, others) : null;
   if (sum) return { at, sum: true, quiet: () => [], say: (room) => { const long = `Money: ${sum.long(every)}`; return long.length <= room ? long : `Money: ${sum.short(every)}`; } };
 
-  // Rows first, as "20 x 50 USD"; then the amounts, the largest first; percentages; counts; a currency that no amount carries.
-  const rows = bill && Array.isArray(values[bill.list]) ? (values[bill.list] as unknown[]).map(obj) : [], pieces: { name: string; text: string; n: number }[] = [], taken = new Set<Entry>();
+  // Rows first, as "20 x 50 USD", the largest one in front: it must not be the one that has no room; then the amounts, the largest first; percentages; counts; a currency that no amount carries.
+  const rows = bill && Array.isArray(values[bill.list]) ? (values[bill.list] as unknown[]).map(obj) : [], pieces: { name: string; text: string; n: number }[] = [], taken = new Set<Entry>(), sizeOf = new Map<(typeof pieces)[number], number>();
   rows.forEach((r, i) => {
     const own = (name: string) => found.find((e) => e.row === i && e.path.length === 2 && e.path[1] === name && e.at === `${bill!.list}[${i}].${name}`), price = own(bill!.price), n = own(bill!.n);
     if (!price && !n) return;
     for (const e of [price, n]) if (e) taken.add(e);
     const unit = price?.unit ?? found.find((e) => e.kind === "currency" && e.row === i)?.unit ?? "";
-    pieces.push({ name: nameOf(action, [bill!.list]), text: `${asGiven(n?.value)} x ${asGiven(price?.value)}${unit}`, n: Number(!!price) + Number(!!n) });
+    const piece = { name: nameOf(action, [bill!.list]), text: `${asGiven(n?.value)} x ${asGiven(price?.value)}${unit}`, n: Number(!!price) + Number(!!n) };
+    pieces.push(piece); sizeOf.set(piece, isNumber(price?.value) && isNumber(n?.value) ? Math.abs(price.value * n.value) : Infinity);
   });
+  pieces.sort((a, b) => (sizeOf.get(b)! - sizeOf.get(a)!) || 0);
   const size = (e: Entry) => (isNumber(e.value) ? Math.abs(e.value) : Infinity), rest = found.filter((e) => !taken.has(e) && e.kind !== "currency"), order: Kind[] = ["amount", "percent", "count"];
   for (const e of [...rest].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || (a.kind === "amount" ? (size(b) || 0) - (size(a) || 0) || 0 : 0))) pieces.push(e.single ? { name: "", text: `${asGiven(e.value)}${e.unit} for each unit`, n: 1 } : { name: `${nameOf(action, e.path)}${e.way ? ` ${e.way}` : ""}`, text: `${asGiven(e.value)}${e.unit}`, n: 1 });
   const carried = (s: string) => new Set([...s.matchAll(/\b[A-Z]{3}\b/g)].map((m) => m[0]));
@@ -216,7 +218,7 @@ function sumOf(values: Params, bill: { list: string; price: string; n: string },
   const whole = rows.reduce((t, r) => t + (r[bill.price] as number) * (r[bill.n] as number), 0), value = off ? (d.value as number) : 0, total = cents(whole - (percent ? (whole * value) / 100 : value));
   if (total < 0) return null;
   const rates = [...new Set(found.filter((e) => e.kind === "percent" && e.path[0] === bill.list).map((e) => `${asGiven(e.value)}%`))], tax = taxed ? (inside ? ", tax included" : `, plus tax${rates.length ? ` ${rates.join(" and ")}` : ""}`) : "";
-  const parts = rows.map((r) => `${figure(r[bill.n] as number)} x ${figure(r[bill.price] as number)}`).join(" + "), minus = off ? ` - ${figure(value)}${percent ? "%" : ""}` : "", items = `${num(rows.length)} ${rows.length === 1 ? "item" : "items"}`;
+  const each = (r: Params) => (r[bill.price] as number) * (r[bill.n] as number), parts = [...rows].sort((a, b) => each(b) - each(a)).map((r) => `${figure(r[bill.n] as number)} x ${figure(r[bill.price] as number)}`).join(" + "), minus = off ? ` - ${figure(value)}${percent ? "%" : ""}` : "", items = `${num(rows.length)} ${rows.length === 1 ? "item" : "items"}`;
   // One seat at its price needs no sum.
   const bare = rows.length === 1 && rows[0][bill.n] === 1 && !off, end = (every: string) => `${figure(total)}${unit}${every}`;
   return { long: (every) => `${bare ? "" : `${rows.length > 3 ? items : parts}${minus} = `}${end(every)}${tax}`, short: (every) => `${end(every)} for ${items}${tax}` };

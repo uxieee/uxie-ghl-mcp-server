@@ -32,6 +32,7 @@ The details:
 - **The first lines of the form** (`GHL_ASK_PERSON`), smaller points:
   - The fields of a form that GHL's page leaves open, such as the `attributes` of a workflow step, are no longer called "not on
     GHL's page". They stand there as values.
+  - The largest row of a bill comes first, also in a sum: "3 x 7,000 + 2 x 9 + 1 x 5 = 21,023 USD".
 
 ## 1.0.6 — Unreleased
 
