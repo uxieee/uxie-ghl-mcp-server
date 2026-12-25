@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { searchActions, SearchIndex } from "./search.js";
-import { executeAction, previewActionRequest, sentValues, WRITE_TIMEOUT_MS } from "./executor.js";
+import { type ExecuteOptions, executeAction, previewActionRequest, sentValues, WRITE_TIMEOUT_MS } from "./executor.js";
 import { lookFor } from "./look.js";
 import { SWITCH_OFF, type AskPerson, type Said } from "./ask-person.js";
 import { MOST_PER_YES, Sends, keyHeaderOf, routeOf, strayKey, type Call, type Ticket } from "./sends.js";
@@ -23,6 +23,7 @@ import type { ActionTip } from "./action-tips.js";
 import { WORKFLOWS_ACCESS } from "./instructions.js";
 import type { Catalog, CatalogAction, ActionRisk } from "./types.js";
 import { filterResponseData, projectResponseFields, countArrayItems, paginateResponseData, smartStringify, truncateString } from "./response-shaping.js";
+import { v4Notes, type V4 } from "./v4.js";
 import { locationShapeOf, twinIdOf, categoryFamily, collapseTwins, preferTwin } from "./twins.js";
 import { classIn, inferActionRisk, inferCallRisk, mayDiffer, needsOwnYes, reachOf, requiresActionConfirmation } from "./risk.js";
 
@@ -41,6 +42,8 @@ export interface ToolDeps {
   /** GHL's documented limits per account (rate-budget.ts, W3). */
   rateBudget?: RateBudget;
   actionTips: Record<string, ActionTip>;
+  /** HighLevel's API version 4 (v4.ts). Without it every call goes out on the version of its command. */
+  v4?: V4;
   /** GHL_ASK_PERSON=1: a call that needs its own yes gets it from the person, in a form of their client (ask-person.ts). */
   askPerson?: AskPerson;
   /** For tests: the clock and the keys of sends.ts. */
@@ -53,8 +56,15 @@ function sentParts(action: CatalogAction, params: Record<string, unknown>, baseU
   try { return previewActionRequest(action, params, baseUrl); } catch { return null; }
 }
 
+/** The old command, with the names of the new one beside its own: for the words of a question, not for a rule. */
+function withNames(action: CatalogAction, to: CatalogAction): CatalogAction {
+  const names = (a: CatalogAction) => (a.requestBody?.schema?.properties ?? {}) as Record<string, unknown>;
+  return { ...action, parameters: [...action.parameters, ...to.parameters.filter((p) => ["query", "path"].includes(p.in) && !action.parameters.some((q) => q.name === p.name))],
+    requestBody: action.requestBody || to.requestBody ? { ...(action.requestBody ?? to.requestBody!), schema: { ...(action.requestBody ?? to.requestBody!).schema, properties: { ...names(to), ...names(action) } } } : null };
+}
+
 export function registerTools(server: McpServer, deps: ToolDeps) {
-  const { catalog, searchIndex, actionById, categorySummary, getToken, rateLimiter, rateBudget, actionTips, accounts, allowedLocations } = deps;
+  const { catalog, searchIndex, actionById, categorySummary, getToken, rateLimiter, rateBudget, actionTips, accounts, allowedLocations, v4 } = deps;
   const tokenLimit = allowedLocations?.length ? new Set(allowedLocations) : null;
   const now = deps.now ?? Date.now;
   const sends = new Sends(now, deps.newKey);
@@ -134,9 +144,16 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       annotations: { readOnlyHint: true },
     },
     async ({ action_id, field }) => {
-      const action = actionById.get(action_id);
+      // A version 4 name shows the form of version 4. What it does and what it asks is known from the command whose job it does.
+      // On a service that stays on version 3 the call goes out as that old command, so its form is the one to show.
+      const named4 = actionById.has(action_id) ? undefined : v4?.get(action_id), off = named4 && (v4!.isOff(named4) || (v4!.ruleOf(named4.id) && !v4!.targetOf(v4!.ruleOf(named4.id)!)));
+      const action = actionById.get(action_id) ?? (off ? v4!.ruleOf(action_id) ?? undefined : named4), rule = action && (v4?.ruleOf(action.id) ?? action), target = action && v4?.targetOf(action);
+      if (named4 && !action) {
+        const structuredContent = { error: `${named4.id} exists only in HighLevel's API version 4, and this server keeps that service on version 3.`, nextStep: `The person who set up this folder can switch it on for this folder with the setting GHL_API_V3_AREAS=-${named4.category.replace(/-v\d+$/, "")}.` };
+        return { structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent) }] };
+      }
       if (!action) {
-        const near = catalog.actions
+        const near = [...(v4?.actions ?? []), ...catalog.actions]
           .filter((a: CatalogAction) => a.id.includes(action_id.split("__").pop() ?? action_id))
           .slice(0, 5)
           .map((a) => a.id);
@@ -162,8 +179,8 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       }
       const body = schema && shorten(schema, WHOLE);
 
-      const risk = inferActionRisk(action, catalog.actions);
-      const tip = actionTips[action.id];
+      const risk = inferActionRisk(rule!, catalog.actions);
+      const tip = actionTips[rule!.id];
       const structuredContent = {
         id: action.id,
         category: action.category,
@@ -195,6 +212,9 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         // GHL's own marks (W3): DEPRECATED in its live docs, what a 403 means, documented only under one tree, …
         ...(action.deprecated && { deprecated: action.deprecated }),
         ...(action.notes?.length && { notes: action.notes }),
+        ...(target && target !== action && { version4: { id: target.id, method: target.method, path: target.path, note: "This call goes out as this version 4 command. describe_action with its id shows the form of version 4; both names work." } }),
+        ...(rule !== action && { alsoAvailableAs: rule!.id }),
+        ...(off && { version3: `${named4!.id} is the version 4 name. This server keeps this service on version 3, so the call goes out as ${action.id}: this is its form.` }),
         // Search collapses twins, but an agent can reach describe_action with either id
         // directly — it should learn the other exists here too, not only via search.
         ...(twinIdOf(action, catalog.actions) && {
@@ -328,9 +348,10 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         matchedTotal = allCategoryActions.length;
       } else {
         // Rank once over everything, collapse twins, then partition by the category filter.
+        const seen = new Set<string>();
         const ranked = collapseTwins(
           searchActions(searchIndex, catalog.actions, intent, (offset + limit) * 2 + 20)
-        );
+        ).filter((a) => { const to = v4?.targetOf(a)?.id ?? a.id; return seen.has(to) ? false : (seen.add(to), true); }); // two old commands can be one in version 4
         // Match the category FAMILY, not the exact string: `contacts` and `contacts-v3` are
         // the same endpoints. Comparing exact names made a twin of an already-returned result
         // show up under crossCategoryHints as if it were somewhere else to look.
@@ -375,7 +396,8 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         // an untipped -v3 twin exists. Since search now prefers the v3 twin, look the tip up
         // under BOTH ids or every hand-written correction would be silently discarded.
         const tip = actionTips[a.id] ?? actionTips[twinIdOf(a, catalog.actions)];
-        const risk = inferActionRisk(a, catalog.actions);
+        const risk = inferActionRisk(a, catalog.actions), old = a, target = v4?.targetOf(a);
+        if (target) a = target;
         return {
           id: a.id,
           method: a.method,
@@ -391,7 +413,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
           ...(risk.requiresConfirmation && { requiresConfirmation: true }),
           ...(a.deprecated && { deprecated: true }),
           ...(tip?.note && { note: tip.note }),
-          ...(twinIdOf(a, catalog.actions) && { alsoAvailableAs: twinIdOf(a, catalog.actions) }),
+          ...(target && target !== old ? { alsoAvailableAs: old.id } : twinIdOf(a, catalog.actions) && { alsoAvailableAs: twinIdOf(a, catalog.actions) }),
           ...(compact ? {} : {
             parameters: a.parameters.map((p) => ({
               name: p.name,
@@ -513,7 +535,8 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
     },
     releasing(async ({ action_id, params, confirm, dry_run, locationId, result_filter, result_fields, result_offset, result_limit }, extra, taken) => {
       const arrived = now();
-      const action = actionById.get(action_id);
+      const asRule = actionById.has(action_id) ? null : v4?.asRule(action_id, params), action = asRule?.action ?? actionById.get(action_id);
+      if (asRule) params = asRule.params;
       if (!action) {
         const structuredContent = buildExecuteStructured({
           action: null,
@@ -591,16 +614,33 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       const chosen = selectedId ?? locationId;
       if (chosen && shape === "locationId") params.locationId ??= chosen;
       if (chosen && shape === "altId") { params.altId ??= chosen; params.altType ??= "location"; }
+      // A page that names both locationId and altId, and an altType that can only be "location" (catalog-overrides.ts).
+      else if (chosen && action.parameters.some((p) => p.name === "altType" && p.enum?.length === 1)) { params.altId ??= chosen; params.altType ??= "location"; }
+      if (params.altId !== undefined && action.parameters.some((p) => p.name === "altType" && p.enum?.length === 1)) params.altType ??= "location";
 
       // Judged on the final call, after every default and before anything leaves (account-limit.ts).
       const allowed = accounts?.allowedIds ?? tokenLimit;
-      const sent = sentParts(action, params, catalog.baseUrl);
+      // The request of version 4 is made once here, before every check, and only this one can go out. A call under an old name whose old
+      // request cannot be built is refused as ever. Under a new name the old request may lack the account, which version 4 does not take:
+      // then the checks look at the request of version 4 itself, and an account that nobody named is an unknown one, not a good one.
+      const old = sentParts(action, params, catalog.baseUrl);
+      let wired = old || asRule ? v4?.wire(action, params) ?? null : null, onThree = "";
+      // A call under an old name that version 4 cannot do in the same way keeps its version 3 request. Decided here, so every check and every question speaks of the request that goes out.
+      if (wired && old && !asRule) { const why = wired.refuse ?? v4!.stays(action, params); if (why) { wired = null; onThree = why; } }
+      const sent = old ?? (wired && wired.refuse === undefined ? sentParts(wired.action, wired.params, catalog.baseUrl) : null);
       const problem = accountLimitProblem({ action, params, sent,
         selectedId, pinned: shape === "locationId", requestedId: accounts ? null : locationId, allowed, outside: accounts?.outsideIds ?? new Set() });
       if (problem) {
         const structuredContent = { action: { id: action.id }, status: "error", ok: false, error: `${problem} Nothing was sent.`,
           nextStep: "Correct the sub-account ids in the call, or ask the person who set up this folder to widen its limit." };
         return { isError: true, structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent) }] };
+      }
+
+      const newer = asRule ? v4!.onlyInV4(action_id, action, params) : [];
+      if (newer.length) {
+        const structuredContent = buildExecuteStructured({ action: null, status: "error", ok: false,
+          error: `This server sends ${action.category.replace(/-v\d+$/, "")} on version 3 of HighLevel's API, and ${newer.map((n) => quote(n, 40)).join(", ")} ${newer.length === 1 ? "exists" : "exist"} only in version 4. Nothing was sent. describe_action ${action.id} shows what version 3 takes.` });
+        return { isError: true, structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent, null, 2) }] };
       }
 
       let risk = inferCallRisk(action, params, catalog.actions);
@@ -612,19 +652,41 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         return { isError: true, structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent, null, 2) }] };
       }
 
+      // A value that version 4 cannot carry stops the call before anybody is asked.
+      const asSent = (p: Record<string, unknown>) => {
+        const w = wired ? v4!.wire(action, p) : null;
+        if (w && w.refuse !== undefined) throw new Error(`${w.refuse} Nothing was sent.`);
+        // Another call has learned in the meantime that this service is not open on version 4. What was asked about is not what would go out now.
+        if (wired && !w && writes) throw new Error("HighLevel's API version 4 is not open for this service, so it went back to version 3 while this call was on its way. Nothing was sent. Send the same call again: its question shows the request of version 3.");
+        return w ?? { action, params: p };
+      };
+      if (wired && wired.refuse !== undefined) {
+        const structuredContent = buildExecuteStructured({ action: summarizeAction(action, risk), status: "error", ok: false, error: `${wired.refuse} Nothing was sent.` });
+        return { isError: true, structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent, null, 2) }] };
+      }
       // The question first, a lost answer, one key per send: sends.ts.
       // From the request itself, not from the parameters: the question must speak of the very values that go out.
       let values: Record<string, unknown> = params, unbuilt: string | null = null;
-      try { values = sentValues(action, params, catalog.baseUrl); } catch (e) { unbuilt = (e as Error).message.slice(0, 300); }
+      try { values = sentValues(action, params, catalog.baseUrl); } catch (e) {
+        unbuilt = (e as Error).message.slice(0, 300);
+        // Under a version 4 name the old request may lack the account, and nothing else. Then the question speaks of its other values, as they go out.
+        if (asRule && sent && params.locationId === undefined) try { const { locationId: _none, ...rest } = sentValues(action, { ...params, locationId: "none" }, catalog.baseUrl); values = rest; unbuilt = null; } catch { /* something else is missing too: refused below */ }
+      }
       // The account that the request itself names. When another one was chosen, the token or the question would speak of the wrong one.
       const named = accountInRequest(action, values), says = named.id ?? named.loose, other = named.conflict ?? (chosen && says !== undefined && says !== chosen ? `${quote(chosen, 64)} was chosen, but ${quote(named.field, 64)} names ${quote(says, 64)}` : null);
       if (named.odd || other) {
         const structuredContent = { action: { id: action.id }, status: "error", ok: false, error: `${named.odd ?? `Conflicting locations: ${other}`}. Nothing was sent.`, nextStep: selectorsOf(action).some((s) => s.name === "location_id") ? "Name one sub-account: pass locationId at the top level, and the same id as location_id in params. This command needs both." : "Name one sub-account: pass locationId at the top level, and leave it out of params." };
         return { isError: true, structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent) }] };
       }
+      // Version 4 often takes no account in the request: then HighLevel does not compare it with the token, so the server does.
+      let unsaid = !!wired && wired.refuse === undefined && named.id !== undefined && !accountInRequest(wired.action, sentValues(wired.action, wired.params, catalog.baseUrl)).id;
       // A request that names no account acts where the token belongs, or its object. Is that the one that was meant?
-      const meantId = selectedId ?? locationId ?? named.loose ?? (named.inner ? named.id : undefined), apiToken = selectedAccount?.token ?? getToken();
-      const place = sent ? await accountOf({ action, named, meant: meantId, name: selectedAccount?.name, token: apiToken, limited: !!allowed, accounts, proofs }) : {};
+      const meantId = selectedId ?? locationId ?? named.loose ?? (named.inner || unsaid ? named.id : undefined), apiToken = selectedAccount?.token ?? getToken();
+      const placed = (n: typeof named) => accountOf({ action, named: n, meant: meantId, name: selectedAccount?.name, token: apiToken, limited: !!allowed, accounts, proofs });
+      let place: Awaited<ReturnType<typeof placed>> = sent ? await placed(unsaid ? { ...named, inner: true } : named) : {};
+      // The old request names the account, and that of version 4 cannot, also when the call came under its new name. A token that is not proven to be the one of this account (an agency has one for all) sends the old request, as it always did.
+      // Under the new name that way is closed where the old request would do something else than the new page says (it clears a value, it replaces a list).
+      if (unsaid && old && (place.refuse !== undefined || place.unknown) && !(asRule && (v4!.onlyInV4(action_id, action, params, true).length || v4!.stays(action, params)))) { wired = null; unsaid = false; onThree = "version 4 takes the sub-account of the token, and nobody can say that this token belongs to it"; place = await placed(named); }
       if (place.refuse !== undefined) {
         const structuredContent = { action: { id: action.id }, status: "error", ok: false, error: place.refuse, nextStep: place.next };
         return { isError: true, structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent) }] };
@@ -642,6 +704,8 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         reason: requiresConfirmation ? reachOf(action, values, risk, catalog.actions, own) : null,
         strict: !requiresConfirmation || ((!!unknownPlace || needsOwnYes(action, values, risk, catalog.actions)) && !own),
       };
+      // The same request under two names is one call: a yes, a lost answer and a key of the one count for the other.
+      if (wired && wired.refuse === undefined && wired.action !== action) call.same = { route: routeOf(wired.action), params: wired.params, account: selectedId ?? "the one token" };
       const signal = extra?.signal;
       const keyHeader = writes ? keyName : undefined;
       if (keyHeader) { call.keyHeader = keyHeader; if (params[keyHeader] !== undefined) call.ownKey = (params[keyHeader] as string).trim(); }
@@ -684,7 +748,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       const repeat = !!before?.key && !!ticket && ticket.askedAt! <= before.at;
       // The account that the call speaks of, chosen by the server or named by the agent; what a read shows must belong to it.
       // An account that the agent only asked for, and that no field of the request carries, is not known to be the one of the token.
-      const here = named.inner && unknownPlace ? undefined : named.id ?? (unknownPlace ? undefined : selectedId ?? place.known?.id), asked = here ? undefined : meantId, hereName = selectedAccount?.name ?? place.known?.name;
+      const here = (named.inner || unsaid) && unknownPlace ? undefined : named.id ?? (unknownPlace ? undefined : selectedId ?? place.known?.id), asked = here ? undefined : meantId, hereName = selectedAccount?.name ?? place.known?.name;
       const question = kept || repeat ? undefined : questionFor(action) ?? (byPerson ? objectQuestion(action, catalog.actions, here ?? asked) : undefined);
       const meant = here ?? asked, ours = (id: string) => (meant ? id === meant : !allowed || allowed.has(id));
       const { agency } = named, where = whereItActs(here, hereName, agency, asked, unknownPlace), told = here ?? agency;
@@ -708,7 +772,11 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         }
         if (brief && !byPerson) ticket = null; // asked again
       }
-      const words = () => `${(brief?.says ? [brief.says, alsoHolds(action, values, brief.spoken ?? [], brief.says, told)] : [risk.notes[0], brief?.adds, holds(action, values, told)]).filter(Boolean).join(" ")}`;
+      // The names of version 4 are known too, so that a new field is shown and not only counted.
+      const spoken = wired && wired.refuse === undefined && wired.action !== action ? withNames(action, wired.action) : action;
+      // An id that only the address of version 4 has, such as the knowledge base beside its file.
+      const spokenValues = spoken === action ? values : { ...values, ...Object.fromEntries(spoken.parameters.filter((p) => p.in === "path" && values[p.name] === undefined && params[p.name] !== undefined).map((p) => [p.name, params[p.name]])) };
+      const words = () => `${(brief?.says ? [brief.says, alsoHolds(spoken, spokenValues, brief.spoken ?? [], brief.says, told)] : [risk.notes[0], brief?.adds, holds(spoken, spokenValues, told)]).filter(Boolean).join(" ")}`;
       const earlier = () => [
         before?.lost && `${lostAt} ${before.key ? "It carries the same key again, so GHL gives the first result and does not do it twice." : `Look first: ${lookFor(action, params, catalog.actions)}.`}`,
         before?.done && asks && `The same call was ${did} at ${clock(before.at)}. ${before.sameKey ? "It carries the same key again, so GHL gives the first result and does nothing new. To do it once more, leave the key out." : "A yes now does it once more."}`];
@@ -717,8 +785,8 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         for (let open = true; open; ) {
           const byClass = risk.raised && risk.kinds.includes("billing") ? "money" : risk.raised ? "send" : classIn(action, values), kind = !byClass || byClass === "read" ? "send" : byClass;
           const back = bringsBack(action, catalog.actions), others = call.strict ? 0 : MOST_PER_YES - 1, differ = mayDiffer(action, own);
-          const said = await person!.ask(formText({ action, values, id: told, where, what: risk.notes[0], brief, costs: kind === "money" || /\/conversations\/messages\/?$/.test(action.path),
-            head: formHead({ action, values, brief, name: hereName, id: here, told, agency, asked, unknown: !!unknownPlace, what: risk.notes[0], kind, restores: !!back, more: others }),
+          const said = await person!.ask(formText({ action: spoken, values: spokenValues, id: told, where, what: risk.notes[0], brief, costs: kind === "money" || /\/conversations\/messages\/?$/.test(action.path),
+            head: formHead({ action: spoken, values: spokenValues, brief, name: hereName, id: here, told, agency, asked, unknown: !!unknownPlace, what: risk.notes[0], kind, restores: !!back, more: others }),
             after: [callBack(kind, back, action), others > 0 && !!differ && `Your yes covers this call and up to ${others} more in this sub-account within 30 minutes. Only ${differ.join(", ")} may differ in them.`,
               usedUp > 0 && `${usedUp} such calls went out under your last yes.`, ...earlier()] }), signal);
           if (said !== "yes") { settle?.(said); return said === "no" ? declined() : unanswered(); }
@@ -735,11 +803,13 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
       if (dry_run || (writes && !kept && !ticket)) {
         try {
           const key = keyHeader && sends.key(call);
-          const preview = previewActionRequest(action, key ? { ...params, [keyHeader!]: key } : params, catalog.baseUrl);
+          const out = asSent(key ? { ...params, [keyHeader!]: key } : params);
+          const preview = { ...previewActionRequest(out.action, out.params, catalog.baseUrl), ...(v4 && { version: out.action.versionHeader }) };
           const status = dry_run ? "dry_run" : "confirmation_required";
           const lost = before?.lost, may = mayDiffer(action, own);
           const note = [
             asks && `Confirmation required before execution. ${where} ${words()}`,
+            onThree && `It goes out on version 3 of HighLevel's API: ${onThree.replace(/\.$/, "")}.`,
             ...earlier(),
             asks && usedUp > 0 && `${usedUp} such calls went out under the last yes, and one yes covers no more. Tell the user the number, and ask whether to go on.`,
             asks && confirm && !dry_run && !lost && !brief?.changed && !usedUp && "confirm=true came before anybody can have read this question, so nothing was sent.",
@@ -816,6 +886,18 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
             error: `GHL_ALLOWED_LOCATIONS limits this server, and this call does not show whose object it changes. ${notOurs} The change was not sent.` });
           return { isError: true, structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent, null, 2) }] };
         }
+        // An old command named the contact beside its note. Version 4 takes the note alone, so the server looks that they belong together.
+        const pair = !kept && writes && wired ? v4?.pairOf(action, params) : null, holdsPair = (data: unknown, p: { objectKey: string; recordId: unknown }) => { const body = data as Record<string, any> | null, relations = (body?.note ?? body)?.relations; return Array.isArray(relations) && relations.some((r) => r?.objectKey === p.objectKey && r?.recordId === p.recordId); };
+        if (pair) {
+          const seen = await executeAction(pair.read, pair.params, apiToken, catalog.baseUrl, opts);
+          if (v4!.notOpen(pair.read, seen)) { ticket?.giveBack(); return stop("error", { error: "HighLevel's API version 4 is not open for notes yet. Nothing was changed. From now on notes go out on version 3: send the same call again." }); }
+          if (seen.status >= 300 || !holdsPair(seen.data, pair)) {
+            ticket?.giveBack();
+            const structuredContent = buildExecuteStructured({ action: summarizeAction(action, risk), status: "error", ok: false,
+              error: `${seen.status >= 300 ? `The note could not be read (HTTP ${seen.status || "none"}), so nobody knows if it belongs to this ${pair.objectKey}.` : `This note does not belong to the ${pair.objectKey} ${quote(pair.recordId, 64)}.`} Nothing was changed.` });
+            return { isError: true, structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent, null, 2) }] };
+          }
+        }
         if (!kept && signal?.aborted) throw new Error("The call was stopped before anything was sent.");
         // The last step before the send: the form may have been open for minutes, and reads take time. A time can be in the past now.
         const late = ticket && !kept ? question?.refuse?.(values, now()) : null;
@@ -826,9 +908,33 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         }
         const key = keyHeader && !kept ? sends.key(call) : undefined;
         const outgoing = key ? { ...sends.paramsFor(call), [keyHeader!]: key } : params;
-        const { result, unknown } = kept ? await kept.outcome
-          : ticket ? await sends.send(call, ticket, key, signal, () => executeAction(action, outgoing, apiToken, catalog.baseUrl, { ...opts, timeoutMs: WRITE_TIMEOUT_MS }))
-          : { result: await executeAction(action, params, apiToken, catalog.baseUrl, opts), unknown: false };
+        if (wired && writes && !v4!.wire(action, outgoing)) ticket?.giveBack();
+        const out = asSent(outgoing), area = out.action.category.replace(/-v\d+$/, ""); let closed = "", again3 = false;
+        const run = async (o: ExecuteOptions) => {
+          const first = await executeAction(out.action, out.params, apiToken, catalog.baseUrl, o);
+          if (!v4?.notOpen(out.action, first)) return first;
+          // HighLevel refuses the version and not the call: nothing was done. A read goes on by itself. A write does not: on version 3 it is another request, so it gets
+          // its own preview and its own yes.
+          if (!old || out.action === action) closed = `HighLevel's API version 4 is not open for ${area} yet. Nothing was done.${out.action === action ? " This command exists only there." : " On version 3 this call has to name the sub-account: pass locationId."}`;
+          else if (writes) closed = `HighLevel's API version 4 is not open for ${area} yet. Nothing was done. From now on this service goes out on version 3: send the same call again${requiresConfirmation ? " without confirm, and ask the user again: its question shows the request of version 3" : ""}.`;
+          else if (v4!.onlyInV4(out.action.id, action, params).length) closed = `HighLevel's API version 4 is not open for ${area} yet, and version 3 does not have ${v4!.onlyInV4(out.action.id, action, params).map((n) => quote(n, 40)).join(", ")}. Nothing was read. Leave it out, and send the call again.`;
+          else { closed = `HighLevel's API version 4 is not open for ${area} yet, so this went out on version 3.`; again3 = true; return executeAction(action, outgoing, apiToken, catalog.baseUrl, o); }
+          return { ...first, status: 400 }; // a 501 would count as "nobody knows"
+        };
+        let { result, unknown } = kept ? await kept.outcome
+          : ticket ? await sends.send(call, ticket, key, signal, () => run({ ...opts, timeoutMs: WRITE_TIMEOUT_MS }))
+          : { result: await run(opts), unknown: false };
+        const version = v4Notes(action, again3 ? action : out.action, result, writes);
+        // The old request may lack the account that version 4 does not take: then there is nothing to ask again.
+        if (version.retry && !old) { version.retry = false; version.note = version.note!.replace("so this read went out on version 3", "so nothing was read"); }
+        const lost3 = version.retry ? v4!.onlyInV4(out.action.id, action, params, true) : [];
+        if (lost3.length) { version.retry = false; version.note = version.note!.replace("so this read went out on version 3", `and version 3 does not have ${lost3.map((n) => quote(n, 40)).join(", ")}, so nothing was read`); }
+        if (closed) version.note = [closed, again3 ? undefined : version.note].filter(Boolean).join(" ");
+        if ("note" in out && out.note) version.note = [version.note, out.note].filter(Boolean).join(" ");
+        // A read may be asked again on version 3, and the answer says so. A write never is.
+        if (version.retry) { result = await executeAction(action, params, apiToken, catalog.baseUrl, opts); }
+        const askedFor = !writes && wired && !again3 && !version.retry && result.status < 300 ? v4?.pairOf(action, params) : null;
+        if (askedFor && !holdsPair(result.data, askedFor)) return stop("error", { error: `This note does not belong to the ${askedFor.objectKey} ${quote(askedFor.recordId, 64)}.` });
         const rateLimit = result.rateLimit;
         const again = kept?.running ? `The same call was on its way since ${clock(kept.at)}. This is its answer, and nothing was sent twice.` : kept ? `Already sent at ${clock(kept.at)}: the client had stopped waiting for this answer. Nothing was sent again.` : undefined;
         if (unknown) {
@@ -843,7 +949,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
         let data = result.data;
         let filter: { term: string; matched: number; total: number } | null = null;
         let pagination: { offset: number; showing: number; total: number } | null = null;
-        const actionNote = [again, remark, unknownPlace && where.replace(/:$/, "."), actionTips[action.id]?.note].filter(Boolean).join(" ") || undefined;
+        const actionNote = [again, remark, unknownPlace && where.replace(/:$/, "."), version.note, onThree && `This went out on version 3 of HighLevel's API: ${onThree.replace(/\.$/, "")}.`, actionTips[action.id]?.note].filter(Boolean).join(" ") || undefined;
 
         // Apply result_filter to narrow array responses
         if (result_filter && typeof data === "object" && data !== null) {
@@ -867,7 +973,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
               rateLimit,
               action: summarizeAction(action, risk),
               status: result.status,
-              ok: result.status >= 200 && result.status < 300,
+              ok: result.status >= 200 && result.status < 300 && !version.failed,
               data: countResponse,
               note: actionNote,
               filter,
@@ -923,7 +1029,7 @@ export function registerTools(server: McpServer, deps: ToolDeps) {
               rateLimit,
           action: summarizeAction(action, risk),
           status: result.status,
-          ok: result.status >= 200 && result.status < 300,
+          ok: result.status >= 200 && result.status < 300 && !version.failed,
           data,
           note: actionNote,
           filter,

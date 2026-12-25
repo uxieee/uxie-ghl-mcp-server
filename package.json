@@ -1,6 +1,6 @@
 {
   "name": "@uxieee/ghl-mcp",
-  "version": "1.0.7",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
@@ -32,6 +32,7 @@
   "files": [
     "dist",
     "data/catalog.json",
+    "data/catalog-v4.json",
     "docs",
     "README.md",
     "LICENSE"

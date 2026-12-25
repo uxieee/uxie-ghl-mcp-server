@@ -1,5 +1,67 @@
 # Changelog
 
+## 1.1.0 — 2026-12-25
+
+In short:
+
+- The server speaks HighLevel's API version 4. 564 commands use it by themselves: twelve services in which
+  changes were tried live, and the reads of five more. The others can be switched on and
+  move later, each after its live proof. The names of the commands, the questions and the limits stay as they are. Some answers of HighLevel have
+  another form.
+
+The details:
+
+- **957 commands of version 4** stand in a list of their own (`data/catalog-v4.json`), each with the version 3 commands whose job it does. Of
+  1,822 old commands 1,659 can go out as version 4: 1,372 with the same fields, 287 with a change that the server makes. 163 have no
+  successor and stay on version 3.
+- **A new address cannot lose a question.** A call is judged as the version 3 command whose job it does: its class, its question, the
+  limit on sub-accounts, and one yes for one call. Only the send is made anew. A test compares all 563 writes.
+- **Twelve commands are new.** Seven are offered now, such as a review request; five wait until the knowledge base moves. Each of their writes was read
+  by a person and has its own class.
+- **What version 4 cannot do in the same way goes out on version 3**, as in 1.0.7, and the answer says why. That is a field that is gone (`gender`,
+  `position`), a new custom field without a folder, a new list of options, a custom value of more than 2,000 characters, a contact search with
+  fewer than three, the lists of FAQs and files, and each call of a token that is not proven to belong to the sub-account (an agency token).
+  Under a new name such a call stops before the question. The way back for a token that is not proven holds for both names,
+  but under a new name only where the old request does the same. Nothing is left
+  out in silence.
+- **The form of an answer can change, also under an old name.** The server gives HighLevel's answer as it is, and version 4 often leaves out the
+  word around one object: `{id, name}` for a new tag, not `{tag: {id, name}}`. A script that reads such a key has to read both forms.
+- **A contact with one custom field that nobody knows** is refused as a whole on version 4 (422). Version 3 skipped such an entry.
+- **A new contact** goes out without `locationId`: HighLevel refuses it there for the token of a sub-account.
+- **Part of the work failed** is no success: when HighLevel says that some of many contacts failed, the answer is `ok: false` with their number.
+- **A page is told as a page**, with the name of the field that brings the next one.
+- **The same request under two names is one call:** a lost answer to the old name is known when the new name is used, when both make the same request.
+  When the first went out on version 3 and the second would go out on version 4, it is not known: look first.
+- **Not every service is open yet.** On 25 December 2026 HighLevel refused version 4 itself for social posts, courses and phone numbers, and its page
+  says the same of agent health. Then a read goes out on version 3, and the answer says so. A write is not sent again by itself: nothing was done,
+  and the next call shows the request of version 3 with its own question.
+- **Ten services stay on version 3 because of HighLevel or your token:** those four, three that could not be tried (ads, projects, social listening), and
+  notes, the wallet and recurring tasks: HighLevel's pages name new permissions for them. The token of our test account could make a note all the same.
+- **Twenty-eight more stay there because nobody has tried a change on them live yet:** `locations-v4` (the record of the sub-account and its
+  features; tags and custom fields move), `custom-values`, `affiliate-manager`, `agent-studio`, `associations`, `blogs`,
+  `brand-boards`, `chat-widget`, `clientportal-ai`, `conversation-ai`, `countdown-timer`, `custom-menus`, `events-management`, `forms`, `funnels`,
+  `knowledge-base`, `links`, `marketplace`, `medias`, `oauth`, `objects`, `performance-ai`, `proposals`, `saas-api`, `snapshots`, `ticketing`,
+  `users`, `voice-ai`.
+- **The switch** `GHL_API_V3_AREAS` takes signs: `+contacts` keeps contacts on version 3 too, `-forms` sends forms as version 4. The other services stay as
+  they are. A list without signs takes the place of the whole default list. A word that names no service is told at the start.
+- **The list of orders works.** HighLevel wants `altType`, and its page does not name it. Until now each such call ended with a 422.
+- A call that gives `altId` alone gets `altType: "location"` where the page allows only that word (84 commands). The preview shows it.
+
+Tried live on version 4, each change read back on a separate request: contacts with tags, tasks, companies and workflows; pipelines and deals; the
+change and the delete of a custom field; calendars and visits; draft invoices and estimates, their templates and coupons; products with
+stock, collections and shipping; one email; a workflow. Of 44 areas that were read, 36 answered on version 4; 21 of these were empty on both versions.
+
+Not proven:
+
+- An agency token was not tried live. Without proof that a token belongs to the sub-account the server stays on version 3.
+- A change on version 4 in the twenty-eight services above, and in the wallet and recurring tasks. They stay on version 3. So do notes: one note
+  was made on version 4 and read back, a change and a delete were not tried.
+- The two new commands that write to reviews: a review request and a reply. They exist on version 4 only.
+- A write that HighLevel refuses because the token lacks a permission: the server says that nothing was done and names the setting. That was tried with
+  made-up answers, not live.
+- A new custom field on version 4: without a folder it goes out on version 3.
+- A bill that is marked as sent or made void, bills that come again, and an estimate that becomes an invoice: not run to the end live.
+
 ## 1.0.7 — 2026-12-25
 
 In short:

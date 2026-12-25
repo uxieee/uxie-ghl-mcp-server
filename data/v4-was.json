@@ -1,0 +1,2882 @@
+{
+ "GET /ad-publishing/facebook/ad-accounts": [
+  "GET /ad-publishing/facebook/ad-accounts"
+ ],
+ "DELETE /ad-publishing/facebook/ad-accounts/{adAccountId}": [
+  "DELETE /ad-publishing/facebook/ad-accounts/{adAccountId}"
+ ],
+ "GET /ad-publishing/facebook/ad-accounts/{adAccountId}": [
+  "GET /ad-publishing/facebook/ad-accounts/{adAccountId}"
+ ],
+ "PUT /ad-publishing/facebook/ads": [
+  "PUT /ad-publishing/facebook/ads"
+ ],
+ "DELETE /ad-publishing/facebook/ads/{adId}": [
+  "DELETE /ad-publishing/facebook/ads/{adId}"
+ ],
+ "POST /ad-publishing/facebook/ads/{adId}/duplicate": [
+  "POST /ad-publishing/facebook/ads/{adId}/duplicate"
+ ],
+ "POST /ad-publishing/facebook/ads/{adId}/pause": [
+  "POST /ad-publishing/facebook/ads/{adId}/pause"
+ ],
+ "POST /ad-publishing/facebook/ads/{adId}/resume": [
+  "POST /ad-publishing/facebook/ads/{adId}/resume"
+ ],
+ "PUT /ad-publishing/facebook/adsets": [
+  "PUT /ad-publishing/facebook/adsets"
+ ],
+ "DELETE /ad-publishing/facebook/adsets/{adSetId}": [
+  "DELETE /ad-publishing/facebook/adsets/{adSetId}"
+ ],
+ "POST /ad-publishing/facebook/adsets/{adSetId}/duplicate": [
+  "POST /ad-publishing/facebook/adsets/{adSetId}/duplicate"
+ ],
+ "POST /ad-publishing/facebook/adsets/{adSetId}/pause": [
+  "POST /ad-publishing/facebook/adsets/{adSetId}/pause"
+ ],
+ "POST /ad-publishing/facebook/adsets/{adSetId}/resume": [
+  "POST /ad-publishing/facebook/adsets/{adSetId}/resume"
+ ],
+ "GET /ad-publishing/facebook/campaign/{campaignId}": [
+  "GET /ad-publishing/facebook/campaign/{campaignId}"
+ ],
+ "PUT /ad-publishing/facebook/campaigns": [
+  "PUT /ad-publishing/facebook/campaigns"
+ ],
+ "DELETE /ad-publishing/facebook/campaigns/{campaignId}": [
+  "DELETE /ad-publishing/facebook/campaigns/{campaignId}"
+ ],
+ "POST /ad-publishing/facebook/campaigns/{campaignId}/duplicate": [
+  "POST /ad-publishing/facebook/campaigns/{campaignId}/duplicate"
+ ],
+ "POST /ad-publishing/facebook/campaigns/{campaignId}/pause": [
+  "POST /ad-publishing/facebook/campaigns/{campaignId}/pause"
+ ],
+ "POST /ad-publishing/facebook/campaigns/{campaignId}/publish": [
+  "POST /ad-publishing/facebook/campaigns/{campaignId}/publish"
+ ],
+ "GET /ad-publishing/facebook/campaigns/{campaignId}/publishing-progress": [
+  "GET /ad-publishing/facebook/campaigns/{campaignId}/publishing-progress"
+ ],
+ "POST /ad-publishing/facebook/campaigns/{campaignId}/resume": [
+  "POST /ad-publishing/facebook/campaigns/{campaignId}/resume"
+ ],
+ "GET /ad-publishing/facebook/conversation-forms": [
+  "GET /ad-publishing/facebook/conversation-forms"
+ ],
+ "POST /ad-publishing/facebook/conversation-forms": [
+  "POST /ad-publishing/facebook/conversation-forms"
+ ],
+ "GET /ad-publishing/facebook/custom-audience": [
+  "GET /ad-publishing/facebook/custom-audience"
+ ],
+ "DELETE /ad-publishing/facebook/custom-audience/{customAudienceId}": [
+  "DELETE /ad-publishing/facebook/custom-audience/{customAudienceId}"
+ ],
+ "GET /ad-publishing/facebook/custom-audience/{customAudienceId}": [
+  "GET /ad-publishing/facebook/custom-audience/{customAudienceId}"
+ ],
+ "PUT /ad-publishing/facebook/custom-audience/{customAudienceId}": [
+  "PUT /ad-publishing/facebook/custom-audience/{customAudienceId}"
+ ],
+ "DELETE /ad-publishing/facebook/custom-audience/{customAudienceId}/member": [
+  "DELETE /ad-publishing/facebook/custom-audience/{customAudienceId}/member"
+ ],
+ "PUT /ad-publishing/facebook/custom-audience/{customAudienceId}/member": [
+  "PUT /ad-publishing/facebook/custom-audience/{customAudienceId}/member"
+ ],
+ "PUT /ad-publishing/facebook/custom-audience/{customAudienceId}/member/batch": [
+  "PUT /ad-publishing/facebook/custom-audience/{customAudienceId}/member/batch"
+ ],
+ "GET /ad-publishing/facebook/entity": [
+  "GET /ad-publishing/facebook/entity"
+ ],
+ "DELETE /ad-publishing/facebook/integration": [
+  "DELETE /ad-publishing/facebook/integration"
+ ],
+ "GET /ad-publishing/facebook/integration": [
+  "GET /ad-publishing/facebook/integration"
+ ],
+ "POST /ad-publishing/facebook/integration": [
+  "POST /ad-publishing/facebook/integration"
+ ],
+ "GET /ad-publishing/facebook/lead-form/{leadFormId}": [
+  "GET /ad-publishing/facebook/lead-form/{leadFormId}"
+ ],
+ "GET /ad-publishing/facebook/me": [
+  "GET /ad-publishing/facebook/me"
+ ],
+ "PUT /ad-publishing/facebook/page/default": [
+  "PUT /ad-publishing/facebook/page/default"
+ ],
+ "GET /ad-publishing/facebook/page/{pageId}/forms": [
+  "GET /ad-publishing/facebook/page/{pageId}/forms"
+ ],
+ "POST /ad-publishing/facebook/page/{pageId}/forms": [
+  "POST /ad-publishing/facebook/page/{pageId}/forms"
+ ],
+ "GET /ad-publishing/facebook/page/{pageId}/instagram": [
+  "GET /ad-publishing/facebook/page/{pageId}/instagram"
+ ],
+ "GET /ad-publishing/facebook/pages": [
+  "GET /ad-publishing/facebook/pages"
+ ],
+ "DELETE /ad-publishing/facebook/pages/{pageId}": [
+  "DELETE /ad-publishing/facebook/page"
+ ],
+ "GET /ad-publishing/facebook/pixels": [
+  "GET /ad-publishing/facebook/pixels"
+ ],
+ "PUT /ad-publishing/facebook/pixels": [
+  "PUT /ad-publishing/facebook/pixels"
+ ],
+ "GET /ad-publishing/facebook/reporting": [
+  "GET /ad-publishing/facebook/reporting"
+ ],
+ "GET /ad-publishing/facebook/reporting/campaign/{campaignId}": [
+  "GET /ad-publishing/facebook/reporting/campaign/{campaignId}"
+ ],
+ "GET /ad-publishing/facebook/reporting/rows": [
+  "GET /ad-publishing/facebook/reporting/list"
+ ],
+ "GET /ad-publishing/facebook/targeting/search": [
+  "GET /ad-publishing/facebook/targeting/search"
+ ],
+ "GET /ad-publishing/google/ad-accounts": [
+  "GET /ad-publishing/google/ad-accounts"
+ ],
+ "DELETE /ad-publishing/google/ad-accounts/{adAccountId}": [
+  "DELETE /ad-publishing/google/ad-accounts/{adAccountId}"
+ ],
+ "GET /ad-publishing/google/ad-accounts/{adAccountId}": [
+  "GET /ad-publishing/google/ad-accounts/{adAccountId}"
+ ],
+ "PUT /ad-publishing/google/ads": [
+  "PUT /ad-publishing/google/ads"
+ ],
+ "GET /ad-publishing/google/ads/{adId}": [
+  "GET /ad-publishing/google/ads/{adId}"
+ ],
+ "POST /ad-publishing/google/ads/{adId}/publish": [
+  "POST /ad-publishing/google/ads/{adId}/publish"
+ ],
+ "GET /ad-publishing/google/ads/{adId}/publishing-progress": [
+  "GET /ad-publishing/google/ads/{adId}/publishing-progress"
+ ],
+ "GET /ad-publishing/google/assets": [
+  "GET /ad-publishing/google/assets"
+ ],
+ "POST /ad-publishing/google/assets": [
+  "POST /ad-publishing/google/assets"
+ ],
+ "GET /ad-publishing/google/audiences": [
+  "GET /ad-publishing/google/audiences"
+ ],
+ "PUT /ad-publishing/google/audiences": [
+  "PUT /ad-publishing/google/audiences"
+ ],
+ "GET /ad-publishing/google/audiences/{audienceId}": [
+  "GET /ad-publishing/google/audiences/{audienceId}"
+ ],
+ "GET /ad-publishing/google/conversion-goals": [
+  "GET /ad-publishing/google/conversion-goals"
+ ],
+ "GET /ad-publishing/google/conversions": [
+  "GET /ad-publishing/google/conversions"
+ ],
+ "PUT /ad-publishing/google/conversions": [
+  "PUT /ad-publishing/google/conversions"
+ ],
+ "DELETE /ad-publishing/google/conversions/{conversionId}": [
+  "DELETE /ad-publishing/google/conversions/{conversionId}"
+ ],
+ "GET /ad-publishing/google/conversions/{conversionId}": [
+  "GET /ad-publishing/google/conversions/{conversionId}"
+ ],
+ "GET /ad-publishing/google/entity": [
+  "GET /ad-publishing/google/entity"
+ ],
+ "GET /ad-publishing/google/integration": [
+  "GET /ad-publishing/google/integration"
+ ],
+ "POST /ad-publishing/google/integration": [
+  "POST /ad-publishing/google/integration"
+ ],
+ "POST /ad-publishing/google/keyword-ideas": [
+  "POST /ad-publishing/google/keyword-ideas"
+ ],
+ "GET /ad-publishing/google/me": [
+  "GET /ad-publishing/google/me"
+ ],
+ "GET /ad-publishing/google/reporting": [
+  "GET /ad-publishing/google/reporting"
+ ],
+ "GET /ad-publishing/google/reporting/campaign/{campaignId}": [
+  "GET /ad-publishing/google/reporting/campaign/{campaignId}"
+ ],
+ "GET /ad-publishing/google/reporting/rows": [
+  "GET /ad-publishing/google/reporting/list"
+ ],
+ "GET /ad-publishing/google/segments": [
+  "GET /ad-publishing/google/segments"
+ ],
+ "PUT /ad-publishing/google/segments": [
+  "PUT /ad-publishing/google/segments"
+ ],
+ "POST /ad-publishing/google/segments/offline-user-list-job": [
+  "POST /ad-publishing/google/segments/offline-user-list-job"
+ ],
+ "DELETE /ad-publishing/google/segments/{segmentId}": [
+  "DELETE /ad-publishing/google/segments/{segmentId}"
+ ],
+ "GET /ad-publishing/google/segments/{segmentId}": [
+  "GET /ad-publishing/google/segments/{segmentId}"
+ ],
+ "GET /ad-publishing/google/target-interests": [
+  "GET /ad-publishing/google/target-interests"
+ ],
+ "GET /ad-publishing/google/targeting/search": [
+  "GET /ad-publishing/google/targeting/search"
+ ],
+ "POST /ad-publishing/linkedin/accounts/{accountId}/form": [
+  "POST /ad-publishing/linkedin/{accountId}/form"
+ ],
+ "GET /ad-publishing/linkedin/accounts/{accountId}/forms": [
+  "GET /ad-publishing/linkedin/{accountId}/forms"
+ ],
+ "GET /ad-publishing/linkedin/ad-accounts": [
+  "GET /ad-publishing/linkedin/ad-accounts"
+ ],
+ "DELETE /ad-publishing/linkedin/ad-accounts/{adAccountId}": [
+  "DELETE /ad-publishing/linkedin/ad-account"
+ ],
+ "GET /ad-publishing/linkedin/ad-accounts/{adAccountId}": [
+  "GET /ad-publishing/linkedin/ad-account"
+ ],
+ "PUT /ad-publishing/linkedin/ads": [
+  "PUT /ad-publishing/linkedin/ads"
+ ],
+ "GET /ad-publishing/linkedin/ads/{adId}": [
+  "GET /ad-publishing/linkedin/ads/{adId}"
+ ],
+ "POST /ad-publishing/linkedin/ads/{adId}/publish": [
+  "POST /ad-publishing/linkedin/ads/{adId}/publish"
+ ],
+ "PATCH /ad-publishing/linkedin/ads/{adId}/status": [
+  "PATCH /ad-publishing/linkedin/{adId}/status"
+ ],
+ "GET /ad-publishing/linkedin/integration": [
+  "GET /ad-publishing/linkedin/integration"
+ ],
+ "POST /ad-publishing/linkedin/integration": [
+  "POST /ad-publishing/linkedin/integration"
+ ],
+ "GET /ad-publishing/linkedin/me": [
+  "GET /ad-publishing/linkedin/me"
+ ],
+ "GET /ad-publishing/linkedin/reporting": [
+  "GET /ad-publishing/linkedin/reporting"
+ ],
+ "GET /ad-publishing/linkedin/reporting/campaign-group/{campaignGroupId}": [
+  "GET /ad-publishing/linkedin/reporting/campaign-group/{campaignGroupId}"
+ ],
+ "GET /ad-publishing/linkedin/reporting/rows": [
+  "GET /ad-publishing/linkedin/reporting/list"
+ ],
+ "GET /ad-publishing/linkedin/targeting/search": [
+  "GET /ad-publishing/linkedin/targeting/search"
+ ],
+ "POST /affiliate-manager/affiliate-campaign/affiliate/{affiliateId}/move-campaign": [
+  "POST /affiliate-manager/affiliate-campaign/{locationId}/affiliate/{affiliateId}/move-campaign"
+ ],
+ "PUT /affiliate-manager/affiliate-campaign/affiliate/{affiliateId}/referral-id": [
+  "PUT /affiliate-manager/affiliate-campaign/{locationId}/affiliate/{affiliateId}/referral-id"
+ ],
+ "PUT /affiliate-manager/affiliate-campaign/campaign/{campaignId}/affiliate/{affiliateId}/suspension": [
+  "PUT /affiliate-manager/affiliate-campaign/{locationId}/campaign/{campaignId}/affiliate/{affiliateId}/suspension"
+ ],
+ "GET /affiliate-manager/affiliate-campaign/referral-id/validate": [
+  "GET /affiliate-manager/affiliate-campaign/{locationId}/referral-id/validate"
+ ],
+ "GET /affiliate-manager/affiliate/{affiliateId}/payout-method": [
+  "GET /affiliate-manager/{locationId}/affiliate/{affiliateId}/payout-method"
+ ],
+ "POST /affiliate-manager/affiliate/{affiliateId}/payout-method": [
+  "POST /affiliate-manager/{locationId}/affiliate/{affiliateId}/payout-method"
+ ],
+ "DELETE /affiliate-manager/affiliate/{affiliateId}/payout-method/{payoutMethodId}": [
+  "DELETE /affiliate-manager/{locationId}/affiliate/{affiliateId}/payout-method/{payoutMethodId}"
+ ],
+ "PUT /affiliate-manager/affiliate/{affiliateId}/payout-method/{payoutMethodId}": [
+  "PUT /affiliate-manager/{locationId}/affiliate/{affiliateId}/payout-method/{payoutMethodId}"
+ ],
+ "PATCH /affiliate-manager/affiliate/{affiliateId}/payout-method/{payoutMethodId}/primary": [
+  "PATCH /affiliate-manager/{locationId}/affiliate/{affiliateId}/payout-method/{payoutMethodId}/primary"
+ ],
+ "GET /affiliate-manager/affiliates": [
+  "GET /affiliate-manager/{locationId}/affiliates"
+ ],
+ "POST /affiliate-manager/affiliates": [
+  "POST /affiliate-manager/{locationId}/affiliates"
+ ],
+ "GET /affiliate-manager/affiliates/{affiliateId}": [
+  "GET /affiliate-manager/{locationId}/affiliates/{affiliateId}"
+ ],
+ "PUT /affiliate-manager/affiliates/{affiliateId}": [
+  "PUT /affiliate-manager/{locationId}/affiliates/{affiliateId}"
+ ],
+ "DELETE /affiliate-manager/affiliates/{affiliateId}/customer/{customerId}": [
+  "DELETE /affiliate-manager/{locationId}/affiliates/{affiliateId}/customer/{customerId}"
+ ],
+ "GET /affiliate-manager/affiliates/{affiliateId}/customers": [
+  "GET /affiliate-manager/{locationId}/affiliates/{affiliateId}/customers"
+ ],
+ "PATCH /affiliate-manager/affiliates/{affiliateId}/customers/{customerId}/state": [
+  "PATCH /affiliate-manager/{locationId}/affiliates/{affiliateId}/customers/{customerId}/state"
+ ],
+ "POST /affiliate-manager/affiliates/{affiliateId}/lead/create": [
+  "POST /affiliate-manager/{locationId}/affiliates/{affiliateId}/lead/create"
+ ],
+ "GET /affiliate-manager/affiliates/{affiliateId}/lead/validate": [
+  "GET /affiliate-manager/{locationId}/affiliates/{affiliateId}/lead/validate"
+ ],
+ "PUT /affiliate-manager/affiliates/{affiliateId}/status": [
+  "PUT /affiliate-manager/{locationId}/affiliates/{affiliateId}/status"
+ ],
+ "POST /affiliate-manager/affiliates/{affiliateId}/tax-form": [
+  "POST /affiliate-manager/{locationId}/affiliates/{affiliateId}/tax-form"
+ ],
+ "GET /affiliate-manager/campaigns": [
+  "GET /affiliate-manager/{locationId}/campaigns"
+ ],
+ "GET /affiliate-manager/campaigns/{campaignId}": [
+  "GET /affiliate-manager/{locationId}/campaigns/{campaignId}"
+ ],
+ "POST /affiliate-manager/commission": [
+  "POST /affiliate-manager/{locationId}/commission"
+ ],
+ "DELETE /affiliate-manager/commission/{commissionId}": [
+  "DELETE /affiliate-manager/{locationId}/commission/{commissionId}"
+ ],
+ "PUT /affiliate-manager/commission/{commissionId}/deny": [
+  "PUT /affiliate-manager/{locationId}/commission/{commissionId}/deny"
+ ],
+ "PUT /affiliate-manager/commission/{commissionId}/status": [
+  "PUT /affiliate-manager/{locationId}/commission/{commissionId}/status"
+ ],
+ "GET /affiliate-manager/commissions": [
+  "GET /affiliate-manager/{locationId}/commissions"
+ ],
+ "GET /affiliate-manager/country-bank-mapping": [
+  "GET /affiliate-manager/{locationId}/country-bank-mapping"
+ ],
+ "GET /affiliate-manager/media": [
+  "GET /affiliate-manager/{locationId}/media"
+ ],
+ "DELETE /affiliate-manager/media/{mediaId}": [
+  "DELETE /affiliate-manager/{locationId}/media/{mediaId}"
+ ],
+ "PUT /affiliate-manager/media/{mediaId}": [
+  "PUT /affiliate-manager/{locationId}/media/{mediaId}"
+ ],
+ "GET /affiliate-manager/payouts": [
+  "GET /affiliate-manager/{locationId}/payouts"
+ ],
+ "GET /agent-studio/agent": [
+  "GET /agent-studio/agent"
+ ],
+ "POST /agent-studio/agent": [
+  "POST /agent-studio/agent"
+ ],
+ "PATCH /agent-studio/agent/versions/{versionId}": [
+  "PATCH /agent-studio/agent/versions/{versionId}"
+ ],
+ "POST /agent-studio/agent/versions/{versionId}/publish": [
+  "POST /agent-studio/agent/versions/{versionId}/publish"
+ ],
+ "DELETE /agent-studio/agent/{agentId}": [
+  "DELETE /agent-studio/agent/{agentId}"
+ ],
+ "GET /agent-studio/agent/{agentId}": [
+  "GET /agent-studio/agent/{agentId}"
+ ],
+ "PATCH /agent-studio/agent/{agentId}": [
+  "PATCH /agent-studio/agent/{agentId}"
+ ],
+ "POST /agent-studio/agent/{agentId}/execute": [
+  "POST /agent-studio/agent/{agentId}/execute"
+ ],
+ "GET /agent-studio/managed-agents": [
+  "GET /agent-studio/managed-agents"
+ ],
+ "POST /agent-studio/managed-agents/builds": [
+  "POST /agent-studio/managed-agents/builds"
+ ],
+ "GET /agent-studio/managed-agents/builds/{buildId}": [
+  "GET /agent-studio/managed-agents/builds/{buildId}"
+ ],
+ "GET /agent-studio/managed-agents/{managedAgentId}": [
+  "GET /agent-studio/managed-agents/{managedAgentId}"
+ ],
+ "POST /agent-studio/managed-agents/{managedAgentId}/execute": [
+  "POST /agent-studio/managed-agents/{managedAgentId}/execute"
+ ],
+ "POST /agent-studio/managed-agents/{managedAgentId}/publish": [
+  "POST /agent-studio/managed-agents/{managedAgentId}/publish"
+ ],
+ "POST /agent-studio/managed-agents/{managedAgentId}/unpublish": [
+  "POST /agent-studio/managed-agents/{managedAgentId}/unpublish"
+ ],
+ "GET /agent-studio/public-api/agents": [
+  "GET /agent-studio/public-api/agents"
+ ],
+ "GET /agent-studio/public-api/agents/{agentId}": [
+  "GET /agent-studio/public-api/agents/{agentId}"
+ ],
+ "POST /agent-studio/public-api/agents/{agentId}/execute": [
+  "POST /agent-studio/public-api/agents/{agentId}/execute"
+ ],
+ "GET /ai-builder-api/catalog/templates": [
+  "GET /ai-builder-api/catalog/templates"
+ ],
+ "GET /ai-builder-api/cli/projects/{projectId}/context": [
+  "GET /ai-builder-api/cli/projects/{projectId}/context"
+ ],
+ "POST /ai-builder-api/cli/projects/{projectId}/sandbox/checkpoint": [
+  "POST /ai-builder-api/cli/projects/{projectId}/sandbox/checkpoint"
+ ],
+ "POST /ai-builder-api/cli/projects/{projectId}/sandbox/edit": [
+  "POST /ai-builder-api/cli/projects/{projectId}/sandbox/edit"
+ ],
+ "POST /ai-builder-api/cli/projects/{projectId}/sandbox/extension-routes": [
+  "POST /ai-builder-api/cli/projects/{projectId}/sandbox/extension-routes"
+ ],
+ "POST /ai-builder-api/cli/projects/{projectId}/sandbox/search": [
+  "POST /ai-builder-api/cli/projects/{projectId}/sandbox/search"
+ ],
+ "POST /ai-builder-api/cli/projects/{projectId}/sandbox/view": [
+  "POST /ai-builder-api/cli/projects/{projectId}/sandbox/view"
+ ],
+ "GET /ai-builder-api/projects": [
+  "GET /ai-builder-api/projects"
+ ],
+ "POST /ai-builder-api/projects": [
+  "POST /ai-builder-api/projects"
+ ],
+ "GET /ai-builder-api/projects/{projectId}": [
+  "GET /ai-builder-api/projects/{projectId}"
+ ],
+ "PATCH /ai-builder-api/projects/{projectId}": [
+  "PATCH /ai-builder-api/projects/{projectId}"
+ ],
+ "GET /ai-builder-api/projects/{projectId}/app-config": [
+  "GET /ai-builder-api/projects/{projectId}/app-config"
+ ],
+ "POST /ai-builder-api/projects/{projectId}/app-config/apk-builds": [
+  "POST /ai-builder-api/projects/{projectId}/app-config/apk-builds"
+ ],
+ "GET /ai-builder-api/projects/{projectId}/app-config/apk-builds/{apkBuildId}": [
+  "GET /ai-builder-api/projects/{projectId}/app-config/apk-builds/{apkBuildId}"
+ ],
+ "POST /ai-builder-api/projects/{projectId}/app-config/mobile-preview-token": [
+  "POST /ai-builder-api/projects/{projectId}/app-config/mobile-preview-token"
+ ],
+ "POST /ai-builder-api/projects/{projectId}/app-config/publish": [
+  "POST /ai-builder-api/projects/{projectId}/app-config/publish"
+ ],
+ "GET /ai-builder-api/projects/{projectId}/app-config/revisions": [
+  "GET /ai-builder-api/projects/{projectId}/app-config/revisions"
+ ],
+ "POST /ai-builder-api/projects/{projectId}/app-config/revisions/{revision}/restore": [
+  "POST /ai-builder-api/projects/{projectId}/app-config/revisions/{revision}/restore"
+ ],
+ "POST /ai-builder-api/projects/{projectId}/changes/apply": [
+  "POST /ai-builder-api/projects/{projectId}/changes/apply"
+ ],
+ "POST /ai-builder-api/projects/{projectId}/changes/plan": [
+  "POST /ai-builder-api/projects/{projectId}/changes/plan"
+ ],
+ "GET /ai-builder-api/projects/{projectId}/changes/schema": [
+  "GET /ai-builder-api/projects/{projectId}/changes/schema"
+ ],
+ "GET /ai-builder-api/projects/{projectId}/custom-domains": [
+  "GET /ai-builder-api/projects/{projectId}/custom-domains"
+ ],
+ "POST /ai-builder-api/projects/{projectId}/infra/promote-to-production": [
+  "POST /ai-builder-api/projects/{projectId}/infra/promote-to-production"
+ ],
+ "GET /ai-builder-api/projects/{projectId}/infra/publish-jobs/{publishJobId}": [
+  "GET /ai-builder-api/projects/{projectId}/infra/publish-jobs/{publishJobId}"
+ ],
+ "GET /ai-builder-api/projects/{projectId}/publishability": [
+  "GET /ai-builder-api/projects/{projectId}/publishability"
+ ],
+ "GET /ai-builder-api/projects/{projectId}/runs": [
+  "GET /ai-builder-api/projects/{projectId}/runs"
+ ],
+ "POST /ai-builder-api/projects/{projectId}/runs": [
+  "POST /ai-builder-api/projects/{projectId}/runs"
+ ],
+ "GET /ai-builder-api/projects/{projectId}/runs/{runId}": [
+  "GET /ai-builder-api/projects/{projectId}/runs/{runId}"
+ ],
+ "POST /ai-builder-api/projects/{projectId}/runs/{runId}/answers/batch": [
+  "POST /ai-builder-api/projects/{projectId}/runs/{runId}/answers/batch"
+ ],
+ "GET /associations/": [
+  "GET /associations/"
+ ],
+ "POST /associations/": [
+  "POST /associations/"
+ ],
+ "GET /associations/key/{key_name}": [
+  "GET /associations/key/{keyName}"
+ ],
+ "GET /associations/objectKey/{objectKey}": [
+  "GET /associations/objectKey/{objectKey}"
+ ],
+ "POST /associations/relations": [
+  "POST /associations/relations"
+ ],
+ "GET /associations/relations/{recordId}": [
+  "GET /associations/relations/{recordId}"
+ ],
+ "DELETE /associations/relations/{relationId}": [
+  "DELETE /associations/relations/{relationId}"
+ ],
+ "DELETE /associations/{associationId}": [
+  "DELETE /associations/{associationId}"
+ ],
+ "GET /associations/{associationId}": [
+  "GET /associations/{associationId}"
+ ],
+ "PUT /associations/{associationId}": [
+  "PUT /associations/{associationId}"
+ ],
+ "GET /blogs/authors": [
+  "GET /blogs/authors"
+ ],
+ "GET /blogs/categories": [
+  "GET /blogs/categories"
+ ],
+ "POST /blogs/posts": [
+  "POST /blogs/posts"
+ ],
+ "GET /blogs/posts/all": [
+  "GET /blogs/posts/all"
+ ],
+ "GET /blogs/posts/post/{postId}": [
+  "GET /blogs/posts/post/{postId}"
+ ],
+ "GET /blogs/posts/url-slug-exists": [
+  "GET /blogs/posts/url-slug-exists"
+ ],
+ "PUT /blogs/posts/{postId}": [
+  "PUT /blogs/posts/{postId}"
+ ],
+ "GET /blogs/site/all": [
+  "GET /blogs/site/all"
+ ],
+ "GET /brand-boards/brand-voices": [
+  "GET /brand-boards/locations/{locationId}/brand-voices"
+ ],
+ "POST /brand-boards/brand-voices": [
+  "POST /brand-boards/locations/{locationId}/brand-voices"
+ ],
+ "DELETE /brand-boards/brand-voices/{brandVoiceId}": [
+  "DELETE /brand-boards/locations/{locationId}/brand-voices/{brandVoiceId}"
+ ],
+ "GET /brand-boards/brand-voices/{brandVoiceId}": [
+  "GET /brand-boards/locations/{locationId}/brand-voices/{brandVoiceId}"
+ ],
+ "PATCH /brand-boards/brand-voices/{brandVoiceId}": [
+  "PATCH /brand-boards/locations/{locationId}/brand-voices/{brandVoiceId}"
+ ],
+ "POST /brand-boards/brand-voices/{brandVoiceId}/default": [
+  "POST /brand-boards/locations/{locationId}/brand-voices/{brandVoiceId}/default"
+ ],
+ "GET /brand-boards/design-kits": [
+  "GET /brand-boards/locations/{locationId}/design-kits"
+ ],
+ "POST /brand-boards/design-kits": [
+  "POST /brand-boards/locations/{locationId}/design-kits"
+ ],
+ "DELETE /brand-boards/design-kits/{designKitId}": [
+  "DELETE /brand-boards/locations/{locationId}/design-kits/{designKitId}"
+ ],
+ "GET /brand-boards/design-kits/{designKitId}": [
+  "GET /brand-boards/locations/{locationId}/design-kits/{designKitId}"
+ ],
+ "PATCH /brand-boards/design-kits/{designKitId}": [
+  "PATCH /brand-boards/locations/{locationId}/design-kits/{designKitId}"
+ ],
+ "POST /brand-boards/design-kits/{designKitId}/default": [
+  "POST /brand-boards/locations/{locationId}/design-kits/{designKitId}/default"
+ ],
+ "GET /businesses/": [
+  "GET /businesses/"
+ ],
+ "POST /businesses/": [
+  "POST /businesses/"
+ ],
+ "DELETE /businesses/{businessId}": [
+  "DELETE /businesses/{businessId}"
+ ],
+ "GET /businesses/{businessId}": [
+  "GET /businesses/{businessId}"
+ ],
+ "PUT /businesses/{businessId}": [
+  "PUT /businesses/{businessId}"
+ ],
+ "GET /calendars/": [
+  "GET /calendars/"
+ ],
+ "POST /calendars/": [
+  "POST /calendars/"
+ ],
+ "GET /calendars/blocked-slots": [
+  "GET /calendars/blocked-slots"
+ ],
+ "GET /calendars/events": [
+  "GET /calendars/events"
+ ],
+ "POST /calendars/events/appointments": [
+  "POST /calendars/events/appointments"
+ ],
+ "GET /calendars/events/appointments/{eventId}": [
+  "GET /calendars/events/appointments/{eventId}"
+ ],
+ "PUT /calendars/events/appointments/{eventId}": [
+  "PUT /calendars/events/appointments/{eventId}"
+ ],
+ "POST /calendars/events/block-slots": [
+  "POST /calendars/events/block-slots"
+ ],
+ "PUT /calendars/events/block-slots/{eventId}": [
+  "PUT /calendars/events/block-slots/{eventId}"
+ ],
+ "DELETE /calendars/events/{eventId}": [
+  "DELETE /calendars/events/{eventId}"
+ ],
+ "GET /calendars/groups": [
+  "GET /calendars/groups"
+ ],
+ "POST /calendars/groups": [
+  "POST /calendars/groups"
+ ],
+ "POST /calendars/groups/validate-slug": [
+  "POST /calendars/groups/validate-slug"
+ ],
+ "DELETE /calendars/groups/{groupId}": [
+  "DELETE /calendars/groups/{groupId}"
+ ],
+ "PUT /calendars/groups/{groupId}": [
+  "PUT /calendars/groups/{groupId}"
+ ],
+ "PUT /calendars/groups/{groupId}/status": [
+  "PUT /calendars/groups/{groupId}/status"
+ ],
+ "GET /calendars/resources/{resourceType}": [
+  "GET /calendars/resources/{resourceType}"
+ ],
+ "POST /calendars/resources/{resourceType}": [
+  "POST /calendars/resources/{resourceType}"
+ ],
+ "DELETE /calendars/resources/{resourceType}/{id}": [
+  "DELETE /calendars/resources/{resourceType}/{id}"
+ ],
+ "GET /calendars/resources/{resourceType}/{id}": [
+  "GET /calendars/resources/{resourceType}/{id}"
+ ],
+ "PUT /calendars/resources/{resourceType}/{id}": [
+  "PUT /calendars/resources/{resourceType}/{id}"
+ ],
+ "POST /calendars/schedules": [
+  "POST /calendars/schedules"
+ ],
+ "GET /calendars/schedules/event-calendar/{calendarId}": [
+  "GET /calendars/schedules/event-calendar/{calendarId}"
+ ],
+ "POST /calendars/schedules/event-calendar/{calendarId}": [
+  "POST /calendars/schedules/event-calendar/{calendarId}"
+ ],
+ "PUT /calendars/schedules/event-calendar/{calendarId}": [
+  "PUT /calendars/schedules/event-calendar/{calendarId}"
+ ],
+ "GET /calendars/schedules/search": [
+  "GET /calendars/schedules/search"
+ ],
+ "DELETE /calendars/schedules/{id}": [
+  "DELETE /calendars/schedules/{id}"
+ ],
+ "GET /calendars/schedules/{id}": [
+  "GET /calendars/schedules/{id}"
+ ],
+ "PUT /calendars/schedules/{id}": [
+  "PUT /calendars/schedules/{id}"
+ ],
+ "DELETE /calendars/schedules/{id}/associations/{calendarId}": [
+  "DELETE /calendars/schedules/{id}/associations/{calendarId}"
+ ],
+ "PUT /calendars/schedules/{id}/associations/{calendarId}": [
+  "PUT /calendars/schedules/{id}/associations/{calendarId}"
+ ],
+ "GET /calendars/services/bookings": [
+  "GET /calendars/services/bookings"
+ ],
+ "POST /calendars/services/bookings": [
+  "POST /calendars/services/bookings"
+ ],
+ "DELETE /calendars/services/bookings/{bookingId}": [
+  "DELETE /calendars/services/bookings/{bookingId}"
+ ],
+ "GET /calendars/services/bookings/{bookingId}": [
+  "GET /calendars/services/bookings/{bookingId}"
+ ],
+ "PUT /calendars/services/bookings/{bookingId}": [
+  "PUT /calendars/services/bookings/{bookingId}"
+ ],
+ "GET /calendars/services/catalog": [
+  "GET /calendars/services/catalog"
+ ],
+ "POST /calendars/services/catalog": [
+  "POST /calendars/services/catalog"
+ ],
+ "DELETE /calendars/services/catalog/{serviceId}": [
+  "DELETE /calendars/services/catalog/{serviceId}"
+ ],
+ "GET /calendars/services/catalog/{serviceId}": [
+  "GET /calendars/services/catalog/{serviceId}"
+ ],
+ "PUT /calendars/services/catalog/{serviceId}": [
+  "PUT /calendars/services/catalog/{serviceId}"
+ ],
+ "GET /calendars/services/locations": [
+  "GET /calendars/services/locations"
+ ],
+ "POST /calendars/services/locations": [
+  "POST /calendars/services/locations"
+ ],
+ "DELETE /calendars/services/locations/{serviceLocationId}": [
+  "DELETE /calendars/services/locations/{serviceLocationId}"
+ ],
+ "GET /calendars/services/locations/{serviceLocationId}": [
+  "GET /calendars/services/locations/{serviceLocationId}"
+ ],
+ "PUT /calendars/services/locations/{serviceLocationId}": [
+  "PUT /calendars/services/locations/{serviceLocationId}"
+ ],
+ "DELETE /calendars/{calendarId}": [
+  "DELETE /calendars/{calendarId}"
+ ],
+ "GET /calendars/{calendarId}": [
+  "GET /calendars/{calendarId}"
+ ],
+ "PUT /calendars/{calendarId}": [
+  "PUT /calendars/{calendarId}"
+ ],
+ "GET /calendars/{calendarId}/free-slots": [
+  "GET /calendars/{calendarId}/free-slots"
+ ],
+ "GET /calendars/{calendarId}/notifications": [
+  "GET /calendars/{calendarId}/notifications"
+ ],
+ "POST /calendars/{calendarId}/notifications": [
+  "POST /calendars/{calendarId}/notifications"
+ ],
+ "DELETE /calendars/{calendarId}/notifications/{notificationId}": [
+  "DELETE /calendars/{calendarId}/notifications/{notificationId}"
+ ],
+ "GET /calendars/{calendarId}/notifications/{notificationId}": [
+  "GET /calendars/{calendarId}/notifications/{notificationId}"
+ ],
+ "PUT /calendars/{calendarId}/notifications/{notificationId}": [
+  "PUT /calendars/{calendarId}/notifications/{notificationId}"
+ ],
+ "GET /campaigns/": [
+  "GET /campaigns/"
+ ],
+ "GET /chat-widget/": [
+  "GET /chat-widget/list"
+ ],
+ "POST /chat-widget/": [
+  "POST /chat-widget/"
+ ],
+ "POST /chat-widget/clone": [
+  "POST /chat-widget/clone"
+ ],
+ "DELETE /chat-widget/{id}": [
+  "DELETE /chat-widget/{locationId}/{id}"
+ ],
+ "GET /chat-widget/{id}": [
+  "GET /chat-widget/data/{locationId}/{id}"
+ ],
+ "PATCH /chat-widget/{id}": [
+  "PATCH /chat-widget/data/{locationId}/{id}"
+ ],
+ "PUT /chat-widget/{id}": [
+  "PUT /chat-widget/data/{locationId}/{id}"
+ ],
+ "GET /companies/{companyId}": [
+  "GET /companies/{companyId}"
+ ],
+ "GET /contact-tags": [
+  "GET /locations/{locationId}/tags"
+ ],
+ "POST /contact-tags": [
+  "POST /locations/{locationId}/tags"
+ ],
+ "DELETE /contact-tags/{tagId}": [
+  "DELETE /locations/{locationId}/tags/{tagId}"
+ ],
+ "GET /contact-tags/{tagId}": [
+  "GET /locations/{locationId}/tags/{tagId}"
+ ],
+ "PATCH /contact-tags/{tagId}": [
+  "PUT /locations/{locationId}/tags/{tagId}"
+ ],
+ "POST /contacts": [
+  "POST /contacts/"
+ ],
+ "POST /contacts/bulk/business": [
+  "POST /contacts/bulk/business"
+ ],
+ "POST /contacts/bulk/tags": [
+  "POST /contacts/bulk/tags/update/{type}"
+ ],
+ "GET /contacts/business/{businessId}": [
+  "GET /contacts/business/{businessId}"
+ ],
+ "GET /contacts/lookup": [
+  "GET /contacts/lookup"
+ ],
+ "POST /contacts/search": [
+  "POST /contacts/search"
+ ],
+ "POST /contacts/search/count": [
+  "POST /contacts/search/count"
+ ],
+ "GET /contacts/search/duplicate": [
+  "GET /contacts/search/duplicate"
+ ],
+ "POST /contacts/upsert": [
+  "POST /contacts/upsert"
+ ],
+ "DELETE /contacts/{contactId}": [
+  "DELETE /contacts/{contactId}"
+ ],
+ "GET /contacts/{contactId}": [
+  "GET /contacts/{contactId}"
+ ],
+ "PATCH /contacts/{contactId}": [
+  "PUT /contacts/{contactId}"
+ ],
+ "GET /contacts/{contactId}/appointments": [
+  "GET /contacts/{contactId}/appointments"
+ ],
+ "DELETE /contacts/{contactId}/campaigns": [
+  "DELETE /contacts/{contactId}/campaigns/remove-all"
+ ],
+ "DELETE /contacts/{contactId}/campaigns/{campaignId}": [
+  "DELETE /contacts/{contactId}/campaigns/{campaignId}"
+ ],
+ "POST /contacts/{contactId}/campaigns/{campaignId}": [
+  "POST /contacts/{contactId}/campaigns/{campaignId}"
+ ],
+ "POST /contacts/{contactId}/followers": [
+  "POST /contacts/{contactId}/followers"
+ ],
+ "POST /contacts/{contactId}/followers/remove": [
+  "DELETE /contacts/{contactId}/followers"
+ ],
+ "POST /contacts/{contactId}/tags": [
+  "POST /contacts/{contactId}/tags"
+ ],
+ "POST /contacts/{contactId}/tags/remove": [
+  "DELETE /contacts/{contactId}/tags"
+ ],
+ "GET /contacts/{contactId}/tasks": [
+  "GET /contacts/{contactId}/tasks"
+ ],
+ "POST /contacts/{contactId}/tasks": [
+  "POST /contacts/{contactId}/tasks"
+ ],
+ "DELETE /contacts/{contactId}/tasks/{taskId}": [
+  "DELETE /contacts/{contactId}/tasks/{taskId}"
+ ],
+ "GET /contacts/{contactId}/tasks/{taskId}": [
+  "GET /contacts/{contactId}/tasks/{taskId}"
+ ],
+ "PATCH /contacts/{contactId}/tasks/{taskId}": [
+  "PUT /contacts/{contactId}/tasks/{taskId}"
+ ],
+ "PATCH /contacts/{contactId}/tasks/{taskId}/completed": [
+  "PUT /contacts/{contactId}/tasks/{taskId}/completed"
+ ],
+ "DELETE /contacts/{contactId}/workflows/{workflowId}": [
+  "DELETE /contacts/{contactId}/workflow/{workflowId}"
+ ],
+ "POST /contacts/{contactId}/workflows/{workflowId}": [
+  "POST /contacts/{contactId}/workflow/{workflowId}"
+ ],
+ "POST /conversation-ai/agents": [
+  "POST /conversation-ai/agents"
+ ],
+ "GET /conversation-ai/agents/search": [
+  "GET /conversation-ai/agents/search"
+ ],
+ "DELETE /conversation-ai/agents/{agentId}": [
+  "DELETE /conversation-ai/agents/{agentId}"
+ ],
+ "GET /conversation-ai/agents/{agentId}": [
+  "GET /conversation-ai/agents/{agentId}"
+ ],
+ "PUT /conversation-ai/agents/{agentId}": [
+  "PUT /conversation-ai/agents/{agentId}"
+ ],
+ "GET /conversation-ai/agents/{agentId}/actions": [
+  "GET /conversation-ai/agents/{agentId}/actions"
+ ],
+ "POST /conversation-ai/agents/{agentId}/actions": [
+  "POST /conversation-ai/agents/{agentId}/actions"
+ ],
+ "GET /conversation-ai/agents/{agentId}/actions/list": [
+  "GET /conversation-ai/agents/{agentId}/actions/list"
+ ],
+ "DELETE /conversation-ai/agents/{agentId}/actions/{actionId}": [
+  "DELETE /conversation-ai/agents/{agentId}/actions/{actionId}"
+ ],
+ "GET /conversation-ai/agents/{agentId}/actions/{actionId}": [
+  "GET /conversation-ai/agents/{agentId}/actions/{actionId}"
+ ],
+ "PUT /conversation-ai/agents/{agentId}/actions/{actionId}": [
+  "PUT /conversation-ai/agents/{agentId}/actions/{actionId}"
+ ],
+ "PATCH /conversation-ai/agents/{agentId}/followup-settings": [
+  "PATCH /conversation-ai/agents/{agentId}/followup-settings"
+ ],
+ "DELETE /conversation-ai/agents/{agentId}/working-hours": [
+  "DELETE /conversation-ai/agents/{agentId}/working-hours"
+ ],
+ "GET /conversation-ai/agents/{agentId}/working-hours": [
+  "GET /conversation-ai/agents/{agentId}/working-hours"
+ ],
+ "POST /conversation-ai/agents/{agentId}/working-hours": [
+  "POST /conversation-ai/agents/{agentId}/working-hours"
+ ],
+ "PUT /conversation-ai/agents/{agentId}/working-hours": [
+  "PUT /conversation-ai/agents/{agentId}/working-hours"
+ ],
+ "GET /conversation-ai/generations": [
+  "GET /conversation-ai/generations"
+ ],
+ "POST /conversations/": [
+  "POST /conversations/"
+ ],
+ "GET /conversations/locations/{locationId}/messages/{messageId}/transcription": [
+  "GET /conversations/locations/{locationId}/messages/{messageId}/transcription"
+ ],
+ "GET /conversations/locations/{locationId}/messages/{messageId}/transcription/download": [
+  "GET /conversations/locations/{locationId}/messages/{messageId}/transcription/download"
+ ],
+ "POST /conversations/messages": [
+  "POST /conversations/messages"
+ ],
+ "DELETE /conversations/messages/email/{emailMessageId}/schedule": [
+  "DELETE /conversations/messages/email/{emailMessageId}/schedule"
+ ],
+ "GET /conversations/messages/email/{id}": [
+  "GET /conversations/messages/email/{id}"
+ ],
+ "PUT /conversations/messages/email/{id}/status": [
+  "PUT /conversations/messages/email/{id}/status"
+ ],
+ "GET /conversations/messages/export": [
+  "GET /conversations/messages/export"
+ ],
+ "POST /conversations/messages/inbound": [
+  "POST /conversations/messages/inbound"
+ ],
+ "POST /conversations/messages/outbound": [
+  "POST /conversations/messages/outbound"
+ ],
+ "POST /conversations/messages/upload": [
+  "POST /conversations/messages/upload"
+ ],
+ "GET /conversations/messages/{id}": [
+  "GET /conversations/messages/{id}"
+ ],
+ "PUT /conversations/messages/{messageId}/attachments": [
+  "PUT /conversations/messages/{messageId}/attachments"
+ ],
+ "GET /conversations/messages/{messageId}/locations/{locationId}/recording": [
+  "GET /conversations/messages/{messageId}/locations/{locationId}/recording"
+ ],
+ "DELETE /conversations/messages/{messageId}/schedule": [
+  "DELETE /conversations/messages/{messageId}/schedule"
+ ],
+ "PUT /conversations/messages/{messageId}/status": [
+  "PUT /conversations/messages/{messageId}/status"
+ ],
+ "POST /conversations/providers/live-chat/typing": [
+  "POST /conversations/providers/live-chat/typing"
+ ],
+ "GET /conversations/search": [
+  "GET /conversations/search"
+ ],
+ "DELETE /conversations/{conversationId}": [
+  "DELETE /conversations/{conversationId}"
+ ],
+ "GET /conversations/{conversationId}": [
+  "GET /conversations/{conversationId}"
+ ],
+ "PUT /conversations/{conversationId}": [
+  "PUT /conversations/{conversationId}"
+ ],
+ "GET /conversations/{conversationId}/messages": [
+  "GET /conversations/{conversationId}/messages"
+ ],
+ "GET /countdown-timer/templates": [
+  "GET /countdown-timer/templates"
+ ],
+ "GET /countdown-timer/timers": [
+  "GET /countdown-timer/timers"
+ ],
+ "POST /countdown-timer/timers": [
+  "POST /countdown-timer/timers"
+ ],
+ "DELETE /countdown-timer/timers/{timerId}": [
+  "DELETE /countdown-timer/timers/{timerId}"
+ ],
+ "GET /countdown-timer/timers/{timerId}": [
+  "GET /countdown-timer/timers/{timerId}"
+ ],
+ "PATCH /countdown-timer/timers/{timerId}": [
+  "PATCH /countdown-timer/timers/{timerId}"
+ ],
+ "POST /courses/courses-exporter/public/import": [
+  "POST /courses/courses-exporter/public/import"
+ ],
+ "DELETE /courses/enrollments": [
+  "DELETE /courses/enrollments"
+ ],
+ "POST /courses/enrollments": [
+  "POST /courses/enrollments"
+ ],
+ "GET /courses/offers": [
+  "GET /courses/offers"
+ ],
+ "POST /courses/offers": [
+  "POST /courses/offers"
+ ],
+ "DELETE /courses/offers/{offerId}": [
+  "DELETE /courses/offers/{offerId}"
+ ],
+ "GET /courses/offers/{offerId}": [
+  "GET /courses/offers/{offerId}"
+ ],
+ "PUT /courses/offers/{offerId}": [
+  "PUT /courses/offers/{offerId}"
+ ],
+ "GET /courses/products": [
+  "GET /courses/products"
+ ],
+ "POST /courses/products": [
+  "POST /courses/products"
+ ],
+ "DELETE /courses/products/{productId}": [
+  "DELETE /courses/products/{productId}"
+ ],
+ "GET /courses/products/{productId}": [
+  "GET /courses/products/{productId}"
+ ],
+ "PUT /courses/products/{productId}": [
+  "PUT /courses/products/{productId}"
+ ],
+ "GET /courses/products/{productId}/assessments": [
+  "GET /courses/products/{productId}/assessments"
+ ],
+ "GET /courses/products/{productId}/assessments/{assessmentId}": [
+  "GET /courses/products/{productId}/assessments/{assessmentId}"
+ ],
+ "PUT /courses/products/{productId}/assessments/{assessmentId}/review": [
+  "PUT /courses/products/{productId}/assessments/{assessmentId}/review"
+ ],
+ "DELETE /courses/products/{productId}/assignments/{assignmentId}": [
+  "DELETE /courses/products/{productId}/assignments/{assignmentId}"
+ ],
+ "PUT /courses/products/{productId}/assignments/{assignmentId}": [
+  "PUT /courses/products/{productId}/assignments/{assignmentId}"
+ ],
+ "GET /courses/products/{productId}/categories": [
+  "GET /courses/products/{productId}/categories"
+ ],
+ "POST /courses/products/{productId}/categories": [
+  "POST /courses/products/{productId}/categories"
+ ],
+ "GET /courses/products/{productId}/categories/progress": [
+  "GET /courses/products/{productId}/categories/progress"
+ ],
+ "PUT /courses/products/{productId}/categories/sequence": [
+  "PUT /courses/products/{productId}/categories/sequence"
+ ],
+ "DELETE /courses/products/{productId}/categories/{categoryId}": [
+  "DELETE /courses/products/{productId}/categories/{categoryId}"
+ ],
+ "GET /courses/products/{productId}/categories/{categoryId}": [
+  "GET /courses/products/{productId}/categories/{categoryId}"
+ ],
+ "PUT /courses/products/{productId}/categories/{categoryId}": [
+  "PUT /courses/products/{productId}/categories/{categoryId}"
+ ],
+ "PUT /courses/products/{productId}/categories/{categoryId}/lessons/sequence": [
+  "PUT /courses/products/{productId}/categories/{categoryId}/lessons/sequence"
+ ],
+ "GET /courses/products/{productId}/completions": [
+  "GET /courses/products/{productId}/completions"
+ ],
+ "GET /courses/products/{productId}/enrollments": [
+  "GET /courses/products/{productId}/enrollments"
+ ],
+ "GET /courses/products/{productId}/lessons": [
+  "GET /courses/products/{productId}/lessons"
+ ],
+ "POST /courses/products/{productId}/lessons": [
+  "POST /courses/products/{productId}/lessons"
+ ],
+ "DELETE /courses/products/{productId}/lessons/{lessonId}": [
+  "DELETE /courses/products/{productId}/lessons/{lessonId}"
+ ],
+ "GET /courses/products/{productId}/lessons/{lessonId}": [
+  "GET /courses/products/{productId}/lessons/{lessonId}"
+ ],
+ "PUT /courses/products/{productId}/lessons/{lessonId}": [
+  "PUT /courses/products/{productId}/lessons/{lessonId}"
+ ],
+ "GET /courses/products/{productId}/lessons/{lessonId}/assignment": [
+  "GET /courses/products/{productId}/lessons/{lessonId}/assignment"
+ ],
+ "POST /courses/products/{productId}/lessons/{lessonId}/assignment": [
+  "POST /courses/products/{productId}/lessons/{lessonId}/assignment"
+ ],
+ "GET /courses/products/{productId}/lessons/{lessonId}/quiz": [
+  "GET /courses/products/{productId}/lessons/{lessonId}/quiz"
+ ],
+ "POST /courses/products/{productId}/lessons/{lessonId}/quiz": [
+  "POST /courses/products/{productId}/lessons/{lessonId}/quiz"
+ ],
+ "DELETE /courses/products/{productId}/quizzes/{quizId}": [
+  "DELETE /courses/products/{productId}/quizzes/{quizId}"
+ ],
+ "PUT /courses/products/{productId}/quizzes/{quizId}": [
+  "PUT /courses/products/{productId}/quizzes/{quizId}"
+ ],
+ "GET /courses/products/{productId}/quizzes/{quizId}/questions": [
+  "GET /courses/products/{productId}/quizzes/{quizId}/questions"
+ ],
+ "PUT /courses/products/{productId}/quizzes/{quizId}/questions": [
+  "PUT /courses/products/{productId}/quizzes/{quizId}/questions"
+ ],
+ "GET /courses/progress": [
+  "GET /courses/progress"
+ ],
+ "GET /custom-fields/": [
+  "GET /locations/{locationId}/customFields",
+  "GET /custom-fields/object-key/{objectKey}"
+ ],
+ "POST /custom-fields/": [
+  "POST /custom-fields/",
+  "POST /locations/{locationId}/customFields",
+  "POST /custom-fields/folder"
+ ],
+ "DELETE /custom-fields/{id}": [
+  "DELETE /custom-fields/{id}",
+  "DELETE /locations/{locationId}/customFields/{id}",
+  "DELETE /custom-fields/folder/{id}"
+ ],
+ "GET /custom-fields/{id}": [
+  "GET /custom-fields/{id}",
+  "GET /locations/{locationId}/customFields/{id}"
+ ],
+ "PATCH /custom-fields/{id}": [
+  "PUT /locations/{locationId}/customFields/{id}",
+  "PUT /custom-fields/folder/{id}",
+  "PUT /custom-fields/{id}"
+ ],
+ "GET /custom-menus/": [
+  "GET /custom-menus/"
+ ],
+ "POST /custom-menus/": [
+  "POST /custom-menus/"
+ ],
+ "DELETE /custom-menus/{customMenuId}": [
+  "DELETE /custom-menus/{customMenuId}"
+ ],
+ "GET /custom-menus/{customMenuId}": [
+  "GET /custom-menus/{customMenuId}"
+ ],
+ "PUT /custom-menus/{customMenuId}": [
+  "PUT /custom-menus/{customMenuId}"
+ ],
+ "GET /custom-values": [
+  "GET /locations/{locationId}/custom-values"
+ ],
+ "POST /custom-values": [
+  "POST /locations/{locationId}/custom-values"
+ ],
+ "DELETE /custom-values/{customValueId}": [
+  "DELETE /locations/{locationId}/custom-values/{id}"
+ ],
+ "GET /custom-values/{customValueId}": [
+  "GET /locations/{locationId}/custom-values/{id}"
+ ],
+ "PATCH /custom-values/{customValueId}": [
+  "PUT /locations/{locationId}/custom-values/{id}"
+ ],
+ "GET /events-management/contacts/{contactId}/attendees": [
+  "GET /events-management/contacts/{contactId}/attendees"
+ ],
+ "GET /events-management/events": [
+  "GET /events-management/events"
+ ],
+ "POST /events-management/events": [
+  "POST /events-management/events"
+ ],
+ "DELETE /events-management/events/{eventId}": [
+  "DELETE /events-management/events/{eventId}"
+ ],
+ "GET /events-management/events/{eventId}": [
+  "GET /events-management/events/{eventId}"
+ ],
+ "PATCH /events-management/events/{eventId}": [
+  "PATCH /events-management/events/{eventId}"
+ ],
+ "GET /events-management/events/{eventId}/attendees": [
+  "GET /events-management/events/{eventId}/attendees"
+ ],
+ "GET /events-management/events/{eventId}/attendees/{attendeeId}": [
+  "GET /events-management/events/{eventId}/attendees/{attendeeId}"
+ ],
+ "POST /events-management/events/{eventId}/attendees/{attendeeId}/cancel": [
+  "POST /events-management/events/{eventId}/attendees/{attendeeId}/cancel"
+ ],
+ "POST /events-management/events/{eventId}/check-ins": [
+  "POST /events-management/events/{eventId}/check-ins"
+ ],
+ "GET /events-management/events/{eventId}/exhibitor-tiers": [
+  "GET /events-management/events/{eventId}/exhibitor-tiers"
+ ],
+ "GET /events-management/events/{eventId}/exhibitors": [
+  "GET /events-management/events/{eventId}/exhibitors"
+ ],
+ "POST /events-management/events/{eventId}/exhibitors": [
+  "POST /events-management/events/{eventId}/exhibitors"
+ ],
+ "DELETE /events-management/events/{eventId}/exhibitors/{exhibitorId}": [
+  "DELETE /events-management/events/{eventId}/exhibitors/{exhibitorId}"
+ ],
+ "GET /events-management/events/{eventId}/exhibitors/{exhibitorId}": [
+  "GET /events-management/events/{eventId}/exhibitors/{exhibitorId}"
+ ],
+ "PATCH /events-management/events/{eventId}/exhibitors/{exhibitorId}": [
+  "PATCH /events-management/events/{eventId}/exhibitors/{exhibitorId}"
+ ],
+ "GET /events-management/events/{eventId}/exhibitors/{exhibitorId}/members": [
+  "GET /events-management/events/{eventId}/exhibitors/{exhibitorId}/members"
+ ],
+ "POST /events-management/events/{eventId}/exhibitors/{exhibitorId}/members": [
+  "POST /events-management/events/{eventId}/exhibitors/{exhibitorId}/members"
+ ],
+ "DELETE /events-management/events/{eventId}/exhibitors/{exhibitorId}/members/{memberId}": [
+  "DELETE /events-management/events/{eventId}/exhibitors/{exhibitorId}/members/{memberId}"
+ ],
+ "PATCH /events-management/events/{eventId}/exhibitors/{exhibitorId}/members/{memberId}": [
+  "PATCH /events-management/events/{eventId}/exhibitors/{exhibitorId}/members/{memberId}"
+ ],
+ "POST /events-management/events/{eventId}/publish": [
+  "POST /events-management/events/{eventId}/publish"
+ ],
+ "GET /events-management/events/{eventId}/registration-stats": [
+  "GET /events-management/events/{eventId}/registration-stats"
+ ],
+ "GET /events-management/events/{eventId}/revenue": [
+  "GET /events-management/events/{eventId}/revenue"
+ ],
+ "GET /events-management/events/{eventId}/schedule-sessions": [
+  "GET /events-management/events/{eventId}/schedule-sessions"
+ ],
+ "POST /events-management/events/{eventId}/schedule-sessions": [
+  "POST /events-management/events/{eventId}/schedule-sessions"
+ ],
+ "DELETE /events-management/events/{eventId}/schedule-sessions/{scheduleSessionId}": [
+  "DELETE /events-management/events/{eventId}/schedule-sessions/{scheduleSessionId}"
+ ],
+ "GET /events-management/events/{eventId}/schedule-sessions/{scheduleSessionId}": [
+  "GET /events-management/events/{eventId}/schedule-sessions/{scheduleSessionId}"
+ ],
+ "PATCH /events-management/events/{eventId}/schedule-sessions/{scheduleSessionId}": [
+  "PATCH /events-management/events/{eventId}/schedule-sessions/{scheduleSessionId}"
+ ],
+ "GET /events-management/events/{eventId}/speakers": [
+  "GET /events-management/events/{eventId}/speakers"
+ ],
+ "POST /events-management/events/{eventId}/speakers": [
+  "POST /events-management/events/{eventId}/speakers"
+ ],
+ "DELETE /events-management/events/{eventId}/speakers/{speakerId}": [
+  "DELETE /events-management/events/{eventId}/speakers/{speakerId}"
+ ],
+ "GET /events-management/events/{eventId}/speakers/{speakerId}": [
+  "GET /events-management/events/{eventId}/speakers/{speakerId}"
+ ],
+ "PATCH /events-management/events/{eventId}/speakers/{speakerId}": [
+  "PATCH /events-management/events/{eventId}/speakers/{speakerId}"
+ ],
+ "GET /events-management/events/{eventId}/sponsor-tiers": [
+  "GET /events-management/events/{eventId}/sponsor-tiers"
+ ],
+ "POST /events-management/events/{eventId}/sponsor-tiers": [
+  "POST /events-management/events/{eventId}/sponsor-tiers"
+ ],
+ "DELETE /events-management/events/{eventId}/sponsor-tiers/{sponsorTierId}": [
+  "DELETE /events-management/events/{eventId}/sponsor-tiers/{sponsorTierId}"
+ ],
+ "GET /events-management/events/{eventId}/sponsor-tiers/{sponsorTierId}": [
+  "GET /events-management/events/{eventId}/sponsor-tiers/{sponsorTierId}"
+ ],
+ "PATCH /events-management/events/{eventId}/sponsor-tiers/{sponsorTierId}": [
+  "PATCH /events-management/events/{eventId}/sponsor-tiers/{sponsorTierId}"
+ ],
+ "GET /events-management/events/{eventId}/tickets": [
+  "GET /events-management/events/{eventId}/tickets"
+ ],
+ "POST /events-management/events/{eventId}/tickets": [
+  "POST /events-management/events/{eventId}/tickets"
+ ],
+ "DELETE /events-management/events/{eventId}/tickets/{ticketId}": [
+  "DELETE /events-management/events/{eventId}/tickets/{ticketId}"
+ ],
+ "GET /events-management/events/{eventId}/tickets/{ticketId}": [
+  "GET /events-management/events/{eventId}/tickets/{ticketId}"
+ ],
+ "PATCH /events-management/events/{eventId}/tickets/{ticketId}": [
+  "PATCH /events-management/events/{eventId}/tickets/{ticketId}"
+ ],
+ "POST /events-management/events/{eventId}/unpublish": [
+  "POST /events-management/events/{eventId}/unpublish"
+ ],
+ "GET /events-management/events/{eventId}/unpublish-eligibility": [
+  "GET /events-management/events/{eventId}/unpublish-eligibility"
+ ],
+ "GET /files/d/{slug}": [
+  "GET /files/d/{slug}"
+ ],
+ "GET /forms/": [
+  "GET /forms/"
+ ],
+ "GET /forms/submissions": [
+  "GET /forms/submissions"
+ ],
+ "POST /forms/upload-custom-files": [
+  "POST /forms/upload-custom-files"
+ ],
+ "GET /funnels/funnel/list": [
+  "GET /funnels/funnel/list"
+ ],
+ "POST /funnels/lookup/redirect": [
+  "POST /funnels/lookup/redirect"
+ ],
+ "GET /funnels/lookup/redirect/list": [
+  "GET /funnels/lookup/redirect/list"
+ ],
+ "DELETE /funnels/lookup/redirect/{id}": [
+  "DELETE /funnels/lookup/redirect/{id}"
+ ],
+ "PATCH /funnels/lookup/redirect/{id}": [
+  "PATCH /funnels/lookup/redirect/{id}"
+ ],
+ "GET /funnels/page": [
+  "GET /funnels/page"
+ ],
+ "GET /funnels/page/count": [
+  "GET /funnels/page/count"
+ ],
+ "GET /invoices/": [
+  "GET /invoices/"
+ ],
+ "POST /invoices/": [
+  "POST /invoices/"
+ ],
+ "POST /invoices/estimate": [
+  "POST /invoices/estimate"
+ ],
+ "GET /invoices/estimate/list": [
+  "GET /invoices/estimate/list"
+ ],
+ "GET /invoices/estimate/number/generate": [
+  "GET /invoices/estimate/number/generate"
+ ],
+ "PATCH /invoices/estimate/stats/last-visited-at": [
+  "PATCH /invoices/estimate/stats/last-visited-at"
+ ],
+ "GET /invoices/estimate/template": [
+  "GET /invoices/estimate/template"
+ ],
+ "POST /invoices/estimate/template": [
+  "POST /invoices/estimate/template"
+ ],
+ "GET /invoices/estimate/template/preview": [
+  "GET /invoices/estimate/template/preview"
+ ],
+ "DELETE /invoices/estimate/template/{templateId}": [
+  "DELETE /invoices/estimate/template/{templateId}"
+ ],
+ "PUT /invoices/estimate/template/{templateId}": [
+  "PUT /invoices/estimate/template/{templateId}"
+ ],
+ "DELETE /invoices/estimate/{estimateId}": [
+  "DELETE /invoices/estimate/{estimateId}"
+ ],
+ "PUT /invoices/estimate/{estimateId}": [
+  "PUT /invoices/estimate/{estimateId}"
+ ],
+ "POST /invoices/estimate/{estimateId}/invoice": [
+  "POST /invoices/estimate/{estimateId}/invoice"
+ ],
+ "POST /invoices/estimate/{estimateId}/send": [
+  "POST /invoices/estimate/{estimateId}/send"
+ ],
+ "GET /invoices/generate-invoice-number": [
+  "GET /invoices/generate-invoice-number"
+ ],
+ "GET /invoices/schedule": [
+  "GET /invoices/schedule"
+ ],
+ "POST /invoices/schedule": [
+  "POST /invoices/schedule"
+ ],
+ "DELETE /invoices/schedule/{scheduleId}": [
+  "DELETE /invoices/schedule/{scheduleId}"
+ ],
+ "GET /invoices/schedule/{scheduleId}": [
+  "GET /invoices/schedule/{scheduleId}"
+ ],
+ "PUT /invoices/schedule/{scheduleId}": [
+  "PUT /invoices/schedule/{scheduleId}"
+ ],
+ "POST /invoices/schedule/{scheduleId}/auto-payment": [
+  "POST /invoices/schedule/{scheduleId}/auto-payment"
+ ],
+ "POST /invoices/schedule/{scheduleId}/cancel": [
+  "POST /invoices/schedule/{scheduleId}/cancel"
+ ],
+ "POST /invoices/schedule/{scheduleId}/schedule": [
+  "POST /invoices/schedule/{scheduleId}/schedule"
+ ],
+ "POST /invoices/schedule/{scheduleId}/updateAndSchedule": [
+  "POST /invoices/schedule/{scheduleId}/updateAndSchedule"
+ ],
+ "GET /invoices/settings": [
+  "GET /invoices/settings"
+ ],
+ "PATCH /invoices/stats/last-visited-at": [
+  "PATCH /invoices/stats/last-visited-at"
+ ],
+ "GET /invoices/template": [
+  "GET /invoices/template"
+ ],
+ "POST /invoices/template": [
+  "POST /invoices/template"
+ ],
+ "DELETE /invoices/template/{templateId}": [
+  "DELETE /invoices/template/{templateId}"
+ ],
+ "GET /invoices/template/{templateId}": [
+  "GET /invoices/template/{templateId}"
+ ],
+ "PUT /invoices/template/{templateId}": [
+  "PUT /invoices/template/{templateId}"
+ ],
+ "PATCH /invoices/template/{templateId}/late-fees-configuration": [
+  "PATCH /invoices/template/{templateId}/late-fees-configuration"
+ ],
+ "PATCH /invoices/template/{templateId}/payment-methods-configuration": [
+  "PATCH /invoices/template/{templateId}/payment-methods-configuration"
+ ],
+ "POST /invoices/text2pay": [
+  "POST /invoices/text2pay"
+ ],
+ "DELETE /invoices/{invoiceId}": [
+  "DELETE /invoices/{invoiceId}"
+ ],
+ "GET /invoices/{invoiceId}": [
+  "GET /invoices/{invoiceId}"
+ ],
+ "PUT /invoices/{invoiceId}": [
+  "PUT /invoices/{invoiceId}"
+ ],
+ "PATCH /invoices/{invoiceId}/late-fees-configuration": [
+  "PATCH /invoices/{invoiceId}/late-fees-configuration"
+ ],
+ "POST /invoices/{invoiceId}/record-payment": [
+  "POST /invoices/{invoiceId}/record-payment"
+ ],
+ "POST /invoices/{invoiceId}/send": [
+  "POST /invoices/{invoiceId}/send"
+ ],
+ "POST /invoices/{invoiceId}/void": [
+  "POST /invoices/{invoiceId}/void"
+ ],
+ "GET /knowledge-bases/": [
+  "GET /knowledge-bases/"
+ ],
+ "POST /knowledge-bases/": [
+  "POST /knowledge-bases/"
+ ],
+ "DELETE /knowledge-bases/{knowledgeBaseId}": [
+  "DELETE /knowledge-bases/{knowledgeBaseId}"
+ ],
+ "GET /knowledge-bases/{knowledgeBaseId}": [
+  "GET /knowledge-bases/{knowledgeBaseId}"
+ ],
+ "PUT /knowledge-bases/{knowledgeBaseId}": [
+  "PUT /knowledge-bases/{id}"
+ ],
+ "GET /knowledge-bases/{knowledgeBaseId}/crawler": [
+  "GET /knowledge-bases/crawler"
+ ],
+ "POST /knowledge-bases/{knowledgeBaseId}/crawler/batch-delete": [
+  "DELETE /knowledge-bases/crawler"
+ ],
+ "POST /knowledge-bases/{knowledgeBaseId}/crawler/discover": [
+  "POST /knowledge-bases/crawler"
+ ],
+ "POST /knowledge-bases/{knowledgeBaseId}/crawler/sitemap-preview": [
+  "POST /knowledge-bases/crawler/sitemap-preview"
+ ],
+ "GET /knowledge-bases/{knowledgeBaseId}/crawler/status": [
+  "GET /knowledge-bases/crawler/status"
+ ],
+ "POST /knowledge-bases/{knowledgeBaseId}/crawler/train": [
+  "POST /knowledge-bases/crawler/train"
+ ],
+ "GET /knowledge-bases/{knowledgeBaseId}/faqs": [
+  "GET /knowledge-bases/faqs"
+ ],
+ "POST /knowledge-bases/{knowledgeBaseId}/faqs": [
+  "POST /knowledge-bases/faqs"
+ ],
+ "DELETE /knowledge-bases/{knowledgeBaseId}/faqs/{faqId}": [
+  "DELETE /knowledge-bases/faqs/{id}"
+ ],
+ "PUT /knowledge-bases/{knowledgeBaseId}/faqs/{faqId}": [
+  "PUT /knowledge-bases/faqs/{id}"
+ ],
+ "GET /knowledge-bases/{knowledgeBaseId}/files": [
+  "GET /knowledge-bases/files"
+ ],
+ "POST /knowledge-bases/{knowledgeBaseId}/files": [
+  "POST /knowledge-bases/files"
+ ],
+ "DELETE /knowledge-bases/{knowledgeBaseId}/files/{fileId}": [
+  "DELETE /knowledge-bases/files/{fileId}"
+ ],
+ "GET /knowledge-bases/{knowledgeBaseId}/files/{fileId}": [
+  "GET /knowledge-bases/files/{fileId}"
+ ],
+ "GET /knowledge-bases/{knowledgeBaseId}/rich-texts": [],
+ "POST /knowledge-bases/{knowledgeBaseId}/rich-texts": [],
+ "DELETE /knowledge-bases/{knowledgeBaseId}/rich-texts/{richTextId}": [],
+ "GET /knowledge-bases/{knowledgeBaseId}/rich-texts/{richTextId}": [],
+ "PATCH /knowledge-bases/{knowledgeBaseId}/rich-texts/{richTextId}": [],
+ "GET /links/": [
+  "GET /links/"
+ ],
+ "POST /links/": [
+  "POST /links/"
+ ],
+ "POST /links/bulk/delete": [
+  "POST /links/bulk/delete"
+ ],
+ "POST /links/folders": [
+  "POST /links/folders"
+ ],
+ "POST /links/folders/bulk/delete": [
+  "POST /links/folders/bulk/delete"
+ ],
+ "GET /links/folders/list": [
+  "GET /links/folders/list"
+ ],
+ "POST /links/folders/move": [
+  "POST /links/folders/move"
+ ],
+ "DELETE /links/folders/{folderId}": [
+  "DELETE /links/folders/{folderId}"
+ ],
+ "PUT /links/folders/{folderId}": [
+  "PUT /links/folders/{folderId}"
+ ],
+ "GET /links/id/{linkId}": [
+  "GET /links/id/{linkId}"
+ ],
+ "GET /links/search": [
+  "GET /links/search"
+ ],
+ "DELETE /links/{linkId}": [
+  "DELETE /links/{linkId}"
+ ],
+ "PUT /links/{linkId}": [
+  "PUT /links/{linkId}"
+ ],
+ "POST /locations/": [
+  "POST /locations/"
+ ],
+ "GET /locations/search": [
+  "GET /locations/search"
+ ],
+ "DELETE /locations/{locationId}": [
+  "DELETE /locations/{locationId}"
+ ],
+ "GET /locations/{locationId}": [
+  "GET /locations/{locationId}"
+ ],
+ "PUT /locations/{locationId}": [
+  "PUT /locations/{locationId}"
+ ],
+ "GET /locations/{locationId}/conversationChannels/{type}": [
+  "GET /locations/{locationId}/conversationChannels/{type}"
+ ],
+ "GET /locations/{locationId}/features": [
+  "GET /locations/{locationId}/features"
+ ],
+ "PATCH /locations/{locationId}/features": [
+  "PATCH /locations/{locationId}/features"
+ ],
+ "PUT /locations/{locationId}/features": [
+  "PUT /locations/{locationId}/features"
+ ],
+ "GET /locations/{locationId}/templates": [
+  "GET /locations/{locationId}/templates"
+ ],
+ "DELETE /locations/{locationId}/templates/{id}": [
+  "DELETE /locations/{locationId}/templates/{id}"
+ ],
+ "GET /locations/{locationId}/timezones": [
+  "GET /locations/{locationId}/timezones"
+ ],
+ "DELETE /marketplace/app/{appId}/installations": [
+  "DELETE /marketplace/app/{appId}/installations"
+ ],
+ "GET /marketplace/app/{appId}/installations": [
+  "GET /marketplace/app/{appId}/installations"
+ ],
+ "GET /marketplace/app/{appId}/rebilling-config": [
+  "GET /marketplace/app/{appId}/rebilling-config/location/{locationId}"
+ ],
+ "GET /marketplace/billing/charges": [
+  "GET /marketplace/billing/charges"
+ ],
+ "POST /marketplace/billing/charges": [
+  "POST /marketplace/billing/charges"
+ ],
+ "GET /marketplace/billing/charges/has-funds": [
+  "GET /marketplace/billing/charges/has-funds"
+ ],
+ "DELETE /marketplace/billing/charges/{chargeId}": [
+  "DELETE /marketplace/billing/charges/{chargeId}"
+ ],
+ "GET /marketplace/billing/charges/{chargeId}": [
+  "GET /marketplace/billing/charges/{chargeId}"
+ ],
+ "POST /marketplace/external-auth/migration": [
+  "POST /marketplace/external-auth/migration"
+ ],
+ "GET /marketplace/webhook/verification-key/{kid}": [
+  "GET /marketplace/webhook/verification-key/{kid}"
+ ],
+ "PUT /medias/delete-files": [
+  "PUT /medias/delete-files"
+ ],
+ "GET /medias/files": [
+  "GET /medias/files"
+ ],
+ "POST /medias/folder": [
+  "POST /medias/folder"
+ ],
+ "PUT /medias/update-files": [
+  "PUT /medias/update-files"
+ ],
+ "POST /medias/upload-file": [
+  "POST /medias/upload-file"
+ ],
+ "DELETE /medias/{id}": [
+  "DELETE /medias/{id}"
+ ],
+ "POST /medias/{id}": [
+  "POST /medias/{id}"
+ ],
+ "POST /notes/": [
+  "POST /notes/",
+  "POST /contacts/{contactId}/notes",
+  "POST /calendars/appointments/{appointmentId}/notes"
+ ],
+ "POST /notes/search": [
+  "POST /notes/search",
+  "GET /contacts/{contactId}/notes",
+  "GET /calendars/appointments/{appointmentId}/notes"
+ ],
+ "DELETE /notes/{id}": [
+  "DELETE /notes/{id}",
+  "DELETE /contacts/{contactId}/notes/{id}",
+  "DELETE /calendars/appointments/{appointmentId}/notes/{noteId}"
+ ],
+ "GET /notes/{id}": [
+  "GET /notes/{id}",
+  "GET /contacts/{contactId}/notes/{id}"
+ ],
+ "PATCH /notes/{id}": [
+  "PUT /contacts/{contactId}/notes/{id}",
+  "PUT /calendars/appointments/{appointmentId}/notes/{noteId}",
+  "PUT /notes/{id}"
+ ],
+ "PUT /notes/{id}/relations": [
+  "PUT /notes/{id}/relations"
+ ],
+ "GET /oauth/installed-locations": [
+  "GET /oauth/installed-locations"
+ ],
+ "POST /oauth/location-token": [
+  "POST /oauth/location-token"
+ ],
+ "POST /oauth/token": [
+  "POST /oauth/token"
+ ],
+ "GET /objects/": [
+  "GET /objects/"
+ ],
+ "POST /objects/": [
+  "POST /objects/"
+ ],
+ "GET /objects/{key}": [
+  "GET /objects/{key}"
+ ],
+ "PUT /objects/{key}": [
+  "PUT /objects/{key}"
+ ],
+ "POST /objects/{schemaKey}/records": [
+  "POST /objects/{schemaKey}/records"
+ ],
+ "POST /objects/{schemaKey}/records/search": [
+  "POST /objects/{schemaKey}/records/search"
+ ],
+ "DELETE /objects/{schemaKey}/records/{id}": [
+  "DELETE /objects/{schemaKey}/records/{id}"
+ ],
+ "GET /objects/{schemaKey}/records/{id}": [
+  "GET /objects/{schemaKey}/records/{id}"
+ ],
+ "PUT /objects/{schemaKey}/records/{id}": [
+  "PUT /objects/{schemaKey}/records/{id}"
+ ],
+ "POST /opportunities/": [
+  "POST /opportunities/"
+ ],
+ "POST /opportunities/forecast/column": [],
+ "POST /opportunities/forecast/slippage": [
+  "POST /opportunities/forecast/slippage"
+ ],
+ "POST /opportunities/forecast/summary": [
+  "POST /opportunities/forecast/summary"
+ ],
+ "GET /opportunities/lost-reason": [
+  "GET /opportunities/lost-reason"
+ ],
+ "POST /opportunities/lost-reason": [
+  "POST /opportunities/lost-reason"
+ ],
+ "DELETE /opportunities/lost-reason/{lostReasonId}": [
+  "DELETE /opportunities/lost-reason/{lostReasonId}"
+ ],
+ "GET /opportunities/lost-reason/{lostReasonId}": [
+  "GET /opportunities/lost-reason/{lostReasonId}"
+ ],
+ "PUT /opportunities/lost-reason/{lostReasonId}": [
+  "PUT /opportunities/lost-reason/{lostReasonId}"
+ ],
+ "GET /opportunities/pipelines": [
+  "GET /opportunities/pipelines"
+ ],
+ "POST /opportunities/pipelines": [
+  "POST /opportunities/pipelines"
+ ],
+ "GET /opportunities/pipelines/permissions": [
+  "GET /opportunities/pipelines/permissions"
+ ],
+ "POST /opportunities/pipelines/permissions": [
+  "POST /opportunities/pipelines/permissions"
+ ],
+ "GET /opportunities/pipelines/search": [
+  "GET /opportunities/pipelines/search"
+ ],
+ "DELETE /opportunities/pipelines/{pipelineId}": [
+  "DELETE /opportunities/pipelines/{pipelineId}"
+ ],
+ "GET /opportunities/pipelines/{pipelineId}": [
+  "GET /opportunities/pipelines/{pipelineId}"
+ ],
+ "PUT /opportunities/pipelines/{pipelineId}": [
+  "PUT /opportunities/pipelines/{pipelineId}"
+ ],
+ "POST /opportunities/pipelines/{pipelineId}/clone": [
+  "POST /opportunities/pipelines/{pipelineId}/clone"
+ ],
+ "POST /opportunities/pipelines/{pipelineId}/duplicate": [
+  "POST /opportunities/pipelines/{pipelineId}/duplicate"
+ ],
+ "DELETE /opportunities/pipelines/{pipelineId}/permissions": [
+  "DELETE /opportunities/pipelines/{pipelineId}/permissions"
+ ],
+ "GET /opportunities/pipelines/{pipelineId}/permissions": [
+  "GET /opportunities/pipelines/{pipelineId}/permissions"
+ ],
+ "PUT /opportunities/pipelines/{pipelineId}/permissions": [
+  "PUT /opportunities/pipelines/{pipelineId}/permissions"
+ ],
+ "PATCH /opportunities/pipelines/{pipelineId}/position": [
+  "PATCH /opportunities/pipelines/{pipelineId}/position"
+ ],
+ "POST /opportunities/pipelines/{pipelineId}/restore": [
+  "POST /opportunities/pipelines/{pipelineId}/restore"
+ ],
+ "GET /opportunities/search": [
+  "GET /opportunities/search"
+ ],
+ "POST /opportunities/search": [
+  "POST /opportunities/search"
+ ],
+ "GET /opportunities/smart-filters": [
+  "GET /opportunities/smart-filters"
+ ],
+ "POST /opportunities/smart-filters": [
+  "POST /opportunities/smart-filters"
+ ],
+ "DELETE /opportunities/smart-filters/{id}": [
+  "DELETE /opportunities/smart-filters/{id}"
+ ],
+ "GET /opportunities/smart-filters/{id}": [
+  "GET /opportunities/smart-filters/{id}"
+ ],
+ "PUT /opportunities/smart-filters/{id}": [
+  "PUT /opportunities/smart-filters/{id}"
+ ],
+ "POST /opportunities/smart-filters/{id}/restore": [
+  "POST /opportunities/smart-filters/{id}/restore"
+ ],
+ "POST /opportunities/upsert": [
+  "POST /opportunities/upsert"
+ ],
+ "DELETE /opportunities/{id}": [
+  "DELETE /opportunities/{id}"
+ ],
+ "GET /opportunities/{id}": [
+  "GET /opportunities/{id}"
+ ],
+ "PUT /opportunities/{id}": [
+  "PUT /opportunities/{id}"
+ ],
+ "DELETE /opportunities/{id}/followers": [
+  "DELETE /opportunities/{id}/followers"
+ ],
+ "POST /opportunities/{id}/followers": [
+  "POST /opportunities/{id}/followers"
+ ],
+ "POST /opportunities/{id}/restore": [
+  "PUT /opportunities/{id}/restore"
+ ],
+ "PUT /opportunities/{id}/status": [
+  "PUT /opportunities/{id}/status"
+ ],
+ "DELETE /payments/coupon": [
+  "DELETE /payments/coupon"
+ ],
+ "GET /payments/coupon": [
+  "GET /payments/coupon"
+ ],
+ "POST /payments/coupon": [
+  "POST /payments/coupon"
+ ],
+ "PUT /payments/coupon": [
+  "PUT /payments/coupon"
+ ],
+ "GET /payments/coupon/list": [
+  "GET /payments/coupon/list"
+ ],
+ "PUT /payments/custom-provider/capabilities": [
+  "PUT /payments/custom-provider/capabilities"
+ ],
+ "GET /payments/custom-provider/connect": [
+  "GET /payments/custom-provider/connect"
+ ],
+ "POST /payments/custom-provider/connect": [
+  "POST /payments/custom-provider/connect"
+ ],
+ "POST /payments/custom-provider/disconnect": [
+  "POST /payments/custom-provider/disconnect"
+ ],
+ "DELETE /payments/custom-provider/provider": [
+  "DELETE /payments/custom-provider/provider"
+ ],
+ "POST /payments/custom-provider/provider": [
+  "POST /payments/custom-provider/provider"
+ ],
+ "GET /payments/integrations/provider/whitelabel": [
+  "GET /payments/integrations/provider/whitelabel"
+ ],
+ "POST /payments/integrations/provider/whitelabel": [
+  "POST /payments/integrations/provider/whitelabel"
+ ],
+ "GET /payments/orders": [
+  "GET /payments/orders"
+ ],
+ "GET /payments/orders/{orderId}": [
+  "GET /payments/orders/{orderId}"
+ ],
+ "GET /payments/orders/{orderId}/fulfillments": [
+  "GET /payments/orders/{orderId}/fulfillments"
+ ],
+ "POST /payments/orders/{orderId}/fulfillments": [
+  "POST /payments/orders/{orderId}/fulfillments"
+ ],
+ "GET /payments/orders/{orderId}/notes": [
+  "GET /payments/orders/{orderId}/notes"
+ ],
+ "POST /payments/orders/{orderId}/record-payment": [
+  "POST /payments/orders/{orderId}/record-payment"
+ ],
+ "GET /payments/subscriptions": [
+  "GET /payments/subscriptions"
+ ],
+ "GET /payments/subscriptions/{subscriptionId}": [
+  "GET /payments/subscriptions/{subscriptionId}"
+ ],
+ "GET /payments/transactions": [
+  "GET /payments/transactions"
+ ],
+ "GET /payments/transactions/{transactionId}": [
+  "GET /payments/transactions/{transactionId}"
+ ],
+ "POST /performance-ai/prompt-optimizer/evaluation-agents": [
+  "POST /performance-ai/prompt-optimizer/evaluation-agents"
+ ],
+ "GET /performance-ai/prompt-optimizer/evaluation-agents/{evaluationAgentId}": [
+  "GET /performance-ai/prompt-optimizer/evaluation-agents/{evaluationAgentId}"
+ ],
+ "POST /performance-ai/prompt-optimizer/evaluation-agents/{evaluationAgentId}/optimizations": [
+  "POST /performance-ai/prompt-optimizer/evaluation-agents/{evaluationAgentId}/optimizations"
+ ],
+ "GET /performance-ai/prompt-optimizer/evaluation-agents/{evaluationAgentId}/runs": [
+  "GET /performance-ai/prompt-optimizer/evaluation-agents/{evaluationAgentId}/runs"
+ ],
+ "POST /performance-ai/prompt-optimizer/evaluation-agents/{evaluationAgentId}/runs": [
+  "POST /performance-ai/prompt-optimizer/evaluation-agents/{evaluationAgentId}/runs"
+ ],
+ "GET /performance-ai/prompt-optimizer/evaluation-agents/{evaluationAgentId}/scenarios": [
+  "GET /performance-ai/prompt-optimizer/evaluation-agents/{evaluationAgentId}/scenarios"
+ ],
+ "PUT /performance-ai/prompt-optimizer/evaluation-agents/{evaluationAgentId}/scenarios": [
+  "PUT /performance-ai/prompt-optimizer/evaluation-agents/{evaluationAgentId}/scenarios"
+ ],
+ "POST /performance-ai/prompt-optimizer/evaluation-agents/{evaluationAgentId}/scenarios/generate": [
+  "POST /performance-ai/prompt-optimizer/evaluation-agents/{evaluationAgentId}/scenarios/generate"
+ ],
+ "GET /performance-ai/prompt-optimizer/languages": [
+  "GET /performance-ai/prompt-optimizer/languages"
+ ],
+ "GET /performance-ai/prompt-optimizer/optimizations/{optimizationId}": [
+  "GET /performance-ai/prompt-optimizer/optimizations/{optimizationId}"
+ ],
+ "POST /performance-ai/prompt-optimizer/optimizations/{optimizationId}/cancel": [
+  "POST /performance-ai/prompt-optimizer/optimizations/{optimizationId}/cancel"
+ ],
+ "GET /performance-ai/prompt-optimizer/runs/{runId}": [
+  "GET /performance-ai/prompt-optimizer/runs/{runId}"
+ ],
+ "POST /performance-ai/prompt-optimizer/runs/{runId}/cancel": [
+  "POST /performance-ai/prompt-optimizer/runs/{runId}/cancel"
+ ],
+ "GET /performance-ai/prompt-optimizer/runs/{runId}/results": [
+  "GET /performance-ai/prompt-optimizer/runs/{runId}/results"
+ ],
+ "GET /phone-system/number-pools": [
+  "GET /phone-system/number-pools"
+ ],
+ "GET /phone-system/numbers/location/{locationId}": [
+  "GET /phone-system/numbers/location/{locationId}"
+ ],
+ "GET /phone-system/numbers/location/{locationId}/available": [
+  "GET /phone-system/numbers/location/{locationId}/available"
+ ],
+ "POST /phone-system/numbers/location/{locationId}/purchase": [
+  "POST /phone-system/numbers/location/{locationId}/purchase"
+ ],
+ "GET /products/": [
+  "GET /products/"
+ ],
+ "POST /products/": [
+  "POST /products/"
+ ],
+ "POST /products/bulk-update": [
+  "POST /products/bulk-update"
+ ],
+ "POST /products/bulk-update/edit": [
+  "POST /products/bulk-update/edit"
+ ],
+ "GET /products/collections": [
+  "GET /products/collections"
+ ],
+ "POST /products/collections": [
+  "POST /products/collections"
+ ],
+ "DELETE /products/collections/{collectionId}": [
+  "DELETE /products/collections/{collectionId}"
+ ],
+ "GET /products/collections/{collectionId}": [
+  "GET /products/collections/{collectionId}"
+ ],
+ "PUT /products/collections/{collectionId}": [
+  "PUT /products/collections/{collectionId}"
+ ],
+ "GET /products/inventory": [
+  "GET /products/inventory"
+ ],
+ "POST /products/inventory": [
+  "POST /products/inventory"
+ ],
+ "GET /products/reviews": [
+  "GET /products/reviews"
+ ],
+ "POST /products/reviews/bulk-update": [
+  "POST /products/reviews/bulk-update"
+ ],
+ "GET /products/reviews/count": [
+  "GET /products/reviews/count"
+ ],
+ "DELETE /products/reviews/{reviewId}": [
+  "DELETE /products/reviews/{reviewId}"
+ ],
+ "PUT /products/reviews/{reviewId}": [
+  "PUT /products/reviews/{reviewId}"
+ ],
+ "POST /products/store/{storeId}": [
+  "POST /products/store/{storeId}"
+ ],
+ "POST /products/store/{storeId}/priority": [
+  "POST /products/store/{storeId}/priority"
+ ],
+ "GET /products/store/{storeId}/stats": [
+  "GET /products/store/{storeId}/stats"
+ ],
+ "DELETE /products/{productId}": [
+  "DELETE /products/{productId}"
+ ],
+ "GET /products/{productId}": [
+  "GET /products/{productId}"
+ ],
+ "PUT /products/{productId}": [
+  "PUT /products/{productId}"
+ ],
+ "GET /products/{productId}/price": [
+  "GET /products/{productId}/price"
+ ],
+ "POST /products/{productId}/price": [
+  "POST /products/{productId}/price"
+ ],
+ "DELETE /products/{productId}/price/{priceId}": [
+  "DELETE /products/{productId}/price/{priceId}"
+ ],
+ "GET /products/{productId}/price/{priceId}": [
+  "GET /products/{productId}/price/{priceId}"
+ ],
+ "PUT /products/{productId}/price/{priceId}": [
+  "PUT /products/{productId}/price/{priceId}"
+ ],
+ "DELETE /projects/folders/{folderId}": [
+  "DELETE /projects/folders/{folderId}"
+ ],
+ "GET /projects/folders/{folderId}": [
+  "GET /projects/folders/{folderId}"
+ ],
+ "PATCH /projects/folders/{folderId}": [
+  "PATCH /projects/folders/{folderId}"
+ ],
+ "GET /projects/folders/{folderId}/lists": [
+  "GET /projects/folders/{folderId}/lists"
+ ],
+ "POST /projects/folders/{folderId}/lists": [
+  "POST /projects/folders/{folderId}/lists"
+ ],
+ "GET /projects/folders/{folderId}/users": [
+  "GET /projects/folders/{folderId}/users"
+ ],
+ "DELETE /projects/folders/{folderId}/users/{userId}": [
+  "DELETE /projects/folders/{folderId}/users/{userId}"
+ ],
+ "DELETE /projects/lists/{listId}": [
+  "DELETE /projects/lists/{listId}"
+ ],
+ "GET /projects/lists/{listId}": [
+  "GET /projects/lists/{listId}"
+ ],
+ "PATCH /projects/lists/{listId}": [
+  "PATCH /projects/lists/{listId}"
+ ],
+ "GET /projects/lists/{listId}/statuses": [
+  "GET /projects/lists/{listId}/statuses"
+ ],
+ "GET /projects/lists/{listId}/tasks": [
+  "GET /projects/lists/{listId}/tasks"
+ ],
+ "POST /projects/lists/{listId}/tasks": [
+  "POST /projects/lists/{listId}/tasks"
+ ],
+ "DELETE /projects/lists/{listId}/tasks/{taskId}": [
+  "DELETE /projects/lists/{listId}/tasks/{taskId}"
+ ],
+ "POST /projects/lists/{listId}/tasks/{taskId}": [
+  "POST /projects/lists/{listId}/tasks/{taskId}"
+ ],
+ "GET /projects/lists/{listId}/users": [
+  "GET /projects/lists/{listId}/users"
+ ],
+ "DELETE /projects/lists/{listId}/users/{userId}": [
+  "DELETE /projects/lists/{listId}/users/{userId}"
+ ],
+ "POST /projects/recurring-tasks": [
+  "POST /projects/recurring-tasks"
+ ],
+ "DELETE /projects/recurring-tasks/{id}": [
+  "DELETE /projects/recurring-tasks/{id}"
+ ],
+ "GET /projects/recurring-tasks/{id}": [
+  "GET /projects/recurring-tasks/{id}"
+ ],
+ "PUT /projects/recurring-tasks/{id}": [
+  "PUT /projects/recurring-tasks/{id}"
+ ],
+ "GET /projects/spaces": [
+  "GET /projects/spaces"
+ ],
+ "POST /projects/spaces": [
+  "POST /projects/spaces"
+ ],
+ "DELETE /projects/spaces/{spaceId}": [
+  "DELETE /projects/spaces/{spaceId}"
+ ],
+ "GET /projects/spaces/{spaceId}": [
+  "GET /projects/spaces/{spaceId}"
+ ],
+ "PATCH /projects/spaces/{spaceId}": [
+  "PATCH /projects/spaces/{spaceId}"
+ ],
+ "GET /projects/spaces/{spaceId}/folders": [
+  "GET /projects/spaces/{spaceId}/folders"
+ ],
+ "POST /projects/spaces/{spaceId}/folders": [
+  "POST /projects/spaces/{spaceId}/folders"
+ ],
+ "GET /projects/spaces/{spaceId}/lists": [
+  "GET /projects/spaces/{spaceId}/lists"
+ ],
+ "POST /projects/spaces/{spaceId}/lists": [
+  "POST /projects/spaces/{spaceId}/lists"
+ ],
+ "GET /projects/spaces/{spaceId}/statuses": [
+  "GET /projects/spaces/{spaceId}/statuses"
+ ],
+ "PUT /projects/spaces/{spaceId}/statuses": [
+  "PUT /projects/spaces/{spaceId}/statuses"
+ ],
+ "GET /projects/spaces/{spaceId}/users": [
+  "GET /projects/spaces/{spaceId}/users"
+ ],
+ "DELETE /projects/spaces/{spaceId}/users/{userId}": [
+  "DELETE /projects/spaces/{spaceId}/users/{userId}"
+ ],
+ "POST /projects/tasks/batch": [
+  "POST /projects/tasks/batch"
+ ],
+ "POST /projects/tasks/search": [
+  "POST /projects/tasks/search"
+ ],
+ "DELETE /projects/tasks/{taskId}": [
+  "DELETE /projects/tasks/{taskId}"
+ ],
+ "GET /projects/tasks/{taskId}": [
+  "GET /projects/tasks/{taskId}"
+ ],
+ "PATCH /projects/tasks/{taskId}": [
+  "PATCH /projects/tasks/{taskId}"
+ ],
+ "GET /projects/tasks/{taskId}/comments": [
+  "GET /projects/tasks/{taskId}/comments"
+ ],
+ "POST /projects/tasks/{taskId}/comments": [
+  "POST /projects/tasks/{taskId}/comments"
+ ],
+ "DELETE /projects/tasks/{taskId}/comments/{commentId}": [
+  "DELETE /projects/tasks/{taskId}/comments/{commentId}"
+ ],
+ "PATCH /projects/tasks/{taskId}/comments/{commentId}": [
+  "PATCH /projects/tasks/{taskId}/comments/{commentId}"
+ ],
+ "PUT /projects/tasks/{taskId}/home-list": [
+  "PUT /projects/tasks/{taskId}/home-list"
+ ],
+ "GET /projects/tasks/{taskId}/lists": [
+  "GET /projects/tasks/{taskId}/lists"
+ ],
+ "GET /proposals/document": [
+  "GET /proposals/document"
+ ],
+ "POST /proposals/document/send": [
+  "POST /proposals/document/send"
+ ],
+ "GET /proposals/templates": [
+  "GET /proposals/templates"
+ ],
+ "POST /proposals/templates/send": [
+  "POST /proposals/templates/send"
+ ],
+ "GET /reputation/integrations": [
+  "GET /reputation/integrations"
+ ],
+ "GET /reputation/review-requests": [
+  "GET /reputation/review-requests"
+ ],
+ "POST /reputation/review-requests": [
+  "POST /reputation/review-requests"
+ ],
+ "GET /reputation/review-requests/senders": [
+  "GET /reputation/review-requests/senders"
+ ],
+ "GET /reputation/review-requests/{reviewRequestId}": [
+  "GET /reputation/review-requests/{reviewRequestId}"
+ ],
+ "GET /reputation/reviews": [
+  "GET /reputation/reviews"
+ ],
+ "GET /reputation/reviews/summary": [
+  "GET /reputation/reviews/summary"
+ ],
+ "GET /reputation/reviews/{reviewId}": [
+  "GET /reputation/reviews/{reviewId}"
+ ],
+ "POST /reputation/reviews/{reviewId}/replies": [
+  "POST /reputation/reviews/{reviewId}/replies"
+ ],
+ "GET /saas/agency-plans/{companyId}": [
+  "GET /saas/agency-plans/{companyId}"
+ ],
+ "POST /saas/allow-attach-rebilling/{locationId}": [
+  "POST /saas/allow-attach-rebilling/{locationId}"
+ ],
+ "POST /saas/bulk-disable-saas/{companyId}": [
+  "POST /saas/bulk-disable-saas/{companyId}"
+ ],
+ "POST /saas/bulk-enable-saas/{companyId}": [
+  "POST /saas/bulk-enable-saas/{companyId}"
+ ],
+ "POST /saas/enable-saas/{locationId}": [
+  "POST /saas/enable-saas/{locationId}"
+ ],
+ "GET /saas/get-saas-subscription/{locationId}": [
+  "GET /saas/get-saas-subscription/{locationId}"
+ ],
+ "GET /saas/locations": [
+  "GET /saas/locations"
+ ],
+ "POST /saas/pause/{locationId}": [
+  "POST /saas/pause/{locationId}"
+ ],
+ "POST /saas/remove-attached-config/{locationId}": [
+  "POST /saas/remove-attached-config/{locationId}"
+ ],
+ "GET /saas/saas-locations/{companyId}": [
+  "GET /saas/saas-locations/{companyId}"
+ ],
+ "GET /saas/saas-plan/{planId}": [
+  "GET /saas/saas-plan/{planId}"
+ ],
+ "POST /saas/update-rebilling/{companyId}": [
+  "POST /saas/update-rebilling/{companyId}"
+ ],
+ "PUT /saas/update-saas-subscription/{locationId}": [
+  "PUT /saas/update-saas-subscription/{locationId}"
+ ],
+ "GET /self-healing/agents": [
+  "GET /self-healing/agents"
+ ],
+ "GET /self-healing/settings": [
+  "GET /self-healing/settings"
+ ],
+ "PATCH /self-healing/settings": [
+  "PATCH /self-healing/settings"
+ ],
+ "GET /self-healing/{product}/agents/{agentId}": [
+  "GET /self-healing/{product}/agents/{agentId}"
+ ],
+ "PATCH /self-healing/{product}/agents/{agentId}/automation": [
+  "PATCH /self-healing/{product}/agents/{agentId}/automation"
+ ],
+ "POST /self-healing/{product}/agents/{agentId}/expectation-generations": [
+  "POST /self-healing/{product}/agents/{agentId}/expectation-generations"
+ ],
+ "GET /self-healing/{product}/agents/{agentId}/expectation-generations/{expectationGenerationId}": [
+  "GET /self-healing/{product}/agents/{agentId}/expectation-generations/{expectationGenerationId}"
+ ],
+ "GET /self-healing/{product}/agents/{agentId}/expectations": [
+  "GET /self-healing/{product}/agents/{agentId}/expectations"
+ ],
+ "PUT /self-healing/{product}/agents/{agentId}/expectations": [
+  "PUT /self-healing/{product}/agents/{agentId}/expectations"
+ ],
+ "GET /self-healing/{product}/agents/{agentId}/recommendations/{recommendationId}": [
+  "GET /self-healing/{product}/agents/{agentId}/recommendations/{recommendationId}"
+ ],
+ "POST /self-healing/{product}/agents/{agentId}/recommendations/{recommendationId}/apply": [
+  "POST /self-healing/{product}/agents/{agentId}/recommendations/{recommendationId}/apply"
+ ],
+ "GET /self-healing/{product}/agents/{agentId}/runs": [
+  "GET /self-healing/{product}/agents/{agentId}/runs"
+ ],
+ "POST /self-healing/{product}/agents/{agentId}/runs": [
+  "POST /self-healing/{product}/agents/{agentId}/runs"
+ ],
+ "GET /self-healing/{product}/agents/{agentId}/runs/{runId}": [
+  "GET /self-healing/{product}/agents/{agentId}/runs/{runId}"
+ ],
+ "GET /self-healing/{product}/agents/{agentId}/runs/{runId}/results": [
+  "GET /self-healing/{product}/agents/{agentId}/runs/{runId}/results"
+ ],
+ "GET /snapshots/": [
+  "GET /snapshots/"
+ ],
+ "POST /snapshots/share/link": [
+  "POST /snapshots/share/link"
+ ],
+ "GET /snapshots/snapshot-status/{snapshotId}": [
+  "GET /snapshots/snapshot-status/{snapshotId}"
+ ],
+ "GET /snapshots/snapshot-status/{snapshotId}/location/{locationId}": [
+  "GET /snapshots/snapshot-status/{snapshotId}/location/{locationId}"
+ ],
+ "GET /social-listening/notifications/settings": [
+  "GET /social-listening/notifications/settings"
+ ],
+ "GET /social-listening/topics": [
+  "GET /social-listening/topics"
+ ],
+ "POST /social-listening/topics": [
+  "POST /social-listening/topics"
+ ],
+ "DELETE /social-listening/topics/{topicId}": [
+  "DELETE /social-listening/topics/{topicId}"
+ ],
+ "GET /social-listening/topics/{topicId}": [
+  "GET /social-listening/topics/{topicId}"
+ ],
+ "PUT /social-listening/topics/{topicId}": [
+  "PUT /social-listening/topics/{topicId}"
+ ],
+ "PUT /social-listening/topics/{topicId}/activate": [
+  "PUT /social-listening/topics/{topicId}/activate"
+ ],
+ "GET /social-listening/topics/{topicId}/alerts": [
+  "GET /social-listening/topics/{topicId}/alerts"
+ ],
+ "POST /social-listening/topics/{topicId}/alerts": [
+  "POST /social-listening/topics/{topicId}/alerts"
+ ],
+ "DELETE /social-listening/topics/{topicId}/alerts/{alertId}": [
+  "DELETE /social-listening/topics/{topicId}/alerts/{alertId}"
+ ],
+ "PATCH /social-listening/topics/{topicId}/alerts/{alertId}": [
+  "PATCH /social-listening/topics/{topicId}/alerts/{alertId}"
+ ],
+ "GET /social-listening/topics/{topicId}/demographics": [
+  "GET /social-listening/topics/{topicId}/demographics"
+ ],
+ "GET /social-listening/topics/{topicId}/engagement-timeline": [
+  "GET /social-listening/topics/{topicId}/engagement-timeline"
+ ],
+ "GET /social-listening/topics/{topicId}/overview": [
+  "GET /social-listening/topics/{topicId}/overview"
+ ],
+ "PUT /social-listening/topics/{topicId}/pause": [
+  "PUT /social-listening/topics/{topicId}/pause"
+ ],
+ "GET /social-listening/topics/{topicId}/posts": [
+  "GET /social-listening/topics/{topicId}/posts"
+ ],
+ "GET /social-listening/topics/{topicId}/status": [
+  "GET /social-listening/topics/{topicId}/status"
+ ],
+ "GET /social-listening/topics/{topicId}/timeline": [
+  "GET /social-listening/topics/{topicId}/timeline"
+ ],
+ "GET /social-listening/topics/{topicId}/trending": [
+  "GET /social-listening/topics/{topicId}/trending"
+ ],
+ "POST /social-media-posting/category/queues": [
+  "POST /social-media-posting/category/queues"
+ ],
+ "GET /social-media-posting/category/queues/available-categories": [
+  "GET /social-media-posting/category/queues/available-categories"
+ ],
+ "POST /social-media-posting/category/queues/list": [
+  "POST /social-media-posting/category/queues/list"
+ ],
+ "POST /social-media-posting/category/queues/list/calendar": [
+  "POST /social-media-posting/category/queues/list/calendar"
+ ],
+ "DELETE /social-media-posting/category/queues/{postId}/active-post": [
+  "DELETE /social-media-posting/category/queues/{postId}/active-post"
+ ],
+ "GET /social-media-posting/category/queues/{queueId}": [
+  "GET /social-media-posting/category/queues/{queueId}"
+ ],
+ "PUT /social-media-posting/category/queues/{queueId}": [
+  "PUT /social-media-posting/category/queues/{queueId}"
+ ],
+ "POST /social-media-posting/category/queues/{queueId}/create/item": [
+  "POST /social-media-posting/category/queues/{queueId}/create/item"
+ ],
+ "POST /social-media-posting/category/queues/{queueId}/edit/calendar": [
+  "POST /social-media-posting/category/queues/{queueId}/edit/calendar"
+ ],
+ "POST /social-media-posting/category/queues/{queueId}/edit/discard": [
+  "POST /social-media-posting/category/queues/{queueId}/edit/discard"
+ ],
+ "POST /social-media-posting/category/queues/{queueId}/edit/save": [
+  "POST /social-media-posting/category/queues/{queueId}/edit/save"
+ ],
+ "POST /social-media-posting/category/queues/{queueId}/edit/start": [
+  "POST /social-media-posting/category/queues/{queueId}/edit/start"
+ ],
+ "POST /social-media-posting/category/queues/{queueId}/items": [
+  "POST /social-media-posting/category/queues/{queueId}/items"
+ ],
+ "DELETE /social-media-posting/category/queues/{queueId}/items/{itemId}": [
+  "DELETE /social-media-posting/category/queues/{queueId}/items/{itemId}"
+ ],
+ "PUT /social-media-posting/category/queues/{queueId}/items/{itemId}": [
+  "PUT /social-media-posting/category/queues/{queueId}/items/{itemId}"
+ ],
+ "POST /social-media-posting/category/queues/{queueId}/items/{itemId}/clone": [
+  "POST /social-media-posting/category/queues/{queueId}/items/{itemId}/clone"
+ ],
+ "PUT /social-media-posting/category/queues/{queueId}/items/{itemId}/reset": [
+  "PUT /social-media-posting/category/queues/{queueId}/items/{itemId}/reset"
+ ],
+ "POST /social-media-posting/category/queues/{queueId}/slots": [
+  "POST /social-media-posting/category/queues/{queueId}/slots"
+ ],
+ "POST /social-media-posting/comments/{platform}": [
+  "POST /social-media-posting/comments/{platform}"
+ ],
+ "POST /social-media-posting/comments/{platform}/list": [
+  "POST /social-media-posting/comments/{platform}/list"
+ ],
+ "DELETE /social-media-posting/comments/{platform}/{id}/like": [
+  "DELETE /social-media-posting/comments/{platform}/{id}/like"
+ ],
+ "POST /social-media-posting/comments/{platform}/{id}/like": [
+  "POST /social-media-posting/comments/{platform}/{id}/like"
+ ],
+ "GET /social-media-posting/oauth/{locationId}/{platform}/accounts/{accountId}": [
+  "GET /social-media-posting/oauth/{locationId}/{platform}/accounts/{accountId}"
+ ],
+ "POST /social-media-posting/oauth/{locationId}/{platform}/accounts/{accountId}": [
+  "POST /social-media-posting/oauth/{locationId}/{platform}/accounts/{accountId}"
+ ],
+ "GET /social-media-posting/oauth/{platform}/start": [
+  "GET /social-media-posting/oauth/{platform}/start"
+ ],
+ "POST /social-media-posting/statistics": [
+  "POST /social-media-posting/statistics"
+ ],
+ "GET /social-media-posting/trends/latest": [
+  "GET /social-media-posting/trends/latest"
+ ],
+ "GET /social-media-posting/{locationId}/accounts": [
+  "GET /social-media-posting/{locationId}/accounts"
+ ],
+ "DELETE /social-media-posting/{locationId}/accounts/{id}": [
+  "DELETE /social-media-posting/{locationId}/accounts/{id}"
+ ],
+ "GET /social-media-posting/{locationId}/categories": [
+  "GET /social-media-posting/{locationId}/categories"
+ ],
+ "GET /social-media-posting/{locationId}/categories/{id}": [
+  "GET /social-media-posting/{locationId}/categories/{id}"
+ ],
+ "GET /social-media-posting/{locationId}/community/accounts/{accountId}/users": [
+  "GET /social-media-posting/{locationId}/community/accounts/{accountId}/users"
+ ],
+ "GET /social-media-posting/{locationId}/community/groups/{groupId}/users/{contactId}/validate": [
+  "GET /social-media-posting/{locationId}/community/groups/{groupId}/users/{contactId}/validate"
+ ],
+ "GET /social-media-posting/{locationId}/csv": [
+  "GET /social-media-posting/{locationId}/csv"
+ ],
+ "POST /social-media-posting/{locationId}/csv": [
+  "POST /social-media-posting/{locationId}/csv"
+ ],
+ "DELETE /social-media-posting/{locationId}/csv/{csvId}/post/{postId}": [
+  "DELETE /social-media-posting/{locationId}/csv/{csvId}/post/{postId}"
+ ],
+ "DELETE /social-media-posting/{locationId}/csv/{id}": [
+  "DELETE /social-media-posting/{locationId}/csv/{id}"
+ ],
+ "GET /social-media-posting/{locationId}/csv/{id}": [
+  "GET /social-media-posting/{locationId}/csv/{id}"
+ ],
+ "PATCH /social-media-posting/{locationId}/csv/{id}": [
+  "PATCH /social-media-posting/{locationId}/csv/{id}"
+ ],
+ "POST /social-media-posting/{locationId}/posts": [
+  "POST /social-media-posting/{locationId}/posts"
+ ],
+ "POST /social-media-posting/{locationId}/posts/bulk-delete": [
+  "POST /social-media-posting/{locationId}/posts/bulk-delete"
+ ],
+ "POST /social-media-posting/{locationId}/posts/list": [
+  "POST /social-media-posting/{locationId}/posts/list"
+ ],
+ "DELETE /social-media-posting/{locationId}/posts/{id}": [
+  "DELETE /social-media-posting/{locationId}/posts/{id}"
+ ],
+ "GET /social-media-posting/{locationId}/posts/{id}": [
+  "GET /social-media-posting/{locationId}/posts/{id}"
+ ],
+ "PUT /social-media-posting/{locationId}/posts/{id}": [
+  "PUT /social-media-posting/{locationId}/posts/{id}"
+ ],
+ "POST /social-media-posting/{locationId}/set-accounts": [
+  "POST /social-media-posting/{locationId}/set-accounts"
+ ],
+ "GET /social-media-posting/{locationId}/tags": [
+  "GET /social-media-posting/{locationId}/tags"
+ ],
+ "POST /social-media-posting/{locationId}/tags/details": [
+  "POST /social-media-posting/{locationId}/tags/details"
+ ],
+ "GET /social-media-posting/{locationId}/watermarks": [
+  "GET /social-media-posting/{locationId}/watermarks"
+ ],
+ "POST /social-media-posting/{locationId}/watermarks": [
+  "POST /social-media-posting/{locationId}/watermarks"
+ ],
+ "POST /social-media-posting/{locationId}/watermarks/add-image-watermark": [
+  "POST /social-media-posting/{locationId}/watermarks/add-image-watermark"
+ ],
+ "DELETE /social-media-posting/{locationId}/watermarks/{templateId}": [
+  "DELETE /social-media-posting/{locationId}/watermarks/{templateId}"
+ ],
+ "GET /social-media-posting/{locationId}/watermarks/{templateId}": [
+  "GET /social-media-posting/{locationId}/watermarks/{templateId}"
+ ],
+ "PUT /social-media-posting/{locationId}/watermarks/{templateId}": [
+  "PUT /social-media-posting/{locationId}/watermarks/{templateId}"
+ ],
+ "GET /store/shipping-carrier": [
+  "GET /store/shipping-carrier"
+ ],
+ "POST /store/shipping-carrier": [
+  "POST /store/shipping-carrier"
+ ],
+ "DELETE /store/shipping-carrier/{shippingCarrierId}": [
+  "DELETE /store/shipping-carrier/{shippingCarrierId}"
+ ],
+ "GET /store/shipping-carrier/{shippingCarrierId}": [
+  "GET /store/shipping-carrier/{shippingCarrierId}"
+ ],
+ "PUT /store/shipping-carrier/{shippingCarrierId}": [
+  "PUT /store/shipping-carrier/{shippingCarrierId}"
+ ],
+ "GET /store/shipping-zone": [
+  "GET /store/shipping-zone"
+ ],
+ "POST /store/shipping-zone": [
+  "POST /store/shipping-zone"
+ ],
+ "POST /store/shipping-zone/shipping-rates": [
+  "POST /store/shipping-zone/shipping-rates"
+ ],
+ "DELETE /store/shipping-zone/{shippingZoneId}": [
+  "DELETE /store/shipping-zone/{shippingZoneId}"
+ ],
+ "GET /store/shipping-zone/{shippingZoneId}": [
+  "GET /store/shipping-zone/{shippingZoneId}"
+ ],
+ "PUT /store/shipping-zone/{shippingZoneId}": [
+  "PUT /store/shipping-zone/{shippingZoneId}"
+ ],
+ "GET /store/shipping-zone/{shippingZoneId}/shipping-rate": [
+  "GET /store/shipping-zone/{shippingZoneId}/shipping-rate"
+ ],
+ "POST /store/shipping-zone/{shippingZoneId}/shipping-rate": [
+  "POST /store/shipping-zone/{shippingZoneId}/shipping-rate"
+ ],
+ "DELETE /store/shipping-zone/{shippingZoneId}/shipping-rate/{shippingRateId}": [
+  "DELETE /store/shipping-zone/{shippingZoneId}/shipping-rate/{shippingRateId}"
+ ],
+ "GET /store/shipping-zone/{shippingZoneId}/shipping-rate/{shippingRateId}": [
+  "GET /store/shipping-zone/{shippingZoneId}/shipping-rate/{shippingRateId}"
+ ],
+ "PUT /store/shipping-zone/{shippingZoneId}/shipping-rate/{shippingRateId}": [
+  "PUT /store/shipping-zone/{shippingZoneId}/shipping-rate/{shippingRateId}"
+ ],
+ "GET /store/store-setting": [
+  "GET /store/store-setting"
+ ],
+ "POST /store/store-setting": [
+  "POST /store/store-setting"
+ ],
+ "GET /surveys/": [
+  "GET /surveys/"
+ ],
+ "GET /surveys/submissions": [
+  "GET /surveys/submissions"
+ ],
+ "POST /tasks/recurring": [
+  "POST /locations/{locationId}/recurring-tasks"
+ ],
+ "DELETE /tasks/recurring/{id}": [
+  "DELETE /locations/{locationId}/recurring-tasks/{id}"
+ ],
+ "GET /tasks/recurring/{id}": [
+  "GET /locations/{locationId}/recurring-tasks/{id}"
+ ],
+ "PUT /tasks/recurring/{id}": [
+  "PUT /locations/{locationId}/recurring-tasks/{id}"
+ ],
+ "POST /tasks/search": [
+  "POST /locations/{locationId}/tasks/search"
+ ],
+ "GET /ticketing/categories": [
+  "GET /ticketing/categories"
+ ],
+ "POST /ticketing/categories": [
+  "POST /ticketing/categories"
+ ],
+ "POST /ticketing/categories/reorder": [
+  "POST /ticketing/categories/reorder"
+ ],
+ "DELETE /ticketing/categories/{id}": [
+  "DELETE /ticketing/categories/{id}"
+ ],
+ "PATCH /ticketing/categories/{id}": [
+  "PATCH /ticketing/categories/{id}"
+ ],
+ "GET /ticketing/priorities": [
+  "GET /ticketing/priorities"
+ ],
+ "POST /ticketing/priorities": [
+  "POST /ticketing/priorities"
+ ],
+ "POST /ticketing/priorities/reorder": [
+  "POST /ticketing/priorities/reorder"
+ ],
+ "DELETE /ticketing/priorities/{id}": [
+  "DELETE /ticketing/priorities/{id}"
+ ],
+ "PATCH /ticketing/priorities/{id}": [
+  "PATCH /ticketing/priorities/{id}"
+ ],
+ "GET /ticketing/statuses": [
+  "GET /ticketing/statuses"
+ ],
+ "POST /ticketing/statuses": [
+  "POST /ticketing/statuses"
+ ],
+ "POST /ticketing/statuses/reorder": [
+  "POST /ticketing/statuses/reorder"
+ ],
+ "DELETE /ticketing/statuses/{id}": [
+  "DELETE /ticketing/statuses/{id}"
+ ],
+ "PATCH /ticketing/statuses/{id}": [
+  "PATCH /ticketing/statuses/{id}"
+ ],
+ "POST /ticketing/tickets": [
+  "POST /ticketing/tickets"
+ ],
+ "DELETE /ticketing/tickets/{ticketId}": [
+  "DELETE /ticketing/tickets/{ticketId}"
+ ],
+ "GET /ticketing/tickets/{ticketId}": [
+  "GET /ticketing/tickets/{ticketId}"
+ ],
+ "PATCH /ticketing/tickets/{ticketId}": [
+  "PATCH /ticketing/tickets/{ticketId}"
+ ],
+ "POST /users/": [
+  "POST /users/"
+ ],
+ "GET /users/search": [
+  "GET /users/search"
+ ],
+ "POST /users/search/filter-by-email": [
+  "POST /users/search/filter-by-email"
+ ],
+ "DELETE /users/{userId}": [
+  "DELETE /users/{userId}"
+ ],
+ "GET /users/{userId}": [
+  "GET /users/{userId}"
+ ],
+ "PUT /users/{userId}": [
+  "PUT /users/{userId}"
+ ],
+ "GET /voice-ai/actions": [
+  "GET /voice-ai/actions"
+ ],
+ "POST /voice-ai/actions": [
+  "POST /voice-ai/actions"
+ ],
+ "DELETE /voice-ai/actions/{actionId}": [
+  "DELETE /voice-ai/actions/{actionId}"
+ ],
+ "GET /voice-ai/actions/{actionId}": [
+  "GET /voice-ai/actions/{actionId}"
+ ],
+ "PATCH /voice-ai/actions/{actionId}": [
+  "PATCH /voice-ai/actions/{actionId}"
+ ],
+ "PUT /voice-ai/actions/{actionId}": [
+  "PUT /voice-ai/actions/{actionId}"
+ ],
+ "GET /voice-ai/agents": [
+  "GET /voice-ai/agents"
+ ],
+ "POST /voice-ai/agents": [
+  "POST /voice-ai/agents"
+ ],
+ "DELETE /voice-ai/agents/{agentId}": [
+  "DELETE /voice-ai/agents/{agentId}"
+ ],
+ "GET /voice-ai/agents/{agentId}": [
+  "GET /voice-ai/agents/{agentId}"
+ ],
+ "PATCH /voice-ai/agents/{agentId}": [
+  "PATCH /voice-ai/agents/{agentId}"
+ ],
+ "POST /voice-ai/agents/{agentId}/duplicate": [
+  "POST /voice-ai/agents/{agentId}/duplicate"
+ ],
+ "GET /voice-ai/agents/{agentId}/versions": [
+  "GET /voice-ai/agents/{agentId}/versions"
+ ],
+ "DELETE /voice-ai/agents/{agentId}/versions/draft": [
+  "DELETE /voice-ai/agents/{agentId}/versions/draft"
+ ],
+ "GET /voice-ai/agents/{agentId}/versions/draft": [
+  "GET /voice-ai/agents/{agentId}/versions/draft"
+ ],
+ "PATCH /voice-ai/agents/{agentId}/versions/draft": [
+  "PATCH /voice-ai/agents/{agentId}/versions/draft"
+ ],
+ "POST /voice-ai/agents/{agentId}/versions/draft": [
+  "POST /voice-ai/agents/{agentId}/versions/draft"
+ ],
+ "POST /voice-ai/agents/{agentId}/versions/draft/publish": [
+  "POST /voice-ai/agents/{agentId}/versions/draft/publish"
+ ],
+ "DELETE /voice-ai/agents/{agentId}/versions/{version}": [
+  "DELETE /voice-ai/agents/{agentId}/versions/{version}"
+ ],
+ "PATCH /voice-ai/agents/{agentId}/versions/{version}": [
+  "PATCH /voice-ai/agents/{agentId}/versions/{version}"
+ ],
+ "POST /voice-ai/agents/{agentId}/versions/{version}/make-live": [
+  "POST /voice-ai/agents/{agentId}/versions/{version}/make-live"
+ ],
+ "GET /voice-ai/agents/{agentId}/versions/{version}/preview": [
+  "GET /voice-ai/agents/{agentId}/versions/{version}/preview"
+ ],
+ "GET /voice-ai/dashboard/call-logs": [
+  "GET /voice-ai/dashboard/call-logs"
+ ],
+ "GET /voice-ai/dashboard/call-logs/{callId}": [
+  "GET /voice-ai/dashboard/call-logs/{callId}"
+ ],
+ "GET /voice-ai/voices": [
+  "GET /voice-ai/voices"
+ ],
+ "GET /wallet/balance": [
+  "GET /wallet/balance",
+  "GET /saas/companies/{companyId}/locations/{locationId}/wallet-balance"
+ ],
+ "POST /wallet/balance/complimentary-credits": [
+  "POST /wallet/balance/complimentary-credits",
+  "POST /saas/companies/{companyId}/locations/{locationId}/wallet-balance/complimentary-credits"
+ ],
+ "GET /wallet/billing-summary": [
+  "GET /wallet/billing-summary"
+ ],
+ "POST /wallet/transactions": [
+  "POST /wallet/transactions",
+  "POST /saas/companies/{companyId}/wallet-transactions",
+  "POST /saas/locations/{locationId}/wallet-transactions"
+ ],
+ "GET /wallet/transactions/{transactionId}": [
+  "GET /wallet/transactions/{transactionId}"
+ ],
+ "GET /wallet/usage-records": [
+  "GET /wallet/usage-records"
+ ],
+ "GET /wallet/usage-records/by-location": [
+  "GET /wallet/usage-records/by-location"
+ ],
+ "GET /wallet/usage-records/top-products": [
+  "GET /wallet/usage-records/top-products"
+ ],
+ "GET /wallet/usage-summary": [
+  "GET /wallet/usage-summary"
+ ],
+ "GET /workflows/": [
+  "GET /workflows/"
+ ],
+ "POST /workflows/": [
+  "POST /workflows/"
+ ],
+ "POST /workflows/definition/validate": [
+  "POST /workflows/definition/validate"
+ ],
+ "POST /workflows/search": [
+  "POST /workflows/search"
+ ],
+ "GET /workflows/step-types": [
+  "GET /workflows/step-types"
+ ],
+ "DELETE /workflows/{workflowId}": [
+  "DELETE /workflows/{workflowId}"
+ ],
+ "GET /workflows/{workflowId}/definition": [
+  "GET /workflows/{workflowId}/definition"
+ ],
+ "PUT /workflows/{workflowId}/definition": [
+  "PUT /workflows/{workflowId}/definition"
+ ],
+ "GET /workflows/{workflowId}/logs": [
+  "GET /workflows/{workflowId}/logs"
+ ],
+ "GET /workflows/{workflowId}/logs/aggregate": [
+  "GET /workflows/{workflowId}/logs/aggregate"
+ ],
+ "PUT /workflows/{workflowId}/status": [
+  "PUT /workflows/{workflowId}/status"
+ ]
+}

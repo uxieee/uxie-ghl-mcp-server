@@ -244,6 +244,36 @@ claude mcp add ghl -e GHL_ACCOUNTS_FILE="$HOME/.ghl/accounts.json" -e GHL_ASK_PE
 - **A hook can answer the form for you** (`Elicitation` in Claude Code). It can come from your own settings, but also from a project folder
   that you open, or from a plugin. Then no person has said yes. Look at the hooks (`/hooks`) of a folder that is not yours.
 
+## API version 4
+
+HighLevel published version 4 of its API in December 2026. This server knows both versions.
+
+- **Nothing changes in how you ask.** The old names of the commands still work, and so do the new ones (`contacts-v4__patch-contact`). A call
+  under either name gets the same question, the same limit to your sub-accounts, and one yes.
+- **The server writes the request of version 4 itself**, only at the send: other addresses, other field names, no sub-account where
+  version 4 takes the one of the token.
+- **A call that version 4 cannot do in the same way goes out on version 3**, and the answer says why: a field that is gone (`gender`), a search with two
+  letters, a token of an agency. Under a new name (`-v4__`) the call stops instead, and the answer says what to do. Only a token that is not
+  proven has the same way back under both names, where the old request does the same.
+- **The answer is the one of HighLevel, unchanged, also under an old name.** Version 4 often leaves out the word around one object: a new tag is
+  `{id, name}` and no longer `{tag: {id, name}}`. The same holds for a custom field, a custom value and others. If a script of yours reads
+  such a key, read both forms, or keep that service on version 3 with the switch below.
+- **What version 4 does not have stays on version 3.** On 25 December 2026 that is 163 of 1,822 commands, all email commands among them.
+- **Four services name new permissions** on HighLevel's pages: `notes.readonly` and `notes.write` for notes, `wallet.readonly` and `wallet.write`
+  for the wallet, `recurring-tasks.readonly` and `recurring-tasks.write` for recurring tasks, and `reputation/review-requests.*` for the new review requests. The token of our test account could make a note; we did not check whether it has the new permission.
+  Without them a read goes out on version 3 and says so. A write is not tried a second time: the answer names the permission.
+- **Many services stay on version 3 for now.** Ten of them because of HighLevel or your token: social posts, courses, phone numbers and agent health, which HighLevel has not opened yet; ads,
+  projects and social listening, which could not be tried; notes, the wallet and recurring tasks, because of the new permissions. And twenty-eight more
+  (the record of the sub-account, custom values, forms, funnels, blogs, chat and voice bots, knowledge bases, media, objects, users and others), because no change there was tried live on
+  version 4 yet. Each one moves in a later release, after its live proof.
+- **What moves in this release:** contacts, conversations, opportunities and pipelines, calendars, tags, custom fields, companies,
+  workflows, invoices and estimates, payments, products and the store.
+- **The switch** is `GHL_API_V3_AREAS`. `+contacts` keeps contacts on version 3 too, `-forms` sends forms as version 4, and the other services stay as
+  they are; put commas between several. A list without signs takes the place of the whole default list. `all` keeps everything on version 3, and
+  an empty value sends everything as version 4.
+  The names of the services that stay on version 3 now: `social-planner`, `courses`, `phone-system`, `self-healing`, `ad-publishing`, `projects`, `social-listening`, `notes`, `wallet`, `tasks`, `locations-v4`, `custom-values`, `affiliate-manager`, `agent-studio`, `associations`, `blogs`, `brand-boards`, `chat-widget`, `clientportal-ai`, `conversation-ai`, `countdown-timer`, `custom-menus`, `events-management`, `forms`, `funnels`, `knowledge-base`, `links`, `marketplace`, `medias`, `oauth`, `objects`, `performance-ai`, `proposals`, `saas-api`, `snapshots`, `ticketing`, `users`, `voice-ai`.
+  Recurring tasks stand in two of them: `-tasks,-locations`.
+
 ## The tools
 
 ```

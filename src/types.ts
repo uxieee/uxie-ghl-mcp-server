@@ -20,9 +20,14 @@ export interface CatalogAction {
   classed?: Pick<ClassedWrite, "class" | "confirm" | "strict" | "light" | "per" | "why" | "look" | "unless" | "when">;
   /** GHL's docs accept an agency token for it, so the token alone does not hold the call inside one sub-account. */
   agencyToken?: true;
+  /** Version 4 only: the version 3 commands whose job it does, the nearest one first. The rules decide by them (was.ts). [] = new in version 4. */
+  was?: Slot[];
   /** Old path-placeholder name → the name GHL's live docs use now; the executor accepts either. */
   paramAliases?: Record<string, string>;
 }
+
+/** Method and path of a command. */
+export interface Slot { method: string; path: string }
 
 export interface ParameterInfo {
   name: string;

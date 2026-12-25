@@ -1,0 +1,51 @@
+{
+  "knowledge-base-v4__create-knowledge-base-rich-text": {
+    "class": "send",
+    "confirm": true,
+    "why": "Teaches the agent a text; an agent that is on can answer customers with it at once.",
+    "by": "read from GHL's version 4 page",
+    "date": "2026-12-25"
+  },
+  "knowledge-base-v4__delete-knowledge-base-rich-text": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes a text for good; the agent no longer knows it.",
+    "look": {
+      "action": "knowledge-base-v4__get-knowledge-base-rich-text",
+      "with": [
+        "knowledgeBaseId",
+        "richTextId"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2026-12-25"
+  },
+  "knowledge-base-v4__update-knowledge-base-rich-text": {
+    "class": "send",
+    "confirm": true,
+    "why": "Changes a text that a live agent can give to customers.",
+    "by": "read from GHL's version 4 page",
+    "date": "2026-12-25"
+  },
+  "opportunities-v4__get-forecast-column": {
+    "class": "read",
+    "confirm": false,
+    "why": "Shows the deals and sums of one period; it changes nothing.",
+    "by": "read from GHL's version 4 page",
+    "date": "2026-12-25"
+  },
+  "reputation-v4__create-review-reply": {
+    "class": "send",
+    "confirm": true,
+    "why": "Answers a customer review in public on Google or Facebook; on Google it replaces the reply that stands there.",
+    "by": "read from GHL's version 4 page",
+    "date": "2026-12-25"
+  },
+  "reputation-v4__create-review-request": {
+    "class": "send",
+    "confirm": true,
+    "why": "Asks a contact for a review by SMS, email or WhatsApp, and the message costs money.",
+    "by": "read from GHL's version 4 page",
+    "date": "2026-12-25"
+  }
+}

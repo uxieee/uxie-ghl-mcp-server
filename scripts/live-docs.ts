@@ -16,9 +16,11 @@ import { createHash } from "node:crypto";
 
 export type Tree = "v3" | "2021-07-28";
 export const TREES: Tree[] = ["v3", "2021-07-28"];
+/** Version 4 has a catalogue of its own (scripts/build-v4.ts), so that the older one stays as it is. */
+export const V4 = "v4";
 export const DOCS = "https://marketplace.gohighlevel.com/docs";
-export const llmsUrl = (tree: Tree) => `${DOCS}/llms/${tree}/llms.txt`;
-export const llmsFullUrl = (tree: Tree) => `${DOCS}/llms/${tree}/llms-full.txt`;
+export const llmsUrl = (tree: Tree | typeof V4) => `${DOCS}/llms/${tree}/llms.txt`;
+export const llmsFullUrl = (tree: Tree | typeof V4) => `${DOCS}/llms/${tree}/llms-full.txt`;
 
 export interface ListedOp { service: string; slug: string; method: string; path: string; url: string; name: string }
 export interface OpenAPIDoc { openapi: string; paths: Record<string, Record<string, any>>; components?: any; [k: string]: unknown }
@@ -106,7 +108,7 @@ export function cachedFetch({ dir, fetchImpl = fetch, offline = false, retryDela
   };
 }
 
-export async function listOps(tree: Tree, get: (url: string) => Promise<string>): Promise<{ ops: ListedOp[]; sha256: string }> {
+export async function listOps(tree: Tree | typeof V4, get: (url: string) => Promise<string>): Promise<{ ops: ListedOp[]; sha256: string }> {
   const txt = await get(llmsUrl(tree));
   return { ops: parseOpsList(txt), sha256: createHash("sha256").update(txt).digest("hex") };
 }

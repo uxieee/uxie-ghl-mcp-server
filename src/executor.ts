@@ -148,7 +148,9 @@ function toResult(response: Response, body: string, action: CatalogAction): { st
         // 422. Collapsing that with String() comma-joined them and the old 200-char slice
         // cut the tail — discarding the single most useful signal for self-correction.
         const parts: string[] = [];
-        const raw = errorBody.message ?? errorBody.error;
+        // Version 4 answers {error: {code, message, details: {messages}, resolution}}.
+        const inner = errorBody.error !== null && typeof errorBody.error === "object" ? errorBody.error as Record<string, unknown> : null;
+        const raw = inner ? [...new Set([inner.message, ...((inner.details as { messages?: unknown[] } | undefined)?.messages ?? []), inner.resolution, inner.code, ...[errorBody.message].flat()].filter(Boolean).map(String))] : errorBody.message ?? errorBody.error;
         if (Array.isArray(raw)) parts.push(...raw.map((m) => String(m)));
         else if (raw != null) parts.push(String(raw));
         for (const extra of ["errors", "details"] as const) {

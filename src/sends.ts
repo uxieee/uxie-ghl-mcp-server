@@ -37,12 +37,13 @@ export interface Answer { status: number; data: unknown; rateLimit?: unknown }
 export interface Outcome { result: Answer; unknown: boolean }
 /**
  * One call, as a person would tell it apart from another. `reason` is what a light yes covers besides the command: the sentence of
- * its question and what makes the act a stronger one (risk.ts, reachOf). It is null when the call does not ask.
+ * its question and what makes the act a stronger one (risk.ts, reachOf). It is null when the call does not ask. `same`: the request itself,
+ * when several commands make the same one (v4.ts): then that tells calls apart, and not the name that the agent used.
  */
-export interface Call { arrived: number; route: string; account: string; params: Params; reason: string | null; strict: boolean; keyHeader?: string; ownKey?: string }
+export interface Call { arrived: number; route: string; account: string; params: Params; reason: string | null; strict: boolean; keyHeader?: string; ownKey?: string; same?: { route: string; account: string; params: Params } }
 /** `shown` is what its question said, for a question that was read from GHL (question.ts). */
 export interface Ticket { giveBack(): void; release(): void; shown?: unknown; askedAt?: number }
-interface Past { at: number; state: "running" | "unknown" | "known"; status?: number; key?: string; params: Params; asked?: "shown" | "read"; work?: Promise<Outcome>; kept?: true }
+interface Past { route: string; sent: string; at: number; state: "running" | "unknown" | "known"; status?: number; key?: string; params: Params; asked?: "shown" | "read"; work?: Promise<Outcome>; kept?: true }
 
 /** The same for a v2 id and its v3 twin, whatever they call their parameters. */
 export const routeOf = (a: Pick<CatalogAction, "method" | "path">) => `${a.method.toUpperCase()} ${pathOf(a)}`;
@@ -61,10 +62,14 @@ export function strayKey(a: CatalogAction, params: Params): string | undefined {
 
 /** The same text for the same content, in whatever order an agent writes it. */
 const plain = (v: unknown): unknown => (Array.isArray(v) ? v.map(plain) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, plain((v as Params)[k])])) : v);
-const exact = (c: Call) => JSON.stringify([c.route, c.account, plain(Object.fromEntries(Object.entries(c.params).filter(([k]) => k !== c.keyHeader)))]);
+const idOf = (route: string, account: string, params: Params, keyHeader?: string) => JSON.stringify([route, account, plain(Object.fromEntries(Object.entries(params).filter(([k]) => k !== keyHeader)))]);
+/** What a yes is bound to: the request itself. */
+const exact = (c: Call) => { const { route, account, params } = c.same ?? c; return idOf(route, account, params, c.keyHeader); };
+/** Under what a send is remembered: the request, and the command that asked for it. A service can go from version 4 back to version 3 between two calls (v4.ts), and then only the second one finds the first send. */
+const names = (c: Call) => [...new Set([exact(c), idOf(c.route, c.account, c.params, c.keyHeader)])];
 /** A repeat that carries the key of the lost send. An agent that sets another key makes it a new send. */
-const repeats = (c: Call, p?: Past) => p?.state === "unknown" && p.key !== undefined && (c.ownKey === undefined || c.ownKey === p.key);
-const ticketOf = (c: Call) => (c.strict ? exact(c) : JSON.stringify([c.route, c.account, c.reason]));
+const repeats = (c: Call, p?: Past) => p?.state === "unknown" && p.key !== undefined && p.sent === exact(c) && (c.ownKey === undefined || c.ownKey === p.key);
+const ticketOf = (c: Call) => (c.strict ? exact(c) : JSON.stringify([c.route, c.account, c.reason, c.same?.route ?? null]));      // a light yes was given to one request, so it ends when the service goes back to version 3
 
 /** The ids on the first level of an answer that has any: `{ id }`, `{ contact: { id } }`, `{ results: { post: { _id } } }`. */
 function idsIn(data: unknown): string[] {
@@ -93,13 +98,15 @@ export class Sends {
   /** Calls between their yes and their send: the server may still read something. The same call waits here to see what comes of it. */
   private readonly claims = new Map<string, Promise<void>>();
 
+  private pastOf(c: Call): Past | undefined { for (const id of names(c)) { const p = this.past.get(id); if (p) return p; } return undefined; }
+
   constructor(private readonly now: () => number = Date.now, private readonly newKey: () => string = () => crypto.randomUUID()) {}
 
   /** The question for this call was shown, or its preview. The wait starts now, also when it was shown before. */
   ask(c: Call, shown?: unknown): void {
     this.forget();
     this.quiet(c.arrived);
-    const t = this.now(), p = this.past.get(exact(c));
+    const t = this.now(), p = this.pastOf(c);
     if (c.reason !== null || p?.state === "unknown") this.lastAsked = t;
     this.questions.set(ticketOf(c), { until: t + TICKET_MS, shown, sent: 0 });
     if (p?.state === "unknown") p.asked = "shown";
@@ -115,7 +122,7 @@ export class Sends {
   /** May this call go out? Null means: show the question. A strict ticket is used up here; `giveBack` when nothing was sent. */
   take(c: Call, confirmed: boolean): Ticket | null {
     this.quiet(c.arrived);
-    const p = this.past.get(exact(c));
+    const p = this.pastOf(c);
     const lost = p?.state === "unknown" && !repeats(c, p) && this.now() - p.at < LOOK_FIRST_MS;
     if (lost && !(confirmed && p.asked === "read")) return null;
     if (c.reason === null) return { giveBack() {}, release: this.claim(c) };
@@ -136,7 +143,7 @@ export class Sends {
   }
   /** A light yes that a person gave before, when it still covers this call; with GHL_ASK_PERSON only a form gives one. After a lost answer the same call asks again. */
   openYes(c: Call): Ticket | null {
-    const q = c.strict || c.reason === null ? undefined : this.questions.get(ticketOf(c)), p = this.past.get(exact(c));
+    const q = c.strict || c.reason === null ? undefined : this.questions.get(ticketOf(c)), p = this.pastOf(c);
     if (!q || q.until < this.now() || q.sent >= MOST_PER_YES || (p?.state === "unknown" && !repeats(c, p) && this.now() - p.at < LOOK_FIRST_MS)) return null;
     q.sent++;
     return { giveBack() { q.sent--; }, release: this.claim(c), shown: q.shown };
@@ -148,18 +155,18 @@ export class Sends {
   usedUp(c: Call): number { const q = c.strict || c.reason === null ? undefined : this.questions.get(ticketOf(c)); return q && q.until >= this.now() && q.sent >= MOST_PER_YES ? q.sent : 0; }
 
   private claim(c: Call): () => void {
-    const id = exact(c); let open!: () => void;
+    const ids = names(c); let open!: () => void;
     const claim = new Promise<void>((done) => { open = done; });
-    this.claims.set(id, claim);
-    return () => { if (this.claims.get(id) === claim) this.claims.delete(id); open(); };
+    for (const id of ids) this.claims.set(id, claim);
+    return () => { for (const id of ids) if (this.claims.get(id) === claim) this.claims.delete(id); open(); };
   }
 
   /** While the same call stands between its yes and its send: what to wait for. */
-  claimed(c: Call): Promise<void> | undefined { return this.claims.get(exact(c)); }
+  claimed(c: Call): Promise<void> | undefined { for (const id of names(c)) { const x = this.claims.get(id); if (x) return x; } return undefined; }
 
   /** What is known about the same call before this one, for its question. */
   before(c: Call): { at: number; lost: boolean; done: boolean; key?: string; sameKey: boolean } | null {
-    const p = this.past.get(exact(c));
+    const p = this.pastOf(c);
     if (!p || this.now() - p.at >= (p.state === "unknown" ? KEY_MS : TICKET_MS)) return null;
     return { at: p.at, lost: p.state === "unknown", done: p.state === "known" && p.status! < 300, ...(repeats(c, p) && { key: p.key }), sameKey: c.ownKey !== undefined && c.ownKey === p.key };
   }
@@ -180,14 +187,14 @@ export class Sends {
   }
 
   /** A repeat with the same key must carry the same bytes, so it carries the parameters in their first order. */
-  paramsFor(c: Call): Params { const p = this.past.get(exact(c)); return repeats(c, p) ? p!.params : c.params; }
+  paramsFor(c: Call): Params { const p = this.pastOf(c); return repeats(c, p) && p!.route === c.route ? p!.params : c.params; }
 
   /**
    * The answer to the same call when it is still on its way, for both; or when its client had stopped waiting, then once. Nothing
    * is sent for it.
    */
   shared(c: Call, signal?: AbortSignal): Shared | null {
-    const p = this.past.get(exact(c)), running = p?.state === "running";
+    const p = this.pastOf(c), running = p?.state === "running";
     if (!p?.work || !(running || p.kept) || this.now() - p.at > TICKET_MS || (c.ownKey !== undefined && c.ownKey !== p.key)) return null;
     const work = p.work;
     delete p.kept;
@@ -197,14 +204,14 @@ export class Sends {
 
   /** Sends once. A client that stops waiting does not stop it. */
   send(c: Call, ticket: Ticket, key: string | undefined, signal: AbortSignal | undefined, run: () => Promise<Answer>): Promise<Outcome> {
-    const id = exact(c), earlier = this.past.get(id);
+    const id = exact(c), ids = names(c), earlier = this.pastOf(c), remember = (p?: Past) => { for (const x of ids) if (p) this.past.set(x, p); else this.past.delete(x); };
     if (key) this.keyUsed.set(key, { id, at: this.now() });
-    const p: Past = { at: this.now(), state: "running", params: this.paramsFor(c), ...(key && { key }) };
-    this.past.set(id, p);
+    const p: Past = { route: c.route, sent: id, at: this.now(), state: "running", params: this.paramsFor(c), ...(key && { key }) };
+    remember(p);
     const work = run().catch((e: unknown): Answer => {
       if (e instanceof NoAnswer) return { status: 0, data: e.message };
       // Nothing left this machine.
-      if (earlier) this.past.set(id, earlier); else this.past.delete(id);
+      remember(earlier);
       if (key && !earlier) this.keyUsed.delete(key);
       ticket.giveBack();
       throw e;

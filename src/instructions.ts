@@ -24,7 +24,7 @@ export function serverInstructions(catalog: Catalog, personAnswers = false): str
   const ops = new Set(catalog.actions.map((a) => `${a.method} ${a.path.replace(/\{[^}]*\}/g, "{}")}`)).size;
   const lacking = catalog.actions.filter((a) => a.category.endsWith("-v3") && a.versionHeader !== "v3").length;
   return [
-    `GoHighLevel API MCP \u2014 ${ops} distinct operations, GHL API v2 + v3, built from GHL's live API docs.`,
+    `GoHighLevel API MCP \u2014 ${ops} distinct operations, GHL API v2, v3 and v4, built from GHL's live API docs.`,
     "Flow: search_actions (find it) -> describe_action (its schema) -> execute_action (call it).",
     "If skills of the plugin uxie-ghl-factory are available to you, open ghl-orientation first for a business question, a report, or when you do not know which command fits. These commands are the second step.",
     "search_actions returns compact stubs. Call describe_action on the ONE id you chose; do not set compact=false, which inlines a schema per hit. A part of a long form marked `shortened` comes in full with describe_action's `field`.",

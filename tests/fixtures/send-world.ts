@@ -12,7 +12,7 @@ const index = buildSearchIndex(c.actions, {});
 export type Sent = { raw: unknown; method: string; path: string; query: URLSearchParams; headers: Record<string, string>; body: any };
 type Reply = { status?: number; body?: unknown; lost?: boolean; error?: Error; hang?: boolean; after?: Promise<void> };
 /** A HighLevel that answers by method and path; `sent` holds every request, reads too. */
-export function world(replies: Record<string, Reply | ((s: Sent) => Reply)> = {}) {
+export function world(replies: Record<string, Reply | ((s: Sent) => Reply)> = {}, more: object = {}) {
   const sent: Sent[] = []; const clock = { now: Date.parse("2026-12-28T10:00:00Z") }; let n = 0;
   const base: typeof replies = {
     "POST /emails/locations/loc1/campaigns/recipients/estimate": (s) => ({ body: { type: s.body.type, count: s.body.type === "all" ? 1245 : 1240 } }),
@@ -24,7 +24,7 @@ export function world(replies: Record<string, Reply | ((s: Sent) => Reply)> = {}
     ...replies,
   };
   const fetchImpl = (async (url: string, init: RequestInit) => {
-    const u = new URL(url); const s: Sent = { raw: init.body, method: init.method!, path: u.pathname, query: u.searchParams, headers: init.headers as Record<string, string>, body: typeof init.body === "string" ? JSON.parse(init.body) : init.body };
+    const u = new URL(url); const s: Sent = { raw: init?.body, method: init?.method ?? "GET", path: u.pathname, query: u.searchParams, headers: (init?.headers ?? {}) as Record<string, string>, body: typeof init?.body === "string" ? JSON.parse(init.body) : init?.body };
     sent.push(s);
     const r = base[`${s.method} ${s.path}`]; const a = typeof r === "function" ? r(s) : r ?? { body: { ok: true } };
     if (a.lost) throw new TypeError("fetch failed");
@@ -36,7 +36,7 @@ export function world(replies: Record<string, Reply | ((s: Sent) => Reply)> = {}
   const tools = new Map<string, any>(); const texts = new Map<string, any>();
   registerTools({ registerTool: (name: string, m: unknown, h: any) => { tools.set(name, h); texts.set(name, m); } } as never, {
     catalog: c, searchIndex: index, actionById: byId, categorySummary: "", getToken: () => "pit-test",
-    rateLimiter: { check: () => true } as never, actionTips: {}, now: () => clock.now, newKey: () => `key-${++n}`,
+    rateLimiter: { check: () => true } as never, actionTips: {}, now: () => clock.now, newKey: () => `key-${++n}`, ...more,
   } as never);
   const once = async (action_id: string, params: object, more: object = {}, extra: object = {}) => (await tools.get("execute_action")({ action_id, params: structuredClone(params), result_offset: 0, ...more }, extra)).structuredContent;
   const served = async <T>(work: () => Promise<T>): Promise<T> => { const real = globalThis.fetch; globalThis.fetch = fetchImpl; try { return await work(); } finally { globalThis.fetch = real; } };
@@ -51,7 +51,9 @@ export function world(replies: Record<string, Reply | ((s: Sent) => Reply)> = {}
   const writes = (part: string) => sent.filter((s) => s.method !== "GET" && s.path.endsWith(part));
   /** What reached GHL and changed something there: no read before a question. */
   const acts = () => sent.filter((s) => s.method !== "GET");
-  return { sent, acts, clock, call, together, inRow, go, writes, texts };
+  /** Another tool of the server: search_actions, describe_action. */
+  const ask = async (name: string, args: object) => (await tools.get(name)(args, {})).structuredContent;
+  return { ask, sent, acts, clock, call, together, inRow, go, writes, texts };
 }
 /** The commands whose question is read from GHL first, so that they need more than ids in a test. */
 export const READS_FIRST = /^\/emails\/.*\/campaigns\/.*\/(schedule|resume)$|^\/social-media-posting\/(\{locationId\}\/(posts(\/\{id\})?|set-accounts|csv\/\{id\})|category\/queues\/\{queueId\}(\/edit\/save|\/create\/item|\/items\/\{itemId\})?)$/;

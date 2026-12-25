@@ -1,0 +1,139 @@
+// Version 4 behind the rules of the server (src/v4.ts), over the whole table and in the traps of the migration guide.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { makeV4, slotKey, strangeAreas, v3Areas, V3_BY_DEFAULT } from "../src/v4.js";
+import { applyCatalogOverrides } from "../src/catalog-overrides.js";
+import { inferCallRisk, needsOwnYes } from "../src/risk.js";
+import { previewActionRequest } from "../src/executor.js";
+import { classNew } from "../scripts/build-v4.js";
+import type { Catalog, CatalogAction } from "../src/types.js";
+
+const read = (f: string) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), "utf8")) as Catalog;
+const old = applyCatalogOverrides(read("catalog.json")), v4 = read("catalog-v4.json"), V = makeV4(old, v4), byId = new Map(old.actions.map((a) => [a.id, a]));
+const act = (id: string) => byId.get(id) ?? assert.fail(id);
+const out = (id: string, params: Record<string, unknown>) => { const w = V.wire(act(id), params); assert.ok(w && w.refuse === undefined, w?.refuse); return { slot: `${w.action.method} ${w.action.path}`, params: w.params, request: previewActionRequest(w.action, w.params) }; };
+const no = (id: string, params: Record<string, unknown>) => { const w = V.wire(act(id), params); assert.ok(w && w.refuse !== undefined, "it was let through"); return w.refuse; };
+const sample = (a: CatalogAction) => Object.fromEntries([...a.parameters.map((p) => [p.name, p.enum?.[0] ?? (/^(number|integer)$/.test(p.type) ? 1 : p.type === "boolean" ? true : "x1")] as const),
+  ...Object.entries((a.requestBody?.schema?.properties ?? {}) as Record<string, { type?: string; enum?: unknown[] }>).map(([n, s]) => [n, s.enum?.[0] ?? (s.type === "array" ? [] : s.type === "object" ? {} : /^(number|integer)$/.test(s.type ?? "") ? 1 : s.type === "boolean" ? false : "x1")] as const)]);
+
+test("each version 4 command is version 4, and has its rule or is new and has a class of its own", () => {
+  assert.ok(v4.actions.length >= 909);
+  const alone = v4.actions.filter((a) => !V.ruleOf(a.id)).map((a) => a.id).sort();
+  assert.deepEqual(alone, ["knowledge-base-v4__create-knowledge-base-rich-text", "knowledge-base-v4__delete-knowledge-base-rich-text", "knowledge-base-v4__get-knowledge-base-rich-text", "knowledge-base-v4__list-knowledge-base-rich-texts", "knowledge-base-v4__update-knowledge-base-rich-text", "opportunities-v4__get-forecast-column", "reputation-v4__create-review-reply", "reputation-v4__create-review-request",
+    "reputation-v4__get-review-request", "reputation-v4__get-review-summary", "reputation-v4__list-review-request-senders", "reputation-v4__list-review-requests"].sort());
+  for (const a of v4.actions) {
+    assert.equal(a.versionHeader, "v4", a.id);
+    if (!V.ruleOf(a.id) && a.method !== "GET") { assert.ok(a.classed && !a.unclassed, `${a.id}: read it, and name it in data/classed-writes-v4.json`); assert.equal(inferCallRisk(a, {}, old.actions).requiresConfirmation, a.classed.class !== "read", a.id); }
+  }
+  for (const id of ["reputation-v4__create-review-request", "reputation-v4__create-review-reply", "knowledge-base-v4__delete-knowledge-base-rich-text"]) assert.equal(needsOwnYes(V.get(id)!, {}, inferCallRisk(V.get(id)!, {}, old.actions), old.actions), true, `${id}: one yes, one call`);
+  assert.throws(() => classNew([{ ...V.get("reputation-v4__create-review-reply")!, was: [] }], old.actions, {}), /nobody has read/);
+});
+
+test("the package holds every file that the server reads at its start", () => {
+  const source = readFileSync(new URL("../src/stdio.ts", import.meta.url), "utf8"), files: string[] = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).files;
+  const read = [...source.matchAll(/"data", "([^"]+)"/g)].map((m) => `data/${m[1]}`); assert.deepEqual([...new Set(read)].sort(), ["data/catalog-v4.json", "data/catalog.json"]);
+  for (const f of read) assert.ok(files.includes(f), `${f} is not in "files" of package.json: the installed server would stop at its start`);
+});
+
+test("NO VERSION 4 WRITE IS WEAKER: under its new name each one gets the class, the question and the yes of the command whose job it does", () => {
+  let writes = 0;
+  for (const a of v4.actions) {
+    if (a.method === "GET") continue;
+    writes += 1;
+    const given = sample(a), judged = V.asRule(a.id, given)!;
+    const mine = inferCallRisk(judged.action, judged.params, old.actions);
+    for (const s of a.was ?? []) for (const twin of old.actions.filter((o) => slotKey(o.method, o.path) === slotKey(s.method, s.path))) {
+      const other = inferCallRisk(twin, judged.params, old.actions);
+      if (other.requiresConfirmation) assert.equal(mine.requiresConfirmation, true, `${a.id} is weaker than ${twin.id}`);
+      if (other.requiresConfirmation && needsOwnYes(twin, judged.params, other, old.actions)) assert.equal(needsOwnYes(judged.action, judged.params, mine, old.actions), true, `${a.id}: one yes covers more than for ${twin.id}`);
+      for (const kind of other.kinds) if (kind !== "read") assert.ok(mine.kinds.includes(kind) || mine.requiresConfirmation, `${a.id} lacks ${kind} of ${twin.id}`);
+    }
+  }
+  assert.ok(writes > 500, String(writes));
+});
+
+test("both names give the same request: what a version 4 call says is what goes out", () => {
+  for (const a of v4.actions) {
+    const given = sample(a), judged = V.asRule(a.id, given)!;
+    if (judged.action === a) continue;
+    const w = V.wire(judged.action, judged.params);
+    assert.ok(w && w.refuse === undefined, `${a.id}: ${w?.refuse}`);
+    assert.equal(w.action.id, a.id);
+    const { locationId: _a, altId: _b, altType: _c, ...want } = given, { locationId: _d, altId: _e, altType: _f, ...got } = w.params;
+    for (const [k, v] of Object.entries(want)) assert.deepEqual(got[k], v, `${a.id} ${k}`);
+  }
+});
+
+test("a command without a successor, and a service that is kept on version 3, stay as they are", () => {
+  assert.equal(V.wire(act("emails-v3__create-email-template"), { locationId: "L" }), null);
+  const kept = makeV4(old, v4, ["contacts"]);
+  assert.equal(kept.wire(act("contacts-v3__add-tags"), { contactId: "C", tags: ["a"] }), null);
+  assert.ok(kept.wire(act("contacts-v3__create-note"), { contactId: "C", body: "b" }) === null);
+  assert.ok(kept.wire(act("calendars-v3__get-calendar"), { calendarId: "C" }));
+  assert.equal(makeV4(old, v4, ["all"]).wire(act("calendars-v3__get-calendar"), { calendarId: "C" }), null);
+});
+
+test("contacts: PATCH, tags by POST, fieldValue, and no field is lost in silence", () => {
+  for (const id of ["contacts-v3__update-contact", "contacts__update-contact"]) {
+    const r = out(id, { contactId: "C1", city: "Austin", customFields: [{ id: "F", field_value: "Gold" }], locationId: "L" });
+    assert.equal(r.slot, "PATCH /contacts/{contactId}"); assert.deepEqual(r.request.body, { city: "Austin", customFields: [{ id: "F", fieldValue: "Gold" }] });
+  }
+  assert.match(no("contacts-v3__update-contact", { contactId: "C1", gender: "female" }), /custom field/);
+  assert.match(no("contacts-v3__create-contact", { firstName: "A", phone: "" }), /empty phone/);
+  assert.match(no("contacts-v3__update-contact", { contactId: "C", customFields: [{ id: "F", field_value: "a", fieldValue: "b" }] }), /two different values/);
+  const t = out("contacts-v3__remove-tags", { contactId: "C1", tags: ["a"] }); assert.equal(t.slot, "POST /contacts/{contactId}/tags/remove"); assert.deepEqual(t.request.body, { tags: ["a"] });
+  for (const type of ["add", "remove"]) { const b = out("contacts-v3__create-association", { type, contacts: ["C"], tags: ["a"] }); assert.equal(b.slot, "POST /contacts/bulk/tags"); assert.equal(b.request.body.operation, type.toUpperCase()); assert.equal(b.request.body.type, undefined); }
+  assert.match(no("contacts-v3__create-association", { type: "replace", contacts: [], tags: [] }), /add/);
+});
+
+test("notes move to an address of their own, with the record inside", () => {
+  assert.deepEqual(out("contacts-v3__create-note", { contactId: "C1", body: "Hi" }).request.body, { body: "Hi", relations: [{ objectKey: "contact", recordId: "C1" }] });
+  const all = out("contacts-v3__get-all-notes", { contactId: "C1" }); assert.equal(all.slot, "POST /notes/search"); assert.deepEqual(all.request.body, { limit: 100, count: true, relations: [{ objectKey: "contact", recordId: "C1" }] });
+  assert.equal(out("contacts-v3__get-note", { contactId: "C1", id: "N1" }).request.path, "/notes/N1");
+  assert.deepEqual(out("calendars-v3__update-appointment-note", { appointmentId: "A1", noteId: "N1", body: "x" }).request.body, { body: "x" });
+  assert.match(no("contacts-v3__update-note", { contactId: "C1", id: "N1", body: "x", userId: "U" }), /who wrote/);
+});
+
+test("custom fields, values and tags: no account in the request, and all rows are asked for", () => {
+  const f = out("locations-v3__create-custom-field", { locationId: "L", name: "Plan für Ärzte", dataType: "RADIO", model: "contact", options: ["Gold", "Silver"] });
+  assert.equal(f.request.path, "/custom-fields/"); assert.deepEqual(f.request.body, { name: "Plan für Ärzte", dataType: "RADIO", objectKey: "contact", fieldKey: "plan_fur_arzte", options: [{ label: "Gold" }, { label: "Silver" }] });
+  const file = out("locations-v3__create-custom-field", { locationId: "L", name: "Contract", dataType: "FILE_UPLOAD", model: "contact", acceptedFormat: [".pdf"], maxNumberOfFiles: 2 });
+  assert.deepEqual(file.request.body, { name: "Contract", dataType: "FILE_UPLOAD", objectKey: "contact", fieldKey: "contract", acceptedFormats: [".pdf"], maxFileLimit: 2 });
+  assert.deepEqual(out("locations-v3__get-custom-fields", { locationId: "L" }).request.query, { limit: "1000", documentType: "FIELD", includeStandards: "false", objectKey: "all" });
+  assert.deepEqual(out("locations-v3__get-custom-fields", { locationId: "L", model: "contact" }).request.query, { limit: "1000", documentType: "FIELD", includeStandards: "false", objectKey: "contact" });
+  assert.deepEqual(out("locations-v3__get-location-tags", { locationId: "L" }).request.query, { limit: "100" });
+  assert.deepEqual(out("custom-fields-v3__create-custom-field-folder", { locationId: "L", objectKey: "custom_objects.pet", name: "Pet" }).request.body, { objectKey: "custom_objects.pet", name: "Pet", documentType: "FOLDER" });
+});
+
+test("a knowledge base has to be named, a query name of the old kind moves, and a field that nobody knows goes on", () => {
+  assert.match(no("knowledge-base-v3__delete", { id: "F1" }), /knowledgeBaseId/);
+  assert.equal(out("knowledge-base-v3__delete", { id: "F1", knowledgeBaseId: "K1" }).request.path, "/knowledge-bases/K1/faqs/F1");
+  assert.deepEqual(out("opportunities__search-opportunity", { location_id: "L", pipeline_id: "P", contact_id: "C" }).request.query, { pipelineId: "P", contactId: "C" });
+  assert.equal(out("contacts-v3__create-contact", { firstName: "A", someNewField: 1 }).request.body.someNewField, 1);
+});
+
+test("the setting: a plain list takes the place of the default, a sign changes the default, and nothing is lost by the advice of the server", () => {
+  const all = ["notes", "wallet", "forms"];
+  assert.deepEqual(v3Areas(undefined, all), all); assert.deepEqual(v3Areas("", all), []); assert.deepEqual(v3Areas("contacts", all), ["contacts"]); assert.deepEqual(v3Areas("all", all), ["all"]);
+  assert.deepEqual(v3Areas("+contacts", all), [...all, "contacts"]); assert.deepEqual(v3Areas("-forms", all), ["notes", "wallet"]); assert.deepEqual(v3Areas(" + contacts , -forms ,notes", all), ["notes", "wallet", "contacts"]); assert.deepEqual(v3Areas("+all", all), [...all, "all"]); assert.deepEqual(v3Areas("-nothing", all), all); assert.deepEqual(v3Areas("-Forms,+Blogs", all), ["notes", "wallet", "blogs"]); assert.deepEqual(v3Areas("-locations", ["locations-v4", "users"]), ["users"]);
+  assert.deepEqual(strangeAreas("-typo, +Contacts,forms,-social-media-posting,all,-locations-v4", [old, v4]), ["typo"]); assert.deepEqual(strangeAreas(undefined, [old, v4]), []);
+  // The advice after a refused write: with it a note stays on version 3, and so does the service that was refused.
+  const now = makeV4(old, v4, v3Areas("+locations", V3_BY_DEFAULT)); for (const id of ["contacts-v3__create-note", "locations-v3__create-tag", "forms-v3__upload-to-custom-fields"]) if (old.actions.some((a) => a.id === id)) assert.equal(now.targetOf(act(id)), null, id); assert.ok(now.targetOf(act("contacts-v3__get-contact")));
+});
+
+test("only a service with a live proof of a change moves by itself", () => {
+  const mine = makeV4(old, v4, V3_BY_DEFAULT), moved = new Set(old.actions.filter((a) => a.method !== "GET").map((a) => mine.targetOf(a)).filter((x) => x !== null).map((x) => x!.category.replace(/-v\d+$/, "")));
+  assert.deepEqual([...moved].sort(), ["businesses", "calendars", "contact-tags", "contacts", "conversations", "custom-fields", "invoices", "opportunities", "payments", "products", "store", "workflows"]);
+});
+
+test("by itself the server sends version 4, and the services of the list stay on version 3", () => {
+  const mine = makeV4(old, v4, V3_BY_DEFAULT), families = new Set(v4.actions.map((a) => a.category.replace(/-v\d+$/, "")));
+  for (const name of V3_BY_DEFAULT) assert.ok(families.has(name.replace(/-v4$/, "")) || name === "tasks", `${name} is no service of version 4`);
+  for (const id of ["contacts-v3__get-contact", "calendars-v3__get-calendar", "opportunities-v3__get-opportunity"]) assert.ok(mine.targetOf(act(id)), id);
+  // A note stands below its contact in version 3, and is a service of its own in version 4.
+  for (const id of ["contacts-v3__get-all-notes", "contacts-v3__create-note", "locations-v3__create-recurring-task"]) assert.equal(mine.targetOf(act(id)), null, id);
+  // The record of the sub-account stays, and the tags and custom fields, whose old addresses stand below it, move.
+  for (const id of ["locations-v3__put-location", "locations-v3__get-location"]) if (old.actions.some((a) => a.id === id)) assert.equal(mine.targetOf(act(id)), null, id); for (const id of ["locations-v3__create-tag", "locations-v3__delete-custom-field"]) assert.ok(mine.targetOf(act(id)), id);
+  for (const a of old.actions) { const to = mine.targetOf(a); assert.ok(!to || !V3_BY_DEFAULT.some((x) => [to.category, to.category.replace(/-v\d+$/, "")].includes(x)), a.id); }
+});

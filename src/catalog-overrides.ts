@@ -54,7 +54,17 @@ function patchPipeline(action: CatalogAction, proven: CatalogAction): CatalogAct
     notes: [...(action.notes ?? []).filter((n) => n !== PIPELINE_NOTE), PIPELINE_NOTE] };
 }
 
+/** Fields that HighLevel asks for and its page does not name, on every version. Live 25 December 2026: the list of orders answers 422, "altType should not be empty". */
+const FORGOTTEN: Record<string, CatalogAction["parameters"]> = {
+  "GET /payments/orders": [{ name: "altType", in: "query", required: true, type: "string", enum: ["location"], description: "Always \"location\". HighLevel's page forgets it, and answers 422 without it." }],
+};
+export function withForgotten(action: CatalogAction): CatalogAction {
+  const more = (FORGOTTEN[slotKey(action.method, action.path)] ?? []).filter((p) => !action.parameters.some((q) => q.name === p.name));
+  return more.length ? { ...action, parameters: [...action.parameters, ...more] } : action;
+}
+
 function overrideAction(action: CatalogAction): CatalogAction {
+  action = withForgotten(action);
   const proven = HAND_AUTHORED_ACTIONS.find((h) => h.requestBody && slotKey(h.method, h.path) === slotKey(action.method, action.path));
   if (proven && proven !== action) action = patchPipeline(action, proven);
 

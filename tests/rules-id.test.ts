@@ -28,7 +28,7 @@ function copy<T>(change: (catalog: any) => void, use: (dir: string) => T): T {
     cpSync(join(root, "src"), join(dir, "src"), { recursive: true }); mkdirSync(join(dir, "data"));
     writeFileSync(join(dir, "package.json"), '{"type":"module"}');
     const catalog = JSON.parse(readFileSync(catalogFile, "utf8")); change(catalog);
-    writeFileSync(join(dir, "data", "catalog.json"), JSON.stringify(catalog));
+    writeFileSync(join(dir, "data", "catalog.json"), JSON.stringify(catalog)); cpSync(join(root, "data", "catalog-v4.json"), join(dir, "data", "catalog-v4.json"));
     const out = use(dir);
     if (out instanceof Promise) return out.finally(done) as T;
     done(); return out;
