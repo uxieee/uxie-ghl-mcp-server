@@ -57,14 +57,26 @@ function patchPipeline(action: CatalogAction, proven: CatalogAction): CatalogAct
 /** Fields that HighLevel asks for and its page does not name, on every version. Live 25 December 2026: the list of orders answers 422, "altType should not be empty". */
 const FORGOTTEN: Record<string, CatalogAction["parameters"]> = {
   "GET /payments/orders": [{ name: "altType", in: "query", required: true, type: "string", enum: ["location"], description: "Always \"location\". HighLevel's page forgets it, and answers 422 without it." }],
+  // Live 26 December 2026: one order without it answers 422 too, and the list of the product reviews wants one state and gives only the reviews in it.
+  "GET /payments/orders/{}": [{ name: "altType", in: "query", required: true, type: "string", enum: ["location"], description: "Always \"location\". HighLevel's page forgets it, and answers 422 without it." }],
+  "GET /products/reviews": [{ name: "status", in: "query", required: true, type: "string", enum: ["pending", "approved", "unapproved", "deleted"], description: "Which reviews: one state for each call. HighLevel's page forgets it, and answers 422 without it. A new review can be pending, so ask for each state that you need." }],
 };
 export function withForgotten(action: CatalogAction): CatalogAction {
   const more = (FORGOTTEN[slotKey(action.method, action.path)] ?? []).filter((p) => !action.parameters.some((q) => q.name === p.name));
   return more.length ? { ...action, parameters: [...action.parameters, ...more] } : action;
 }
 
+/** The files of a digital product stand on its price. HighLevel's page says "a list of texts", and HighLevel answers 422 to a text (live 26 December 2026). */
+const FILES = { type: "array", description: "The files that a buyer gets: one object for each file, no text. The price needs isDigitalProduct true. An empty list takes the files away.",
+  items: { type: "object", required: ["id", "name", "url", "type"], properties: { id: { type: "string", description: "A word of your own, once in the list." }, name: { type: "string" }, url: { type: "string" }, type: { type: "string", description: "For example application/pdf, or url for a link." }, size: { type: "number", description: "In bytes. Needed for everything but a link." } } } };
+/** What a page of HighLevel names wrongly in the body, on every version. */
+export function withRightBody(action: CatalogAction): CatalogAction {
+  const props = action.requestBody?.schema?.properties as Record<string, unknown> | undefined;
+  return props?.digitalDelivery && slotKey("", action.path).startsWith(" /products/{}/price") ? { ...action, requestBody: { ...action.requestBody!, schema: { ...action.requestBody!.schema, properties: { ...props, digitalDelivery: FILES } } } } : action;
+}
+
 function overrideAction(action: CatalogAction): CatalogAction {
-  action = withForgotten(action);
+  action = withRightBody(withForgotten(action));
   const proven = HAND_AUTHORED_ACTIONS.find((h) => h.requestBody && slotKey(h.method, h.path) === slotKey(action.method, action.path));
   if (proven && proven !== action) action = patchPipeline(action, proven);
 

@@ -119,12 +119,12 @@ test("the setting: a plain list takes the place of the default, a sign changes t
   assert.deepEqual(v3Areas("+contacts", all), [...all, "contacts"]); assert.deepEqual(v3Areas("-forms", all), ["notes", "wallet"]); assert.deepEqual(v3Areas(" + contacts , -forms ,notes", all), ["notes", "wallet", "contacts"]); assert.deepEqual(v3Areas("+all", all), [...all, "all"]); assert.deepEqual(v3Areas("-nothing", all), all); assert.deepEqual(v3Areas("-Forms,+Blogs", all), ["notes", "wallet", "blogs"]); assert.deepEqual(v3Areas("-locations", ["locations-v4", "users"]), ["users"]);
   assert.deepEqual(strangeAreas("-typo, +Contacts,forms,-social-media-posting,all,-locations-v4", [old, v4]), ["typo"]); assert.deepEqual(strangeAreas(undefined, [old, v4]), []);
   // The advice after a refused write: with it a note stays on version 3, and so does the service that was refused.
-  const now = makeV4(old, v4, v3Areas("+locations", V3_BY_DEFAULT)); for (const id of ["contacts-v3__create-note", "locations-v3__create-tag", "forms-v3__upload-to-custom-fields"]) if (old.actions.some((a) => a.id === id)) assert.equal(now.targetOf(act(id)), null, id); assert.ok(now.targetOf(act("contacts-v3__get-contact")));
+  const now = makeV4(old, v4, v3Areas("+locations", V3_BY_DEFAULT)); for (const id of ["contacts-v3__create-note", "locations-v3__create-tag", "funnels-v3__create-redirect"]) if (old.actions.some((a) => a.id === id)) assert.equal(now.targetOf(act(id)), null, id); assert.ok(now.targetOf(act("contacts-v3__get-contact")));
 });
 
 test("only a service with a live proof of a change moves by itself", () => {
   const mine = makeV4(old, v4, V3_BY_DEFAULT), moved = new Set(old.actions.filter((a) => a.method !== "GET").map((a) => mine.targetOf(a)).filter((x) => x !== null).map((x) => x!.category.replace(/-v\d+$/, "")));
-  assert.deepEqual([...moved].sort(), ["businesses", "calendars", "contact-tags", "contacts", "conversations", "custom-fields", "invoices", "opportunities", "payments", "products", "store", "workflows"]);
+  assert.deepEqual([...moved].sort(), ["affiliate-manager", "associations", "blogs", "brand-boards", "businesses", "calendars", "chat-widget", "contact-tags", "contacts", "conversations", "countdown-timer", "custom-fields", "custom-values", "events-management", "forms", "invoices", "knowledge-base", "links", "medias", "objects", "opportunities", "payments", "products", "proposals", "store", "voice-ai", "workflows"]);
 });
 
 test("by itself the server sends version 4, and the services of the list stay on version 3", () => {

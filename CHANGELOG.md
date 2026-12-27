@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.2.0 — 2026-12-28
+
+In short: fifteen more services speak API version 4 by themselves. That is 892 of the 1,822 old commands; it was 564.
+
+### Changed
+
+- **These services moved to version 4**, each after a change in a live test account that a separate request read back: events, documents and contracts, objects, their associations, blogs, trigger links, the media library, brand boards,
+  chat widgets, countdown timers, affiliates, custom values, knowledge bases and phone agents (Voice AI). Forms moved too: here the server only reads, because the one change needs a file, and this server sends text.
+  The names of your commands stay. If one of them makes trouble for you, `GHL_API_V3_AREAS=+blogs` keeps that service on version 3.
+- **Thirteen services wait**, and the README says why for each: the settings of the sub-account, the AI bots and builders, funnel redirects, support tickets, custom menus, users, and four services for a token of an agency or an app.
+- **The five new commands for knowledge bases** of version 4 are offered now.
+
+### Not proven
+
+- Not each command of a moved service ran live: a whole service moved after some of its changes were proven. Among those that did not run on version 4 (the list is not complete): a change and a delete of a phone agent, its actions and its versions;
+  brand voices, and "set as default" of a brand board; payout methods, media and the tax form of an affiliate; a change, a delete and a move of one trigger link; a new blog post; a change of one media file and the delete of several;
+  a change of a session or of a sponsor tier of an event; a file, a web page and a text in a knowledge base.
+- An agency token was not tried live. Without proof that a token belongs to the sub-account the server stays on version 3.
+
+### Fixed
+
+- **A deal does not lose a value any more.** `create-opportunity` and `update-opportunity` of version 3 ignore the old name `field_value` inside `customFields`: HighLevel says yes and
+  stores nothing. The server refuses such a call now and names the right word, `fieldValue`. The commands of the oldest version, which want `field_value`, stay as they are.
+- The command that makes a notice for a calendar (`create-event-notification`, both versions) sends a list, as HighLevel wants it. Before, it sent an object, and HighLevel refused it. Give the list as `body` or `items`; one entry on its own works too.
+- **The files of a digital product** (`digitalDelivery` of a price) are objects with `id`, `name`, `url`, `type` and `size`. HighLevel's page says "a list of texts", and HighLevel answers 422 to a text. The forms say it right now.
+- **Two more reads ask for a field that HighLevel's page forgets.** One order (`get-order-by-id`) wants `altType`, and the list of the product
+  reviews (`get-product-reviews`) wants `status`: pending, approved, unapproved or deleted. Without them HighLevel answers 422. The list gives
+  one state for each call.
+
 ## 1.1.0 — 2026-12-25
 
 In short:

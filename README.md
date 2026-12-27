@@ -262,16 +262,18 @@ HighLevel published version 4 of its API in December 2026. This server knows bot
 - **Four services name new permissions** on HighLevel's pages: `notes.readonly` and `notes.write` for notes, `wallet.readonly` and `wallet.write`
   for the wallet, `recurring-tasks.readonly` and `recurring-tasks.write` for recurring tasks, and `reputation/review-requests.*` for the new review requests. The token of our test account could make a note; we did not check whether it has the new permission.
   Without them a read goes out on version 3 and says so. A write is not tried a second time: the answer names the permission.
-- **Many services stay on version 3 for now.** Ten of them because of HighLevel or your token: social posts, courses, phone numbers and agent health, which HighLevel has not opened yet; ads,
-  projects and social listening, which could not be tried; notes, the wallet and recurring tasks, because of the new permissions. And twenty-eight more
-  (the record of the sub-account, custom values, forms, funnels, blogs, chat and voice bots, knowledge bases, media, objects, users and others), because no change there was tried live on
-  version 4 yet. Each one moves in a later release, after its live proof.
-- **What moves in this release:** contacts, conversations, opportunities and pipelines, calendars, tags, custom fields, companies,
-  workflows, invoices and estimates, payments, products and the store.
-- **The switch** is `GHL_API_V3_AREAS`. `+contacts` keeps contacts on version 3 too, `-forms` sends forms as version 4, and the other services stay as
+- **Twenty-three services stay on version 3 for now.** Ten of them because of HighLevel or your token: social posts, courses, phone numbers and agent health, which HighLevel has not opened yet; ads,
+  projects and social listening, which could not be tried; notes, the wallet and recurring tasks, because of the new permissions. And thirteen, because no change
+  there was tried live on version 4 yet: the record of the sub-account (its settings), the AI bots and builders (a run can cost money), funnel redirects (they need a domain),
+  support tickets (the first read makes lists that stay), custom menus and users (real people of an agency), and four services for a token of an agency or an app.
+  Each one moves in a later release, after its live proof.
+- **What speaks version 4 now**, 892 of the 1,822 old commands: contacts, conversations, opportunities and pipelines, calendars, tags, custom fields and custom values, companies,
+  workflows, invoices and estimates, payments, products and the store; and since 1.2.0 events, documents and contracts, objects and their links to other records, blogs, trigger links, the media library, brand boards, chat widgets,
+  countdown timers, affiliates, knowledge bases, phone agents (Voice AI) and forms.
+- **The switch** is `GHL_API_V3_AREAS`. `+contacts` keeps contacts on version 3 too, `-funnels` sends the redirects of funnels as version 4, and the other services stay as
   they are; put commas between several. A list without signs takes the place of the whole default list. `all` keeps everything on version 3, and
   an empty value sends everything as version 4.
-  The names of the services that stay on version 3 now: `social-planner`, `courses`, `phone-system`, `self-healing`, `ad-publishing`, `projects`, `social-listening`, `notes`, `wallet`, `tasks`, `locations-v4`, `custom-values`, `affiliate-manager`, `agent-studio`, `associations`, `blogs`, `brand-boards`, `chat-widget`, `clientportal-ai`, `conversation-ai`, `countdown-timer`, `custom-menus`, `events-management`, `forms`, `funnels`, `knowledge-base`, `links`, `marketplace`, `medias`, `oauth`, `objects`, `performance-ai`, `proposals`, `saas-api`, `snapshots`, `ticketing`, `users`, `voice-ai`.
+  The names of the services that stay on version 3 now: `social-planner`, `courses`, `phone-system`, `self-healing`, `ad-publishing`, `projects`, `social-listening`, `notes`, `wallet`, `tasks`, `locations-v4`, `agent-studio`, `conversation-ai`, `performance-ai`, `clientportal-ai`, `funnels`, `ticketing`, `custom-menus`, `users`, `marketplace`, `oauth`, `saas-api`, `snapshots`.
   Recurring tasks stand in two of them: `-tasks,-locations`.
 
 ## The tools

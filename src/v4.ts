@@ -11,7 +11,7 @@
  *
  * A value that version 4 cannot carry stops the call before anything is sent, and the answer says what to do. It is never left out in silence.
  */
-import { withForgotten } from "./catalog-overrides.js";
+import { withForgotten, withRightBody } from "./catalog-overrides.js";
 import { quote } from "./question.js";
 import type { Catalog, CatalogAction } from "./types.js";
 
@@ -181,7 +181,7 @@ const isStop = (p: Params | { refuse: string }): p is { refuse: string } => type
 
 /** `keep`: the services that stay on version 3, by the first part of their address or by the name of their commands; "all" keeps every one. */
 export function makeV4(old: Catalog, v4: Catalog, keep: string[] = []) {
-  v4 = { ...v4, actions: v4.actions.map(withForgotten) };
+  v4 = { ...v4, actions: v4.actions.map((a) => withRightBody(withForgotten(a))) };
   /** Services of which HighLevel has said since our start that version 4 is not open there yet. */
   const later = new Set<string>();
   const rulesOf = new Map<string, CatalogAction>(), targets = new Map<string, CatalogAction>(), byId = new Map(v4.actions.map((a) => [a.id, a]));
@@ -270,12 +270,18 @@ export function makeV4(old: Catalog, v4: Catalog, keep: string[] = []) {
 export type V4 = ReturnType<typeof makeV4>;
 
 /**
- * These answered reads as version 4 on 25 December 2026, but nobody has yet made a change there with version 4 and read it back. So they stay on
- * version 3, and each one leaves this list after its live proof. `locations-v4` is the group of version 4 alone (the record of the sub-account and its
- * features): the word `locations` would also hold the tags and the custom fields, whose old addresses stand below /locations.
+ * These answered reads as version 4 on 25 December 2026, but nobody has made a change there with version 4 and read it back. So they stay on version 3,
+ * each one for the reason beside it, and each one leaves this list after its live proof. (Forms left it without one: its only change needs a file, and
+ * this server sends text.)
  */
-const NO_LIVE_WRITE = ["locations-v4", "custom-values", "affiliate-manager", "agent-studio", "associations", "blogs", "brand-boards", "chat-widget", "clientportal-ai", "conversation-ai", "countdown-timer", "custom-menus", "events-management", "forms", "funnels", "knowledge-base", "links",
-  "marketplace", "medias", "oauth", "objects", "performance-ai", "proposals", "saas-api", "snapshots", "ticketing", "users", "voice-ai"];
+const NO_LIVE_WRITE = [
+  "locations-v4",      // the record of the sub-account and its features, the group of version 4 alone (`locations` would also hold the tags and the custom fields): a change is a change of the settings of an account
+  "agent-studio", "conversation-ai", "performance-ai", "clientportal-ai",      // a new bot, a test run or a build of an AI can cost money
+  "funnels",           // the only changes are redirects, and they need a domain
+  "ticketing",         // the first read makes standard lists in the account, and they stay
+  "custom-menus", "users",      // they change what real people of the agency see and may do
+  "marketplace", "oauth", "saas-api", "snapshots",      // a token of an agency or of an app, and such a token stays on version 3 anyway
+];
 /**
  * The services that stay on version 3 until somebody chooses otherwise, tried live with a read on 25 December 2026. HighLevel has not opened
  * version 4 for social posts, courses, phone numbers and agent health. Ads, projects and social listening refused both versions, so nobody
@@ -319,7 +325,7 @@ export function v4Notes(asked: CatalogAction, sent: CatalogAction, { status, dat
 
 /**
  * GHL_API_V3_AREAS: the services that stay on version 3, separated by commas, or "all". A plain list takes the place of the default. With a sign the
- * default stays and is changed: "+forms" keeps forms on version 3 too, "-blogs" sends blogs as version 4. A list that mixes both counts as changes.
+ * default stays and is changed: "+forms" keeps forms on version 3 too, "-funnels" sends funnels as version 4. A list that mixes both counts as changes.
  */
 export const v3Areas = (setting: string | undefined, fallback: string[]) => {
   const words = setting?.toLowerCase().split(",").map((x) => x.trim()).filter(Boolean); if (!words) return fallback;

@@ -376,7 +376,15 @@ function buildGhlRequest(
   const leftover = Object.entries(params).filter(([key]) => !usedParams.has(key));
   if (sendsBody) {
     for (const [key, val] of leftover) bodyParams[key] = val;
-    if (Object.keys(bodyParams).length > 0) {
+    oldNames(action, bodyParams);
+    const list = listBody(action, bodyParams);
+    if (list) {
+      warnings.push(`This route takes a list, so GHL gets the list itself: ${list.length} ${list.length === 1 ? "entry" : "entries"}.`);
+      contentType = "application/json";
+      body = JSON.stringify(list);
+      assertBodySize(body.length);
+      headers["Content-Type"] = contentType;
+    } else if (Object.keys(bodyParams).length > 0) {
       contentType = action.requestBody?.contentType || "application/json";
       body = encodeRequestBody(bodyParams, contentType, headers);
     }
@@ -387,6 +395,33 @@ function buildGhlRequest(
   }
 
   return { method, url, headers, headerParams, body, bodyParams, contentType, warnings };
+}
+
+/**
+ * HighLevel says of some commands that `field_value` is an old name and is ignored: it answers yes, and the value is gone (seen live, 26 December 2026).
+ * So such a call is refused, with the name that counts. Its own page says for which commands this is so.
+ */
+function oldNames(action: CatalogAction, bodyParams: Record<string, unknown>): void {
+  const field = ((action.requestBody?.schema as Record<string, any> | undefined)?.properties?.customFields ?? {}) as { description?: string };
+  if (!/`field_value`[^.]{0,80} is ignored/.test(field.description ?? "") || !Array.isArray(bodyParams.customFields)) return;
+  if (bodyParams.customFields.some((f) => f !== null && typeof f === "object" && "field_value" in f)) throw new Error('HighLevel ignores the old name "field_value" in customFields of this command: the value would be lost without a word. Call it "fieldValue".');
+}
+
+/**
+ * The body of a route that takes a list (the notifications of a calendar): the list under `body` or `items`, or one entry whose fields stand beside the path parameters.
+ * An object there answers 422 at GHL. Null for every other route.
+ */
+function listBody(action: CatalogAction, bodyParams: Record<string, unknown>): unknown[] | null {
+  if ((action.requestBody?.schema as Record<string, unknown> | undefined)?.type !== "array") return null;
+  const keys = Object.keys(bodyParams);
+  if (keys.length === 1 && ["body", "items"].includes(keys[0])) {
+    const given = bodyParams[keys[0]];
+    if (Array.isArray(given)) return given;
+    if (given && typeof given === "object") return [given];
+  }
+  // A list beside other fields: nobody can say what of it is meant, and GHL would get one wrong entry.
+  if (keys.some((k) => ["body", "items"].includes(k))) throw new Error(`This route takes a list alone. Give it as "body", and nothing beside it: ${keys.filter((k) => !["body", "items"].includes(k)).map((k) => quote(k, 40)).join(", ") || "body and items"} does not belong there.`);
+  return keys.length > 0 ? [bodyParams] : null;
 }
 
 /** Decoded as often as it can be, so that "%2e%2e" and "%252e." count as the dots they become. */
