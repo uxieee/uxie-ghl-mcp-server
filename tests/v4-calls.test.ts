@@ -53,7 +53,7 @@ test("what version 4 does in another way stays on version 3: a new field without
 test("a write that version 4 refuses for its permission is not tried again on version 3, and the answer names the permission", async () => {
   const w = on({ "POST /notes": { status: 403, body: { error: { code: "FORBIDDEN", message: "The token does not have access" } } }, "POST /notes/": { status: 403, body: { error: { code: "FORBIDDEN", message: "The token does not have access" } } } });
   const r = await w.go("contacts-v3__create-note", { contactId: "ct1", body: "Hi" });
-  assert.equal(r.ok, false); assert.equal(w.acts().length, 1); assert.match(r.note, /notes\.write/); assert.match(r.note, /nothing was done/i); assert.match(r.note, /GHL_API_V3_AREAS=\+contacts /); assert.match(JSON.stringify(r), /does not have access/);
+  assert.equal(r.ok, false); assert.equal(w.acts().length, 1); assert.match(r.note, /notes\.write/); assert.match(r.note, /nothing was done/i); assert.match(r.note, /GHL_API_V3_AREAS=\+notes /); assert.match(JSON.stringify(r), /does not have access/);
 });
 
 test("a read that version 4 refuses for its permission goes once on version 3, and says so", async () => {

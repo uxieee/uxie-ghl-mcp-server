@@ -270,25 +270,27 @@ export function makeV4(old: Catalog, v4: Catalog, keep: string[] = []) {
 export type V4 = ReturnType<typeof makeV4>;
 
 /**
- * These answered reads as version 4 on 25 December 2026, but nobody has made a change there with version 4 and read it back. So they stay on version 3,
- * each one for the reason beside it, and each one leaves this list after its live proof. (Forms left it without one: its only change needs a file, and
- * this server sends text.)
+ * Nobody has made a change in these services with version 4 and read it back. So they stay on version 3, each one for the reason beside it, and each one
+ * leaves this list after its live proof. (Forms left it without one: its only change needs a file, and this server sends text.)
+ * The first two answered reads as version 4 in a live test account on 25 and 28 December 2026. The others were never asked there: a read of the help desk
+ * makes lists that stay, and the rest wants a token of an agency or of an app.
  */
 const NO_LIVE_WRITE = [
   "locations-v4",      // the record of the sub-account and its features, the group of version 4 alone (`locations` would also hold the tags and the custom fields): a change is a change of the settings of an account
-  "agent-studio", "conversation-ai", "performance-ai", "clientportal-ai",      // a new bot, a test run or a build of an AI can cost money
   "funnels",           // the only changes are redirects, and they need a domain
-  "ticketing",         // the first read makes standard lists in the account, and they stay
+  "ticketing",         // the first read makes the lists of the help desk, and they stay
   "custom-menus", "users",      // they change what real people of the agency see and may do
   "marketplace", "oauth", "saas-api", "snapshots",      // a token of an agency or of an app, and such a token stays on version 3 anyway
+  "companies",         // the record of the agency: the token of a sub-account gets 401 for it on version 3 (28 December 2026); version 4 was not asked
 ];
 /**
- * The services that stay on version 3 until somebody chooses otherwise, tried live with a read on 25 December 2026. HighLevel has not opened
- * version 4 for social posts, courses, phone numbers and agent health. Ads, projects and social listening refused both versions, so nobody
- * knows. HighLevel's pages name new permissions for notes, the wallet and recurring tasks. On 25 December 2026 one
- * token without them could make a note all the same; a change and a delete were not tried, so they stay here too.
+ * The services that stay on version 3 until somebody chooses otherwise, tried live with a read on 25 and again on 28 December 2026. HighLevel has not opened
+ * version 4 for social posts, courses and phone numbers. Agent health is a switch in the Labs of an account, and ads, projects and social listening refused both
+ * versions, so nobody knows. HighLevel's pages name new permissions for the wallet and for recurring tasks,
+ * and for notes: a note at a contact asked for contacts.write before and asks for notes.write on version 4. Notes ran live there (28 December 2026), but nobody has seen what a token without
+ * notes.write gets, and a job that makes notes today must not stop. So they wait too.
  */
-export const V3_BY_DEFAULT = ["social-planner", "courses", "phone-system", "self-healing", "ad-publishing", "projects", "social-listening", "notes", "wallet", "tasks", ...NO_LIVE_WRITE];
+export const V3_BY_DEFAULT = ["social-planner", "courses", "phone-system", "self-healing", "ad-publishing", "projects", "social-listening", "wallet", "tasks", "notes", ...NO_LIVE_WRITE];
 
 const rowsOf = (data: unknown) => (isObj(data) ? Object.values(data).find(Array.isArray) as unknown[] | undefined : undefined);
 
@@ -298,7 +300,7 @@ const rowsOf = (data: unknown) => (isObj(data) ? Object.values(data).find(Array.
  */
 export function v4Notes(asked: CatalogAction, sent: CatalogAction, { status, data }: Result, writes: boolean): { note?: string; retry?: boolean; failed?: boolean } {
   if (sent === asked && sent.versionHeader !== "v4") return {};
-  const area = asked.category.replace(/-v\d+$/, ""), wants = sent.scopes.filter((s) => !asked.scopes.includes(s));
+  const area = sent.category.replace(/-v\d+$/, ""), wants = sent.scopes.filter((s) => !asked.scopes.includes(s));
   if (status === 401 || status === 403) {
     const scopes = sent.scopes.length ? ` It needs the permission ${sent.scopes.join(" or ")}${wants.length && asked.scopes.length ? " (version 3 asked for another one)" : ""}.` : "";
     if (sent === asked) return { note: `API version 4 refused the token.${scopes} Nothing was done.` };

@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.3.0 — 2026-12-28
+
+In short: four more services speak API version 4 by themselves. That is 996 of the 1,822 old commands; it was 892.
+
+### Changed
+
+- **These services moved to version 4**, each after a change in a live test account that a separate request read back: chat bots (Conversation AI), the agents of the Agent Studio, the test agents and scenarios for
+  prompts (Performance AI), and the apps of the client portal. The names of your commands stay. If one of them makes trouble for you, `GHL_API_V3_AREAS=+conversation-ai` keeps that service on version 3.
+- **Notes stay on version 3 by themselves**, also after a live run on version 4. HighLevel's pages name new permissions for them there (`notes.readonly`, `notes.write`), and a token that makes notes today may not have them.
+  With both permissions on your token you can move them: `GHL_API_V3_AREAS=-notes`.
+- **Twenty services wait**, and the README says why for each. New among them is `companies`, the record of the agency: a token of a sub-account gets 401 for it on version 3, and version 4 was not asked.
+- When version 4 refuses a new note, the advice names the setting for notes alone (`+notes`) and no longer the one for all contacts.
+
+### Not proven
+
+- Not each command of a moved service ran live. Among those that did not run on version 4 (the list is not complete): the actions, the working hours and the follow-up of a chat bot; a run, a build or a publish of an agent; a run or an
+  improvement of a prompt; the build and the publish of an app of the client portal.
+- An agency token was not tried live. Without proof that a token belongs to the sub-account the server stays on version 3.
+
 ## 1.2.0 — 2026-12-28
 
 In short: fifteen more services speak API version 4 by themselves. That is 892 of the 1,822 old commands; it was 564.

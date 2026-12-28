@@ -124,15 +124,16 @@ test("the setting: a plain list takes the place of the default, a sign changes t
 
 test("only a service with a live proof of a change moves by itself", () => {
   const mine = makeV4(old, v4, V3_BY_DEFAULT), moved = new Set(old.actions.filter((a) => a.method !== "GET").map((a) => mine.targetOf(a)).filter((x) => x !== null).map((x) => x!.category.replace(/-v\d+$/, "")));
-  assert.deepEqual([...moved].sort(), ["affiliate-manager", "associations", "blogs", "brand-boards", "businesses", "calendars", "chat-widget", "contact-tags", "contacts", "conversations", "countdown-timer", "custom-fields", "custom-values", "events-management", "forms", "invoices", "knowledge-base", "links", "medias", "objects", "opportunities", "payments", "products", "proposals", "store", "voice-ai", "workflows"]);
+  assert.deepEqual([...moved].sort(), ["affiliate-manager", "agent-studio", "associations", "blogs", "brand-boards", "businesses", "calendars", "chat-widget", "clientportal-ai", "contact-tags", "contacts", "conversation-ai", "conversations", "countdown-timer", "custom-fields", "custom-values", "events-management", "forms", "invoices", "knowledge-base", "links", "medias", "objects", "opportunities", "payments", "performance-ai", "products", "proposals", "store", "voice-ai", "workflows"]);
 });
 
 test("by itself the server sends version 4, and the services of the list stay on version 3", () => {
   const mine = makeV4(old, v4, V3_BY_DEFAULT), families = new Set(v4.actions.map((a) => a.category.replace(/-v\d+$/, "")));
   for (const name of V3_BY_DEFAULT) assert.ok(families.has(name.replace(/-v4$/, "")) || name === "tasks", `${name} is no service of version 4`);
   for (const id of ["contacts-v3__get-contact", "calendars-v3__get-calendar", "opportunities-v3__get-opportunity"]) assert.ok(mine.targetOf(act(id)), id);
-  // A note stands below its contact in version 3, and is a service of its own in version 4.
+  // A note stands below its contact in version 3, and is a service of its own in version 4. Both wait for HighLevel's new permissions, and the setting moves them.
   for (const id of ["contacts-v3__get-all-notes", "contacts-v3__create-note", "locations-v3__create-recurring-task"]) assert.equal(mine.targetOf(act(id)), null, id);
+  const both = makeV4(old, v4, v3Areas("-notes", V3_BY_DEFAULT)); for (const id of ["contacts-v3__get-all-notes", "contacts-v3__create-note"]) assert.ok(both.targetOf(act(id)), id);
   // The record of the sub-account stays, and the tags and custom fields, whose old addresses stand below it, move.
   for (const id of ["locations-v3__put-location", "locations-v3__get-location"]) if (old.actions.some((a) => a.id === id)) assert.equal(mine.targetOf(act(id)), null, id); for (const id of ["locations-v3__create-tag", "locations-v3__delete-custom-field"]) assert.ok(mine.targetOf(act(id)), id);
   for (const a of old.actions) { const to = mine.targetOf(a); assert.ok(!to || !V3_BY_DEFAULT.some((x) => [to.category, to.category.replace(/-v\d+$/, "")].includes(x)), a.id); }
