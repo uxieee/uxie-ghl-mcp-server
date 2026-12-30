@@ -3,6 +3,7 @@
  * Applied at startup — survives catalog regeneration from OpenAPI specs.
  */
 import { WORKFLOWS_ACCESS } from "./instructions.js";
+import { OWNER_PHRASES } from "./owner-phrases.js";
 
 export interface ActionTip {
   /** Note shown alongside this action in search results */
@@ -21,6 +22,7 @@ export function getSearchBoosts(
   for (const [id, tip] of Object.entries(tips)) {
     if (tip.searchBoost) boosts[id] = tip.searchBoost;
   }
+  for (const { ids, say } of OWNER_PHRASES) for (const id of ids) boosts[id] = [...(boosts[id] ?? []), ...say];
   return boosts;
 }
 

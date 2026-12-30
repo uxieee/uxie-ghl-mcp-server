@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.3.1 — 2026-12-30
+
+In short: `search_actions` finds the right command more often when you use your own words. No command changed.
+
+### Changed
+
+- **The search weighs the words of a question in a new way.** A rare word counts more than a common one, only whole words count, and the word of an owner also finds HighLevel's word: "bill" finds an invoice, "quote" an estimate.
+  About 40 commands also got short phrases in the words of an owner. Only the search uses them.
+- **A question that asks for no delete shows fewer deletes and sends on top.** With 47 questions that only ask, a delete stood under the first three answers for 11 of them, and now for 1. Commands that send something: 22 before, 7 now.
+
+### Measured, and not proven
+
+- 16 questions in the words of an owner have a right command here. Somebody who did not build the search wrote them. The right command stands under the first three answers for 6 of them (1.3.0: 2), and under the first ten for 6 (1.3.0: 5).
+  So many questions still need a second try with the name of the thing that you want to change.
+
 ## 1.3.0 — 2026-12-28
 
 In short: four more services speak API version 4 by themselves. That is 996 of the 1,822 old commands; it was 892.
