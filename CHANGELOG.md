@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.2 — 2027-01-01
 
 In short: one file for a message now reaches HighLevel. No command changed.
 
