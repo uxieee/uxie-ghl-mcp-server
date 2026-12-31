@@ -2,11 +2,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { makeV4, slotKey, strangeAreas, v3Areas, V3_BY_DEFAULT } from "../src/v4.js";
+import { makeV4, slotKey, strangeAreas, v3Areas, V3_BY_DEFAULT, v3Wishes } from "../src/v4.js";
 import { applyCatalogOverrides } from "../src/catalog-overrides.js";
 import { inferCallRisk, needsOwnYes } from "../src/risk.js";
-import { previewActionRequest } from "../src/executor.js";
+import { executeAction, previewActionRequest } from "../src/executor.js";
 import { classNew } from "../scripts/build-v4.js";
+import { buildSearchIndex, searchActions } from "../src/search.js";
 import type { Catalog, CatalogAction } from "../src/types.js";
 
 const read = (f: string) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), "utf8")) as Catalog;
@@ -37,6 +38,8 @@ test("a command that only version 4 has is offered in a service that waits by ou
   const id = "ticketing-v4__search-tickets", own = V.get(id) ?? v4.actions.find((a) => a.id === id)!;
   assert.equal(makeV4(old, v4, V3_BY_DEFAULT).isOff(own), false);
   assert.equal(makeV4(old, v4, ["all"]).isOff(own), true);
+  for (const wish of ["+ticketing", "ticketing", "contacts, ticketing"]) assert.equal(makeV4(old, v4, v3Areas(wish, V3_BY_DEFAULT), v3Wishes(wish)).isOff(own), true, `the user wrote ${wish}`);
+  for (const other of [undefined, "+contacts", "-notes", "-ticketing"]) assert.equal(makeV4(old, v4, v3Areas(other, V3_BY_DEFAULT), v3Wishes(other)).isOff(own), false, `${other}`);
   const kb = v4.actions.find((a) => a.id === "knowledge-base-v4__get-knowledge-base-rich-text")!;
   assert.equal(makeV4(old, v4, [...V3_BY_DEFAULT, "knowledge-base"]).isOff(kb), true, "the user keeps this service on version 3");
   // HighLevel says that version 4 is not open for this service: from then on it is not offered.
@@ -52,6 +55,33 @@ test("a relation keeps its old field names, although HighLevel calls both of the
     }
     for (const given of [{ [field]: "r1" }, { id: "r1" }]) assert.equal(on.asRule(`associations-v4__${name}`, given)?.params[field], "r1");
   }
+});
+
+test("the four ticket commands that HighLevel renamed still answer to their old names", () => {
+  for (const x of ["create", "get", "update", "delete"]) {
+    const before = `ticketing-v4__${x}-ticket`, now = `ticketing-v4__help-desk-${x}-ticket`;
+    assert.equal(V.get(before)?.id, now); assert.equal(V.ruleOf(before)?.id, `ticketing-v3__${x}-ticket`); assert.deepEqual(V.asRule(before, { ticketId: "t" }), V.asRule(now, { ticketId: "t" }));
+  }
+});
+
+test("the answers of a checklist go out as one JSON list, with one answer and with two", async () => {
+  const save = V.get("field-services-v4__save-field-services-checklist-submission")!; assert.equal(save.requestBody?.contentType, "application/json");
+  const before = globalThis.fetch;
+  for (const answers of [[{ questionId: "q1", answer: "yes" }], [{ questionId: "q1", answer: "yes" }, { questionId: "q2", answer: null }]]) {
+    let body: unknown, type = ""; globalThis.fetch = (async (_u: unknown, init?: RequestInit) => { body = init?.body; type = new Headers(init?.headers).get("content-type") ?? ""; return new Response("{}", { status: 200, headers: { "content-type": "application/json" } }); }) as typeof fetch;
+    try { await executeAction(save, { id: "s1", answers }, "pit-test-token"); } finally { globalThis.fetch = before; }
+    assert.deepEqual(JSON.parse(String(body)).answers, answers); assert.match(type, /application\/json/);
+  }
+});
+
+test("a new checklist and a new category of Field Services ask first: both are active at once", () => {
+  for (const id of ["create-field-services-checklist", "create-field-services-category"]) assert.equal(inferCallRisk(V.get(`field-services-v4__${id}`)!, {}, old.actions).requiresConfirmation, true, id);
+});
+
+test("commands that need the big plan stand lower, unless the question speaks of their world", () => {
+  const all = [...old.actions, ...v4.actions.filter((a) => !V.ruleOf(a.id))], index = buildSearchIndex(all, {}), first = (q: string) => searchActions(index, all, q, 1)[0].category;
+  for (const q of ["create a service", "delete a service", "staff availability", "convert an estimate to an invoice", "reply to a customer"]) assert.doesNotMatch(first(q), /^(field-services|ticketing)/, q);
+  for (const [q, want] of [["schedule a technician visit", "field-services-v4"], ["create a job", "field-services-v4"], ["reply to a support ticket", "ticketing-v4"], ["search tickets", "ticketing-v4"]]) assert.equal(first(q), want, q);
 });
 
 test("the package holds every file that the server reads at its start", () => {

@@ -182,12 +182,19 @@ const renamed = (p: Params, names: Record<string, string> | undefined): Params |
 };
 const isStop = (p: Params | { refuse: string }): p is { refuse: string } => typeof p.refuse === "string" && Object.keys(p).length === 1;
 
-/** `keep`: the services that stay on version 3, by the first part of their address or by the name of their commands; "all" keeps every one. */
-export function makeV4(old: Catalog, v4: Catalog, keep: string[] = []) {
+/** Names of commands that HighLevel gave another name on its pages. The old one keeps working here. */
+const NAMED_BEFORE: Record<string, string> = Object.fromEntries(["create", "get", "update", "delete"].map((x) => [`ticketing-v4__${x}-ticket`, `ticketing-v4__help-desk-${x}-ticket`]));
+
+/**
+ * `keep`: the services that stay on version 3, by the first part of their address or by the name of their commands; "all" keeps every one.
+ * `wished`: those of them that the user named himself (v3Wishes).
+ */
+export function makeV4(old: Catalog, v4: Catalog, keep: string[] = [], wished: string[] = []) {
   v4 = { ...v4, actions: v4.actions.map((a) => withRightBody(withForgotten(a))) };
   /** Services of which HighLevel has said since our start that version 4 is not open there yet. */
   const later = new Set<string>();
-  const rulesOf = new Map<string, CatalogAction>(), targets = new Map<string, CatalogAction>(), byId = new Map(v4.actions.map((a) => [a.id, a]));
+  const rulesOf = new Map<string, CatalogAction>(), targets = new Map<string, CatalogAction>(), byId = new Map(v4.actions.map((a) => [a.id, a])), own = new Set(wished);
+  for (const [before, now] of Object.entries(NAMED_BEFORE)) { const a = byId.get(now); if (a && !byId.has(before)) byId.set(before, a); }
   const oldBySlot = new Map<string, CatalogAction[]>();
   for (const a of old.actions) { const k = slotKey(a.method, a.path); oldBySlot.set(k, [...(oldBySlot.get(k) ?? []), a]); }
   for (const a of v4.actions) {
@@ -200,9 +207,9 @@ export function makeV4(old: Catalog, v4: Catalog, keep: string[] = []) {
 
   /**
    * A command that only version 4 has, of a service that stays on version 3: this server does not offer it. The exception is a service that
-   * waits by our own default (V3_BY_DEFAULT): version 3 has no such command, so nobody loses a way. A user who writes `all` gets none of them.
+   * waits by our own default (V3_BY_DEFAULT): version 3 has no such command, so nobody loses a way. A user who names the service himself, or writes `all`, gets none of them.
    */
-  const isOff = (a: CatalogAction) => byId.has(a.id) && !rulesOf.has(a.id) && onV3(a) && (kept.has("all") || later.has(a.category) || !V3_BY_DEFAULT.includes(family(a.category)));
+  const isOff = (a: CatalogAction) => byId.has(a.id) && !rulesOf.has(a.id) && onV3(a) && (kept.has("all") || later.has(a.category) || own.has(family(a.category)) || own.has(a.category) || !V3_BY_DEFAULT.includes(family(a.category)));
 
   return {
     isOff,
@@ -220,7 +227,7 @@ export function makeV4(old: Catalog, v4: Catalog, keep: string[] = []) {
     /** A call under a version 4 name, as the rules know it: the version 3 command and its names. A command that is new in version 4 is its own rule. */
     asRule(id: string, params: Params): { action: CatalogAction; params: Params } | null {
       const a = byId.get(id); if (!a || isOff(a)) return null;
-      const rule = rulesOf.get(id); if (!rule) return { action: a, params };
+      const rule = rulesOf.get(a.id); if (!rule) return { action: a, params };
       const move = MOVES[slotKey(rule.method, rule.path)];
       const back = Object.fromEntries(Object.entries(move?.names ?? {}).filter(([o]) => topNames(rule).has(o)).map(([o, n]) => [n, o])), p = move?.back ? move.back(params) : { ...params };
       const out = renamed(p, Object.fromEntries(Object.entries(back).filter(([n]) => !topNames(rule).has(n))));
@@ -268,7 +275,7 @@ export function makeV4(old: Catalog, v4: Catalog, keep: string[] = []) {
       const old = topNames(action), now = topNames(a), move = MOVES[slotKey(action.method, action.path)], back = new Set(Object.values(move?.names ?? {}));
       return Object.keys(params).filter((n) => params[n] !== undefined && now.has(n) && !old.has(n) && !back.has(n) && !(move?.back && n === "operation"));
     },
-    ruleOf: (id: string) => rulesOf.get(id) ?? null,
+    ruleOf: (id: string) => rulesOf.get(byId.get(id)?.id ?? id) ?? null,
     actions: v4.actions,
     get: (id: string) => byId.get(id),
   };
@@ -341,6 +348,8 @@ export const v3Areas = (setting: string | undefined, fallback: string[]) => {
   const off = new Set(words.filter((x) => x.startsWith("-")).map((x) => x.slice(1).trim()));
   return [...new Set([...fallback, ...words.filter((x) => !x.startsWith("-")).map((x) => x.replace(/^\+\s*/, ""))])].filter((x) => !off.has(x) && !off.has(x.replace(/-v4$/, "")));
 };
+/** The services that the user named himself, with or without a plus. */
+export const v3Wishes = (setting: string | undefined) => (setting?.toLowerCase().split(",").map((x) => x.trim()).filter((x) => x && !x.startsWith("-")) ?? []).map((x) => x.replace(/^\+\s*/, ""));
 /** The words of the setting that name no service, so that the start can say it: such a word changes nothing. */
 export const strangeAreas = (setting: string | undefined, catalogs: Catalog[]) => {
   const names = new Set(["all", ...catalogs.flatMap((c) => c.actions.flatMap((a) => [a.category.toLowerCase(), a.category.replace(/-v\d+$/, "").toLowerCase(), a.path.split("/")[1]?.toLowerCase() ?? ""]))]);

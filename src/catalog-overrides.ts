@@ -72,6 +72,8 @@ const FILES = { type: "array", description: "The files that a buyer gets: one ob
 /** What a page of HighLevel names wrongly in the body, on every version. */
 export function withRightBody(action: CatalogAction): CatalogAction {
   const props = action.requestBody?.schema?.properties as Record<string, unknown> | undefined;
+  // The page names only form data here, and says: in form data send `answers` as one JSON text. That form is for files. Answers alone go out as plain JSON, the whole list in one piece.
+  if (slotKey(action.method, action.path) === "PUT /field-services/checklist-submissions/{}") return { ...action, requestBody: { ...action.requestBody!, contentType: "application/json" } };
   return props?.digitalDelivery && slotKey("", action.path).startsWith(" /products/{}/price") ? { ...action, requestBody: { ...action.requestBody!, schema: { ...action.requestBody!.schema, properties: { ...props, digitalDelivery: FILES } } } } : action;
 }
 

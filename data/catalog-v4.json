@@ -47731,7 +47731,7 @@
       "method": "POST",
       "path": "/field-services/categories",
       "summary": "Create Category",
-      "description": ":::info\nField Services is only available to agencies on the Founder's Plan ($497).\n:::\n\nCreate a service category, with a `slug` that is unique in the location.",
+      "description": ":::info\nField Services is only available to agencies on the Founder's Plan ($497).\n:::\n\nCreate a service category, with a `slug` that is unique in the location. [Asks first: review the preview before you send it.]",
       "tags": [],
       "scopes": [
         "field-services/resources.write"
@@ -47816,8 +47816,8 @@
       "was": [],
       "classed": {
         "class": "write",
-        "confirm": false,
-        "why": "Makes a category for services."
+        "confirm": true,
+        "why": "Makes a category for services; it is active at once, and customers may see it."
       }
     },
     {
@@ -47826,7 +47826,7 @@
       "method": "POST",
       "path": "/field-services/checklists",
       "summary": "Create Checklist",
-      "description": ":::info\nField Services is only available to agencies on the Founder's Plan ($497).\n:::\n\nCreate a checklist. Send `serviceIds` to use it on jobs with those services.",
+      "description": ":::info\nField Services is only available to agencies on the Founder's Plan ($497).\n:::\n\nCreate a checklist. Send `serviceIds` to use it on jobs with those services. [Asks first: review the preview before you send it.]",
       "tags": [],
       "scopes": [
         "field-services/settings.write"
@@ -48040,8 +48040,8 @@
       "was": [],
       "classed": {
         "class": "write",
-        "confirm": false,
-        "why": "Makes a checklist for jobs."
+        "confirm": true,
+        "why": "Makes a checklist. It is active at once and attaches itself to jobs; with a blocking question a job cannot be closed before it is answered."
       }
     },
     {

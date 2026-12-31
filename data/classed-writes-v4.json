@@ -173,15 +173,15 @@
   },
   "field-services-v4__create-field-services-category": {
     "class": "write",
-    "confirm": false,
-    "why": "Makes a category for services.",
+    "confirm": true,
+    "why": "Makes a category for services; it is active at once, and customers may see it.",
     "by": "read from GHL's version 4 page",
     "date": "2027-01-01"
   },
   "field-services-v4__create-field-services-checklist": {
     "class": "write",
-    "confirm": false,
-    "why": "Makes a checklist for jobs.",
+    "confirm": true,
+    "why": "Makes a checklist. It is active at once and attaches itself to jobs; with a blocking question a job cannot be closed before it is answered.",
     "by": "read from GHL's version 4 page",
     "date": "2027-01-01"
   },

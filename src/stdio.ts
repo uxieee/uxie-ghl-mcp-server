@@ -32,7 +32,7 @@ import { ACTION_TIPS, getSearchBoosts } from "./action-tips.js";
 import { applyCatalogOverrides } from "./catalog-overrides.js";
 import { RULES_ID } from "./rules-id.js";
 import type { Catalog } from "./types.js";
-import { makeV4, strangeAreas, v3Areas, V3_BY_DEFAULT } from "./v4.js";
+import { makeV4, strangeAreas, v3Areas, V3_BY_DEFAULT, v3Wishes } from "./v4.js";
 import { parseAccountsFile, type AccountsRegistry } from "./accounts.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -102,7 +102,7 @@ if (!accounts && !apiToken) {
 const catalog4 = JSON.parse(readFileSync(join(__dirname, "..", "data", "catalog-v4.json"), "utf-8")) as Catalog;
 const strange = strangeAreas(process.env.GHL_API_V3_AREAS, [typedCatalog, catalog4]);
 if (strange.length) console.error(`GHL_API_V3_AREAS names no service with ${strange.map((x) => JSON.stringify(x.slice(0, 40))).join(", ")}, so that word changes nothing. The README has the names.`);
-const v4 = makeV4(typedCatalog, catalog4, v3Areas(process.env.GHL_API_V3_AREAS, V3_BY_DEFAULT));
+const v4 = makeV4(typedCatalog, catalog4, v3Areas(process.env.GHL_API_V3_AREAS, V3_BY_DEFAULT), v3Wishes(process.env.GHL_API_V3_AREAS));
 typedCatalog.actions.push(...v4.actions.filter((a) => !v4.ruleOf(a.id) && !v4.isOff(a)));
 const searchIndex = buildSearchIndex(typedCatalog.actions, getSearchBoosts(ACTION_TIPS));
 const { actionById, categorySummary } = buildCatalogData(typedCatalog);
