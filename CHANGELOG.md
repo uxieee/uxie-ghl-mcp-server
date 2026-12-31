@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+In short: one file for a message now reaches HighLevel. No command changed.
+
+### Fixed
+
+- **`upload-file-attachments` with one address in `attachmentUrls`.** The server sent a list with one entry as a plain text, and HighLevel answered 422 "attachmentUrls must be an array". The entry now goes out as `attachmentUrls[]`. This holds for each command that sends form data, in every version.
+  HighLevel took this form in a live test on 1 January 2027, on version 3. A list with two or more entries goes out as before; no live test of ours has sent one.
+
 ## 1.3.1 — 2026-12-30
 
 In short: `search_actions` finds the right command more often when you use your own words. No command changed.

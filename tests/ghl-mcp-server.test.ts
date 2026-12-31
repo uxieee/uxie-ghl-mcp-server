@@ -186,6 +186,53 @@ test("executeAction sends multipart/form-data actions as FormData", async () => 
   assert.equal(capturedContentType, "");
 });
 
+test("form data: a list with one text goes out as a list, so HighLevel does not read it as a plain text", async () => {
+  const sent = async (args: Record<string, unknown>) => {
+    let body: BodyInit | null | undefined;
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = (async (_url, init) => {
+      body = init?.body;
+      return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "content-type": "application/json" } });
+    }) as typeof fetch;
+    try {
+      await executeAction(
+        createAction({
+          id: "conversations__upload-file-attachments",
+          category: "conversations",
+          method: "POST",
+          path: "/conversations/messages/upload",
+          requestBody: {
+            required: true,
+            contentType: "multipart/form-data",
+            schema: {
+              type: "object",
+              properties: {
+                locationId: { type: "string" },
+                attachmentUrls: { type: "array", items: { type: "string" } },
+              },
+            },
+          },
+        }),
+        { locationId: "loc_123", ...args },
+        "pit-test-token"
+      );
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+    assert.ok(body instanceof FormData);
+    return [...body.entries()].filter(([k]) => k !== "locationId");
+  };
+  const one = "https://example.com/a.png", two = "https://example.com/b.png";
+
+  assert.deepEqual(await sent({ attachmentUrls: [one] }), [["attachmentUrls[]", one]]);
+  // Several fields with one name are a list already: this stays as it was.
+  assert.deepEqual(await sent({ attachmentUrls: [one, two] }), [["attachmentUrls", one], ["attachmentUrls", two]]);
+  // Who wrote the brackets before this repair gets the same request as before.
+  assert.deepEqual(await sent({ "attachmentUrls[]": [one] }), [["attachmentUrls[]", one]]);
+  assert.deepEqual(await sent({ attachmentUrls: [] }), []);
+  assert.deepEqual(await sent({ attachmentUrls: one }), [["attachmentUrls", one]]);
+});
+
 test("executeAction sends form-urlencoded actions as URLSearchParams", async () => {
   let capturedBody: BodyInit | null | undefined;
   let capturedContentType = "";

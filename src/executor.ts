@@ -494,7 +494,10 @@ function appendFormDataValue(form: FormData, key: string, val: unknown) {
     return;
   }
   if (Array.isArray(val)) {
-    for (const item of val) appendFormDataValue(form, key, item);
+    // One field alone reads as a plain text, and HighLevel then refuses the list ("must be an array").
+    // With [] behind its name it takes the one field for a list. Files keep their name.
+    const name = val.length === 1 && !(val[0] instanceof Blob) && !key.endsWith("[]") ? `${key}[]` : key;
+    for (const item of val) appendFormDataValue(form, name, item);
     return;
   }
   if (typeof val === "object") {
