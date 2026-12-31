@@ -19,15 +19,39 @@ const sample = (a: CatalogAction) => Object.fromEntries([...a.parameters.map((p)
 
 test("each version 4 command is version 4, and has its rule or is new and has a class of its own", () => {
   assert.ok(v4.actions.length >= 909);
-  const alone = v4.actions.filter((a) => !V.ruleOf(a.id)).map((a) => a.id).sort();
+  // Field Services came into version 4 whole, on 31 December 2026: 83 commands, and version 3 has none of them.
+  const field = v4.actions.filter((a) => a.category === "field-services-v4"); assert.equal(field.length, 83); assert.ok(field.every((a) => !V.ruleOf(a.id) && a.was?.length === 0));
+  const alone = v4.actions.filter((a) => !V.ruleOf(a.id) && a.category !== "field-services-v4").map((a) => a.id).sort();
   assert.deepEqual(alone, ["knowledge-base-v4__create-knowledge-base-rich-text", "knowledge-base-v4__delete-knowledge-base-rich-text", "knowledge-base-v4__get-knowledge-base-rich-text", "knowledge-base-v4__list-knowledge-base-rich-texts", "knowledge-base-v4__update-knowledge-base-rich-text", "opportunities-v4__get-forecast-column", "reputation-v4__create-review-reply", "reputation-v4__create-review-request",
-    "reputation-v4__get-review-request", "reputation-v4__get-review-summary", "reputation-v4__list-review-request-senders", "reputation-v4__list-review-requests"].sort());
+    "reputation-v4__get-review-request", "reputation-v4__get-review-summary", "reputation-v4__list-review-request-senders", "reputation-v4__list-review-requests", "ticketing-v4__add-ticket-note", "ticketing-v4__get-ticket-activity", "ticketing-v4__get-ticket-sla", "ticketing-v4__list-ticket-notes",
+    "ticketing-v4__reply-to-ticket", "ticketing-v4__search-tickets"].sort());
   for (const a of v4.actions) {
     assert.equal(a.versionHeader, "v4", a.id);
-    if (!V.ruleOf(a.id) && a.method !== "GET") { assert.ok(a.classed && !a.unclassed, `${a.id}: read it, and name it in data/classed-writes-v4.json`); assert.equal(inferCallRisk(a, {}, old.actions).requiresConfirmation, a.classed.class !== "read", a.id); }
+    if (!V.ruleOf(a.id) && a.method !== "GET") { assert.ok(a.classed && !a.unclassed, `${a.id}: read it, and name it in data/classed-writes-v4.json`); assert.equal(inferCallRisk(a, {}, old.actions).requiresConfirmation, a.classed.confirm, a.id); if (a.classed.class !== "read" && a.classed.class !== "write") assert.equal(a.classed.confirm, true, a.id); }
   }
-  for (const id of ["reputation-v4__create-review-request", "reputation-v4__create-review-reply", "knowledge-base-v4__delete-knowledge-base-rich-text"]) assert.equal(needsOwnYes(V.get(id)!, {}, inferCallRisk(V.get(id)!, {}, old.actions), old.actions), true, `${id}: one yes, one call`);
+  for (const id of ["reputation-v4__create-review-request", "reputation-v4__create-review-reply", "knowledge-base-v4__delete-knowledge-base-rich-text", "ticketing-v4__reply-to-ticket", "field-services-v4__delete-field-services-job", "field-services-v4__create-field-services-visit", "field-services-v4__create-field-service-staff"]) assert.equal(needsOwnYes(V.get(id)!, {}, inferCallRisk(V.get(id)!, {}, old.actions), old.actions), true, `${id}: one yes, one call`);
   assert.throws(() => classNew([{ ...V.get("reputation-v4__create-review-reply")!, was: [] }], old.actions, {}), /nobody has read/);
+});
+
+test("a command that only version 4 has is offered in a service that waits by our own default, and never against the wish of a user", () => {
+  const id = "ticketing-v4__search-tickets", own = V.get(id) ?? v4.actions.find((a) => a.id === id)!;
+  assert.equal(makeV4(old, v4, V3_BY_DEFAULT).isOff(own), false);
+  assert.equal(makeV4(old, v4, ["all"]).isOff(own), true);
+  const kb = v4.actions.find((a) => a.id === "knowledge-base-v4__get-knowledge-base-rich-text")!;
+  assert.equal(makeV4(old, v4, [...V3_BY_DEFAULT, "knowledge-base"]).isOff(kb), true, "the user keeps this service on version 3");
+  // HighLevel says that version 4 is not open for this service: from then on it is not offered.
+  const later = makeV4(old, v4, V3_BY_DEFAULT); assert.equal(later.notOpen(own, { status: 400, data: "API version v4 is documented but not available yet. Use Version: v3 until it ships." } as never), true); assert.equal(later.isOff(own), true);
+});
+
+test("a relation keeps its old field names, although HighLevel calls both of them id now", () => {
+  const on = makeV4(old, v4, V3_BY_DEFAULT);
+  for (const [name, field] of [["delete-relation", "relationId"], ["get-relations-by-record-id", "recordId"]]) {
+    for (const from of ["associations-v3", "associations"]) {
+      const wire = on.wire(old.actions.find((a) => a.id === `${from}__${name}`)!, { [field]: "r1", locationId: "L" });
+      assert.ok(wire && !("refuse" in wire), `${from}__${name}`); assert.equal(wire.action.id, `associations-v4__${name}`); assert.equal(wire.params.id, "r1"); assert.equal(wire.params[field], undefined);
+    }
+    for (const given of [{ [field]: "r1" }, { id: "r1" }]) assert.equal(on.asRule(`associations-v4__${name}`, given)?.params[field], "r1");
+  }
 });
 
 test("the package holds every file that the server reads at its start", () => {

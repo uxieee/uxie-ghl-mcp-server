@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.4.0 — 2027-01-01
+
+In short: 89 new commands of HighLevel, for Field Services and for the Help desk. They need HighLevel's plan of 497 dollars.
+
+### Added
+
+- **Field Services, 83 commands** (`field-services-v4__…`): requests, jobs, visits with free times, staff, service areas, services and add-ons with prices, checklists, notes, hours, and a draft invoice for a job.
+  HighLevel opened them on 31 December 2026, on version 4 only.
+- **Help desk, 6 commands** (`ticketing-v4__…`): search tickets, reply to one, read and write internal notes, the activity, and the time left to answer.
+  The other commands of the Help desk still go out as version 3; these six exist only in version 4, so the server offers them by themselves. `GHL_API_V3_AREAS=all` hides them.
+- Each new command that changes something has its own class. A request, a job and a visit ask first, because HighLevel's workflows can start from them and message the customer. A reply to a ticket is an email, and it asks each time.
+
+### Changed
+
+- The README names the true reason why the Help desk and Projects stay on version 3: the plan of 497 dollars.
+- The list of version 4 is the one of 1 January 2027. HighLevel renamed the path field of two commands for relations between records to `id`; `relationId` and `recordId` still work here.
+
+### Not proven
+
+- **We have run none of the 89.** Our test account does not have this plan. The forms and the words come from HighLevel's pages of 1 January 2027.
+
 ## 1.3.2 — 2027-01-01
 
 In short: one file for a message now reaches HighLevel. No command changed.

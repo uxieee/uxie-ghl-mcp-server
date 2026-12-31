@@ -1,4 +1,605 @@
 {
+  "field-services-v4__archive-field-services-request": {
+    "class": "send",
+    "confirm": true,
+    "why": "Puts a request into the archive; it can be restored. HighLevel's workflows can start from this, and they can message the customer.",
+    "look": {
+      "action": "field-services-v4__get-field-services-request",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__archive-field-services-visit-status": {
+    "class": "write",
+    "confirm": true,
+    "why": "Puts a visit status into the archive; visits that have it keep it.",
+    "look": {
+      "action": "field-services-v4__get-field-services-visit-status",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__assign-field-service-staff-services": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Replaces all services that a staff member performs; an empty list removes them all.",
+    "look": {
+      "action": "field-services-v4__get-field-service-staff",
+      "with": [
+        "staffId"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__assign-field-services-service-area-staff": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Replaces all staff of a service area; who is not in the list is taken out.",
+    "look": {
+      "action": "field-services-v4__get-field-services-service-area",
+      "with": [
+        "serviceAreaId"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__cancel-field-services-job": {
+    "class": "send",
+    "confirm": true,
+    "why": "Cancels a job and its open visits. HighLevel's workflows can start from this, and they can message the customer.",
+    "look": {
+      "action": "field-services-v4__get-field-services-job",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__check-field-services-service-area-coverage": {
+    "class": "read",
+    "confirm": false,
+    "why": "Finds the service area that covers an address, and its travel fee; it saves nothing.",
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__clock-in-field-services-visit": {
+    "class": "write",
+    "confirm": true,
+    "why": "Starts the time clock of a staff member on a visit; the hours can count for pay.",
+    "look": {
+      "action": "field-services-v4__get-field-services-visit",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__clock-out-field-services-visit": {
+    "class": "write",
+    "confirm": true,
+    "why": "Stops the time clock of a staff member on a visit; the hours can count for pay.",
+    "look": {
+      "action": "field-services-v4__get-field-services-visit",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__close-field-services-job": {
+    "class": "send",
+    "confirm": true,
+    "why": "Closes a job. HighLevel's workflows can start from this, and they can message the customer.",
+    "look": {
+      "action": "field-services-v4__get-field-services-job",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__convert-field-services-estimate-to-job": {
+    "class": "send",
+    "confirm": true,
+    "why": "Makes a job, with its visits, out of an estimate. HighLevel's workflows can start from this, and they can message the customer.",
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__convert-field-services-request-to-estimate": {
+    "class": "money",
+    "confirm": true,
+    "why": "Makes an estimate for a customer out of a request. The page does not say whether the customer gets it.",
+    "look": {
+      "action": "field-services-v4__get-field-services-request",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__convert-field-services-request-to-job": {
+    "class": "send",
+    "confirm": true,
+    "why": "Makes a job, with its visits, out of a request. HighLevel's workflows can start from this, and they can message the customer.",
+    "look": {
+      "action": "field-services-v4__get-field-services-request",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__create-field-service-staff": {
+    "class": "access",
+    "confirm": true,
+    "why": "Adds a new user to the sub-account, who signs in with this email address.",
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__create-field-services-addon": {
+    "class": "write",
+    "confirm": true,
+    "why": "Makes an add-on, with its price.",
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__create-field-services-catalog-service": {
+    "class": "write",
+    "confirm": true,
+    "why": "Makes a service, with its price; a service that is active can be booked by customers.",
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__create-field-services-catalog-service-variant": {
+    "class": "write",
+    "confirm": true,
+    "why": "Makes a kind of a service, with its own time and price.",
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__create-field-services-category": {
+    "class": "write",
+    "confirm": false,
+    "why": "Makes a category for services.",
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__create-field-services-checklist": {
+    "class": "write",
+    "confirm": false,
+    "why": "Makes a checklist for jobs.",
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__create-field-services-job": {
+    "class": "send",
+    "confirm": true,
+    "why": "Makes a job for a contact and plans its visits. HighLevel's workflows can start from this, and they can message the customer.",
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__create-field-services-note": {
+    "class": "write",
+    "confirm": false,
+    "why": "Adds a note to a request, a job or a visit.",
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__create-field-services-request": {
+    "class": "send",
+    "confirm": true,
+    "why": "Makes a request of a contact. HighLevel's workflows can start from this, and they can message the customer.",
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__create-field-services-service-area": {
+    "class": "write",
+    "confirm": true,
+    "why": "Makes an area in which the business works, with its travel fee.",
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__create-field-services-visit": {
+    "class": "send",
+    "confirm": true,
+    "why": "Plans a visit for a request or a job. HighLevel's workflows can start from this, and they can message the customer.",
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__create-field-services-visit-status": {
+    "class": "write",
+    "confirm": false,
+    "why": "Makes a status for visits.",
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__delete-field-services-addon": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes an add-on for good.",
+    "look": {
+      "action": "field-services-v4__list-field-services-addons",
+      "with": [
+        "locationId"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__delete-field-services-catalog-service": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes a service for good.",
+    "look": {
+      "action": "field-services-v4__get-field-services-catalog-service",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__delete-field-services-catalog-service-variant": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes a kind of a service for good.",
+    "look": {
+      "action": "field-services-v4__get-field-services-catalog-service",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__delete-field-services-category": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes a category; its services move to the default category.",
+    "look": {
+      "action": "field-services-v4__get-field-services-category",
+      "with": [
+        "categoryId"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__delete-field-services-checklist": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes a checklist; answers that are saved stay.",
+    "look": {
+      "action": "field-services-v4__get-field-services-checklist",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__delete-field-services-job": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes a job and all its visits.",
+    "look": {
+      "action": "field-services-v4__get-field-services-job",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__delete-field-services-note": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes a note.",
+    "look": {
+      "action": "field-services-v4__get-field-services-note",
+      "with": [
+        "noteId"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__delete-field-services-request": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes a request and all its visits.",
+    "look": {
+      "action": "field-services-v4__get-field-services-request",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__delete-field-services-service-area": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes a service area.",
+    "look": {
+      "action": "field-services-v4__get-field-services-service-area",
+      "with": [
+        "serviceAreaId"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__delete-field-services-visit": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Deletes a visit.",
+    "look": {
+      "action": "field-services-v4__get-field-services-visit",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__get-field-service-slots": {
+    "class": "read",
+    "confirm": false,
+    "why": "Returns the free start times; it books nothing.",
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__get-field-services-available-staff": {
+    "class": "read",
+    "confirm": false,
+    "why": "Returns the staff who are free at a time; it saves nothing.",
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__initiate-field-services-note-upload": {
+    "class": "write",
+    "confirm": false,
+    "why": "Gives an address to upload one file for a note.",
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__invoice-field-services-job": {
+    "class": "money",
+    "confirm": true,
+    "why": "Makes a draft invoice for a job, with its travel fee. The page does not say that the customer gets it.",
+    "look": {
+      "action": "field-services-v4__get-field-services-job",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__reopen-field-services-job": {
+    "class": "send",
+    "confirm": true,
+    "why": "Opens a closed or cancelled job again. HighLevel's workflows can start from this, and they can message the customer.",
+    "look": {
+      "action": "field-services-v4__get-field-services-job",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__save-field-services-checklist-submission": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Saves all answers of a checklist; answers that you leave out are gone.",
+    "look": {
+      "action": "field-services-v4__get-field-services-checklist-submission",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__search-field-services-visits": {
+    "class": "read",
+    "confirm": false,
+    "why": "Searches visits; it saves nothing.",
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__unarchive-field-services-request": {
+    "class": "send",
+    "confirm": true,
+    "why": "Brings a request back out of the archive. HighLevel's workflows can start from this, and they can message the customer.",
+    "look": {
+      "action": "field-services-v4__get-field-services-request",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__unarchive-field-services-visit-status": {
+    "class": "write",
+    "confirm": false,
+    "why": "Brings a visit status back out of the archive.",
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__update-field-service-staff-availability": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Replaces all working hours of a staff member; hours that you leave out are gone.",
+    "look": {
+      "action": "field-services-v4__get-field-service-staff-availability",
+      "with": [
+        "staffId"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__update-field-services-addon": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes an add-on and its price; services that you send replace the whole list.",
+    "look": {
+      "action": "field-services-v4__list-field-services-addons",
+      "with": [
+        "locationId"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__update-field-services-catalog-service": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes a service that customers may book; a price that you send replaces the whole price, and lists replace the whole list.",
+    "look": {
+      "action": "field-services-v4__get-field-services-catalog-service",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__update-field-services-catalog-service-variant": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes a kind of a service; a price that you send replaces the whole price, with its deposit.",
+    "look": {
+      "action": "field-services-v4__get-field-services-catalog-service",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__update-field-services-category": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes a category that customers may see.",
+    "look": {
+      "action": "field-services-v4__get-field-services-category",
+      "with": [
+        "categoryId"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__update-field-services-checklist": {
+    "class": "delete",
+    "confirm": true,
+    "why": "Changes a checklist; questions that you send replace the whole list.",
+    "look": {
+      "action": "field-services-v4__get-field-services-checklist",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__update-field-services-job": {
+    "class": "send",
+    "confirm": true,
+    "why": "Changes a job; services and products that you send replace the whole list. HighLevel's workflows can start from this, and they can message the customer.",
+    "look": {
+      "action": "field-services-v4__get-field-services-job",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__update-field-services-note": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes a note; it can take files away.",
+    "look": {
+      "action": "field-services-v4__get-field-services-note",
+      "with": [
+        "noteId"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__update-field-services-request": {
+    "class": "send",
+    "confirm": true,
+    "why": "Changes a request; lists that you send replace the whole list. HighLevel's workflows can start from this, and they can message the customer.",
+    "look": {
+      "action": "field-services-v4__get-field-services-request",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__update-field-services-service-area": {
+    "class": "write",
+    "confirm": true,
+    "why": "Changes an area in which the business works; it decides who can book and what the way costs.",
+    "look": {
+      "action": "field-services-v4__get-field-services-service-area",
+      "with": [
+        "serviceAreaId"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__update-field-services-visit": {
+    "class": "send",
+    "confirm": true,
+    "why": "Changes or moves a visit. HighLevel's workflows can start from this, and they can message the customer.",
+    "look": {
+      "action": "field-services-v4__get-field-services-visit",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "field-services-v4__update-field-services-visit-status": {
+    "class": "write",
+    "confirm": true,
+    "why": "Renames a visit status or moves it; all visits that have it show the new name.",
+    "look": {
+      "action": "field-services-v4__get-field-services-visit-status",
+      "with": [
+        "id"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
   "knowledge-base-v4__create-knowledge-base-rich-text": {
     "class": "send",
     "confirm": true,
@@ -47,5 +648,25 @@
     "why": "Asks a contact for a review by SMS, email or WhatsApp, and the message costs money.",
     "by": "read from GHL's version 4 page",
     "date": "2026-12-25"
+  },
+  "ticketing-v4__add-ticket-note": {
+    "class": "write",
+    "confirm": false,
+    "why": "Adds an internal note to a ticket; the customer never gets it.",
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
+  },
+  "ticketing-v4__reply-to-ticket": {
+    "class": "send",
+    "confirm": true,
+    "why": "Emails a reply to the customer of the ticket, and to the people in cc and bcc. It can set a status too.",
+    "look": {
+      "action": "ticketing-v4__list-ticket-notes",
+      "with": [
+        "ticketId"
+      ]
+    },
+    "by": "read from GHL's version 4 page",
+    "date": "2027-01-01"
   }
 }

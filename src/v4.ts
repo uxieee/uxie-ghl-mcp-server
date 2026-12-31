@@ -133,6 +133,9 @@ const MOVES: Record<string, Move> = {
   "POST /custom-fields/folder": folder,
   "GET /locations/{}/custom-values": { change: (p) => ({ limit: 1000, ...p }) },
   "GET /locations/{}/tags": { change: (p) => ({ limit: 100, ...p }) },
+  // HighLevel's pages call both path fields "id" since 1 January 2027; the address is the same.
+  "DELETE /associations/relations/{}": { names: { relationId: "id" } },
+  "GET /associations/relations/{}": { names: { recordId: "id" } },
   "GET /locations/{}/custom-values/{}": { names: { id: "customValueId" } },
   "PUT /locations/{}/custom-values/{}": { names: { id: "customValueId" } },
   "DELETE /locations/{}/custom-values/{}": { names: { id: "customValueId" } },
@@ -195,8 +198,11 @@ export function makeV4(old: Catalog, v4: Catalog, keep: string[] = []) {
   const kept = new Set(keep.map((k) => k.trim().toLowerCase()).filter(Boolean)), family = (category: string) => category.replace(/-v\d+$/, "").toLowerCase();
   const onV3 = (a: CatalogAction, to?: CatalogAction) => kept.has("all") || (to !== undefined && later.has(to.category)) || [family(a.category), a.path.split("/")[1]?.toLowerCase(), to && family(to.category), to?.path.split("/")[1]?.toLowerCase(), (to ?? a).category.toLowerCase()].some((x) => x !== undefined && kept.has(x));
 
-  /** A command that only version 4 has, of a service that stays on version 3: this server does not offer it. */
-  const isOff = (a: CatalogAction) => byId.has(a.id) && !rulesOf.has(a.id) && onV3(a);
+  /**
+   * A command that only version 4 has, of a service that stays on version 3: this server does not offer it. The exception is a service that
+   * waits by our own default (V3_BY_DEFAULT): version 3 has no such command, so nobody loses a way. A user who writes `all` gets none of them.
+   */
+  const isOff = (a: CatalogAction) => byId.has(a.id) && !rulesOf.has(a.id) && onV3(a) && (kept.has("all") || later.has(a.category) || !V3_BY_DEFAULT.includes(family(a.category)));
 
   return {
     isOff,

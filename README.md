@@ -262,11 +262,14 @@ HighLevel published version 4 of its API in December 2026. This server knows bot
 - **Four services name new permissions** on HighLevel's pages: `notes.readonly` and `notes.write` for notes, `wallet.readonly` and `wallet.write`
   for the wallet, `recurring-tasks.readonly` and `recurring-tasks.write` for recurring tasks, and `reputation/review-requests.*` for the new review requests. The token of our test account could make a note on version 4; we did not check whether it has the new permission. So notes stay on version 3 by themselves, and `GHL_API_V3_AREAS=-notes` moves them.
   Without them a read goes out on version 3 and says so. A write is not tried a second time: the answer names the permission.
-- **Twenty services stay on version 3 for now.** Ten of them because of HighLevel or your token: social posts, courses and phone numbers, which HighLevel has not opened yet; agent health, a switch in the Labs of an account; ads,
-  projects and social listening, which could not be tried; the wallet, recurring tasks and notes, because of the new permissions. And ten, because no change
+- **Twenty services stay on version 3 for now.** Ten of them because of HighLevel or your token: social posts, courses and phone numbers, which HighLevel has not opened yet; agent health, a switch in the Labs of an account; projects,
+  which need HighLevel's plan of 497 dollars; ads and social listening, which could not be tried; the wallet, recurring tasks and notes, because of the new permissions. And ten, because no change
   there was tried live on version 4 yet: the record of the sub-account (its settings), funnel redirects (they need a domain),
-  support tickets (the first read makes lists that stay), custom menus and users (real people of an agency), four services for a token of an agency or an app, and the record of the agency (`companies`), which a token of a sub-account may not read.
+  support tickets (they need HighLevel's plan of 497 dollars), custom menus and users (real people of an agency), four services for a token of an agency or an app, and the record of the agency (`companies`), which a token of a sub-account may not read.
   Each one moves in a later release, after its live proof.
+- **New in version 4 since 31 December 2026: Field Services**, 83 commands for firms that drive to their customers: requests, jobs, visits, free times,
+  staff, service areas, checklists, notes and prices. Version 3 has none of them, so they always go out as version 4. The same holds for six commands of the
+  Help desk: search tickets, reply, read and write internal notes, activity, and the time left to answer. HighLevel offers both only on its plan of 497 dollars. **We have run none of these 89.**
 - **What speaks version 4 now**, 996 of the 1,822 old commands: contacts, conversations, opportunities and pipelines, calendars, tags, custom fields and custom values,
   workflows, invoices and estimates, payments, products and the store; and since 1.2.0 events, documents and contracts, objects and their links to other records, blogs, trigger links, the media library, brand boards, chat widgets,
   countdown timers, affiliates, knowledge bases, phone agents (Voice AI) and forms; and since 1.3.0 chat bots (Conversation AI), the agents of the Agent Studio, the tests of prompts, and the apps of the client portal.
@@ -282,7 +285,7 @@ HighLevel published version 4 of its API in December 2026. This server knows bot
 search_actions    ranked search -> compact stubs, one row per operation
 describe_action   full parameters + request body for the ONE id you chose; `field` returns one part of a very long form
 execute_action    routes and calls GHL; dry_run, confirm, response shaping, locationId
-list_categories   45 category families
+list_categories   60 category families
 list_locations    configured sub-accounts (only when an accounts file is set)
 ```
 
